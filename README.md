@@ -1,5 +1,11 @@
 # Portfolio — Project Sovereign
 
+> **ซื้อเวอร์ชันพร้อมใช้ / ให้ติดตั้งให้:** โค้ดในเรพนี้เปิดให้อ่านและรันเองได้ฟรี ·
+> เวอร์ชันพร้อมใช้ + ไลเซนส์ออฟไลน์ + บริการติดตั้ง/ย้ายข้อมูล อยู่ที่หน้าเดียว:
+> **[sovereignoriginshop.dpdns.org/buy.html](https://sovereignoriginshop.dpdns.org/buy.html)** — Home $59 · Business $199 · Pro $599
+> (จ่ายครั้งเดียว ไม่มีรายเดือน · คืนเงิน 7 วัน) · ขอใบเสนอราคา/ให้ติดตั้งให้: เปิด issue ด้วยแม่แบบ
+> "ขอใบเสนอราคา / ให้ติดตั้งให้" หรืออ่าน [SUPPORT.md](SUPPORT.md)
+
 เว็บโชว์ผลงานแบบ static หลายหน้า (`index.html` = ทัวร์ทั้งระบบ + `projects.html` = ผลงานทีละชิ้น + ฟอร์มติดต่อ + `livestock.html` = ปศุสัตว์ + `fishery.html` = แบบแปลนการประมง + `farm.html` = เกษตร&สมุนไพร + `iot.html` = บ้าน IoT + `education.html` = โมดูล AI สอนลูก + `water.html` = ชัยภูมิน้ำ (แนวคิดรางน้ำ-บ่อ-พื้นที่เพาะปลูกแบบค่ายกล 8 ทิศ) + `books.html` = คลังหนังสือของนักเขียน: ผลงานที่ลงพิมพ์+ลิงก์แหล่งเดิม และชั้นหนังสือที่อ่าน + `search.html` = ค้นหาทั้งเว็บจากช่องเดียว + `en.html` = หน้าแรกภาษาอังกฤษ + `me.html` = หน้ารวมช่องทางผู้เขียน (Person schema + link-in-bio สำหรับ SEO ชื่อ "กฤษกรณ์ อุตมะ / Krisakorn Utama") + `release-verify.html` = หน้าตรวจ release: ประกาศ fingerprint ของกุญแจที่เซ็นไฟล์และคำสั่งตรวจที่ผู้ใช้คัดลอกไปรันได้ (ช่องทางที่สองนอก GitHub) + `sitemap.xml`/`robots.txt` = ให้ bot ทุกตัว crawl ครบทุกหน้า) — ไม่มี build step ไม่มี dependency โฮสต์ฟรีด้วย GitHub Pages
 
 **ที่อยู่จริงของเว็บนี้:** <https://sovereignoriginshop.dpdns.org/> — repo `project-sovereign` บน GitHub Pages ถูกตั้ง custom domain ชี้โดเมนนี้แล้ว canonical / og:url / og:image / JSON-LD / `sitemap.xml` / `robots.txt` ในโฟลเดอร์นี้ชี้ที่โดเมนนี้ทั้งหมด (อย่าใส่ที่อยู่ `<ชื่อผู้ใช้>.github.io/<ชื่อ repo>/` ลงในเนื้อหาหน้าเว็บ)
