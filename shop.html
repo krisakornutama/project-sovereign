@@ -285,6 +285,34 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px
       </form>
     </div>
   </section>
+
+  <!-- ═══ ทางเลือก: เทมเพลต vs ระบบสำเร็จรูป ═══ -->
+  <section id="choose">
+    <p class="k-ch">// ยังไม่แน่ใจ · <b>เลือกให้ตรงงาน</b></p>
+    <h2>ทำบัญชีเอง กับให้ระบบทำให้</h2>
+    <p class="sub">สองทางนี้ต่างกันที่เวลาที่ต้องเสียไป — ทางแรกคุณได้โครงแล้วกรอกเอง ทางที่สองโปรแกรมทำให้และเก็บข้อมูลไว้ในเครื่องคุณ</p>
+    <div class="packgrid">
+      <article class="pack">
+        <p class="pack-kick">ชิ้นที่ ๒ · ไฟล์ล้วน</p>
+        <h3>ชุดเทมเพลต — 1,500 ฿</h3>
+        <p class="for">เหมาะกับคนที่<b>อยากคุมทุกช่องเอง</b> และยังไม่พร้อมติดตั้งระบบ เปิดใน Excel หรือ Google Sheets ได้ทันที</p>
+        <div class="cta">
+          <a class="btn btn-ghost" href="#inquiry" data-pack="templates">จองชุดเทมเพลต →</a>
+        </div>
+      </article>
+
+      <article class="pack">
+        <p class="pack-kick">ระบบสำเร็จรูป · ติดตั้งในเครื่อง</p>
+        <h3>Sovereign OS — เริ่ม $59 <small>(≈ 2,000 ฿)</small></h3>
+        <p class="for">เหมาะกับร้านที่<b>อยากให้โปรแกรมช่วยคิด</b> — ขาย รับเงิน สต็อก บัญชี และรายงานภาษี ทำงานในเครื่อง ใช้ได้แม้เน็ตตัด</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="buy.html">ดูราคาและสั่งซื้อ Sovereign OS →</a>
+          <a class="btn btn-ghost" href="seal.html">ลองเครื่องมือฟรีก่อน</a>
+        </div>
+      </article>
+    </div>
+    <p class="sub">ยังไม่ต้องจ่ายก็ลองได้: <a href="seal.html">ตราประทับไฟล์</a> เซ็นและตรวจไฟล์แบบออฟไลน์ในเบราว์เซอร์ — ไม่ต้องติดตั้ง ไม่ต้องสมัคร</p>
+  </section>
 </main>
 
 <footer>
@@ -299,7 +327,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px
      ปลายทางเป็น endpoint เดียวกับฟอร์มติดต่อใน projects.html (เข้ากล่องจดหมายเดียวกัน)
      ถ้าตั้ง FORM_ENDPOINT เป็นค่าว่าง = เปิดแอปอีเมลของผู้ใช้พร้อมข้อความที่จัดไว้ให้ ใช้ได้ทันทีไม่ต้องมีเซิร์ฟเวอร์ */
   var FORM_ENDPOINT = 'https://formspree.io/f/mzebnava';
-  var MAIL_TO = 'owenhoper@gmail.com';
+  var MAIL_TO = 'owenhoper3@gmail.com';
 
   /* ── วัดความต้องการ → sovereign-origin POST /api/track ──
      สัญญาจริงจาก visitor-tracking.service.ts:
