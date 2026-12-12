@@ -5,10 +5,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Project Sovereign — ระบบหลังบ้านร้านค้า ขาย รับเงิน บัญชีพร้อมส่งนักบัญชี</title>
-<meta name="description" content="ระบบหลังบ้านสำหรับร้านค้า ร้านอาหาร และฟาร์มปศุสัตว์: ขาย รับเงิน PromptPay แยก VAT ออกใบกำกับ ลงบัญชี และจัดรูปแบบข้อมูลให้พร้อมส่งต่อนักบัญชี/สรรพากร — self-hosted ทั้งหมด ฟรี">
+<meta name="description" content="ระบบหลังบ้านร้านค้า ร้านอาหาร และฟาร์ม: ขาย รับเงิน PromptPay แยก VAT ออกใบกำกับ ลงบัญชี พร้อมส่งนักบัญชี — ติดตั้งในเครื่องร้านของคุณ">
 <meta name="author" content="กฤษกรณ์ อุตมะ (Krisakorn Utama)">
 <meta name="theme-color" content="#07080b">
 <link rel="canonical" href="https://sovereignoriginshop.dpdns.org/">
+<!-- seo:head:start -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Project Sovereign">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="Project Sovereign — ระบบหลังบ้านร้านค้า ขาย รับเงิน บัญชีพร้อมส่งนักบัญชี">
+<meta property="og:description" content="ขาย รับเงิน PromptPay แยก VAT ออกใบกำกับ ลงบัญชี และจัดข้อมูลให้พร้อมส่งนักบัญชี — ติดตั้งในเครื่องร้านของคุณ ข้อมูลอยู่กับคุณ">
+<meta property="og:url" content="https://sovereignoriginshop.dpdns.org/">
+<meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Project Sovereign — ระบบหลังบ้านร้านค้า ขาย รับเงิน บัญชีพร้อมส่งนักบัญชี">
+<meta name="twitter:description" content="ขาย รับเงิน PromptPay แยก VAT ออกใบกำกับ ลงบัญชี — ติดตั้งในเครื่องร้าน ข้อมูลอยู่กับคุณ">
+<meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<!-- seo:head:end -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2322d3ee' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2322d3ee'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +56,26 @@
   ]
 }
 </script>
+<!-- seo:ld:start -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Sovereign OS",
+  "alternateName": "Project Sovereign",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Windows",
+  "url": "https://sovereignoriginshop.dpdns.org/",
+  "description": "ระบบหลังบ้านร้านค้าที่ติดตั้งในเครื่องผู้ซื้อ: ขาย รับเงิน PromptPay ออกใบกำกับ แยก VAT ลงบัญชี และจัดข้อมูลให้พร้อมส่งนักบัญชี",
+  "publisher": { "@id": "https://sovereignoriginshop.dpdns.org/me.html#person" },
+  "offers": [
+    { "@type": "Offer", "name": "Home", "price": "59", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://oweenhoper.gumroad.com/l/sovereign-os" },
+    { "@type": "Offer", "name": "Business", "price": "199", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://oweenhoper.gumroad.com/l/sovereign-os" },
+    { "@type": "Offer", "name": "Pro", "price": "599", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://oweenhoper.gumroad.com/l/sovereign-os" }
+  ]
+}
+</script>
+<!-- seo:ld:end -->
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -50,14 +85,15 @@
 <div id="cursorDot" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
-  <a href="#top" class="brand" aria-label="Sovereign Origin home">
+  <a href="#top" class="brand" aria-label="SovereignOrigin — กลับขึ้นด้านบน">
     <svg class="brand-mark" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11.5" stroke="#22d3ee" stroke-width="2.4"/><circle cx="16" cy="16" r="4.2" fill="#22d3ee"/></svg>
     Sovereign<span style="color:#67e8f9">Origin</span>
   </a>
-  <nav class="nav-links" aria-label="เมนูหลัก">
+  <nav class="nav-links" id="navLinks" aria-label="เมนูหลัก">
     <a href="#platform">ระบบ</a>
     <a href="#features">ฟีเจอร์</a>
     <a href="#console">หน้าร้าน</a>
+    <a href="#tools">เครื่องมือฟรี</a>
     <a href="#about">เกี่ยวกับเรา</a>
     <a href="#try">ลองเล่น</a>
     <a href="#pricing">ราคา</a>
@@ -65,6 +101,9 @@
   </nav>
   <div class="nav-cta">
     <a href="buy.html" class="btn btn-primary btn-sm magnetic">ซื้อเลย</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="เปิดเมนู">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </header>
 
@@ -116,19 +155,19 @@
     <div class="stages">
       <div class="stage on" data-stage="0">
         <span class="num">01 / เปิดร้าน</span>
-        <h3>ติดตั้ง <em>ในเครื่องคุณเอง</em></h3>
+        <h2>ติดตั้ง <em>ในเครื่องคุณเอง</em></h2>
         <p>ดาวน์โหลด ติดตั้ง รันเองในเครื่องร้าน ไม่ต้องเช่าเซิร์ฟเวอร์รายเดือน ข้อมูลลูกค้าและยอดขายไม่ต้องออกไปนอกเครื่อง</p>
         <div class="chips"><span class="chip"><i></i>ร้านค้า</span><span class="chip"><i></i>ร้านอาหาร</span><span class="chip"><i></i>ฟาร์ม</span><span class="chip"><i></i>ขายของออนไลน์</span></div>
       </div>
       <div class="stage" data-stage="1">
         <span class="num">02 / ขายและรับเงิน</span>
-        <h3>ลูกค้าสั่ง <em>จ่ายเอง</em></h3>
+        <h2>ลูกค้าสั่ง <em>จ่ายเอง</em></h2>
         <p>ลูกค้าเลือกสินค้า สแกนจ่าย PromptPay ระบบตัดสต็อกให้ทันที ไม่ต้องมีแคชเชียร์ยืนเฝ้าเครื่องคิดเงิน</p>
         <div class="stat"><b>_promptpay</b><span>สแกนจ่าย<br>ยืนยันอัตโนมัติ</span></div>
       </div>
       <div class="stage" data-stage="2">
         <span class="num">03 / ปิดงวดบัญชี</span>
-        <h3>ข้อมูล <em>พร้อมส่งนักบัญชี</em></h3>
+        <h2>ข้อมูล <em>พร้อมส่งนักบัญชี</em></h2>
         <p>แยก VAT ออกใบกำกับ ลงบัญชี จัดรูปแบบให้พร้อมส่งต่อนักบัญชีและสรรพากร ไม่ต้องนั่งรวมยอดเองตอนปิดร้าน</p>
         <div class="stat"><b>VAT</b><span>แยกให้เสร็จ<br>ในใบกำกับทุกใบ</span></div>
       </div>
@@ -263,7 +302,7 @@
             <div class="sep"></div><small>บัญชี</small><a>ปิดงวดรายเดือน</a><a>ส่งออกข้อมูล</a>
           </aside>
           <div class="mock-main">
-            <div class="mock-h"><h4>วันนี้ <span>อัปเดตล่าสุด</span></h4><div class="mock-tabs"><span>วันนี้</span><span class="act">เดือนนี้</span></div></div>
+            <div class="mock-h"><h3>วันนี้ <span>อัปเดตล่าสุด</span></h3><div class="mock-tabs"><span>วันนี้</span><span class="act">เดือนนี้</span></div></div>
             <div class="kpis">
               <div class="kpi"><span>ยอดขายวันนี้</span><b>12,480 บาท</b><em>ตัวอย่างหน้าจอ</em></div>
               <div class="kpi"><span>ออเดอร์</span><b>86</b><em>ตัวอย่างหน้าจอ</em></div>
@@ -390,7 +429,7 @@
       <article class="cell spot s3"><div class="txt" style="margin-top:0"><h3>ผู้ก่อตั้งและผู้พัฒนา</h3><p><b style="color:var(--fg)">กฤษกรณ์ อุตมะ (Krisakorn Utama)</b><br>นักเขียนอิสระและนักพัฒนาอิสระ ผู้ออกแบบสถาปัตยกรรมฐานข้อมูลจนถึงหน้าจอใช้งานจริง ดูประวัติและช่องทางติดต่อทั้งหมดได้ที่ <a href="me.html" style="color:#67e8f9;text-decoration:underline">หน้า me.html</a></p></div></article>
     </div>
 
-    <p style="color:var(--fg-50);font-size:13px;margin-top:18px">หมายเหตุเรื่องความน่าเชื่อถือ: เราไม่ใช้ยอดผู้ใช้หรือคำรับรองที่ตรวจไม่ได้ ตัวเลขด้านบนมาจากประวัติ Git ของโปรเจ็กต์ และราคาบนหน้านี้ต้องตรงกับหน้า <a href="buy.html" style="color:#67e8f9">buy.html</a> เสมอ หากไม่ตรงกัน ให้ถือหน้า buy.html เป็นหลัก</p>
+    <p style="color:var(--fg-50);font-size:13px;margin-top:18px">หมายเหตุเรื่องความน่าเชื่อถือ: เราไม่ใช้ยอดผู้ใช้หรือคำรับรองที่ตรวจไม่ได้ ตัวเลขด้านบนมาจากประวัติ Git ของโปรเจ็กต์ และราคาบนหน้านี้ต้องตรงกับหน้า <a href="buy.html" style="color:#67e8f9;text-decoration:underline">buy.html</a> เสมอ หากไม่ตรงกัน ให้ถือหน้า buy.html เป็นหลัก</p>
   </div>
 </section>
 
@@ -469,6 +508,46 @@
   </div>
 </section>
 
+<!-- tools:start -->
+<section class="solid tools" id="tools">
+  <div class="wrap">
+    <div class="sec-head split">
+      <div>
+        <span class="eyebrow">ไม่ต้องซื้อก็ใช้ได้</span>
+        <h2 class="h2" data-split>เครื่องมือฟรี <em>สำหรับร้านจริง</em></h2>
+      </div>
+      <p class="lead" data-reveal-one>สามเครื่องมือที่เปิดใช้ได้เลยในเบราว์เซอร์ ไม่ต้องสมัคร ไม่มีเซิร์ฟเวอร์ — ข้อมูลอยู่ในเครื่องของคุณ</p>
+    </div>
+    <div class="bento" data-reveal>
+      <article class="cell tool s2">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+        <div class="txt">
+          <h3>ขายออฟไลน์ <span class="tool-tag">ฟรี</span></h3>
+          <p>สมุดบิลเงินสดฉุกเฉินสำหรับร้านและแผงหน้างาน: เลือกสินค้า ใส่ราคา บันทึกบิล — ทุกบิลเก็บลงเครื่องทันที เน็ตตัดก็ขายต่อได้ แล้วส่งออก CSV ไปทำบัญชีต่อ</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="pos.html">เปิดหน้าร้านออฟไลน์<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article>
+      <article class="cell tool s2">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/><path d="M4 6h16"/></svg></span>
+        <div class="txt">
+          <h3>สำรองข้อมูล <span class="tool-tag">ฟรี</span></h3>
+          <p>โพสต์ รูป และความจำของคุณควรมีสำเนาในมือ — รวมเส้นทาง Export ทางการของ Facebook และ Instagram ไว้ที่เดียว พร้อมเช็กลิสต์กันข้อมูลหายทีละขั้น</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="backup.html">เปิดคู่มือสำรองข้อมูล<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article>
+      <article class="cell tool s2">
+        <span class="tool-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 9 4-2 4 2 4-2 4 2M3 15l4-2 4 2 4-2 4 2"/></svg></span>
+        <div class="txt">
+          <h3>คลังสื่อออฟไลน์ <span class="tool-tag">ฟรี</span></h3>
+          <p>เลือกโฟลเดอร์วิดีโอ/เพลงในเครื่อง แล้วเปิดดูได้ทันทีในหน้านี้ — อ่านไฟล์จากดิสก์โดยตรง ไม่มีการอัปโหลด ไม่มีบัญชี ไม่มีเซิร์ฟเวอร์</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="media.html">เปิดคลังสื่อ<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article>
+    </div>
+  </div>
+</section>
+<!-- tools:end -->
+
 <section class="faq solid alt" id="faq">
   <div class="wrap faq-grid">
     <div class="sec-head"><span class="eyebrow">คำถามที่พบบ่อย</span><h2 class="h2" data-split>คำถาม <em>ที่ถูกถามบ่อย</em></h2></div>
@@ -489,6 +568,9 @@
     <div style="display:flex;flex-wrap:wrap;gap:10px">
       <a class="chip" href="buy.html"><i></i>ราคาและสั่งซื้อ</a>
       <a class="chip" href="pay.html"><i></i>ช่องทางชำระเงิน</a>
+      <a class="chip" href="pos.html"><i></i>ขายออฟไลน์ (ฟรี)</a>
+      <a class="chip" href="backup.html"><i></i>สำรองข้อมูล (ฟรี)</a>
+      <a class="chip" href="media.html"><i></i>คลังสื่อ (ฟรี)</a>
       <a class="chip" href="me.html"><i></i>ผู้พัฒนา</a>
       <a class="chip" href="en.html"><i></i>English</a>
       <a class="chip" href="search.html"><i></i>ค้นหาในเว็บ</a>
@@ -518,10 +600,10 @@
   <div class="wrap"><div class="foot-grid">
     <div><a href="#top" class="brand"><svg class="brand-mark" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11.5" stroke="#22d3ee" stroke-width="2.4"/><circle cx="16" cy="16" r="4.2" fill="#22d3ee"/></svg>SovereignOrigin</a>
       <p>ระบบหลังบ้านร้านค้า ขาย รับเงิน บัญชีพร้อมส่ง</p><span class="status"><i class="live"></i>© 2026 Sovereign Origin</span></div>
-    <div><h5>ระบบ</h5><ul><li><a href="#platform">ภาพรวม</a></li><li><a href="#about">เกี่ยวกับเรา</a></li><li><a href="#features">ฟีเจอร์</a></li><li><a href="#console">หน้าร้าน</a></li></ul></div>
-    <div><h5>สั่งซื้อ</h5><ul><li><a href="#try">ลองเล่น</a>
+    <div><h3>ระบบ</h3><ul><li><a href="#platform">ภาพรวม</a></li><li><a href="#about">เกี่ยวกับเรา</a></li><li><a href="#features">ฟีเจอร์</a></li><li><a href="#console">หน้าร้าน</a></li></ul></div>
+    <div><h3>สั่งซื้อ</h3><ul><li><a href="#try">ลองเล่น</a>
     <a href="#pricing">ราคา</a></li><li><a href="#faq">คำถามที่พบบ่อย</a></li></ul></div>
-    <div><h5>ผู้พัฒนา</h5><ul><li><a href="#top">กฤษกรณ์ อุตมะ</a></li></ul></div>
+    <div><h3>ผู้พัฒนา</h3><ul><li><a href="#top">กฤษกรณ์ อุตมะ</a></li></ul></div>
   </div></div>
   <div class="wordmark" aria-hidden="true">sovereign</div>
   <div class="wrap legal"><span>© 2026 Sovereign Origin — ระบบหลังบ้านร้านค้า</span><span>ต้นแบบเอฟเฟกต์: Lumen (MIT) / Three.js / GSAP / Lenis</span></div>

@@ -106,7 +106,16 @@ async function main() {
        (ผู้เรียกใช้เทียบความยาวได้เฉพาะเมื่อทั้งสองข้าง settled) */
     let prev = -1;
     for (let i = 0; i < 14; i++) {
-      const n = await page.evaluate(() => document.body.textContent.length); /* textContent ไม่ขึ้นกับ layout/การตัดบรรทัดจากฟอนต์ — innerText แกว่งตามจังหวะ split */
+      /* textContent ไม่ขึ้นกับ layout/การตัดบรรทัดจากฟอนต์ — innerText แกว่งตามจังหวะ split
+         ตัดข้อความที่ "เปลี่ยนเองตามเวลา" ออก (ตัวเลขเรียลไทม์, ฟีดตัวอย่าง, เทอร์มินัลพิมพ์ทีละตัว)
+         เพราะความยาวขึ้นกับว่าวัดตอนไหน ไม่ใช่หลักฐานว่าฟอนต์ทำให้ข้อความหาย */
+      const n = await page.evaluate(() => {
+        let dyn = 0;
+        for (const el of document.querySelectorAll('#feedList, #reqs, #latNum, [data-count], #term')) {
+          dyn += el.textContent.length;
+        }
+        return document.body.textContent.length - dyn;
+      });
       if (n === prev) return { len: n, settled: true };
       prev = n;
       await page.waitForTimeout(250);
