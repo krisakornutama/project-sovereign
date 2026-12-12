@@ -530,22 +530,3 @@
 
   document.fonts.ready.then(init);
 })();
-
-/* Mobile nav toggle (12 Dec 2026) */
-(() => {
-  const nav = document.getElementById("nav");
-  const btn = document.getElementById("menuBtn");
-  const links = document.getElementById("navLinks");
-  if (!nav || !btn || !links) return;
-  const setOpen = (open) => {
-    nav.classList.toggle("nav-open", open);
-    btn.setAttribute("aria-expanded", String(open));
-    btn.setAttribute("aria-label", open ? "ปิดเมนู" : "เปิดเมนู");
-    if (open) nav.classList.remove("hide");
-  };
-  btn.addEventListener("click", () => setOpen(!nav.classList.contains("nav-open")));
-  links.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
-  const desk = matchMedia("(min-width:1081px)");
-  desk.addEventListener("change", (e) => { if (e.matches) setOpen(false); });
-})();
