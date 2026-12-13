@@ -5,6 +5,12 @@
 
 body.shell{--rail-w:190px}
 
+/* ลิงก์ข้ามไปเนื้อหา — ซ่อนไว้จนกด Tab (เดิมไม่มีสไตล์ ทำให้ลอยโชว์บนมือถือ) */
+.skip-link{position:fixed;left:10px;top:-64px;z-index:80;padding:9px 16px;border-radius:0 0 10px 10px;
+  background:#F3EADB;color:#2A2118;border:1px solid rgba(42,33,24,.3);border-top:0;
+  font-family:var(--mono);font-size:.75rem;text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:0}
+
 .rail{position:fixed;top:0;bottom:0;left:0;z-index:55;width:var(--rail-w);
   display:flex;flex-direction:column;padding-left:26px;
   background:rgba(3,7,18,.92);backdrop-filter:blur(10px);

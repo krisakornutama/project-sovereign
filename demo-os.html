@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทดลองใช้ Sovereign OS — ขาย สต็อก บัญชี VAT (เดโม)</title>
+<meta name="description" content="ลองระบบร้านเต็มรูปแบบในเบราว์เซอร์: ขายหน้าร้าน ตัดสต็อก ออกใบเสร็จ แยก VAT 7% และรายงาน ภ.พ.30 — ข้อมูลตัวอย่าง รีเซ็ตได้ ไม่ส่งข้อมูลออก">
+<meta name="theme-color" content="#030712">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Ccircle cx='8' cy='8' r='4.5' fill='none' stroke='%2322d3ee' stroke-width='1.5'/%3E%3Cpath d='M6 10l2 2 4-4' stroke='%2334d399' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://sovereignoriginshop.dpdns.org/demo-os.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Project Sovereign">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="ทดลองใช้ Sovereign OS — ขาย สต็อก บัญชี VAT (เดโม)">
+<meta property="og:description" content="ลองระบบร้านเต็มรูปแบบ: ขาย ตัดสต็อก ใบเสร็จ แยก VAT 7% รายงาน ภ.พ.30 — ข้อมูลตัวอย่าง รีเซ็ตได้ ไม่ส่งข้อมูลออก">
+<meta property="og:url" content="https://sovereignoriginshop.dpdns.org/demo-os.html">
+<meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<meta property="og:image:alt" content="Sovereign OS — ระบบหลังบ้านร้านค้า ฟาร์ม และบัญชี">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css">
+<style>
+:root{
+  --bg:#030712; --panel:rgba(17,24,39,.55); --line:rgba(52,211,153,.16);
+  --green:#34d399; --cyan:#22d3ee; --txt:#e5e7eb; --dim:#9ca3af; --faint:#6b7280;
+  --warn:#fbbf24; --danger:#f87171;
+  --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
+  --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--thai);line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(1100px 620px at 10% -12%,rgba(52,211,153,.11),transparent 62%),
+  radial-gradient(980px 620px at 90% -8%,rgba(34,211,238,.10),transparent 64%),
+  radial-gradient(1200px 700px at 50% 115%,rgba(52,211,153,.06),transparent 62%)}
+::selection{background:rgba(52,211,153,.35);color:#ecfdf5}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+a{color:var(--green)}
+.topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:13px 24px;border-bottom:1px solid var(--line);background:rgba(3,7,18,.86);backdrop-filter:blur(8px)}
+.topnav{display:flex;gap:15px;font-family:var(--mono);font-size:.72rem;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{color:var(--dim);text-decoration:none}
+.topnav a:hover{color:var(--green)}
+.topnav a[aria-current="page"]{color:var(--green);border-bottom:1px solid var(--green)}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.85rem;text-decoration:none;padding:9px 16px;border-radius:8px;transition:box-shadow .15s ease,background .15s ease,border-color .15s ease;cursor:pointer;border:none;font-family:inherit;white-space:nowrap}
+.btn-primary{background:var(--green);color:#030712}
+.btn-primary:hover{box-shadow:0 0 24px rgba(52,211,153,.4)}
+.btn-ghost{border:1px solid rgba(52,211,153,.4);color:var(--green);background:transparent}
+.btn-ghost:hover{border-color:var(--green);background:rgba(52,211,153,.08)}
+.btn-danger{border:1px solid rgba(248,113,113,.45);color:#f87171;background:transparent}
+.btn-danger:hover{background:rgba(248,113,113,.08);border-color:#f87171}
+.btn-sm{font-size:.75rem;padding:6px 12px}
+.btn-lg{font-size:.95rem;padding:12px 24px}
+.sbtn{font-family:var(--mono);font-size:.74rem;padding:8px 13px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(52,211,153,.4);background:transparent;color:var(--green)}
+.sbtn:hover{background:rgba(52,211,153,.08)}
+.sbtn.solid{background:var(--green);color:#030712;border-color:var(--green);font-weight:700}
+.sbtn.solid:hover{box-shadow:0 0 20px rgba(52,211,153,.35)}
+.sbtn.danger{border-color:rgba(248,113,113,.45);color:#f87171}
+.sbtn.danger:hover{background:rgba(248,113,113,.08)}
+.sbtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+html{scroll-padding-top:70px}
+section{max-width:1080px;margin:0 auto;padding:52px 24px;scroll-margin-top:70px}
+.hero{padding-top:64px;padding-bottom:30px}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;color:var(--cyan);margin:0 0 14px}
+h1{font-size:clamp(1.9rem,5vw,3.1rem);font-weight:700;line-height:1.2;margin:0 0 18px;max-width:820px}
+h1 em{font-style:normal;color:var(--green);text-shadow:0 0 24px rgba(52,211,153,.35)}
+h2{font-size:1.55rem;font-weight:600;margin:0 0 8px}
+h3{font-size:1.05rem;font-weight:600;margin:0 0 10px}
+.lede{color:var(--dim);font-size:1.02rem;max-width:700px;margin:0 0 18px}
+.meta-line{font-family:var(--mono);font-size:.72rem;color:var(--faint);margin:0 0 24px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.k-ch{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;color:var(--cyan);margin:0 0 10px}
+.k-ch b{color:var(--green)}
+.sub{color:var(--dim);font-size:.92rem;margin:0 0 28px;max-width:700px}
+.pill{display:inline-block;font-family:var(--mono);font-size:.68rem;padding:6px 12px;border-radius:99px;
+  border:1px solid rgba(52,211,153,.4);color:var(--green);background:rgba(52,211,153,.06);margin-bottom:14px}
+.pill.warn{border-color:rgba(251,191,36,.5);color:#fbbf24;background:rgba(251,191,36,.07)}
+.pill.danger{border-color:rgba(248,113,113,.45);color:#f87171;background:rgba(248,113,113,.07)}
+.pill.off{border-color:rgba(251,191,36,.5);color:#fbbf24;background:rgba(251,191,36,.07)}
+.msg{font-size:.8rem;color:#fbbf24;min-height:1.4em;margin-top:10px}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:20px}
+.card h3{margin:0 0 12px;font-size:1rem;color:var(--green)}
+.muted{color:var(--dim);font-size:.85rem}
+.kpi{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:rgba(3,7,12,.6)}
+.kpi .label{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;color:var(--cyan)}
+.kpi .value{font-family:var(--mono);font-size:1.25rem;font-weight:700;color:var(--green);text-align:right}
+.kpi .value.warn{color:#fbbf24}
+.kpi .value.danger{color:#f87171}
+.kpi .value.dim{color:var(--dim)}
+.kpi-stack .kpi{margin-top:8px}
+
+.table{width:100%;border-collapse:collapse;font-size:.83rem}
+.table th{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;color:var(--faint);text-align:left;padding:8px 9px;border-bottom:1px solid var(--line)}
+.table td{padding:8px 9px;border-bottom:1px solid rgba(52,211,153,.08);color:var(--dim);vertical-align:middle}
+.table td.nm{color:#ecfdf5}
+.table td.mono,.table .mono{font-family:var(--mono);color:#a7f3d0}
+.table .x{background:none;border:none;color:var(--faint);cursor:pointer;font-size:.9rem;padding:0 4px}
+.table .x:hover{color:#f87171}
+.table .mini{font-family:var(--mono);font-size:.65rem;padding:4px 7px;white-space:nowrap}
+.tablewrap{overflow:auto}
+
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.row input,.row select{width:100%;font-family:var(--mono);font-size:.85rem;color:#a7f3d0;background:#0b1220;
+  border:1px solid rgba(34,211,153,.35);border-radius:8px;padding:9px 12px}
+.row label{display:block;font-family:var(--mono);font-size:.66rem;color:var(--faint);margin:10px 0 4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.prod{border:1px solid rgba(52,211,153,.22);border-radius:10px;background:rgba(3,7,12,.55);padding:10px 12px;
+  text-align:left;cursor:pointer;color:var(--txt);font-family:inherit;font-size:.85rem}
+.prod:hover{border-color:var(--green);background:rgba(52,211,153,.07)}
+.prod .pname{display:block;font-weight:600;color:#ecfdf5;margin-bottom:2px}
+.prod .pmeta{display:block;font-family:var(--mono);font-size:.64rem;color:var(--faint)}
+.prod .pprice{display:block;font-family:var(--mono);font-size:.8rem;color:var(--green)}
+.prod:disabled{opacity:.5;cursor:not-allowed;border-color:rgba(248,113,113,.35)}
+.prod.low{border-color:rgba(251,191,36,.5)}
+
+.totalrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-family:var(--mono);font-size:.82rem;color:var(--dim)}
+.totalrow .tv{color:#a7f3d0;font-weight:600}
+.totalrow.grand .tv{font-size:1.45rem;color:var(--green);font-weight:700}
+.qtybox{display:inline-flex;align-items:center;gap:5px}
+.qtybox .qbtn{background:none;border:1px solid rgba(52,211,153,.35);color:var(--green);border-radius:6px;width:26px;height:26px;line-height:1;cursor:pointer;font-family:var(--mono)}
+.qtybox .qbtn:hover{background:rgba(52,211,153,.1)}
+.qtybox .qn{font-family:var(--mono);min-width:22px;text-align:center;color:#ecfdf5}
+
+.chart{display:flex;align-items:flex-end;gap:8px;height:150px;padding:8px 4px 0;border-bottom:1px solid var(--line);margin-top:6px}
+.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.bar-fill{width:100%;max-width:38px;min-height:2px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--green),rgba(52,211,153,.22))}
+.bar-d{font-family:var(--mono);font-size:.58rem;color:var(--faint);white-space:nowrap}
+.bar.today .bar-fill{background:linear-gradient(180deg,#67e8f9,rgba(34,211,238,.25))}
+.bar.today .bar-d{color:var(--cyan)}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:.6rem;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.badge.paid{background:rgba(52,211,153,.15);color:var(--green);border:1px solid rgba(52,211,153,.3)}
+.qr-wrap{display:flex;justify-content:center;gap:14px;align-items:center;padding:16px;border:1px dashed rgba(251,191,36,.4);border-radius:12px;background:rgba(251,191,36,.05);margin-top:14px}
+.qr-wrap[hidden]{display:none}
+.qr-wrap img{width:150px;height:150px;image-rendering:pixelated;background:#fff;border-radius:6px}
+.qr-note{font-family:var(--mono);font-size:.65rem;color:var(--faint);max-width:230px}
+
+.honest{border:1px dashed rgba(251,191,36,.4);background:rgba(251,191,36,.05);border-radius:12px;padding:20px 24px}
+.honest h3{margin:0 0 10px;font-size:.95rem;color:#fbbf24}
+.honest ul{margin:0;padding-left:20px}
+.honest li{font-size:.85rem;color:var(--dim);margin:6px 0}
+
+.tabbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.tab{background:none;border:none;color:var(--dim);font-family:var(--mono);font-size:.7rem;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;position:relative;bottom:-1px}
+.tab:hover{color:var(--green);background:rgba(52,211,153,.06)}
+.tab.active{color:var(--green);background:rgba(52,211,153,.1);border:1px solid var(--line);border-bottom-color:var(--bg)}
+.tabpanel[hidden]{display:none}
+.empty{font-size:.78rem;color:var(--faint);font-family:var(--mono);text-align:center;padding:30px 16px}
+
+.cta-banner{border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.05);border-radius:14px;padding:24px;text-align:center}
+.cta-banner p{margin:0 0 16px;font-size:.95rem;line-height:1.7}
+.cta-banner .actions{justify-content:center}
+
+footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px;font-family:var(--mono);font-size:.7rem;color:var(--faint);line-height:2}
+
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,7,18,.78);backdrop-filter:blur(4px)}
+.modal[hidden]{display:none}
+.modal-card{width:min(460px,100%);max-height:92vh;overflow:auto;background:#0b1220;border:1px solid rgba(52,211,153,.4);border-radius:14px;padding:20px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.modal-head h2{font-size:1.05rem;margin:0;color:var(--green)}
+.receipt{font-family:var(--mono);font-size:.74rem;color:#a7f3d0;background:#071018;border:1px solid var(--line);border-radius:8px;padding:14px}
+.receipt .rhead{text-align:center;border-bottom:1px dashed rgba(52,211,153,.3);padding-bottom:8px;margin-bottom:8px}
+.receipt .rhead b{font-size:.9rem;color:#ecfdf5}
+.receipt .rline{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.receipt .rtotal{font-weight:700;color:var(--green);font-size:.95rem;border-top:1px dashed rgba(52,211,153,.3);margin-top:6px;padding-top:6px}
+.receipt .rnote{color:var(--faint);text-align:center;margin-top:8px;font-size:.64rem}
+body.modal-open{overflow:hidden}
+
+@media (max-width:900px){
+  .topnav{gap:10px;font-size:.64rem}
+  section{padding:44px 20px}
+  .hero{padding-top:52px}
+  .qr-wrap{flex-direction:column}
+}
+@media (max-width:480px){
+  .topbar{padding:10px 14px}
+  .topbar-actions .btn{padding:7px 10px;font-size:.68rem}
+  .grid2{grid-template-columns:1fr}
+  .prod-grid{grid-template-columns:repeat(auto-fill,minmax(126px,1fr))}
+  .qr-wrap img{width:130px;height:130px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media print{
+  body *{visibility:hidden!important}
+  #receiptModal,#receiptModal *{visibility:visible!important}
+  #receiptModal{position:absolute;inset:0;display:block;background:#fff;padding:0}
+  .modal-card{width:100%;max-height:none;overflow:visible;border:0;border-radius:0;background:#fff;color:#000;padding:24px}
+  .modal-head h2,.receipt,.receipt *{color:#000!important}
+  .receipt{background:#fff;border-color:#999}
+  .no-print{display:none!important}
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "ทดลองใช้ Sovereign OS — ขาย สต็อก บัญชี VAT (เดโม)",
+  "description": "ลองระบบร้านเต็มรูปแบบในเบราว์เซอร์: ขายหน้าร้าน ตัดสต็อก ออกใบเสร็จ แยก VAT 7% และรายงาน ภ.พ.30 — ข้อมูลตัวอย่าง รีเซ็ตได้ ไม่ส่งข้อมูลออก",
+  "url": "https://sovereignoriginshop.dpdns.org/demo-os.html",
+  "inLanguage": "th-TH",
+  "isAccessibleForFree": true,
+  "author": { "@id": "https://sovereignoriginshop.dpdns.org/me.html#person" }
+}
+</script>
+</head>
+<body class="shell">
+<a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+<button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">&#9788;</button>
+<aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
+  <a class="spine" href="index.html" aria-label="กลับหน้าภาพรวม (PROJECT SOVEREIGN)"><span class="spine-t">PROJECT SOVEREIGN</span></a>
+  <p class="seclab">หน้าเว็บ</p>
+  <a href="index.html">ภาพรวม</a>
+  <a href="projects.html">ผลงาน</a>
+  <a href="livestock.html">ปศุสัตว์</a>
+  <a href="fishery.html">การประมง</a>
+  <a href="farm.html">เกษตร &amp; สมุนไพร</a>
+  <a href="guardmini.html">SovereignGuardMini</a>
+  <a href="iot.html">บ้าน IoT</a>
+  <a href="education.html">AI สอนลูก</a>
+  <a href="books.html">คลังหนังสือ</a>
+  <a href="water.html">ชัยภูมิน้ำ</a>
+  <p class="seclab">เครื่องมือ</p>
+  <a href="shop.html">ร้านค้า</a>
+  <a href="pos.html">ขายออฟไลน์</a>
+  <a href="media.html">คลังสื่อ</a>
+  <a href="backup.html">สำรองข้อมูล</a>
+  <a href="verify.html">ตรวจใบเสร็จ</a>
+  <a href="demo.html">ทดลองใช้ Harvest Ledger</a>
+  <a href="demo-os.html" aria-current="page">ทดลองใช้ Sovereign OS</a>
+  <a href="search.html">ค้นหา</a>
+  <a href="me.html">ผู้เขียน</a>
+  <a href="en.html">EN</a>
+</aside>
+
+<header class="topbar">
+  <nav class="topnav" aria-label="เมนูหลัก">
+    <a href="index.html">ภาพรวม</a>
+    <a href="#dashboard">ภาพรวมร้าน</a>
+    <a href="#sell">ขายหน้าร้าน</a>
+    <a href="#products">สินค้าและสต็อก</a>
+    <a href="#accounting">บัญชีและภาษี</a>
+    <a href="#reset">จัดการข้อมูล</a>
+  </nav>
+  <div class="topbar-actions">
+    <a href="buy.html" class="btn btn-primary btn-sm">ดูราคา</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <p class="eyebrow">DEMO MODE · SOVEREIGN OS</p>
+  <h1>ลองระบบร้านเต็ม <em>ก่อนจ่ายเงิน</em></h1>
+  <p class="lede">ขายหน้าร้าน ตัดสต็อก ออกใบเสร็จ แยก VAT 7% และดูรายงานภาษี — ทุกอย่างทำงานในเบราว์เซอร์ของคุณด้วยข้อมูลตัวอย่าง ไม่มีเซิร์ฟเวอร์ ไม่มีการรับเงินจริง</p>
+  <p class="meta-line"><span class="pill warn">โหมดทดลอง · ข้อมูลตัวอย่าง · รีเซ็ตได้ทุกเมื่อ</span></p>
+  <div class="cta">
+    <a class="btn btn-primary" href="#sell">เริ่มขาย →</a>
+    <a class="btn btn-ghost" href="#accounting">ดูรายงานภาษี</a>
+    <a class="btn btn-ghost" href="buy.html">ดูราคาระบบจริง</a>
+  </div>
+</section>
+
+<!-- ═══ DASHBOARD ═══ -->
+<section id="dashboard">
+  <p class="k-ch">// แดชบอร์ด <b>ตัวเลขจากข้อมูลตัวอย่างแบบเรียลไทม์</b></p>
+  <h2>ภาพรวมร้านวันนี้</h2>
+  <p class="sub">ตัวเลขคำนวณจากออเดอร์และสต็อกในหน้านี้ — เปลี่ยนทันทีเมื่อคุณขาย เพิ่มสินค้า หรือรีเซ็ตข้อมูล</p>
+  <div class="grid4" id="kpiGrid"></div>
+  <div class="card" style="margin-top:16px">
+    <h3>ยอดขาย 7 วันล่าสุด (ข้อมูลตัวอย่าง)</h3>
+    <div class="chart" id="chart" role="img" aria-label="กราฟยอดขาย 7 วันล่าสุด"></div>
+    <p class="muted" style="margin:8px 0 0">แท่งสีฟ้าคือวันนี้ · ตัวเลขบนกราฟคือยอดรับชำระรวม VAT</p>
+  </div>
+</section>
+
+<!-- ═══ SELL / POS ═══ -->
+<section id="sell">
+  <p class="k-ch">// จุดขาย <b>ขาย ตัดสต็อก รับชำระ พิมพ์ใบเสร็จ</b></p>
+  <h2>ขายหน้าร้าน (POS)</h2>
+  <p class="sub">กดสินค้าเพื่อใส่ตะกร้า → ตรวจยอดและ VAT → ยืนยันรับชำระ (จำลอง) → ระบบตัดสต็อกและออกใบเสร็จให้ทันที</p>
+  <span class="pill" id="netPill" role="status">สถานะ: ตรวจเครือข่าย</span>
+
+  <div class="tabbar" role="tablist" aria-label="โหมดขาย">
+    <button class="tab active" id="tabPosBtn" type="button" role="tab" aria-selected="true" aria-controls="tab-pos" tabindex="0" data-tab="pos">ขายหน้าร้าน</button>
+    <button class="tab" id="tabOrdersBtn" type="button" role="tab" aria-selected="false" aria-controls="tab-orders" tabindex="-1" data-tab="orders">คำสั่งซื้อ / ใบเสร็จ</button>
+  </div>
+
+  <div class="tabpanel" id="tab-pos" role="tabpanel" aria-labelledby="tabPosBtn">
+    <div class="card">
+      <h3>เลือกสินค้า</h3>
+      <div class="row">
+        <div>
+          <label for="posSearch">ค้นหาสินค้า (ชื่อหรือรหัส)</label>
+          <input type="search" id="posSearch" placeholder="พิมพ์เพื่อกรองสินค้า..." autocomplete="off">
+        </div>
+        <div>
+          <label for="posQty">จำนวนที่ต้องการ</label>
+          <input type="number" id="posQty" min="1" step="1" value="1">
+        </div>
+      </div>
+      <div class="prod-grid" id="posGrid"></div>
+    </div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="card">
+        <h3>ตะกร้าสินค้า</h3>
+        <div class="tablewrap">
+          <table class="table" aria-label="รายการในตะกร้า">
+            <thead><tr><th>สินค้า</th><th>ราคา</th><th>จำนวน</th><th>รวม</th><th></th></tr></thead>
+            <tbody id="posCartRows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="cartEmpty">ยังไม่มีสินค้าในตะกร้า — กดสินค้าด้านบนได้เลย</p>
+        <div class="totalrow"><span>รวมก่อน VAT</span><span class="tv" id="posSubTotal">0.00 บาท</span></div>
+        <div class="totalrow"><span>VAT 7%</span><span class="tv" id="posVatAmt">0.00 บาท</span></div>
+        <div class="totalrow grand"><span>ยอดชำระ</span><span class="tv" id="posGrandTotal">0.00 บาท</span></div>
+        <div class="actions">
+          <button class="sbtn" id="posClearCart" type="button">ล้างตะกร้า</button>
+        </div>
+        <p class="msg" id="posMsg" role="status"></p>
+      </div>
+
+      <div class="card">
+        <h3>ชำระเงิน</h3>
+        <p class="muted">เลือกวิธีชำระแล้วกดปุ่มด้านล่าง — นี่คือการจำลอง ไม่มีการตัดเงินหรือเชื่อมธนาคารจริง</p>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label for="payMethod">วิธีชำระ</label>
+            <select id="payMethod">
+              <option value="cash">เงินสด</option>
+              <option value="promptpay">พร้อมเพย์ (จำลอง)</option>
+              <option value="card">บัตร (จำลอง)</option>
+              <option value="transfer">โอนเงิน (จำลอง)</option>
+            </select>
+          </div>
+        </div>
+        <div class="qr-wrap" id="qrArea" hidden>
+          <img id="qrImg" alt="ภาพ QR ตัวอย่างสำหรับเดโม">
+          <p class="qr-note">ภาพ QR นี้เป็น <b>ตัวอย่างสำหรับเดโม</b> — สแกนแล้วไม่มีการรับเงินจริง ระบบจริงจะสร้าง QR พร้อมเพย์ที่ผูกกับบัญชีร้าน</p>
+        </div>
+        <div class="actions">
+          <button class="sbtn solid" id="posPay" type="button">ยืนยันรับชำระ (จำลอง)</button>
+        </div>
+        <p class="muted" style="margin-top:12px;font-size:.75rem">ใบเสร็จที่ออกเป็นเอกสารตัวอย่างเพื่อสาธิตเท่านั้น — ใช้ยื่นภาษีไม่ได้</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="tab-orders" role="tabpanel" aria-labelledby="tabOrdersBtn" hidden>
+    <div class="card">
+      <h3>คำสั่งซื้อ / ใบเสร็จ</h3>
+      <p class="muted">รายการจากเครื่องนี้เท่านั้น — กด "ดู" เพื่อเปิดใบเสร็จตัวอย่าง หรือส่งออกเป็น CSV ไปทำบัญชีต่อ</p>
+      <div class="tablewrap">
+        <table class="table" aria-label="รายการคำสั่งซื้อ">
+          <thead><tr><th>เลขที่</th><th>วันเวลา</th><th>รายการ</th><th>ยอดรวม</th><th>ชำระด้วย</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+          <tbody id="orderRows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="orderEmpty">ยังไม่มีคำสั่งซื้อ — เริ่มขายที่แท็บ "ขายหน้าร้าน" ได้เลย</p>
+      <div class="actions">
+        <button class="sbtn" id="ordersExport" type="button">ส่งออกออเดอร์ CSV</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRODUCTS / STOCK ═══ -->
+<section id="products">
+  <p class="k-ch">// สต็อก <b>เพิ่ม แก้ไข เติม และลบสินค้า</b></p>
+  <h2>สินค้าและสต็อก</h2>
+  <p class="sub">ข้อมูลตัวอย่างเริ่มต้น 6 รายการ — ใส่รหัสเดิมเพื่อแก้ไข หรือใช้รหัสใหม่เพื่อเพิ่มสินค้า</p>
+  <div class="card">
+    <h3>เพิ่ม / แก้ไขสินค้า</h3>
+    <div class="row">
+      <div><label for="pId">รหัสสินค้า (ใส่รหัสเดิมเพื่อแก้ไข)</label><input type="text" id="pId" placeholder="SKU-007" autocomplete="off"></div>
+      <div><label for="pName">ชื่อสินค้า</label><input type="text" id="pName" placeholder="ชาเย็น" autocomplete="off"></div>
+      <div><label for="pPrice">ราคาขาย (บาท)</label><input type="number" id="pPrice" min="0" step="0.25" placeholder="35"></div>
+      <div><label for="pCost">ต้นทุน (บาท)</label><input type="number" id="pCost" min="0" step="0.25" placeholder="12"></div>
+      <div><label for="pStock">สต็อกปัจจุบัน</label><input type="number" id="pStock" min="0" step="1" value="0"></div>
+      <div><label for="pMin">สต็อกขั้นต่ำ</label><input type="number" id="pMin" min="0" step="1" value="5"></div>
+      <div><label for="pUnit">หน่วย</label><input type="text" id="pUnit" placeholder="แก้ว" autocomplete="off"></div>
+      <div><label for="pCat">หมวด</label><input type="text" id="pCat" placeholder="เครื่องดื่ม" autocomplete="off"></div>
+    </div>
+    <div class="actions">
+      <button class="sbtn solid" id="pSave" type="button">บันทึกสินค้า</button>
+      <button class="sbtn" id="pClearForm" type="button">ล้างฟอร์ม</button>
+      <button class="sbtn danger" id="pDelete" type="button">ลบสินค้าตามรหัส</button>
+    </div>
+    <p class="msg" id="pMsg" role="status"></p>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>รายการสินค้าทั้งหมด</h3>
+    <p class="muted">สต็อกต่ำกว่าหรือเท่ากับขั้นต่ำ = เตือนสีเหลือง · สต็อก 0 = เตือนสีแดง</p>
+    <div class="tablewrap">
+      <table class="table" aria-label="ตารางสินค้า">
+        <thead><tr><th>รหัส</th><th>ชื่อ</th><th>หมวด</th><th>ราคา</th><th>ต้นทุน</th><th>สต็อก</th><th>ขั้นต่ำ</th><th>หน่วย</th><th>จัดการ</th></tr></thead>
+        <tbody id="productRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ACCOUNTING / VAT ═══ -->
+<section id="accounting">
+  <p class="k-ch">// บัญชี <b>แยก VAT และสรุปรายงาน ภ.พ.30</b></p>
+  <h2>บัญชีและรายงานภาษี</h2>
+  <p class="sub">คำนวณจากออเดอร์ที่ชำระแล้วในงวดที่เลือก — ส่งออก CSV เพื่อนำไปตรวจต่อหรือส่งให้นักบัญชี</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>เลือกงวดภาษี</h3>
+      <div class="row" style="max-width:360px">
+        <div>
+          <label for="vatPeriod">งวด (ปี พ.ศ. และเดือน)</label>
+          <select id="vatPeriod"></select>
+        </div>
+      </div>
+      <div class="honest" style="margin-top:16px">
+        <h3>ตัวอย่างแบบ ภ.พ.30 (ข้อมูลสาธิต)</h3>
+        <div style="padding:14px;background:#0b1220;border:1px solid var(--line);border-radius:10px;font-family:var(--mono);font-size:.75rem;color:#a7f3d0">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px">
+            <div><small>งวดภาษี</small><br><span id="stampPeriod" style="font-weight:700">—</span></div>
+            <div style="text-align:right"><small>แบบยื่นรายเดือน</small><br><span>กรมสรรพากร</span></div>
+          </div>
+          <div style="text-align:center;margin-bottom:6px;font-weight:700">แบบ ภ.พ.30</div>
+          <div style="text-align:center;margin-bottom:10px;color:var(--dim);font-size:.68rem">แบบแสดงรายการภาษีมูลค่าเพิ่ม ตามประมวลรัษฎากร</div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(52,211,153,.08)"><span>๑ ภาษีขาย</span><b id="amtOut">0.00</b></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(52,211,153,.08)"><span>๒ ภาษีซื้อ (ประมาณ)</span><b id="amtIn">0.00</b></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(52,211,153,.08)"><span>๓ ยกยอดเดือนก่อน</span><b id="amtPrev">0.00</b></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0;color:var(--green);font-weight:700"><span>๔ ภาษีสุทธิ</span><b id="amtNet">0.00</b></div>
+          <p style="margin:8px 0 0;color:var(--faint);font-size:.64rem">* ตัวเลขสาธิต — เลือกงวดด้านบนแล้วคำนวณใหม่</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>สรุปงวดที่เลือก</h3>
+      <div class="kpi-stack">
+        <div class="kpi"><span class="label">ออเดอร์ในงวด</span><span class="value" id="vatOrders">0</span></div>
+        <div class="kpi"><span class="label">ยอดรับรวม VAT</span><span class="value" id="vatGross">0.00 บาท</span></div>
+        <div class="kpi"><span class="label">ภาษีขาย</span><span class="value" id="vatOut">0.00 บาท</span></div>
+        <div class="kpi"><span class="label">ภาษีซื้อ (ประมาณ)</span><span class="value" id="vatIn">0.00 บาท</span></div>
+        <div class="kpi"><span class="label">ภาษีสุทธิต้องชำระ</span><span class="value" id="vatNet">0.00 บาท</span></div>
+      </div>
+      <div class="actions">
+        <button class="sbtn solid" id="vatExport" type="button">ส่งออก CSV งวดนี้</button>
+        <button class="sbtn" id="vatExportAll" type="button">ส่งออก CSV ทุกงวด</button>
+      </div>
+      <p class="muted" style="margin-top:12px;font-size:.75rem">คอลัมน์ CSV: order_id, datetime, item, qty, unit_price, line_total, vat_out, vat_in — เปิดด้วย Excel ได้ทันที</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RESET / HONEST ═══ -->
+<section id="reset">
+  <p class="k-ch">// ควบคุม <b>รีเซ็ต ล้าง และส่งออกข้อมูลตัวอย่าง</b></p>
+  <h2>จัดการข้อมูลตัวอย่าง</h2>
+  <p class="sub">ข้อมูลทั้งหมดอยู่ในเบราว์เซอร์นี้ — รีเซ็ตเพื่อกลับไปค่าเริ่มต้น หรือล้างเพื่อดูสถานะร้านใหม่ทั้งหมด</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>รีเซ็ต / ล้าง / ส่งออก</h3>
+      <p class="muted">การล้างข้อมูลจะไม่แตะข้อมูลส่วนอื่นของเว็บ และไม่มีการส่งข้อมูลออกนอกเครื่อง</p>
+      <div class="actions">
+        <button class="sbtn danger" id="resetAll" type="button">รีเซ็ตข้อมูลตัวอย่าง</button>
+        <button class="sbtn danger" id="clearAll" type="button">ล้างข้อมูลทั้งหมด</button>
+        <button class="sbtn" id="exportJson" type="button">ส่งออก JSON</button>
+      </div>
+      <p class="msg" id="resetMsg" role="status"></p>
+    </div>
+    <div class="honest">
+      <h3>ข้อจำกัดของโหมดทดลอง (อ่านก่อนตัดสินใจซื้อ)</h3>
+      <ul>
+        <li><b>ข้อมูลอยู่ใน localStorage ของเบราว์เซอร์นี้เท่านั้น</b> — ล้างข้อมูลเว็บหรือเปลี่ยนเครื่อง ข้อมูลตัวอย่างจะหาย</li>
+        <li><b>การชำระเงินเป็นการจำลองทั้งหมด</b> — เงินสด พร้อมเพย์ บัตร และโอนเงิน ไม่มีการตัดเงินจริง QR เป็นภาพตัวอย่างที่สแกนไม่ได้</li>
+        <li><b>ไม่มีเซิร์ฟเวอร์และไม่มีการซิงก์</b> — หน้านี้เป็นเว็บสถิต ข้อมูลไม่ออกจากเครื่อง แต่ก็ไม่มีการสำรองอัตโนมัติ</li>
+        <li><b>ตัวเลขภาษีเป็นประมาณการ</b> — ภาษีซื้อคำนวณจากต้นทุนสินค้าในเดโม ภาษีซื้อจริงต้องมีใบกำกับภาษีซื้อและข้อมูลที่ครบถ้วน</li>
+        <li><b>ระบบจริงต่างจากเดโม</b> — Sovereign OS รันบนเครื่องร้าน ใช้ฐานข้อมูล SQLite มีสต็อก ใบกำกับ รายงาน และการสำรองข้อมูลครบกว่าเดโมนี้มาก</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RECEIPT MODAL ═══ -->
+<div class="modal" id="receiptModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+    <div class="modal-head">
+      <h2 id="receiptTitle">ใบเสร็จรับเงิน (ตัวอย่าง)</h2>
+      <button class="sbtn no-print" id="receiptCloseX" type="button">ปิด</button>
+    </div>
+    <div class="receipt" id="receiptBody"></div>
+    <div class="actions no-print">
+      <button class="sbtn solid" id="printReceipt" type="button">พิมพ์ / บันทึก PDF</button>
+      <button class="sbtn" id="receiptClose" type="button">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<section class="cta-banner" style="max-width:760px;margin:16px auto 0">
+  <p>ลองครบทุกเมนูด้านบนแล้วหรือยัง — ขาย ตัดสต็อก ใบเสร็จ VAT และรีเซ็ต ถ้าตรงกับร้านของคุณ ระบบจริงรันบนเครื่องร้าน (ไม่ใช่เว็บ) และเก็บข้อมูลในฐานข้อมูลของร้านเอง</p>
+  <div class="actions">
+    <a href="buy.html" class="btn btn-primary btn-lg">ดูราคาและสั่งซื้อ Sovereign OS →</a>
+    <a href="pay.html" class="btn btn-ghost btn-lg">ช่องทางชำระเงิน</a>
+  </div>
+</section>
+</main>
+
+<footer>
+PROJECT SOVEREIGN · ทดลองใช้ Sovereign OS (demo mode) · ธ.ค. 2569<br>
+ข้อมูลตัวอย่างใน localStorage · ไม่มีเซิร์ฟเวอร์ · โฮสต์ฟรีด้วย GitHub Pages
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  var K_PRODUCTS = 'demo_os_products_v1';
+  var K_ORDERS = 'demo_os_orders_v1';
+  var K_CART = 'demo_os_cart_v1';
+
+  var SEED_PRODUCTS = [
+    { id: 'SKU-001', name: 'ชาเย็น', price: 35, cost: 12, stock: 50, min: 10, unit: 'แก้ว', cat: 'เครื่องดื่ม' },
+    { id: 'SKU-002', name: 'กาแฟดำ', price: 30, cost: 10, stock: 40, min: 10, unit: 'แก้ว', cat: 'เครื่องดื่ม' },
+    { id: 'SKU-003', name: 'ขนมปังปิ้ง', price: 25, cost: 8, stock: 30, min: 5, unit: 'ชิ้น', cat: 'อาหาร' },
+    { id: 'SKU-004', name: 'น้ำเปล่า', price: 10, cost: 4, stock: 100, min: 20, unit: 'ขวด', cat: 'เครื่องดื่ม' },
+    { id: 'SKU-005', name: 'ไส้กรอกย่าง', price: 40, cost: 18, stock: 0, min: 5, unit: 'ไม้', cat: 'อาหาร' },
+    { id: 'SKU-006', name: 'ชาเขียว', price: 35, cost: 13, stock: 3, min: 5, unit: 'แก้ว', cat: 'เครื่องดื่ม' }
+  ];
+
+  var products = [];
+  var orders = [];
+  var cart = [];
+  var lastFocus = null;
+
+  function seedProducts(){
+    return SEED_PRODUCTS.map(function(p){
+      return { id: p.id, name: p.name, price: p.price, cost: p.cost, stock: p.stock, min: p.min, unit: p.unit, cat: p.cat };
+    });
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function dayKey(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function round2(v){ return Math.round(v * 100) / 100; }
+  function money(v){ var x = typeof v === 'number' ? v : parseFloat(v); return isFinite(x) && x > 0 ? round2(x) : 0; }
+  function fmt(n){ return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtInt(n){ return Number(n || 0).toLocaleString('th-TH'); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function storeGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function storeSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+  function persistProducts(){ storeSet(K_PRODUCTS, JSON.stringify(products)); }
+  function persistOrders(){ storeSet(K_ORDERS, JSON.stringify(orders)); }
+  function persistCart(){ storeSet(K_CART, JSON.stringify(cart)); }
+  function productById(id){ return products.find(function(p){ return p.id === id; }); }
+
+  function makeOrder(id, when, method, lines){
+    var sub = lines.reduce(function(s, l){ return s + l.price * l.qty; }, 0);
+    var vat = round2(sub * 0.07);
+    return {
+      id: id,
+      ts: when.toISOString(),
+      lines: lines.map(function(l){ return { id: l.id, name: l.name, price: l.price, cost: l.cost, qty: l.qty }; }),
+      subtotal: round2(sub),
+      vat: vat,
+      total: round2(sub + vat),
+      method: method,
+      status: 'paid'
+    };
+  }
+  function seedOrders(){
+    var specs = [
+      ['SO-DEMO-1001', 0, '09:10', 'cash', [['SKU-001', 2], ['SKU-003', 1]]],
+      ['SO-DEMO-1002', 1, '14:35', 'promptpay', [['SKU-002', 1], ['SKU-005', 2]]],
+      ['SO-DEMO-1003', 2, '10:20', 'transfer', [['SKU-004', 3], ['SKU-006', 1]]],
+      ['SO-DEMO-1004', 4, '16:05', 'cash', [['SKU-001', 1], ['SKU-003', 2], ['SKU-004', 1]]],
+      ['SO-DEMO-1005', 6, '11:45', 'card', [['SKU-006', 2], ['SKU-002', 1]]]
+    ];
+    return specs.map(function(s){
+      var d = new Date();
+      d.setDate(d.getDate() - s[1]);
+      var hm = s[2].split(':');
+      d.setHours(parseInt(hm[0], 10), parseInt(hm[1], 10), 0, 0);
+      if (s[1] === 0 && d.getTime() > Date.now()) d.setTime(Math.max(new Date().setHours(0, 0, 0, 0), Date.now() - 45 * 60 * 1000));
+      var lines = s[4].map(function(it){
+        var p = productById(it[0]);
+        return p ? { id: p.id, name: p.name, price: p.price, cost: p.cost, qty: it[1] } : null;
+      }).filter(Boolean);
+      return makeOrder(s[0], d, s[3], lines);
+    });
+  }
+
+  function loadAll(){
+    var rawP = storeGet(K_PRODUCTS);
+    if (rawP === null){
+      products = seedProducts();
+      persistProducts();
+    } else {
+      try { products = JSON.parse(rawP); } catch (e) { products = []; }
+      if (!Array.isArray(products)) products = [];
+    }
+
+    var rawO = storeGet(K_ORDERS);
+    if (rawO === null){
+      orders = seedOrders();
+      persistOrders();
+    } else {
+      try { orders = JSON.parse(rawO); } catch (e) { orders = []; }
+      if (!Array.isArray(orders)) orders = [];
+    }
+
+    var rawC = storeGet(K_CART);
+    try { cart = JSON.parse(rawC || '[]'); } catch (e) { cart = []; }
+    if (!Array.isArray(cart)) cart = [];
+  }
+
+  /* ── KPI + chart ─────────────────────────────────────────────────── */
+  function calcKPI(){
+    var key = dayKey(new Date());
+    var todayOrders = orders.filter(function(o){ return dayKey(new Date(o.ts)) === key; });
+    var revenue = todayOrders.reduce(function(s, o){ return s + o.total; }, 0);
+    var profit = 0;
+    todayOrders.forEach(function(o){
+      o.lines.forEach(function(l){ profit += (l.price - l.cost) * l.qty; });
+    });
+    return {
+      revenue: round2(revenue),
+      profit: round2(profit),
+      count: todayOrders.length,
+      low: products.filter(function(p){ return p.stock > 0 && p.stock <= p.min; }).length,
+      out: products.filter(function(p){ return p.stock === 0; }).length
+    };
+  }
+  function makeKPI(label, value, cls){
+    var d = document.createElement('div');
+    d.className = 'kpi';
+    d.innerHTML = '<span class="label">' + esc(label) + '</span><span class="value ' + (cls || '') + '">' + esc(value) + '</span>';
+    return d;
+  }
+  function renderKPI(){
+    var k = calcKPI();
+    var grid = document.getElementById('kpiGrid');
+    grid.innerHTML = '';
+    grid.appendChild(makeKPI('ยอดรับวันนี้ (รวม VAT)', fmt(k.revenue) + ' บาท', k.revenue > 0 ? '' : 'dim'));
+    grid.appendChild(makeKPI('กำไรขั้นต้นวันนี้', fmt(k.profit) + ' บาท', k.profit > 0 ? '' : 'dim'));
+    grid.appendChild(makeKPI('บิลวันนี้', fmtInt(k.count) + ' ใบ', k.count > 0 ? '' : 'dim'));
+    grid.appendChild(makeKPI('สต็อกต่ำ / หมด', fmtInt(k.low) + ' / ' + fmtInt(k.out), (k.low + k.out) > 0 ? 'warn' : ''));
+  }
+  function renderChart(){
+    var wrap = document.getElementById('chart');
+    var labels = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+    var now = new Date();
+    var days = [];
+    var total = 0;
+    for (var i = 6; i >= 0; i--){
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      var key = dayKey(d);
+      var sum = orders.reduce(function(s, o){ return dayKey(new Date(o.ts)) === key ? s + o.total : s; }, 0);
+      sum = round2(sum);
+      total += sum;
+      days.push({ label: labels[d.getDay()], sum: sum, date: key, today: i === 0 });
+    }
+    var max = Math.max.apply(null, days.map(function(x){ return x.sum; }).concat([1]));
+    wrap.innerHTML = '';
+    days.forEach(function(x){
+      var bar = document.createElement('div');
+      bar.className = 'bar' + (x.today ? ' today' : '');
+      var h = Math.max(2, Math.round(x.sum / max * 100));
+      bar.innerHTML = '<span class="bar-fill" style="height:' + h + '%"></span><span class="bar-d">' + x.label + '</span>';
+      bar.title = x.date + ' · ' + fmt(x.sum) + ' บาท';
+      wrap.appendChild(bar);
+    });
+    wrap.setAttribute('aria-label', 'ยอดขาย 7 วันล่าสุด รวม ' + fmt(total) + ' บาท');
+  }
+
+  /* ── products ────────────────────────────────────────────────────── */
+  function renderProductGrid(){
+    var q = (document.getElementById('posSearch').value || '').trim().toLowerCase();
+    var wrap = document.getElementById('posGrid');
+    var list = products.filter(function(p){
+      if (!q) return true;
+      return (p.name + ' ' + p.id + ' ' + p.cat).toLowerCase().indexOf(q) >= 0;
+    });
+    wrap.innerHTML = '';
+    if (products.length === 0){
+      wrap.innerHTML = '<p class="empty" style="grid-column:1/-1">ยังไม่มีสินค้า — เพิ่มได้ที่ส่วน "สินค้าและสต็อก"</p>';
+      return;
+    }
+    if (list.length === 0){
+      wrap.innerHTML = '<p class="empty" style="grid-column:1/-1">ไม่พบสินค้าที่ตรงกับคำค้น</p>';
+      return;
+    }
+    list.forEach(function(p){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'prod' + (p.stock > 0 && p.stock <= p.min ? ' low' : '');
+      b.disabled = p.stock <= 0;
+      b.innerHTML = '<span class="pname">' + esc(p.name) + '</span>' +
+        '<span class="pprice">' + fmt(p.price) + ' บาท</span>' +
+        '<span class="pmeta">' + esc(p.id) + ' · สต็อก ' + fmtInt(p.stock) + ' ' + esc(p.unit) + '</span>';
+      b.setAttribute('aria-label', p.name + ' ราคา ' + fmt(p.price) + ' บาท สต็อก ' + p.stock + (p.stock <= 0 ? ' หมด' : ''));
+      b.addEventListener('click', function(){ addToCart(p.id); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderProducts(){
+    var tbody = document.getElementById('productRows');
+    tbody.innerHTML = '';
+    if (products.length === 0){
+      tbody.innerHTML = '<tr><td colspan="9" class="empty">ยังไม่มีสินค้า — เพิ่มสินค้าจากร้านแบบด้านบน</td></tr>';
+      return;
+    }
+    products.forEach(function(p){
+      var tr = document.createElement('tr');
+      var low = p.stock > 0 && p.stock <= p.min;
+      var out = p.stock === 0;
+      var status = out ? 'หมด' : (low ? 'ต่ำ' : 'ปกติ');
+      var cls = out ? 'danger' : (low ? 'warn' : '');
+      tr.innerHTML =
+        '<td class="mono">' + esc(p.id) + '</td>' +
+        '<td class="nm">' + esc(p.name) + '</td>' +
+        '<td>' + esc(p.cat) + '</td>' +
+        '<td class="mono">' + fmt(p.price) + '</td>' +
+        '<td class="mono">' + fmt(p.cost) + '</td>' +
+        '<td class="mono"><span class="badge ' + cls + '">' + fmtInt(p.stock) + ' · ' + status + '</span></td>' +
+        '<td class="mono">' + fmtInt(p.min) + '</td>' +
+        '<td>' + esc(p.unit) + '</td>' +
+        '<td><button class="sbtn mini" type="button" data-act="edit" data-id="' + esc(p.id) + '">แก้ไข</button> ' +
+        '<button class="sbtn mini" type="button" data-act="restock" data-id="' + esc(p.id) + '">เติม 5</button> ' +
+        '<button class="sbtn mini danger" type="button" data-act="del" data-id="' + esc(p.id) + '">ลบ</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.onclick = function(e){
+      var b = e.target.closest('button[data-act]');
+      if (!b) return;
+      var p = productById(b.getAttribute('data-id'));
+      if (!p) return;
+      if (b.getAttribute('data-act') === 'edit'){ fillForm(p); document.getElementById('pId').focus(); return; }
+      if (b.getAttribute('data-act') === 'restock'){
+        p.stock += 5; persistProducts(); renderAll();
+        msg('pMsg', 'เติมสต็อก ' + p.name + ' +5 แล้ว');
+        return;
+      }
+      if (confirm('ลบสินค้า ' + p.name + ' (' + p.id + ') ใช่ไหม?')){
+        products = products.filter(function(x){ return x.id !== p.id; });
+        persistProducts(); renderAll(); msg('pMsg', 'ลบสินค้า ' + p.id + ' แล้ว');
+      }
+    };
+  }
+
+  function fillForm(p){
+    document.getElementById('pId').value = p.id;
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pPrice').value = p.price;
+    document.getElementById('pCost').value = p.cost;
+    document.getElementById('pStock').value = p.stock;
+    document.getElementById('pMin').value = p.min;
+    document.getElementById('pUnit').value = p.unit;
+    document.getElementById('pCat').value = p.cat;
+  }
+  function clearForm(){
+    ['pId', 'pName', 'pPrice', 'pCost', 'pStock', 'pMin', 'pUnit', 'pCat'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    document.getElementById('pStock').value = '0';
+    document.getElementById('pMin').value = '5';
+  }
+
+  /* ── cart / POS ──────────────────────────────────────────────────── */
+  function cartTotals(){
+    var sub = cart.reduce(function(s, c){ return s + c.price * c.qty; }, 0);
+    var vat = round2(sub * 0.07);
+    return { sub: round2(sub), vat: vat, grand: round2(sub + vat) };
+  }
+  function addToCart(id){
+    var p = productById(id);
+    if (!p){ msg('posMsg', 'ไม่พบสินค้า'); return; }
+    if (p.stock <= 0){ msg('posMsg', 'สินค้านี้หมดสต็อก'); return; }
+    var qty = parseInt(document.getElementById('posQty').value || '1', 10);
+    if (!(qty >= 1)) qty = 1;
+    var existing = cart.find(function(c){ return c.id === id; });
+    var already = existing ? existing.qty : 0;
+    if (already + qty > p.stock){ msg('posMsg', 'สต็อกไม่พอ (เหลือ ' + p.stock + ')'); return; }
+    if (existing) existing.qty += qty;
+    else cart.push({ id: p.id, name: p.name, price: p.price, cost: p.cost, qty: qty });
+    persistCart(); renderCart();
+    msg('posMsg', 'เพิ่ม ' + p.name + ' จำนวน ' + qty + ' แล้ว');
+  }
+  function changeQty(i, delta){
+    var line = cart[i];
+    if (!line) return;
+    var p = productById(line.id);
+    var next = line.qty + delta;
+    if (next < 1) return;
+    if (p && next > p.stock){ msg('posMsg', 'สต็อกไม่พอ (เหลือ ' + p.stock + ')'); return; }
+    line.qty = next;
+    persistCart(); renderCart();
+  }
+  function renderCart(){
+    var rows = document.getElementById('posCartRows');
+    rows.innerHTML = '';
+    cart.forEach(function(c, i){
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="nm">' + esc(c.name) + '</td>' +
+        '<td class="mono">' + fmt(c.price) + '</td>' +
+        '<td><span class="qtybox">' +
+        '<button class="qbtn" type="button" data-act="dec" data-i="' + i + '" aria-label="ลดจำนวน ' + esc(c.name) + '">−</button>' +
+        '<span class="qn">' + fmtInt(c.qty) + '</span>' +
+        '<button class="qbtn" type="button" data-act="inc" data-i="' + i + '" aria-label="เพิ่มจำนวน ' + esc(c.name) + '">+</button>' +
+        '</span></td>' +
+        '<td class="mono">' + fmt(c.price * c.qty) + '</td>' +
+        '<td><button class="x" type="button" data-act="del" data-i="' + i + '" aria-label="ลบ ' + esc(c.name) + ' ออกจากตะกร้า">✕</button></td>';
+      rows.appendChild(tr);
+    });
+    rows.onclick = function(e){
+      var b = e.target.closest('button[data-act]');
+      if (!b) return;
+      var i = parseInt(b.getAttribute('data-i'), 10);
+      var act = b.getAttribute('data-act');
+      if (act === 'inc') changeQty(i, 1);
+      else if (act === 'dec') changeQty(i, -1);
+      else if (act === 'del'){ cart.splice(i, 1); persistCart(); renderCart(); }
+    };
+    var table = rows.closest('table');
+    if (table) table.hidden = cart.length === 0;
+    document.getElementById('cartEmpty').hidden = cart.length > 0;
+    var t = cartTotals();
+    document.getElementById('posSubTotal').textContent = fmt(t.sub) + ' บาท';
+    document.getElementById('posVatAmt').textContent = fmt(t.vat) + ' บาท';
+    document.getElementById('posGrandTotal').textContent = fmt(t.grand) + ' บาท';
+    updateQrPreview();
+  }
+
+  function msg(id, text){
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function genId(){
+    var d = new Date();
+    return 'SO-' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' +
+      Date.now().toString(36).toUpperCase().slice(-4) + Math.random().toString(36).slice(2, 5).toUpperCase();
+  }
+  function doPay(){
+    if (cart.length === 0){ msg('posMsg', 'ตะกร้าว่าง — เลือกสินค้าก่อน'); return; }
+    for (var i = 0; i < cart.length; i++){
+      var c = cart[i];
+      var p = productById(c.id);
+      if (!p){ msg('posMsg', 'สินค้า ' + c.name + ' ถูกลบไปแล้ว'); return; }
+      if (p.stock < c.qty){ msg('posMsg', 'สต็อก ' + p.name + ' ไม่พอ (เหลือ ' + p.stock + ')'); return; }
+    }
+    var method = document.getElementById('payMethod').value;
+    var order = makeOrder(genId(), new Date(), method, cart);
+    cart.forEach(function(c){
+      var p = productById(c.id);
+      if (p) p.stock = Math.max(0, p.stock - c.qty);
+    });
+    orders.unshift(order);
+    cart = [];
+    persistProducts(); persistOrders(); persistCart();
+    renderAll();
+    openReceipt(order);
+    msg('posMsg', 'บันทึกออเดอร์ ' + order.id + ' เรียบร้อย');
+  }
+
+  /* ── receipt ─────────────────────────────────────────────────────── */
+  function methodLabel(m){
+    return ({ cash: 'เงินสด', promptpay: 'พร้อมเพย์ (จำลอง)', card: 'บัตร (จำลอง)', transfer: 'โอนเงิน (จำลอง)' })[m] || m;
+  }
+  function dateStr(ts){
+    try { return new Date(ts).toLocaleString('th-TH', { hour12: false }); } catch (e) { return String(ts); }
+  }
+  function openReceipt(order){
+    var rows = order.lines.map(function(l){
+      return '<div class="rline"><span>' + esc(l.name) + ' × ' + fmtInt(l.qty) + '</span><span>' + fmt(l.price * l.qty) + '</span></div>';
+    }).join('');
+    document.getElementById('receiptBody').innerHTML =
+      '<div class="rhead"><b>ร้านตัวอย่าง Sovereign</b><br>ใบเสร็จรับเงิน (ตัวอย่าง)<br>เลขที่ ' + esc(order.id) + '<br>' + esc(dateStr(order.ts)) + '</div>' +
+      rows +
+      '<div class="rline"><span>รวมก่อน VAT</span><span>' + fmt(order.subtotal) + '</span></div>' +
+      '<div class="rline"><span>VAT 7%</span><span>' + fmt(order.vat) + '</span></div>' +
+      '<div class="rline rtotal"><span>ยอดรวม</span><span>' + fmt(order.total) + ' บาท</span></div>' +
+      '<div class="rline"><span>ชำระด้วย</span><span>' + esc(methodLabel(order.method)) + '</span></div>' +
+      '<p class="rnote">เอกสารตัวอย่างสำหรับเดโม — ใช้ยื่นภาษีไม่ได้</p>';
+    lastFocus = document.activeElement;
+    document.getElementById('receiptModal').hidden = false;
+    document.body.classList.add('modal-open');
+    document.getElementById('receiptClose').focus();
+  }
+  function closeReceipt(){
+    document.getElementById('receiptModal').hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  /* ── orders ──────────────────────────────────────────────────────── */
+  function renderOrders(){
+    var tbody = document.getElementById('orderRows');
+    tbody.innerHTML = '';
+    var table = tbody.closest('table');
+    if (table) table.hidden = orders.length === 0;
+    document.getElementById('orderEmpty').hidden = orders.length > 0;
+    orders.forEach(function(o, i){
+      var items = o.lines.map(function(l){ return l.name + ' × ' + l.qty; }).join(', ');
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="mono">' + esc(o.id) + '</td>' +
+        '<td>' + esc(dateStr(o.ts)) + '</td>' +
+        '<td>' + esc(items) + '</td>' +
+        '<td class="mono">' + fmt(o.total) + '</td>' +
+        '<td>' + esc(methodLabel(o.method)) + '</td>' +
+        '<td><span class="badge paid">' + (o.status === 'paid' ? 'ชำระแล้ว' : esc(o.status)) + '</span></td>' +
+        '<td><button class="sbtn mini" type="button" data-act="view" data-i="' + i + '">ดู</button> ' +
+        '<button class="x" type="button" data-act="del" data-i="' + i + '" aria-label="ลบออเดอร์ ' + esc(o.id) + '">✕</button></td>';
+      tbody.appendChild(tr);
+    });
+    tbody.onclick = function(e){
+      var b = e.target.closest('button[data-act]');
+      if (!b) return;
+      var i = parseInt(b.getAttribute('data-i'), 10);
+      var o = orders[i];
+      if (!o) return;
+      if (b.getAttribute('data-act') === 'view'){ openReceipt(o); return; }
+      if (confirm('ลบออเดอร์ ' + o.id + '? สต็อกจะไม่ถูกคืนอัตโนมัติในเดโม')){
+        orders.splice(i, 1); persistOrders(); renderAll();
+      }
+    };
+  }
+
+  /* ── QR preview (demo only, not a payment QR) ────────────────────── */
+  function qrSvg(seed){
+    var n = 21, cell = 6, size = n * cell;
+    var h = 2166136261;
+    for (var i = 0; i < seed.length; i++){ h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    function rnd(){ h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; }
+    function finder(ox, oy){
+      return '<rect x="' + ox * cell + '" y="' + oy * cell + '" width="' + 7 * cell + '" height="' + 7 * cell + '" fill="#0b1220"/>' +
+        '<rect x="' + (ox + 1) * cell + '" y="' + (oy + 1) * cell + '" width="' + 5 * cell + '" height="' + 5 * cell + '" fill="#fff"/>' +
+        '<rect x="' + (ox + 2) * cell + '" y="' + (oy + 2) * cell + '" width="' + 3 * cell + '" height="' + 3 * cell + '" fill="#0b1220"/>';
+    }
+    function inFinder(x, y){ return (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9); }
+    var cells = '';
+    for (var y = 0; y < n; y++){
+      for (var x = 0; x < n; x++){
+        if (inFinder(x, y)) continue;
+        if (rnd() > 0.55) cells += '<rect x="' + x * cell + '" y="' + y * cell + '" width="' + cell + '" height="' + cell + '" fill="#0b1220"/>';
+      }
+    }
+    cells += finder(0, 0) + finder(n - 7, 0) + finder(0, n - 7);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '">' +
+      '<rect width="' + size + '" height="' + size + '" fill="#fff"/>' + cells +
+      '<rect x="' + 7 * cell + '" y="' + 7 * cell + '" width="' + 7 * cell + '" height="' + 7 * cell + '" rx="3" fill="#fff" stroke="#34d399" stroke-width="2"/>' +
+      '<text x="' + 10.5 * cell + '" y="' + 11 * cell + '" font-family="monospace" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">DEMO</text>' +
+      '</svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  function updateQrPreview(){
+    var area = document.getElementById('qrArea');
+    var method = document.getElementById('payMethod').value;
+    var t = cartTotals();
+    if (method === 'promptpay' && t.grand > 0){
+      area.hidden = false;
+      document.getElementById('qrImg').src = qrSvg('demo-' + t.grand.toFixed(2));
+    } else {
+      area.hidden = true;
+    }
+  }
+
+  /* ── VAT / accounting ────────────────────────────────────────────── */
+  function thaiMonth(d){
+    var m = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    return m[d.getMonth()];
+  }
+  function periodKey(d){ return (d.getFullYear() + 543) + '-' + pad(d.getMonth() + 1); }
+  function periodLabel(key){
+    var parts = String(key).split('-');
+    var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
+    return thaiMonth(new Date(y - 543, m - 1, 1)) + ' ' + y;
+  }
+  function periodRange(key){
+    var parts = String(key).split('-');
+    var y = parseInt(parts[0], 10) - 543, m = parseInt(parts[1], 10) - 1;
+    return { start: new Date(y, m, 1), end: new Date(y, m + 1, 1) };
+  }
+  function populatePeriods(){
+    var sel = document.getElementById('vatPeriod');
+    var seen = {};
+    orders.forEach(function(o){ seen[periodKey(new Date(o.ts))] = true; });
+    seen[periodKey(new Date())] = true;
+    var keys = Object.keys(seen).sort().reverse();
+    var current = sel.value;
+    sel.innerHTML = keys.map(function(k){ return '<option value="' + k + '">' + esc(periodLabel(k)) + '</option>'; }).join('');
+    sel.value = current && keys.indexOf(current) >= 0 ? current : keys[0];
+    if (sel.value) computeVAT(sel.value);
+  }
+  function computeVAT(key){
+    if (!key) return;
+    var r = periodRange(key);
+    var inPeriod = orders.filter(function(o){
+      var d = new Date(o.ts);
+      return o.status === 'paid' && d >= r.start && d < r.end;
+    });
+    var gross = 0, vatOut = 0, vatIn = 0;
+    inPeriod.forEach(function(o){
+      gross += o.total;
+      vatOut += o.vat;
+      o.lines.forEach(function(l){ vatIn += l.cost * l.qty * 0.07; });
+    });
+    gross = round2(gross); vatOut = round2(vatOut); vatIn = round2(vatIn);
+    var net = round2(vatOut - vatIn);
+
+    document.getElementById('stampPeriod').textContent = periodLabel(key);
+    document.getElementById('amtOut').textContent = fmt(vatOut);
+    document.getElementById('amtIn').textContent = fmt(vatIn);
+    document.getElementById('amtPrev').textContent = '0.00';
+    document.getElementById('amtNet').textContent = fmt(net);
+
+    document.getElementById('vatOrders').textContent = fmtInt(inPeriod.length);
+    document.getElementById('vatGross').textContent = fmt(gross) + ' บาท';
+    document.getElementById('vatOut').textContent = fmt(vatOut) + ' บาท';
+    document.getElementById('vatIn').textContent = fmt(vatIn) + ' บาท';
+    document.getElementById('vatNet').textContent = fmt(net) + ' บาท';
+  }
+
+  /* ── CSV / export ────────────────────────────────────────────────── */
+  function csvCell(v){
+    var s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function num(v){ return round2(v).toFixed(2); }
+  function download(name, mime, text, bom){
+    var blob = new Blob([(bom ? '\uFEFF' : '') + text], { type: mime });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function exportVat(key, all){
+    var rows = ['order_id,datetime,item,qty,unit_price,line_total,vat_out,vat_in'];
+    var list = orders.filter(function(o){ return o.status === 'paid'; });
+    if (!all){
+      var r = periodRange(key);
+      list = list.filter(function(o){ var d = new Date(o.ts); return d >= r.start && d < r.end; });
+    }
+    list.forEach(function(o){
+      o.lines.forEach(function(l){
+        var lineTotal = l.price * l.qty;
+        rows.push([
+          o.id, o.ts, l.name, l.qty, num(l.price), num(lineTotal),
+          num(lineTotal * 0.07), num(l.cost * l.qty * 0.07)
+        ].map(csvCell).join(','));
+      });
+    });
+    var stamp = new Date().toISOString().slice(0, 10);
+    var name = all ? 'vat-all-' + stamp + '.csv' : 'vat-' + key + '.csv';
+    download(name, 'text/csv;charset=utf-8', rows.join('\r\n'), true);
+  }
+  function exportOrdersCsv(){
+    var rows = ['order_id,datetime,items,total,method,status'];
+    orders.forEach(function(o){
+      var items = o.lines.map(function(l){ return l.name + ' x' + l.qty; }).join(' | ');
+      rows.push([o.id, o.ts, items, num(o.total), o.method, o.status].map(csvCell).join(','));
+    });
+    download('orders-' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv;charset=utf-8', rows.join('\r\n'), true);
+  }
+  function persistAll(){ persistProducts(); persistOrders(); persistCart(); }
+
+  /* ── reset / clear / JSON ────────────────────────────────────────── */
+  function resetDemo(){
+    products = seedProducts();
+    orders = seedOrders();
+    cart = [];
+    persistAll();
+    clearForm();
+    renderAll();
+    msg('resetMsg', 'รีเซ็ตแล้ว — โหลดสินค้าตัวอย่างและออเดอร์ตัวอย่างกลับมาใหม่');
+    msg('posMsg', '');
+  }
+  function clearDemo(){
+    products = [];
+    orders = [];
+    cart = [];
+    persistAll();
+    clearForm();
+    renderAll();
+    msg('resetMsg', 'ล้างข้อมูลทั้งหมดแล้ว — เริ่มเพิ่มสินค้าและขายใหม่ได้เลย');
+  }
+  function exportJson(){
+    var data = {
+      exported_at: new Date().toISOString(),
+      note: 'ข้อมูลตัวอย่างจากหน้า demo-os.html — ไม่ใช่ข้อมูลร้านจริง',
+      products: products,
+      orders: orders,
+      cart: cart
+    };
+    download('sovereign-demo-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify(data, null, 2), false);
+  }
+
+  /* ── render all ──────────────────────────────────────────────────── */
+  function renderAll(){
+    renderKPI();
+    renderChart();
+    renderProductGrid();
+    renderProducts();
+    renderCart();
+    renderOrders();
+    populatePeriods();
+  }
+
+  /* ── tabs ────────────────────────────────────────────────────────── */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function activateTab(tab){
+    tabs.forEach(function(t){
+      var on = t === tab;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    });
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ activateTab(t); });
+    t.addEventListener('keydown', function(e){
+      var next = -1;
+      if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next >= 0){ e.preventDefault(); activateTab(tabs[next]); tabs[next].focus(); }
+    });
+  });
+
+  /* ── events ──────────────────────────────────────────────────────── */
+  document.getElementById('posSearch').addEventListener('input', renderProductGrid);
+  document.getElementById('posQty').addEventListener('change', function(){
+    var n = parseInt(this.value || '1', 10);
+    if (!(n >= 1)) this.value = '1';
+  });
+  document.getElementById('posPay').addEventListener('click', doPay);
+  document.getElementById('posClearCart').addEventListener('click', function(){
+    if (cart.length === 0){ msg('posMsg', 'ตะกร้าว่างอยู่แล้ว'); return; }
+    cart = []; persistCart(); renderCart(); msg('posMsg', 'ล้างตะกร้าแล้ว');
+  });
+  document.getElementById('payMethod').addEventListener('change', updateQrPreview);
+
+  document.getElementById('pSave').addEventListener('click', function(){
+    var id = document.getElementById('pId').value.trim();
+    var name = document.getElementById('pName').value.trim();
+    var price = money(document.getElementById('pPrice').value);
+    var cost = money(document.getElementById('pCost').value);
+    var stock = parseInt(document.getElementById('pStock').value || '0', 10);
+    var min = parseInt(document.getElementById('pMin').value || '0', 10);
+    var unit = document.getElementById('pUnit').value.trim() || 'ชิ้น';
+    var cat = document.getElementById('pCat').value.trim() || 'ทั่วไป';
+    if (!id || !name){ msg('pMsg', 'กรอกรหัสและชื่อสินค้าให้ครบ'); return; }
+    if (!(price > 0)){ msg('pMsg', 'ราคาขายต้องมากกว่า 0'); return; }
+    if (!(stock >= 0)) stock = 0;
+    if (!(min >= 0)) min = 0;
+    if (cost < 0) cost = 0;
+    var idx = products.findIndex(function(p){ return p.id === id; });
+    var item = { id: id, name: name, price: price, cost: cost, stock: stock, min: min, unit: unit, cat: cat };
+    if (idx >= 0) products[idx] = item;
+    else products.push(item);
+    persistProducts();
+    renderAll();
+    clearForm();
+    msg('pMsg', 'บันทึกสินค้า ' + id + ' เรียบร้อย');
+  });
+  document.getElementById('pClearForm').addEventListener('click', function(){ clearForm(); msg('pMsg', ''); });
+  document.getElementById('pDelete').addEventListener('click', function(){
+    var id = document.getElementById('pId').value.trim();
+    if (!id){ msg('pMsg', 'ใส่รหัสสินค้าที่ต้องการลบ'); return; }
+    var p = productById(id);
+    if (!p){ msg('pMsg', 'ไม่พบสินค้ารหัส ' + id); return; }
+    if (!confirm('ลบสินค้า ' + p.name + ' (' + p.id + ') ใช่ไหม?')) return;
+    products = products.filter(function(x){ return x.id !== id; });
+    persistProducts();
+    renderAll();
+    clearForm();
+    msg('pMsg', 'ลบสินค้า ' + id + ' แล้ว');
+  });
+
+  document.getElementById('vatPeriod').addEventListener('change', function(){ computeVAT(this.value); });
+  document.getElementById('vatExport').addEventListener('click', function(){ exportVat(document.getElementById('vatPeriod').value, false); });
+  document.getElementById('vatExportAll').addEventListener('click', function(){ exportVat('', true); });
+  document.getElementById('ordersExport').addEventListener('click', exportOrdersCsv);
+
+  document.getElementById('resetAll').addEventListener('click', function(){
+    if (confirm('ล้างออเดอร์และสินค้าปัจจุบัน แล้วโหลดข้อมูลตัวอย่างใหม่ ใช่ไหม?')) resetDemo();
+  });
+  document.getElementById('clearAll').addEventListener('click', function(){
+    if (confirm('ล้างข้อมูลทั้งหมดในเดโม (สินค้า ออเดอร์ ตะกร้า) ใช่ไหม?')) clearDemo();
+  });
+  document.getElementById('exportJson').addEventListener('click', exportJson);
+
+  document.getElementById('receiptClose').addEventListener('click', closeReceipt);
+  document.getElementById('receiptCloseX').addEventListener('click', closeReceipt);
+  document.getElementById('printReceipt').addEventListener('click', function(){ window.print(); });
+  document.getElementById('receiptModal').addEventListener('click', function(e){
+    if (e.target === this) closeReceipt();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !document.getElementById('receiptModal').hidden) closeReceipt();
+  });
+
+  var pill = document.getElementById('netPill');
+  function netCheck(){
+    if (!pill) return;
+    if (navigator.onLine){
+      pill.textContent = 'สถานะ: ออนไลน์ — หน้านี้ไม่ส่งข้อมูลออก';
+      pill.classList.remove('off');
+    } else {
+      pill.textContent = 'สถานะ: ออฟไลน์ — เดโมยังทำงานต่อได้';
+      pill.classList.add('off');
+    }
+  }
+  window.addEventListener('online', netCheck);
+  window.addEventListener('offline', netCheck);
+
+  loadAll();
+  renderAll();
+  netCheck();
+})();
+</script>
+</body>
+</html>
