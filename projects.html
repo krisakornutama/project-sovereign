@@ -141,29 +141,37 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px
 </style>
 <link rel="stylesheet" href="nav.css">
 <link rel="canonical" href="https://sovereignoriginshop.dpdns.org/projects.html">
+<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body class="shell">
 
 <button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">☰</button>
-<aside class="rail" id="siteRail">
+<aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
   <a class="spine" href="index.html" aria-label="กลับหน้าภาพรวม (PROJECT SOVEREIGN)"><span class="spine-t">PROJECT SOVEREIGN</span></a>
+  <p class="seclab">ของฉัน</p>
+  <a href="my.html">งานของฉัน</a>
+  <p class="seclab">เครื่องมือฟรี</p>
+  <a href="land-design.html">ออกแบบที่ดิน 8 ทิศ</a>
+  <a href="pos.html">ขายออฟไลน์</a>
+  <a href="demo-os.html">ทดลองใช้ Sovereign OS</a>
+  <a href="demo.html">ทดลองใช้ Harvest Ledger</a>
+  <a href="verify.html">ตรวจใบเสร็จ</a>
+  <a href="backup.html">สำรองข้อมูล</a>
+  <a href="media.html">คลังสื่อ</a>
+  <a href="shop.html">ร้านค้า</a>
   <p class="seclab">หน้าเว็บ</p>
+  <a href="index.html">ภาพรวม</a>
   <a href="projects.html" aria-current="page">ผลงาน</a>
-  <a href="fishery.html">การประมง</a>
   <a href="farm.html">เกษตร &amp; สมุนไพร</a>
-  <a href="guardmini.html">SovereignGuardMini</a>
+  <a href="livestock.html">ปศุสัตว์</a>
+  <a href="fishery.html">การประมง</a>
+  <a href="water.html">ชัยภูมิน้ำ</a>
   <a href="iot.html">บ้าน IoT</a>
   <a href="education.html">AI สอนลูก</a>
   <a href="books.html">คลังหนังสือ</a>
-  <a href="water.html">ชัยภูมิน้ำ</a>
-  <p class="seclab">เครื่องมือ</p>
-  <a href="land-design.html">ออกแบบที่ดิน 8 ทิศ</a>
-  <a href="seal.html">ตราประทับไฟล์</a>
-  <a href="demo.html">ทดลองใช้ Harvest Ledger</a>
-  <a href="demo-os.html">ทดลองใช้ Sovereign OS</a>
+  <a href="guardmini.html">SovereignGuardMini</a>
   <a href="search.html">ค้นหา</a>
   <a href="me.html">ผู้เขียน</a>
-  <a href="release-verify.html">ตรวจ release</a>
   <a href="en.html">EN</a>
 </aside>
 
@@ -580,5 +588,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px
 </footer>
 
 <script src="nav.js" defer></script>
+<script src="pwa.js" defer></script>
 </body>
 </html>

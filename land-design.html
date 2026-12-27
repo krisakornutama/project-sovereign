@@ -7,6 +7,7 @@
 <meta name="description" content="เครื่องมือออกแบบที่ดินฟรี: อัปโหลดรูปโฉนดหรือภาพถ่ายทางอากาศ หรือกรอกขนาดที่ดิน แล้วระบบแบ่งพื้นที่ตามค่ายกล 8 ทิศ — ที่ตั้งบ้าน โซลาร์ หนองน้ำหลัก บ่อปลา แปลงผัก ระบบกรองน้ำ และสมดุลน้ำรายเดือน ทำงานในเบราว์เซอร์ 100% รูปไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์">
 <meta name="theme-color" content="#070C12">
 <link rel="canonical" href="https://sovereignoriginshop.dpdns.org/land-design.html">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ออกแบบที่ดินค่ายกล 8 ทิศ — Project Sovereign">
 <meta property="og:description" content="ส่งรูปโฉนดหรือภาพถ่ายทางอากาศ แล้วได้ผังแบ่งพื้นที่: บ้าน โซลาร์ หนองน้ำหลัก บ่อปลา แปลงผัก ระบบน้ำ และสมดุลน้ำรายเดือน — ฟรี ในเบราว์เซอร์">
@@ -89,7 +90,21 @@ button{font-family:inherit}
 .flowstep[aria-current="step"] .ftxt small{color:#8fe3c3}
 .fconn{color:var(--faint);font-size:.72rem;flex:0 0 auto}
 .hacts{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
-.hdr-sb .hacts{margin-left:auto}
+.hdr-sb{gap:6px 10px;padding:7px 18px;min-height:0}
+.hdr-sb .hacts{margin-left:auto;gap:5px;flex-wrap:nowrap}
+.hdr-sb .brand{gap:8px}
+.hdr-sb .brand svg{width:26px;height:26px}
+.hdr-sb .brand b{font-size:.8rem}
+.hdr-sb .brand small{display:none}
+.hdr-sb .flownav{gap:3px;flex-wrap:nowrap}
+.hdr-sb .flowstep{padding:4px 7px;gap:4px;font-size:.6rem;white-space:nowrap}
+.hdr-sb .flowstep .fnum{width:15px;height:15px;font-size:.54rem}
+.hdr-sb .flowstep .ftxt b{font-size:.6rem}
+.hdr-sb .flowstep .ftxt small{display:none}
+.hdr-sb .fconn{font-size:.56rem}
+.hdr-sb .hdrbtn{padding:5px 8px;font-size:.62rem;gap:3px;white-space:nowrap}
+.hdr-sb .hdr-cta{padding:6px 10px;font-size:.66rem;white-space:nowrap}
+.hdr-sb .lockpill{padding:4px 7px;font-size:.56rem;gap:3px;white-space:nowrap}
 
 /* ═══ buttons ═══ */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--thai);font-weight:700;font-size:.86rem;text-decoration:none;
@@ -261,7 +276,16 @@ input[type=file]::file-selector-button{font-family:var(--thai);font-size:.72rem;
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tbl-zone{min-width:600px;table-layout:fixed}
 .tbl-water{min-width:540px;table-layout:fixed}
-.tbl-zone th,.tbl-water th{white-space:normal}
+.tbl-boq{min-width:560px}
+.tbl-boq th,.tbl-boq td{padding:6px 9px}
+.tbl-boq tfoot td{font-weight:700;color:#dbeafe;border-bottom:0;padding-top:8px}
+.tbl-boq tfoot tr.total td{color:#6ee7b7;font-family:var(--mono);font-size:.84rem;border-top:1px solid var(--line2)}
+.boqnote{font-size:.66rem;color:var(--faint);margin:8px 0 0;line-height:1.65}
+.rainbox{margin:2px 0 6px}
+.rainbox .sbio{margin-top:4px;padding-top:6px}
+.rainbox .sbtn{font-size:.68rem;padding:5px 9px}
+.rainbox .sbiomsg{font-size:.62rem}
+.tbl-zone th,.tbl-water th,.tbl-boq th{white-space:normal}
 table{border-collapse:collapse;width:100%;font-size:.76rem}
 th,td{text-align:left;padding:7px 9px;border-bottom:1px solid rgba(132,183,204,.13);vertical-align:top}
 th{font-family:var(--thai);font-weight:600;font-size:.66rem;color:var(--faint);white-space:nowrap}
@@ -538,6 +562,8 @@ td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 .sbio{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
 .sbio .sbtn{font-size:.68rem;padding:5px 9px}
 .sbiomsg{font-size:.64rem;color:var(--dim);margin:5px 0 0;line-height:1.55;min-height:1.1em}
+.sbterrain{font-size:.63rem;color:#a7c4d6;margin:5px 0 0;line-height:1.55}
+.sbtools .sbio + .sbio{margin-top:8px}
 .sbsel{font-size:.66rem;color:var(--dim);margin:7px 0 0;line-height:1.5}
 .sbmsg{font-size:.67rem;color:var(--amber);margin:4px 0 0;min-height:1.1em;line-height:1.5}
 .sbwarnbox{margin-top:9px;padding:9px 10px}
@@ -619,6 +645,28 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
 
 @media (max-width:1240px){
   .hdr-sb .lockpill{display:none}
+}
+@media (max-width:1180px) and (min-width:761px){
+  .hdr-sb{padding:6px 12px;gap:5px 6px}
+  .hdr-sb .hacts{flex-wrap:nowrap;gap:4px}
+  .hdr-sb .brand{gap:6px}
+  .hdr-sb .brand svg{width:22px;height:22px}
+  .hdr-sb .brand b{font-size:.68rem}
+  .hdr-sb .flownav{gap:2px}
+  .hdr-sb .flowstep{padding:3px 5px;gap:3px}
+  .hdr-sb .flowstep .fnum{width:13px;height:13px;font-size:.5rem}
+  .hdr-sb .flowstep .ftxt b{font-size:.56rem}
+  .hdr-sb .fconn{font-size:.52rem}
+  .hdr-sb .hdrbtn{padding:4px 6px;font-size:.58rem}
+  .hdr-sb .hdr-cta{padding:5px 8px;font-size:.62rem}
+}
+@media (max-width:1040px) and (min-width:761px){
+  .hdr-sb .brand b{display:none}
+}
+@media (max-width:900px) and (min-width:761px){
+  .hdr-sb .flowstep .ftxt{display:none}
+}
+@media (max-width:1240px){
   .toolgrid{grid-template-columns:minmax(0,286px) minmax(0,1fr)}
   .sblayout{grid-template-columns:minmax(0,286px) minmax(0,1fr)}
 }
@@ -677,13 +725,15 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
   .sbcanvasbox{overflow-x:hidden;overscroll-behavior:contain}
   .sbio .sbtn{min-height:38px;flex:1 1 auto}
   .sbactions .sbtn{min-height:38px}
+  .hdr-sb{padding:8px 14px;gap:8px 10px}
+  .hdr-sb .hacts{flex-wrap:wrap;width:100%;margin-left:0}
   body[data-screen="sandbox"] .sitehead{position:static}
 }
 @media print{
   body{background:#fff;color:#111}
   body::before{display:none}
   .sitehead,.sitehead *,.dform,.sblib,.hubwrap,.hubfoot,.meta-line,#gates,#how,#honest,footer,.toolbar,.planhead .btn,
-  .sbwarnbox,.sbmisc,.tracebox,.tracetools{display:none!important}
+  .sbwarnbox,.sbmisc,.tracebox,.tracetools,#boqCsv{display:none!important}
   .screenbody{padding:0;max-width:none}
   .screen[hidden]{display:none!important}
   .panel,.scard,.syscard,.warnbox,.planbox,.engcard,.gate,.step,.honest{border-color:#cbd5e1;background:#fff;color:#111;box-shadow:none}
@@ -849,6 +899,15 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
               <option value="sandy">ดินทราย / ลูกรัง (ซึมเร็ว)</option>
             </select>
           </label>
+          <div class="rainbox">
+            <span class="flab" style="display:block;font-size:.72rem;font-weight:600;color:#c7d7e6;margin:2px 0 3px">ข้อมูลฝนจริงรายเดือน (CSV, ไม่บังคับ)</span>
+            <div class="sbio">
+              <button class="sbtn" id="rainCsvBtn" type="button">นำเข้าฝนรายเดือน CSV</button>
+              <input id="rainFile" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+              <button class="sbtn" id="rainResetBtn" type="button" hidden>ใช้ค่าเฉลี่ยภาค</button>
+            </div>
+            <p class="sbiomsg" id="rainInfo" role="status" aria-live="polite">ใช้ค่าเฉลี่ยฝนรายภาค — นำเข้าไฟล์ 12 ค่า (มม./เดือน) เพื่อใช้ข้อมูลสถานีจริง</p>
+          </div>
           <div class="row2">
             <label class="fld"><span>จำนวนผู้อาศัย (คน)</span><input id="peopleIn" type="number" min="1" max="30" step="1" value="4" inputmode="numeric"></label>
             <label class="fld"><span>พื้นที่รวม</span><input id="areaRo" type="text" value="3.06 ไร่" readonly tabindex="-1"></label>
@@ -875,6 +934,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
             <div class="planactions">
               <p class="plancap" id="planCaption"></p>
               <div class="toolbar">
+                <button class="sbtn" id="dlDxf" type="button">ดาวน์โหลด CAD (DXF)</button>
                 <button class="sbtn" id="dlSvg" type="button">ดาวน์โหลด SVG</button>
                 <button class="sbtn" id="printBtn" type="button">พิมพ์ / บันทึก PDF</button>
               </div>
@@ -933,6 +993,26 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
             </div>
           </div>
 
+          <div class="panel" id="boqPanel">
+            <div class="waterhead">
+              <h3>ประมาณราคาเบื้องต้น (BOQ) <span class="en">// BILL OF QUANTITIES</span></h3>
+              <button class="sbtn" id="boqCsv" type="button">ดาวน์โหลด BOQ (CSV)</button>
+            </div>
+            <div class="tblwrap">
+              <table class="tbl-boq" aria-label="ตารางประมาณราคา BOQ">
+                <colgroup><col><col style="width:11%"><col style="width:10%"><col style="width:15%"><col style="width:17%"></colgroup>
+                <thead><tr><th>รายการ</th><th class="num">ปริมาณ</th><th>หน่วย</th><th class="num">ราคา/หน่วย (บาท)</th><th class="num">รวม (บาท)</th></tr></thead>
+                <tbody id="boqRows"></tbody>
+                <tfoot>
+                  <tr><td colspan="4">รวมค่าวัสดุและค่าแรง</td><td class="num" id="boqSubtotal">0 บาท</td></tr>
+                  <tr><td colspan="4">เผื่อเหลือเผื่อขาด 10%</td><td class="num" id="boqContingency">0 บาท</td></tr>
+                  <tr class="total"><td colspan="4">รวมประมาณการทั้งสิ้น</td><td class="num" id="boqTotal">0 บาท</td></tr>
+                </tfoot>
+              </table>
+            </div>
+            <p class="boqnote" id="boqNote"></p>
+          </div>
+
           <div class="panel">
             <h3>ลำดับลงมือและข้อตรวจหน้างาน</h3>
             <ul class="checklist" id="checkList"></ul>
@@ -959,7 +1039,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
         </nav>
       </div>
       <div class="hacts hb-act">
-        <button class="hdrbtn sbback" id="sbBack" type="button">← ย้อนกลับไปโครงสร้าง 8 ทิศ</button>
+        <button class="hdrbtn sbback" id="sbBack" type="button">← ย้อนไปโครงสร้าง 8 ทิศ</button>
         <span class="lockpill"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 5.2V4a3 3 0 016 0v1.2M2.4 5.2h7.2v5H2.4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>ประมวลผลในเครื่อง 100%</span>
         <button class="hdrbtn" id="sbDlSvg" type="button">ดาวน์โหลด CAD / SVG</button>
         <button class="hdrbtn" id="sbPrint" type="button">พิมพ์รายงาน PDF</button>
@@ -1098,7 +1178,11 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
                   <div class="arealine"><span>พื้นที่ทดลอง</span><b id="sbPlotHint">3,200 ตร.ม. · 2.00 ไร่</b></div>
                 </div>
 
-                <div class="sbactions">
+                <div class="sbactions" role="group" aria-label="จัดการโมดูลและประวัติการแก้ไข">
+                  <button class="sbtn" id="sbUndo" type="button" disabled>↶ ย้อนกลับ</button>
+                  <button class="sbtn" id="sbRedo" type="button" disabled>↷ ทำซ้ำ</button>
+                  <button class="sbtn" id="sbDup" type="button" disabled>ทำสำเนาโมดูล</button>
+                  <button class="sbtn" id="sbRotate" type="button" disabled>หมุน 90°</button>
                   <button class="sbtn" id="sbDelete" type="button" disabled>ลบโมดูลที่เลือก</button>
                   <button class="sbtn" id="sbClear" type="button">ล้างผังทั้งหมด</button>
                 </div>
@@ -1112,8 +1196,16 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
                   <button class="sbtn" id="sbOpenJson" type="button">เปิดไฟล์แบบแปลน</button>
                   <input id="sbImportFile" type="file" accept=".json,application/json" hidden>
                   <button class="sbtn" id="sbShareLink" type="button">คัดลอกลิงก์แชร์</button>
+                  <button class="sbtn" id="sbDlDxf" type="button">ดาวน์โหลด CAD (DXF)</button>
                 </div>
                 <p class="sbiomsg" id="sbIoMsg" role="status" aria-live="polite">บันทึก/แชร์ผังพร้อมมุมมอง 3D — ไฟล์และลิงก์เก็บในเครื่องคุณเท่านั้น</p>
+                <div class="sbio" id="sbTerrainIo" role="group" aria-label="นำเข้าข้อมูลระดับดินสำรวจ (CSV)">
+                  <button class="sbtn" id="sbTerrainCsv" type="button">นำเข้าระดับดิน CSV</button>
+                  <input id="sbTerrainFile" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+                  <button class="sbtn" id="sbTerrainSample" type="button">ตัวอย่าง CSV</button>
+                  <button class="sbtn" id="sbTerrainReset" type="button" hidden>ใช้ระดับดินจำลอง</button>
+                </div>
+                <p class="sbterrain" id="sbTerrainInfo" role="status" aria-live="polite">ระดับดิน: แปลงจำลอง — นำเข้าไฟล์สำรวจ x,y,z (เมตร) เพื่อใช้ระดับดินจริง</p>
               </div>
 
               <div class="toolcol">
@@ -1190,6 +1282,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
   หน้านี้เป็นแบบแปลนแนวคิด ไม่ใช่แบบก่อสร้าง · ตัวเลขภูมิอากาศเป็นค่าประมาณ
 </footer>
 
-<script src="land-design.js?v=7"></script>
+<script src="land-design.js?v=8"></script>
+<script src="pwa.js" defer></script>
 </body>
 </html>

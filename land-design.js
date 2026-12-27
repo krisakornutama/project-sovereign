@@ -191,7 +191,7 @@
     var tankCap = o.tankL / 1000, tank = tankCap * 0.35, storage = pondVol;
     var months = [], roofYear = 0, overflowYear = 0, shortYear = 0, tankSpillYear = 0, useYear = 0;
     for (var m = 0; m < 12; m++) {
-      var rain = R.rain[m], e = R.evap[m], d = MDAYS[m], rainM = rain / 1000;
+      var rain = o.rain ? +o.rain[m] : R.rain[m], e = R.evap[m], d = MDAYS[m], rainM = rain / 1000;
       var landCatch = Math.max(0, land - pondA - roofA);
       var runIn = rainM * (pondA * 0.95 + landCatch * soil.runoff);
       var roofIn = rainM * roofA * 0.85;
@@ -217,6 +217,71 @@
       if (x.short > 0.5) cntShort++; if (x.spill > 0.5) cntSpill++; if (x.status === 'เฝ้าระวัง') cntWatch++;
     });
     return { months: months, roofYear: roofYear, overflowYear: overflowYear, shortYear: shortYear, tankSpillYear: tankSpillYear, useYear: useYear, tankCap: tankCap, minPct: minPct, minMonth: minMonth, cntShort: cntShort, cntSpill: cntSpill, cntWatch: cntWatch };
+  }
+
+  /* ═══════════════ 5b. ข้อมูลหน้างานจริง: ฝนรายเดือน CSV + ประมาณราคา BOQ ═══════════════ */
+  function cleanRainMonths(arr) {
+    if (!Array.isArray(arr) || arr.length !== 12) return null;
+    var out = [];
+    for (var i = 0; i < 12; i++) {
+      var v = +arr[i];
+      if (!isFinite(v) || v < 0 || v > 3000) return null;
+      out.push(Math.round(v * 10) / 10);
+    }
+    return out;
+  }
+  /* รับ CSV 12 ค่า (มม./เดือน) — รองรับ 1 บรรทัด 12 ค่า หรือ 12 บรรทัด "ชื่อเดือน,ค่า" หรือ "x,y" */
+  function parseRainCsv(text) {
+    if (typeof text !== 'string') return { ok: false, error: 'ไฟล์ CSV ฝนว่างหรืออ่านไม่ได้' };
+    var raw = text.replace(/^\uFEFF/, '').split(/\r?\n/), vals = [], nums = [], bad = [];
+    raw.forEach(function (line) {
+      var ln = line.trim();
+      if (!ln || ln.charAt(0) === '#') return;
+      var parts = ln.split(/[;,\t\s]+/).filter(Boolean);
+      for (var i = parts.length - 1; i >= 0; i--) {
+        var n = Number(parts[i]);
+        if (isFinite(n) && parts[i] !== '') { nums.push({ v: n, line: ln }); break; }
+      }
+    });
+    if (nums.length !== 12) return { ok: false, error: 'ต้องมีฝนรายเดือนครบ 12 ค่า (มม./เดือน) — พบ ' + nums.length + ' ค่า' };
+    var arr = nums.map(function (x) { return x.v; });
+    vals = cleanRainMonths(arr);
+    if (!vals) return { ok: false, error: 'ค่าฝนต้องเป็นตัวเลข 0–3,000 มม./เดือน' };
+    var total = vals.reduce(function (a, b) { return a + b; }, 0);
+    return { ok: true, mm: vals, total: Math.round(total) };
+  }
+
+  var BOQ_RATES = {
+    excav: 180, haul: 1500, vetiver: 12, bamboo: 120, fruit: 150, catchPit: 320,
+    pipe: 220, channel: 85, solar: 32000, tank: 6, pumpSet: 28500, reed: 900, septic: 18000
+  };
+  /* ประมาณราคาเบื้องต้นจากปริมาณจริงใน plan.boq — ราคาต่อหน่วยเป็นค่ากลางเพื่อตั้งงบ ไม่ใช่ใบเสนอราคา */
+  function computeBoqCost(plan) {
+    if (!plan || !plan.boq) return { items: [], subtotal: 0, contingency: 0, total: 0 };
+    var q = plan.boq, h = plan.house || {}, w = plan.waste || {};
+    var raw = [
+      ['pondExc', 'ขุดดินหนองน้ำหลัก', q.pondExc, 'ลบ.ม.', BOQ_RATES.excav],
+      ['fishExc', 'ขุดดินบ่อปลาแยก', q.fishExc, 'ลบ.ม.', BOQ_RATES.excav],
+      ['trucks', 'ขนย้ายดินส่วนเกิน (รถ 10 ล้อ)', q.trucks, 'เที่ยว', BOQ_RATES.haul],
+      ['vetiver', 'หญ้าแฝกกันเซาะรอบหนอง', q.vetiver, 'กล้า', BOQ_RATES.vetiver],
+      ['bamboo', 'ไผ่แนวกันลม', q.bamboo, 'กอ', BOQ_RATES.bamboo],
+      ['fruitTrees', 'ไม้ผลและไม้ยืนต้น', q.fruitTrees, 'ต้น', BOQ_RATES.fruit],
+      ['catchPits', 'หลุมขนมครก', q.catchPits, 'หลุม', BOQ_RATES.catchPit],
+      ['pipes', 'ท่อส่งน้ำและรางน้ำ', q.pipes, 'ม.', BOQ_RATES.pipe],
+      ['channel', 'คูชะลอและคลองไส้ไก่', (q.channelLen || 0) + (q.swaleLen || 0), 'ม.', BOQ_RATES.channel],
+      ['solar', 'ชุดโซลาร์หลังคา', Math.round((h.solarKW || 0) * 10) / 10, 'kW', BOQ_RATES.solar],
+      ['tank', 'ถังพักน้ำ', h.tankL || 0, 'ลิตร', BOQ_RATES.tank],
+      ['pumpSet', 'ปั๊มโซลาร์ + ทุ่นลอย + ชุดกรอง', 1, 'ชุด', BOQ_RATES.pumpSet],
+      ['reed', 'บ่อรากพืชบำบัดน้ำเทา', w.reedArea || 0, 'ตร.ม.', BOQ_RATES.reed],
+      ['septic', 'บ่อเกรอะ + บ่อดักไขมัน', 1, 'ชุด', BOQ_RATES.septic]
+    ];
+    var items = raw.map(function (r) {
+      var qty = Math.round((+r[2] || 0) * 10) / 10;
+      return { key: r[0], label: r[1], qty: qty, unit: r[3], rate: r[4], amount: Math.round(qty * r[4]) };
+    });
+    var subtotal = items.reduce(function (s, it) { return s + it.amount; }, 0);
+    var contingency = Math.round(subtotal * 0.1);
+    return { items: items, subtotal: subtotal, contingency: contingency, total: subtotal + contingency, currency: 'THB', note: 'ราคากลางประมาณเพื่อตั้งงบเบื้องต้น — ต้องสอบราคาหน้างานจริง' };
   }
 
   /* ═══════════════ 6. คำนวณผังทั้งหมด (pure) ═══════════════ */
@@ -286,6 +351,8 @@
 
     var regionKey = REGIONS[opt.region] ? opt.region : 'central', region = REGIONS[regionKey];
     var soilKey = SOILS[opt.soil] ? opt.soil : 'clay', soil = SOILS[soilKey];
+    var rainOverride = cleanRainMonths(opt.rain);
+    var rainCustom = !!rainOverride;
     var people = clamp(Math.round(+opt.people || 4), 1, 30);
     var se = byId.se, sw = byId.sw, ne = byId.ne, n = byId.n, nw = byId.nw;
     if (se.area < 4) return { error: 'ไม่พบพื้นที่โซนหนองน้ำหลักในผังนี้ — ขอบเขตที่ดินแคบหรือผิดรูปเกินไป' };
@@ -350,7 +417,7 @@
       spillWidth: 1.5
     };
 
-    var water = waterBalance({ region: regionKey, soil: soilKey, area: area, pondArea: pondArea, fishArea: fishArea, roofArea: roofArea, people: people, pondVol: pondVol, tankL: tankL });
+    var water = waterBalance({ region: regionKey, soil: soilKey, area: area, pondArea: pondArea, fishArea: fishArea, roofArea: roofArea, people: people, pondVol: pondVol, tankL: tankL, rain: rainOverride });
 
     /* ── จุดเสี่ยง/ข้อควรระวัง (สร้างจากตัวเลขจริงของผัง) ── */
     var W = [];
@@ -368,13 +435,15 @@
     if (road === 'none') W.push('ไม่ได้ระบุด้านติดถนน — ระบบสมมติประตูทางเข้าด้านทิศใต้ของค่ายกล ควรตรวจทางเข้าจริงอีกครั้ง');
     if (people >= 12) W.push('จำนวนคนในบ้านมาก (' + people + ' คน) — ตรวจขนาดถังสำรอง บ่อเกรอะ และพื้นที่โซลาร์ให้พอจริง');
     if (isImg) W.push('มาตราส่วนภาพคำนวณจากด้านอ้างอิงที่คุณกรอก (' + nf(+opt.edgeLen || 0, 1) + ' ม.) — ควรเทียบกับโฉนดหรือพิกัด GPS ก่อนขุด');
-    W.push('ค่าฝนและการระเหยเป็นค่าเฉลี่ยรายภาค ไม่ใช่สถานีตรวจวัดจริง — ตรวจข้อมูลสถานีใกล้แปลงและระดับน้ำจริงก่อนตัดสินใจขุด');
+    if (rainCustom) W.push('ใช้ข้อมูลฝนรายเดือนจากไฟล์ที่นำเข้า (รวม ' + nf(rainOverride.reduce(function (a, b) { return a + b; }, 0), 0) + ' มม./ปี) แทนค่าเฉลี่ยภาค — ตรวจที่มาของข้อมูลสถานีและช่วงปีให้ชัดเจนก่อนใช้');
+    else W.push('ค่าฝนและการระเหยเป็นค่าเฉลี่ยรายภาค ไม่ใช่สถานีตรวจวัดจริง — ตรวจข้อมูลสถานีใกล้แปลงและระดับน้ำจริงก่อนตัดสินใจขุด');
 
-    return {
+    var plan = {
       ok: true, mode: isImg ? 'image' : 'rect', poly: poly, bbox: bb, area: area, areaRai: area / RAI,
       transform: T, rot: T.rot, mirror: T.mirror, score: best.sc,
       low: low, lowAuto: lowAuto, road: road, roadNone: road === 'none',
       regionKey: regionKey, regionName: region.name, soilKey: soilKey, soilName: soil.name, soilNote: soil.note,
+      rainOverride: rainOverride, rainCustom: rainCustom,
       people: people, zones: zones, byId: byId, centroid: c0, M: M,
       pond: { area: pondArea, depth: depth, volume: pondVol, poly: pondPoly, center: M(pondC.u, pondC.v), r: Math.sqrt(pondArea / Math.PI), u: pondC.u, v: pondC.v, k: k, edge: pondEdge, perim: pondPerim },
       fish: { area: fishArea, depth: fishDepth, volume: fishVol, r: fishR, center: fishC, shrunk: fishShrunk },
@@ -383,6 +452,8 @@
       boq: boq, water: water, warnings: W,
       image: isImg && opt.image ? opt.image : null
     };
+    plan.cost = computeBoqCost(plan);
+    return plan;
   }
 
 
@@ -706,6 +777,108 @@
     return s.join('');
   }
 
+  /* ═══════════════ 8a. ส่งออกแบบแปลนเป็น CAD (DXF R12 แบบข้อความ เปิดได้ใน AutoCAD/LibreCAD) ═══════════════ */
+  function dxfAscii(s) { return String(s == null ? '' : s).replace(/[^\x20-\x7E]/g, ' ').replace(/[\r\n]+/g, ' ').trim(); }
+  function dxfNum(v) { v = +v; if (!isFinite(v)) v = 0; return (Math.round(v * 1000) / 1000).toString(); }
+  function dxfLine(layer, x1, y1, x2, y2) {
+    return '0\nLINE\n8\n' + layer + '\n10\n' + dxfNum(x1) + '\n20\n' + dxfNum(y1) + '\n30\n0\n11\n' + dxfNum(x2) + '\n21\n' + dxfNum(y2) + '\n31\n0\n';
+  }
+  function dxfCircle(layer, x, y, r) {
+    return '0\nCIRCLE\n8\n' + layer + '\n10\n' + dxfNum(x) + '\n20\n' + dxfNum(y) + '\n30\n0\n40\n' + dxfNum(r) + '\n';
+  }
+  function dxfText(layer, x, y, h, txt) {
+    return '0\nTEXT\n8\n' + layer + '\n10\n' + dxfNum(x) + '\n20\n' + dxfNum(y) + '\n30\n0\n40\n' + dxfNum(h) + '\n1\n' + dxfAscii(txt) + '\n';
+  }
+  function dxfPoly(layer, pts) {
+    var s = '';
+    for (var i = 0; i < pts.length; i++) {
+      var a = pts[i], b = pts[(i + 1) % pts.length];
+      s += dxfLine(layer, a.x, a.y, b.x, b.y);
+    }
+    return s;
+  }
+  function dxfWrap(layers, entities) {
+    var s = '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n';
+    s += '0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n' + layers.length + '\n';
+    layers.forEach(function (l) {
+      s += '0\nLAYER\n2\n' + l[0] + '\n70\n0\n62\n' + l[1] + '\n6\nCONTINUOUS\n';
+    });
+    s += '0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n' + entities + '0\nENDSEC\n0\nEOF\n';
+    return s;
+  }
+  function buildPlanDxf(plan) {
+    var bb = plan.bbox, W = bb.w, H = bb.h, MIN = Math.min(W, H);
+    function X(x) { return x - bb.x; }
+    function Y(y) { return bb.y + H - y; }
+    function WPt(p) { return { x: X(p.x), y: Y(p.y) }; }
+    function txtC(layer, p, txt, sz) { return dxfText(layer, X(p.x) + 0.4, Y(p.y) - 0.4, sz || Math.max(0.9, MIN * 0.022), txt); }
+    var layers = [['BOUNDARY', 7], ['ZONES', 3], ['WATER', 5], ['BUILDING', 2], ['PATHS', 6], ['NOTES', 7]];
+    var e = '';
+    /* plot boundary + zone labels */
+    e += dxfPoly('BOUNDARY', plan.poly.map(WPt));
+    plan.zones.forEach(function (z) {
+      if (z.id === 'c') return;
+      e += dxfCircle('ZONES', X(z.cx), Y(z.cy), Math.max(0.25, MIN * 0.008));
+      e += dxfText('ZONES', X(z.cx) + 0.5, Y(z.cy) + 0.5, Math.max(0.8, MIN * 0.02), z.id.toUpperCase() + ' ' + Math.round(z.area) + ' sqm');
+    });
+    /* water features */
+    e += dxfPoly('WATER', plan.pond.poly.map(WPt));
+    e += txtC('WATER', plan.pond.center, 'POND ' + Math.round(plan.pond.volume) + ' m3', Math.max(1, MIN * 0.026));
+    e += dxfCircle('WATER', X(plan.fish.center.x), Y(plan.fish.center.y), plan.fish.r);
+    e += txtC('WATER', plan.fish.center, 'FISH POND ' + Math.round(plan.fish.volume) + ' m3', Math.max(0.8, MIN * 0.022));
+    e += dxfCircle('WATER', X(plan.waste.reedC.x), Y(plan.waste.reedC.y), plan.waste.reedR);
+    e += txtC('WATER', plan.waste.reedC, 'REED BED ' + plan.waste.reedArea + ' sqm', Math.max(0.8, MIN * 0.02));
+    e += dxfCircle('WATER', X(plan.waste.septicC.x), Y(plan.waste.septicC.y), Math.max(0.6, MIN * 0.02));
+    e += txtC('WATER', plan.waste.septicC, 'SEPTIC', Math.max(0.7, MIN * 0.018));
+    /* house + solar */
+    var hc = plan.house, hw = hc.w / 2, hd = hc.d / 2;
+    var hpoly = [{ x: hc.center.x - hw, y: hc.center.y - hd }, { x: hc.center.x + hw, y: hc.center.y - hd }, { x: hc.center.x + hw, y: hc.center.y + hd }, { x: hc.center.x - hw, y: hc.center.y + hd }];
+    e += dxfPoly('BUILDING', hpoly.map(WPt));
+    e += txtC('BUILDING', hc.center, 'HOUSE ' + Math.round(hc.footprint) + ' sqm / SOLAR ' + hc.solarKW + ' kW', Math.max(0.9, MIN * 0.024));
+    /* conceptual gravity/channel routes */
+    var routes = [
+      [plan.pond.center, hc.center, 'channel'],
+      [plan.pond.center, plan.fish.center, 'fish inlet'],
+      [hc.center, plan.waste.reedC, 'greywater'],
+      [plan.pond.center, plan.waste.reedC, 'overflow'],
+      [plan.byId.ne, plan.pond.center, 'swale']
+    ];
+    routes.forEach(function (r) {
+      var a = r[0], b = r[1];
+      if (!a || !b) return;
+      e += dxfLine('PATHS', X(a.x), Y(a.y), X(b.x), Y(b.y));
+    });
+    /* title block (ASCII only) */
+    e += dxfText('NOTES', 0, -2.2, Math.max(0.8, MIN * 0.02), 'SOVEREIGN LAND DESIGN - 8-DIRECTION CONCEPT PLAN');
+    e += dxfText('NOTES', 0, -3.8, Math.max(0.7, MIN * 0.017), 'AREA ' + Math.round(plan.area) + ' SQM (' + (Math.round(plan.area / RAI * 100) / 100) + ' RAI) | ROT ' + plan.rot + (plan.mirror ? ' MIRROR' : '') + ' | REGION ' + plan.regionKey + ' | SOIL ' + plan.soilKey);
+    e += dxfText('NOTES', 0, -5.2, Math.max(0.6, MIN * 0.015), 'CONCEPT ONLY - NOT FOR CONSTRUCTION - VERIFY LEVELS AND BOUNDARY ON SITE');
+    return dxfWrap(layers, e);
+  }
+  function buildSandboxDxf(sb, res) {
+    var W = res.w, H = res.h, MIN = Math.min(W, H);
+    function Y(y) { return H - y; }
+    function wpt(m, lx, ly) { var q = sbWorldXY(m, lx, ly); return { x: q.x, y: Y(q.y) }; }
+    var layers = [['BOUNDARY', 7], ['HOUSE', 2], ['BERM', 3], ['POND', 5], ['FISH', 4], ['SWALE', 6], ['WETLAND', 3], ['NOTES', 7]];
+    var e = '';
+    e += dxfPoly('BOUNDARY', [{ x: 0, y: 0 }, { x: 0, y: Y(H) }, { x: W, y: Y(H) }, { x: W, y: 0 }]);
+    res.modules.forEach(function (m) {
+      var g = m.geom, T = SB_TYPES[m.type], lab = m.type.toUpperCase() + ' ' + (T.elev > 0 ? '+' : '') + T.elev + 'm';
+      if (m.type === 'pond' || m.type === 'fish' || m.type === 'wetland') {
+        var ly = m.type === 'pond' ? 'POND' : m.type === 'fish' ? 'FISH' : 'WETLAND';
+        e += dxfCircle(ly, m.x, Y(m.y), g.r);
+        e += dxfText('NOTES', m.x - g.r * 0.7 + 0.4, Y(m.y) + 0.4, Math.max(0.8, MIN * 0.02), lab);
+      } else {
+        var hw = m.type === 'house' ? g.w / 2 : g.len / 2, hd = m.type === 'house' ? g.d / 2 : g.wid / 2;
+        var quad = [wpt(m, -hw, -hd), wpt(m, hw, -hd), wpt(m, hw, hd), wpt(m, -hw, hd)];
+        e += dxfPoly(m.type === 'house' ? 'HOUSE' : m.type === 'berm' ? 'BERM' : 'SWALE', quad);
+        e += dxfText('NOTES', m.x - hw * 0.6 + 0.3, Y(m.y) + 0.3, Math.max(0.7, MIN * 0.018), lab);
+      }
+    });
+    e += dxfText('NOTES', 0, -2.2, Math.max(0.8, MIN * 0.02), 'SOVEREIGN LAND DESIGN - SANDBOX CONCEPT PLAN');
+    e += dxfText('NOTES', 0, -3.7, Math.max(0.7, MIN * 0.016), 'PLOT ' + W + ' x ' + H + ' M | CUT ' + Math.round(res.cut) + ' M3 | FILL ' + Math.round(res.fill) + ' M3 | CONCEPT ONLY');
+    return dxfWrap(layers, e);
+  }
+
   /* ═══════════════ 8b. เอนจินสนามความสูง + ผัง 2.5D ของโหมดออกแบบเอง (pure) ═══════════════ */
   var SB_TYPES = {
     house:   { label: 'บ้านพัก', short: 'บ้านพัก', elev: 1.8, kind: 'fill', color: '#f59e0b', edge: '#fde68a', note: 'ฐานยก +1.8 ม. · หลังคาโซลาร์' },
@@ -716,7 +889,26 @@
     wetland: { label: 'บ่อบำบัดธรรมชาติ', short: 'บ่อบำบัด', elev: -1.2, kind: 'cut', color: '#14b8a6', edge: '#99f6e4', note: 'บ่อรากพืช −1.2 ม. รัศมี 3.5 ม.' }
   };
   var SB_ORDER = ['house', 'berm', 'pond', 'fish', 'swale', 'wetland'];
+  var SB_CIRC = { pond: true, fish: true, wetland: true };
   function sbScale(W, H) { return clamp(Math.min(W, H) / 50, 0.4, 1.5); }
+  function sbNormRot(r) { r = Math.round((+r || 0) / 90) * 90; r = ((r % 360) + 360) % 360; return r; }
+  /* แปลงพิกัดโลก → พิกัดท้องถิ่นของโมดูล (หมุนรอบจุดศูนย์กลางตาม rot) */
+  function sbLocalXY(m, x, y) {
+    var dx = x - m.x, dy = y - m.y, r = sbNormRot(m.rot);
+    if (r === 90) return { x: dy, y: -dx };
+    if (r === 180) return { x: -dx, y: -dy };
+    if (r === 270) return { x: -dy, y: dx };
+    return { x: dx, y: dy };
+  }
+  /* แปลงพิกัดท้องถิ่น → พิกัดโลก */
+  function sbWorldXY(m, lx, ly) {
+    var r = sbNormRot(m.rot), dx, dy;
+    if (r === 90) { dx = -ly; dy = lx; }
+    else if (r === 180) { dx = -lx; dy = -ly; }
+    else if (r === 270) { dx = ly; dy = -lx; }
+    else { dx = lx; dy = ly; }
+    return { x: m.x + dx, y: m.y + dy };
+  }
   function sbGeom(type, W, H) {
     var s = sbScale(W, H);
     if (type === 'pond') return { r: 11 * s };
@@ -726,11 +918,11 @@
     if (type === 'berm') return { len: 30 * s, wid: 6 * s };
     return { w: 10 * s, d: 10 * s };
   }
-  function sbClampPos(type, x, y, W, H) {
-    var g = sbGeom(type, W, H), hx, hy;
-    if (type === 'pond' || type === 'fish' || type === 'wetland') { hx = hy = g.r; }
-    else if (type === 'house') { hx = g.w / 2; hy = g.d / 2; }
-    else { hx = g.len / 2; hy = g.wid / 2; }
+  function sbClampPos(type, x, y, W, H, rot) {
+    var g = sbGeom(type, W, H), hx, hy, swap = sbNormRot(rot) === 90 || sbNormRot(rot) === 270;
+    if (SB_CIRC[type]) { hx = hy = g.r; }
+    else if (type === 'house') { hx = (swap ? g.d : g.w) / 2; hy = (swap ? g.w : g.d) / 2; }
+    else { hx = (swap ? g.wid : g.len) / 2; hy = (swap ? g.len : g.wid) / 2; }
     hx = Math.min(hx, W / 2); hy = Math.min(hy, H / 2);
     return { x: clamp(x, hx, W - hx), y: clamp(y, hy, H - hy) };
   }
@@ -755,26 +947,94 @@
     return Math.sqrt(dx * dx + (py - cy) * (py - cy));
   }
   function sbBase(x, y, W, H) { return 0.35 - 0.85 * (0.55 * (y / H) + 0.45 * (x / W)); }
+  /* ── ข้อมูลระดับดินสำรวจจริงจาก CSV (x,y,z เมตร; มุมบนซ้าย = 0,0) → ตาราง raster ด้วย IDW ── */
+  function parseTerrainCsv(text) {
+    if (typeof text !== 'string' || !text.trim()) return { ok: false, error: 'ไฟล์ CSV ว่างหรืออ่านไม่ได้' };
+    var lines = text.replace(/^\uFEFF/, '').split(/\r?\n/), pts = [], skipped = 0, badRows = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i].trim();
+      if (!ln || ln.charAt(0) === '#') continue;
+      var parts = ln.split(/[;,\t]+|\s+/).filter(function (s) { return s !== ''; });
+      if (parts.length < 3) { skipped++; continue; }
+      var x = +parts[0], y = +parts[1], z = +parts[2];
+      if (!isFinite(x) || !isFinite(y) || !isFinite(z)) { skipped++; continue; }
+      if (x < -10000 || x > 10000 || y < -10000 || y > 10000 || z < -500 || z > 3000) { badRows++; continue; }
+      var dup = false;
+      for (var k = 0; k < pts.length; k++) { if (Math.abs(pts[k][0] - x) < 0.01 && Math.abs(pts[k][1] - y) < 0.01) { pts[k][2] = z; dup = true; break; } }
+      if (!dup) pts.push([Math.round(x * 100) / 100, Math.round(y * 100) / 100, Math.round(z * 100) / 100]);
+      if (pts.length >= 1500) break;
+    }
+    if (badRows > 0 && pts.length === 0) return { ok: false, error: 'ค่าพิกัด/ระดับดินอยู่นอกช่วงที่รองรับ (x,y ไม่เกิน ±10,000 ม. · z ระหว่าง −500 ถึง 3,000 ม.)' };
+    if (pts.length < 4) return { ok: false, error: 'ต้องมีจุดสำรวจรูปแบบ x,y,z อย่างน้อย 4 จุด — พบ ' + pts.length + ' จุด' + (skipped ? ' (ข้ามหัวตาราง/บรรทัดที่ไม่ใช่ตัวเลข ' + skipped + ' บรรทัด)' : '') };
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    pts.forEach(function (p) {
+      if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+      if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+      if (p[2] < minZ) minZ = p[2]; if (p[2] > maxZ) maxZ = p[2];
+    });
+    if (maxX - minX < 0.5 && maxY - minY < 0.5) return { ok: false, error: 'จุดสำรวจกระจายอยู่ในตำแหน่งเดียว — ต้องมีจุดกระจายทั่วแปลงอย่างน้อย 4 จุด' };
+    return { ok: true, points: pts, count: pts.length, minZ: minZ, maxZ: maxZ, skipped: skipped, badRows: badRows };
+  }
+  function sbMakeTerrain(points, W, H, meta) {
+    if (!Array.isArray(points) || points.length < 4) return null;
+    var clean = [], minZ = Infinity, maxZ = -Infinity;
+    for (var pi = 0; pi < points.length && clean.length < 1500; pi++) {
+      var p = points[pi];
+      if (!p || !isFinite(+p[0]) || !isFinite(+p[1]) || !isFinite(+p[2])) continue;
+      var zz = Math.round(clamp(+p[2], -500, 3000) * 100) / 100;
+      clean.push([Math.round(clamp(+p[0], -10000, 10000) * 100) / 100, Math.round(clamp(+p[1], -10000, 10000) * 100) / 100, zz]);
+      if (zz < minZ) minZ = zz; if (zz > maxZ) maxZ = zz;
+    }
+    if (clean.length < 4) return null;
+    var sumZ = 0;
+    clean.forEach(function (p) { sumZ += p[2]; });
+    var meanZ = sumZ / clean.length;
+    var nx = 48, ny = clamp(Math.round(48 * H / W), 24, 72), dx = W / nx, dy = H / ny;
+    var z = new Float64Array((nx + 1) * (ny + 1)), n = clean.length;
+    for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) {
+      var x = i * dx, y = j * dy, sw = 0, sz = 0, exact = null;
+      for (var k = 0; k < n; k++) {
+        var ddx = x - clean[k][0], ddy = y - clean[k][1], d2 = ddx * ddx + ddy * ddy;
+        if (d2 < 1e-4) { exact = clean[k][2]; break; }
+        var w = 1 / (d2 + 1e-3);
+        sw += w; sz += w * clean[k][2];
+      }
+      z[j * (nx + 1) + i] = (exact != null ? exact : (sw > 0 ? sz / sw : (clean[0] ? clean[0][2] : 0))) - meanZ;
+    }
+    return {
+      points: clean, count: clean.length, minZ: meta && isFinite(meta.minZ) ? meta.minZ : minZ, maxZ: meta && isFinite(meta.maxZ) ? meta.maxZ : maxZ,
+      meanZ: Math.round(meanZ * 100) / 100, offset: Math.round(meanZ * 100) / 100,
+      skipped: meta && meta.skipped ? meta.skipped : 0, w: W, h: H, raster: { nx: nx, ny: ny, dx: dx, dy: dy, z: z }
+    };
+  }
+  function sbTerrainClone(t) {
+    if (!t || !Array.isArray(t.points) || t.points.length < 4) return null;
+    return { points: t.points.map(function (p) { return [p[0], p[1], p[2]]; }), minZ: t.minZ, maxZ: t.maxZ, skipped: t.skipped || 0 };
+  }
   function sbContrib(m, x, y, W, H) {
-    var t = m.type, T = SB_TYPES[t], g = sbGeom(t, W, H), dx, dy, q, d;
+    var t = m.type, T = SB_TYPES[t], g = sbGeom(t, W, H), dx, dy, q, d, loc;
     if (t === 'pond' || t === 'fish' || t === 'wetland') {
       dx = x - m.x; dy = y - m.y; q = Math.sqrt(dx * dx + dy * dy) / (g.r * 1.7);
       return q >= 1 ? 0 : T.elev * (1 - q * q) * (1 - q * q);
     }
     if (t === 'swale') {
-      d = sbSegDist(x, y, m.x, m.y, g.len); q = d / (g.wid * 0.9);
+      loc = sbLocalXY(m, x, y);
+      d = sbSegDist(loc.x, loc.y, 0, 0, g.len); q = d / (g.wid * 0.9);
       return T.elev * Math.exp(-0.5 * q * q);
     }
     if (t === 'berm') {
-      d = sbSegDist(x, y, m.x, m.y, g.len); q = d / (g.wid * 0.55);
+      loc = sbLocalXY(m, x, y);
+      d = sbSegDist(loc.x, loc.y, 0, 0, g.len); q = d / (g.wid * 0.55);
       return T.elev * Math.exp(-0.5 * q * q);
     }
-    dx = Math.abs(x - m.x) / (g.w / 2); dy = Math.abs(y - m.y) / (g.d / 2);
+    loc = sbLocalXY(m, x, y);
+    dx = Math.abs(loc.x) / (g.w / 2); dy = Math.abs(loc.y) / (g.d / 2);
     q = Math.pow(Math.pow(dx, 4) + Math.pow(dy, 4), 0.25);
     return T.elev / (1 + Math.exp((q - 1.04) * 12));
   }
   function sbElevAt(sb, x, y) {
-    var z = sbBase(x, y, sb.w, sb.h);
+    var tr = sb.terrain && sb.terrain.raster ? sb.terrain.raster : null;
+    var z = tr ? sbGridAt(tr, clamp(x, 0, sb.w), clamp(y, 0, sb.h)) : sbBase(x, y, sb.w, sb.h);
     for (var i = 0; i < sb.modules.length; i++) z += sbContrib(sb.modules[i], x, y, sb.w, sb.h);
     return z;
   }
@@ -818,12 +1078,12 @@
   function sbInsideWater(m, x, y, W, H) {
     var g = sbGeom(m.type, W, H), dx = x - m.x, dy = y - m.y;
     if (m.type === 'pond' || m.type === 'fish' || m.type === 'wetland') return dx * dx + dy * dy <= g.r * g.r;
-    if (m.type === 'swale') return Math.abs(dx) <= g.len / 2 && Math.abs(dy) <= g.wid / 2;
+    if (m.type === 'swale') { var loc = sbLocalXY(m, x, y); return Math.abs(loc.x) <= g.len / 2 && Math.abs(loc.y) <= g.wid / 2; }
     return false;
   }
   function sbInsideHouse(m, x, y, W, H, pad) {
-    var g = sbGeom('house', W, H);
-    return Math.abs(x - m.x) <= g.w / 2 + (pad || 0) && Math.abs(y - m.y) <= g.d / 2 + (pad || 0);
+    var g = sbGeom('house', W, H), loc = sbLocalXY(m, x, y);
+    return Math.abs(loc.x) <= g.w / 2 + (pad || 0) && Math.abs(loc.y) <= g.d / 2 + (pad || 0);
   }
   function sbTraceFlow(G, W, H, mods, house, sx, sy) {
     var step = Math.max(W, H) / 140, e = Math.min(G.dx, G.dy) * 0.5;
@@ -853,9 +1113,14 @@
     var W = clamp(+sb.w || 50, 8, 500), H = clamp(+sb.h || 64, 8, 500);
     var tg = sb.toggles || {};
     var toggles = { gravity: tg.gravity !== false, balance: tg.balance !== false };
+    var terrain = null;
+    var reqT = sb.terrain && Array.isArray(sb.terrain.points) && sb.terrain.points.length >= 4 ? sb.terrain : null;
+    if (reqT && reqT.points.every(function (p) { return p && isFinite(+p[0]) && isFinite(+p[1]) && isFinite(+p[2]); })) {
+      terrain = (reqT.raster && reqT.w === W && reqT.h === H) ? reqT : sbMakeTerrain(reqT.points, W, H, reqT);
+    }
     var mods = (sb.modules || []).filter(function (m) { return m && SB_TYPES[m.type]; }).map(function (m) {
-      var g = sbGeom(m.type, W, H), p = sbClampPos(m.type, +m.x, +m.y, W, H), vol = sbVolumes(m.type, g);
-      return { id: m.id, type: m.type, x: p.x, y: p.y, geom: g, area: vol.area, cut: vol.cut, fill: vol.fill, store: vol.store, elev: SB_TYPES[m.type].elev, label: SB_TYPES[m.type].label };
+      var rot = sbNormRot(m.rot), g = sbGeom(m.type, W, H), p = sbClampPos(m.type, +m.x, +m.y, W, H, rot), vol = sbVolumes(m.type, g);
+      return { id: m.id, type: m.type, x: p.x, y: p.y, rot: rot, geom: g, area: vol.area, cut: vol.cut, fill: vol.fill, store: vol.store, elev: SB_TYPES[m.type].elev, label: SB_TYPES[m.type].label };
     });
     var cut = 0, fill = 0, store = 0, has = {}, mainPond = null, house = null;
     mods.forEach(function (m) {
@@ -870,7 +1135,7 @@
     else bal = { status: 'cut', diff: diff, note: 'ดินขุดเหลือ ~' + nf(-diff, 0) + ' ลบ.ม. — ใช้ยกแปลงผักหรือทำคันดินกันน้ำ' };
 
     var nx = 48, ny = clamp(Math.round(48 * H / W), 24, 72);
-    var fieldState = { w: W, h: H, modules: mods };
+    var fieldState = { w: W, h: H, modules: mods, terrain: terrain };
     var G = sbGrid(fieldState, nx, ny);
 
     var flows = [], captured = 0, totalSeeds = 0, hitHouse = 0, pondHits = 0, fishHits = 0;
@@ -927,7 +1192,8 @@
       gravity: { pct: pct, pondPct: pondPct, seeds: totalSeeds, captured: captured, hitHouse: hitHouse, fishHits: fishHits, flows: flows },
       score: { total: scoreTotal, water: Math.round(waterScore), energy: energy, food: food },
       months: { survive: survive, short: waterMonths ? waterMonths.cntShort : 0, spill: waterMonths ? waterMonths.cntSpill : 0, water: waterMonths },
-      toggles: toggles, grid: G, warnings: Wn
+      toggles: toggles, grid: G, warnings: Wn,
+      terrain: terrain ? { active: true, count: terrain.points.length, minZ: terrain.minZ, maxZ: terrain.maxZ, skipped: terrain.skipped || 0 } : { active: false, count: 0 }
     };
   }
 
@@ -1104,8 +1370,14 @@
     quads.sort(function (a, b) { return a.d - b.d; });
     o.push('<g class="sb-terrain">' + quads.map(function (q) { return q.s; }).join('') + '</g>');
 
-    /* ── contours (projected onto the 3D surface) ── */
-    var levels = [-2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3];
+    /* ── contours (projected onto the 3D surface; levels follow grid range so imported surveys show contours) ── */
+    var gMin = Infinity, gMax = -Infinity;
+    for (var gi = 0; gi < G.z.length; gi++) { if (G.z[gi] < gMin) gMin = G.z[gi]; if (G.z[gi] > gMax) gMax = G.z[gi]; }
+    var levels = [];
+    if (gMax - gMin > 0.25) {
+      var step = (gMax - gMin) / 12;
+      for (var li = 0; li <= 12; li++) levels.push(Math.round((gMin + step * li) * 100) / 100);
+    } else levels = [Math.round((gMin + gMax) / 2 * 100) / 100];
     o.push('<g class="sb-contours" fill="none" stroke-linecap="round" stroke-linejoin="round">');
     levels.forEach(function (lv) {
       var d = sbContour(G, lv);
@@ -1185,6 +1457,28 @@
     function rectPath(x0, y0, x1, y1, z) {
       return sbPts([sbProj(c, x0, y0, z), sbProj(c, x1, y0, z), sbProj(c, x1, y1, z), sbProj(c, x0, y1, z)]);
     }
+    function localRect(m, hw, hd) {
+      return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(function (q) { return sbWorldXY(m, q[0], q[1]); });
+    }
+    function polyPathPts(pts2, z) {
+      return sbPts(pts2.map(function (q) { return sbProj(c, q.x, q.y, z); }));
+    }
+    function localRingPts(m, rx, ry, z, n, follow) {
+      var pts = [];
+      for (var k = 0; k < n; k++) {
+        var a = k / n * Math.PI * 2, q = sbWorldXY(m, rx * Math.cos(a), ry * Math.sin(a));
+        pts.push(sbProj(c, q.x, q.y, follow ? zAt(q.x, q.y) + (follow === true ? 0.08 : follow) : z));
+      }
+      return pts;
+    }
+    function boxFromCorners(cs, zA, zB, rgb, stroke) {
+      var out = [];
+      for (var i = 0; i < cs.length; i++) {
+        var a = cs[i], b = cs[(i + 1) % cs.length];
+        out.push(faceItem([[a.x, a.y, zA], [b.x, b.y, zA], [b.x, b.y, zB], [a.x, a.y, zB]], rgb, stroke, 0.5));
+      }
+      return out;
+    }
 
     mods.forEach(function (m) {
       var T = SB_TYPES[m.type], g = m.geom, sel = selected === m.id;
@@ -1225,18 +1519,21 @@
         zAnchor = wl;
       } else if (m.type === 'house') {
         var w = g.w, d = g.d;
-        var x0 = m.x - w / 2, x1 = m.x + w / 2, y0 = m.y - d / 2, y1 = m.y + d / 2;
         var zp = T.elev, zw = zp + 2.7, zr = zw + 0.42, za = zw + 1.6;
         var e = w * 0.2;
+        var corners = localRect(m, w / 2, d / 2);
+        var baseC = localRect(m, w / 2 + e, d / 2 + e);
         var faces = [];
-        faces = faces.concat(boxFaces(x0 - e, y0 - e, x1 + e, y1 + e, 0, zp, [100, 116, 139], '#1e293b'));
-        faces = faces.concat(boxFaces(x0, y0, x1, y1, zp, zw, bad ? [190, 60, 80] : [180, 83, 9], bad ? '#fecdd3' : '#7c2d12'));
+        faces = faces.concat(boxFromCorners(baseC, 0, zp, [100, 116, 139], '#1e293b'));
+        faces = faces.concat(boxFromCorners(corners, zp, zw, bad ? [190, 60, 80] : [180, 83, 9], bad ? '#fecdd3' : '#7c2d12'));
         var e2 = w * 0.17;
         var apex = [m.x, m.y, za];
-        var rc = [[x0 - e2, y0 - e2, zr], [x1 + e2, y0 - e2, zr], [x1 + e2, y1 + e2, zr], [x0 - e2, y1 + e2, zr]];
+        var roofW = localRect(m, w / 2 + e2, d / 2 + e2);
+        var rc = roofW.map(function (q) { return [q.x, q.y, zr]; });
+        var apex3 = [m.x, m.y, za];
         var roofCols = [[30, 64, 175], [29, 78, 216], [37, 99, 235], [23, 55, 150]];
         for (var rf = 0; rf < 4; rf++) {
-          faces.push(faceItem([rc[rf], rc[(rf + 1) % 4], apex], roofCols[rf], '#bfdbfe', 0.7));
+          faces.push(faceItem([rc[rf], rc[(rf + 1) % 4], apex3], roofCols[rf], '#bfdbfe', 0.7));
         }
         faces.sort(function (a, b) { return a.d - b.d; });
         s.push(faces.map(function (f) { return f.s; }).join(''));
@@ -1245,46 +1542,43 @@
         s.push('<circle cx="' + sbTxt1(ap[0] + 13) + '" cy="' + sbTxt1(ap[1] - 8) + '" r="8" fill="#0b1a27" stroke="#6ee7b7" stroke-width="1.5" pointer-events="none"/>');
         s.push('<polygon points="' + sbTxt1(ap[0] + 14) + ',' + sbTxt1(ap[1] - 13) + ' ' + sbTxt1(ap[0] + 8) + ',' + sbTxt1(ap[1] - 8) + ' ' + sbTxt1(ap[0] + 12) + ',' + sbTxt1(ap[1] - 8) + ' ' + sbTxt1(ap[0] + 10) + ',' + sbTxt1(ap[1] - 3) + ' ' + sbTxt1(ap[0] + 18) + ',' + sbTxt1(ap[1] - 9) + ' ' + sbTxt1(ap[0] + 14) + ',' + sbTxt1(ap[1] - 9) + '" fill="#6ee7b7" pointer-events="none"/>');
         if (sel) {
-          var hp = rectPath(x0 - e - w * 0.12, y0 - e - w * 0.12, x1 + e + w * 0.12, y1 + e + w * 0.12, 0.3);
+          var hp = polyPathPts(localRect(m, w / 2 + e + w * 0.12, d / 2 + e + w * 0.12), 0.3);
           s.push('<polygon points="' + hp + '" fill="none" stroke="#f8fafc" stroke-width="1.9" stroke-dasharray="9 6" opacity=".95"/>');
           s.push('<polygon points="' + hp + '" fill="none" stroke="#34d399" stroke-width="4.2" stroke-opacity=".3"/>');
         }
         if (bad) {
-          s.push('<polygon points="' + sbPts(sbRingPts(c, m.x, m.y, w * 0.65, d * 0.65, 0.2, 24)) + '" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="4 4"/>');
+          s.push('<polygon points="' + sbPts(localRingPts(m, Math.max(w, d) * 0.65, Math.max(w, d) * 0.65, 0.2, 24)) + '" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="4 4"/>');
         }
-        s.push('<polygon points="' + rectPath(x0 - e, y0 - e, x1 + e, y1 + e, 0.2) + '" fill="#000" fill-opacity="0" pointer-events="all"/>');
+        s.push('<polygon points="' + polyPathPts(baseC, 0.2) + '" fill="#000" fill-opacity="0" pointer-events="all"/>');
         zAnchor = za;
       } else if (m.type === 'berm') {
         var bl = g.len, bw = g.wid;
         /* crest highlight follows terrain */
-        var crest = [];
-        for (var ci = 0; ci < 20; ci++) {
-          var ca = ci / 20 * Math.PI * 2, cxp = m.x + bl * 0.44 * Math.cos(ca), cyp = m.y + bw * 0.42 * Math.sin(ca);
-          crest.push(sbProj(c, cxp, cyp, zAt(cxp, cyp) + 0.08));
-        }
+        var crest = localRingPts(m, bl * 0.44, bw * 0.42, 0, 20, true);
         s.push('<polygon points="' + sbPts(crest) + '" fill="none" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="6 5" opacity=".45"/>');
-        if (sel) s.push(selRing(m.x, m.y, bl * 0.56, bw * 1.3, 0.6));
-        s.push('<polygon points="' + sbPts(sbRingPts(c, m.x, m.y, bl * 0.56, bw * 1.35, 0.2, 24)) + '" fill="#000" fill-opacity="0" pointer-events="all"/>');
+        if (sel) s.push('<polygon points="' + sbPts(localRingPts(m, bl * 0.56, bw * 1.3, 0.6, 40)) + '" fill="none" stroke="#f8fafc" stroke-width="1.9" stroke-dasharray="9 6" opacity=".95"/><polygon points="' + sbPts(localRingPts(m, bl * 0.56, bw * 1.3, 0.6, 40)) + '" fill="none" stroke="#34d399" stroke-width="4.2" stroke-opacity=".3"/>');
+        s.push('<polygon points="' + sbPts(localRingPts(m, bl * 0.56, bw * 1.35, 0.2, 24)) + '" fill="#000" fill-opacity="0" pointer-events="all"/>');
         zAnchor = zAt(m.x, m.y) + 0.4;
       } else {
         /* swale */
         var sll = g.len, slw = g.wid;
         var up = [], dn = [];
         for (var si = 0; si <= 10; si++) {
-          var sxp = m.x - sll / 2 + sll * si / 10;
-          up.push(sbProj(c, sxp, m.y - slw * 0.38, zAt(sxp, m.y - slw * 0.38) + 0.07));
-          dn.push(sbProj(c, sxp, m.y + slw * 0.38, zAt(sxp, m.y + slw * 0.38) + 0.07));
+          var lxp = -sll / 2 + sll * si / 10;
+          var qu = sbWorldXY(m, lxp, -slw * 0.38), qd = sbWorldXY(m, lxp, slw * 0.38);
+          up.push(sbProj(c, qu.x, qu.y, zAt(qu.x, qu.y) + 0.07));
+          dn.push(sbProj(c, qd.x, qd.y, zAt(qd.x, qd.y) + 0.07));
         }
         s.push('<polygon points="' + sbPts(up.concat(dn.slice().reverse())) + '" fill="#0e7490" fill-opacity=".9" stroke="#67e8f9" stroke-width="1" stroke-dasharray="6 3"/>');
         var wave = '';
         for (var wi = 0; wi <= 12; wi++) {
-          var wxp = m.x - sll * 0.45 + sll * 0.9 * wi / 12, wyp = m.y + Math.sin(wi * 1.5) * slw * 0.16;
-          var wp = sbProj(c, wxp, wyp, zAt(wxp, wyp) + 0.09);
+          var lxw = -sll * 0.45 + sll * 0.9 * wi / 12, qw = sbWorldXY(m, lxw, Math.sin(wi * 1.5) * slw * 0.16);
+          var wp = sbProj(c, qw.x, qw.y, zAt(qw.x, qw.y) + 0.09);
           wave += (wi === 0 ? 'M' : 'L') + sbTxt1(wp[0]) + ' ' + sbTxt1(wp[1]);
         }
         s.push('<path d="' + wave + '" fill="none" stroke="#e0f2fe" stroke-width="1.3" opacity=".7" stroke-linecap="round"/>');
-        if (sel) s.push(selRing(m.x, m.y, sll * 0.56, slw * 1.35, 0.4));
-        s.push('<polygon points="' + sbPts(sbRingPts(c, m.x, m.y, sll * 0.56, slw * 1.4, 0.15, 20)) + '" fill="#000" fill-opacity="0" pointer-events="all"/>');
+        if (sel) s.push('<polygon points="' + sbPts(localRingPts(m, sll * 0.56, slw * 1.35, 0.4, 40)) + '" fill="none" stroke="#f8fafc" stroke-width="1.9" stroke-dasharray="9 6" opacity=".95"/><polygon points="' + sbPts(localRingPts(m, sll * 0.56, slw * 1.35, 0.4, 40)) + '" fill="none" stroke="#34d399" stroke-width="4.2" stroke-opacity=".3"/>');
+        s.push('<polygon points="' + sbPts(localRingPts(m, sll * 0.56, slw * 1.4, 0.15, 20)) + '" fill="#000" fill-opacity="0" pointer-events="all"/>');
         zAnchor = zAt(m.x, m.y) + 0.2;
       }
       var anc = sbProj(c, m.x, m.y, zAnchor);
@@ -1315,7 +1609,8 @@
       var g = m.geom;
       for (var ti = 0; ti < 6; ti++) {
         var ox = (ti - 2.5) / 3 * g.len * 0.74, oy = (ti % 2 ? 1 : -1) * g.wid * 0.22;
-        addTree(m.x + ox, m.y + oy, 3.4 + (ti % 3) * 0.5);
+        var tq = sbWorldXY(m, ox, oy);
+        addTree(tq.x, tq.y, 3.4 + (ti % 3) * 0.5);
       }
     });
     var tg = Math.max(W, H) / 9, nTree = 0;
@@ -1521,14 +1816,14 @@
     el('planWrap').innerHTML = buildPlanSvg(plan);
     el('layoutTag').textContent = 'แบบแปลนแนวคิด · หมุน ' + plan.rot + '°' + (plan.mirror ? ' + พลิกซ้าย-ขวา' : '');
     el('planCaption').textContent = 'จุดต่ำสุด/หนองหลัก: ' + DIR_TH[plan.byId.se.dir] + ' · ทางเข้า: ' + DIR_TH[plan.byId.s.dir] + ' · บ้าน: ' + DIR_TH[plan.byId.sw.dir] + ' · ป่าซับน้ำ: ' + DIR_TH[plan.byId.ne.dir] + ' · ' + plan.regionName + ' · ' + plan.soilName + ' · ' + plan.people + ' คน' + (plan.roadNone ? ' · (ไม่ได้ระบุด้านถนน)' : '');
-    renderSummary(plan); renderZones(plan); renderSystems(plan); renderWater(plan); renderWarnings(plan); renderChecklist(plan);
+    renderSummary(plan); renderZones(plan); renderSystems(plan); renderWater(plan); renderBoq(plan); renderWarnings(plan); renderChecklist(plan);
     if (el('waterFlowBadge')) el('waterFlowBadge').textContent = plan.water.cntShort ? 'มีเดือนขาดน้ำ ' + plan.water.cntShort + ' เดือน' : 'ไม่ขาดน้ำรายเดือน (ตามค่าประมาณ)';
   }
 
   /* ═══════════════ 10. ฟอร์มโหมดอัตโนมัติ + การวาดขอบเขตบนรูป ═══════════════ */
   var state = {
-    tab: 'size', image: null, points: [], drag: -1, edgeIdx: 0, trace: null, last: null,
-    sb: { w: 50, h: 64, modules: [], nextId: 1, selected: null, initialized: false, seededFromAuto: false, toggles: { gravity: true, balance: true }, pending: null, last: null, view: { yaw: -32, pitch: 52, zoom: 1, panX: 0, panY: 0 } }
+    tab: 'size', image: null, points: [], drag: -1, edgeIdx: 0, trace: null, last: null, rainCsv: null,
+    sb: { w: 50, h: 64, modules: [], nextId: 1, selected: null, initialized: false, seededFromAuto: false, toggles: { gravity: true, balance: true }, pending: null, last: null, terrain: null, history: [], future: [], view: { yaw: -32, pitch: 52, zoom: 1, panX: 0, panY: 0 } }
   };
   var suppressClick = false;
 
@@ -1653,9 +1948,10 @@
         return;
       }
       opt = { mode: 'image', poly: state.trace.poly, edgeLen: +el('edgeLen').value, low: low, road: road, region: region, soil: soil, people: people,
+        rain: state.rainCsv || null,
         image: { dataUrl: state.image.dataUrl, matrix: state.trace.matrix, vbW: state.trace.vbW, vbH: state.trace.vbH } };
     } else {
-      opt = { mode: 'rect', w: +el('landW').value, l: +el('landL').value, low: low, road: road, region: region, soil: soil, people: people };
+      opt = { mode: 'rect', w: +el('landW').value, l: +el('landL').value, low: low, road: road, region: region, soil: soil, people: people, rain: state.rainCsv || null };
     }
     var plan = computePlan(opt);
     if (plan.error) { el('genMsg').textContent = plan.error; return; }
@@ -1666,15 +1962,72 @@
       : 'สร้างผังแล้ว · ' + nf(plan.area, 0) + ' ตร.ม. (' + nf(plan.areaRai, 2) + ' ไร่)';
   }
 
-  function downloadSvg() {
-    if (!state.last) return;
-    var svg = buildPlanSvg(state.last);
-    var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: 'image/svg+xml;charset=utf-8' });
+  function downloadText(name, text, mime) {
+    var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
-    a.href = url; a.download = 'sovereign-land-design.svg';
+    a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+  function downloadSvg() {
+    if (!state.last) return;
+    downloadText('sovereign-land-design.svg', '<?xml version="1.0" encoding="UTF-8"?>\n' + buildPlanSvg(state.last), 'image/svg+xml;charset=utf-8');
+  }
+  function downloadPlanDxf() {
+    if (!state.last) return;
+    downloadText('sovereign-land-design.dxf', buildPlanDxf(state.last), 'application/dxf;charset=us-ascii');
+  }
+  function formatBaht(v) { return Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+  function renderBoq(plan) {
+    if (!el('boqRows') || !plan || !plan.cost) return;
+    var c = plan.cost;
+    el('boqRows').innerHTML = c.items.map(function (it) {
+      return '<tr><td>' + it.label + '</td><td class="num">' + nf(it.qty, it.qty % 1 ? 1 : 0) + '</td><td>' + it.unit + '</td>' +
+        '<td class="num">' + formatBaht(it.rate) + '</td><td class="num">' + formatBaht(it.amount) + '</td></tr>';
+    }).join('');
+    if (el('boqSubtotal')) el('boqSubtotal').textContent = formatBaht(c.subtotal) + ' บาท';
+    if (el('boqContingency')) el('boqContingency').textContent = formatBaht(c.contingency) + ' บาท';
+    if (el('boqTotal')) el('boqTotal').textContent = formatBaht(c.total) + ' บาท';
+    if (el('boqNote')) el('boqNote').textContent = c.note + ' · ราคาต่อหน่วยเป็นค่ากลาง (บาท/หน่วย) รวมเผื่อเหลือเผื่อขาด 10%';
+  }
+  function boqCsv(plan) {
+    var c = plan && plan.cost;
+    if (!c) return '';
+    var header = ['รายการ', 'ปริมาณ', 'หน่วย', 'ราคาต่อหน่วย (บาท)', 'รวม (บาท)'];
+    var rows = [header].concat(c.items.map(function (it) { return [it.label, String(it.qty), it.unit, String(it.rate), String(it.amount)]; }));
+    rows.push(['รวมค่าวัสดุและค่าแรง', '', '', '', String(c.subtotal)]);
+    rows.push(['เผื่อเหลือเผื่อขาด 10%', '', '', '', String(c.contingency)]);
+    rows.push(['รวมทั้งสิ้น (บาท)', '', '', '', String(c.total)]);
+    return '\uFEFF' + rows.map(function (r) {
+      return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n') + '\r\n';
+  }
+  function downloadBoqCsv() {
+    if (!state.last) return;
+    downloadText('sovereign-land-boq.csv', boqCsv(state.last), 'text/csv;charset=utf-8');
+  }
+  function importRainFile(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var r = parseRainCsv(String(fr.result));
+      if (!r.ok) {
+        if (el('rainInfo')) el('rainInfo').textContent = r.error;
+        return;
+      }
+      state.rainCsv = r.mm;
+      if (el('rainInfo')) el('rainInfo').textContent = 'ใช้ข้อมูลฝนจากไฟล์: ' + r.mm.join(', ') + ' มม./เดือน (รวม ' + nf(r.total, 0) + ' มม./ปี)';
+      if (el('rainResetBtn')) el('rainResetBtn').hidden = false;
+      generate();
+    };
+    fr.onerror = function () { if (el('rainInfo')) el('rainInfo').textContent = 'อ่านไฟล์ฝนไม่สำเร็จ'; };
+    fr.readAsText(file);
+  }
+  function resetRain() {
+    state.rainCsv = null;
+    if (el('rainResetBtn')) el('rainResetBtn').hidden = true;
+    if (el('rainInfo')) el('rainInfo').textContent = 'ใช้ค่าเฉลี่ยฝนรายภาค — นำเข้าไฟล์ 12 ค่า (มม./เดือน) เพื่อใช้ข้อมูลสถานีจริง';
+    generate();
   }
 
   /* ═══════════════ 11. โหมดออกแบบเอง: คลังโมดูล + ผัง 3D + แผงวิศวกรรมเรียลไทม์ ═══════════════ */
@@ -1685,24 +2038,156 @@
   }
   function sbCompute() { state.sb.last = computeSandbox(state.sb); return state.sb.last; }
 
+  function sbTakeSnap() {
+    var sb = state.sb;
+    return {
+      w: sb.w, h: sb.h,
+      modules: (sb.modules || []).map(function (m) { return { id: m.id, type: m.type, x: m.x, y: m.y, rot: sbNormRot(m.rot) }; }),
+      terrain: sbTerrainClone(sb.terrain)
+    };
+  }
+  function sbCommitSnap(before) {
+    var sb = state.sb;
+    if (!before) return;
+    var after = sbTakeSnap();
+    if (JSON.stringify(before) === JSON.stringify(after)) return;
+    if (!Array.isArray(sb.history)) sb.history = [];
+    if (!Array.isArray(sb.future)) sb.future = [];
+    sb.history.push(before);
+    if (sb.history.length > 60) sb.history.shift();
+    sb.future = [];
+  }
+  function sbNextIdFrom(mods) {
+    var mx = 0;
+    (mods || []).forEach(function (m) { var n = parseInt(String(m.id || '').replace(/^m/, ''), 10); if (isFinite(n) && n > mx) mx = n; });
+    return mx + 1;
+  }
+  function sbApplySnap(snap) {
+    var sb = state.sb;
+    sb.w = snap.w; sb.h = snap.h;
+    sb.modules = (snap.modules || []).map(function (m) {
+      var rot = sbNormRot(m.rot), p = sbClampPos(m.type, +m.x, +m.y, sb.w, sb.h, rot);
+      return { id: m.id, type: m.type, x: p.x, y: p.y, rot: rot };
+    });
+    sb.nextId = Math.max(sbNextIdFrom(sb.modules), 1);
+    sb.selected = null; sb.pending = null;
+    sb.terrain = sbTerrainClone(snap.terrain);
+    if (sb.terrain) sb.terrain = sbMakeTerrain(sb.terrain.points, sb.w, sb.h, sb.terrain) || sb.terrain;
+  }
+  function sbResetHistory() { state.sb.history = []; state.sb.future = []; }
+  function sbUndo() {
+    var sb = state.sb;
+    if (!Array.isArray(sb.history) || !sb.history.length) return false;
+    if (!Array.isArray(sb.future)) sb.future = [];
+    sb.future.push(sbTakeSnap());
+    sbApplySnap(sb.history.pop());
+    sbSyncSizeInputs(); renderSandbox();
+    return true;
+  }
+  function sbRedo() {
+    var sb = state.sb;
+    if (!Array.isArray(sb.future) || !sb.future.length) return false;
+    if (!Array.isArray(sb.history)) sb.history = [];
+    sb.history.push(sbTakeSnap());
+    sbApplySnap(sb.future.pop());
+    sbSyncSizeInputs(); renderSandbox();
+    return true;
+  }
+
   function sbAddModule(type, x, y) {
     if (!SB_TYPES[type]) return null;
-    var sb = state.sb, p = sbClampPos(type, x, y, sb.w, sb.h);
-    var m = { id: 'm' + (sb.nextId++), type: type, x: p.x, y: p.y };
+    var sb = state.sb, before = sbTakeSnap();
+    var p = sbClampPos(type, x, y, sb.w, sb.h, 0);
+    var m = { id: 'm' + (sb.nextId++), type: type, x: p.x, y: p.y, rot: 0 };
     sb.modules.push(m); sb.selected = m.id; sb.pending = null;
+    sbCommitSnap(before);
     return m;
   }
   function sbRemoveSelected() {
     var sb = state.sb;
     if (!sb.selected) return false;
+    var before = sbTakeSnap();
     sb.modules = sb.modules.filter(function (m) { return m.id !== sb.selected; });
     sb.selected = null;
+    sbCommitSnap(before);
+    return true;
+  }
+  function sbDuplicateSelected() {
+    var sb = state.sb;
+    if (!sb.selected) return null;
+    var src = sbModuleById(sb.selected);
+    if (!src) return null;
+    var before = sbTakeSnap(), rot = sbNormRot(src.rot);
+    var off = 3;
+    var p = sbClampPos(src.type, src.x + off, src.y + off, sb.w, sb.h, rot);
+    if (Math.abs(p.x - src.x) < 0.05 && Math.abs(p.y - src.y) < 0.05) p = sbClampPos(src.type, src.x - off, src.y - off, sb.w, sb.h, rot);
+    var m = { id: 'm' + (sb.nextId++), type: src.type, x: p.x, y: p.y, rot: rot };
+    sb.modules.push(m); sb.selected = m.id; sb.pending = null;
+    sbCommitSnap(before);
+    return m;
+  }
+  function sbRotateSelected() {
+    var sb = state.sb;
+    if (!sb.selected) return { ok: false, reason: 'none' };
+    var m = sbModuleById(sb.selected);
+    if (!m) return { ok: false, reason: 'none' };
+    if (SB_CIRC[m.type]) return { ok: false, reason: 'circle', type: m.type };
+    var before = sbTakeSnap();
+    var rot = (sbNormRot(m.rot) + 90) % 360;
+    var p = sbClampPos(m.type, m.x, m.y, sb.w, sb.h, rot);
+    m.rot = rot; m.x = p.x; m.y = p.y;
+    sbCommitSnap(before);
+    return { ok: true, rot: rot, type: m.type };
+  }
+  function sbNudgeSelected(dx, dy) {
+    var sb = state.sb;
+    if (!sb.selected) return false;
+    var m = sbModuleById(sb.selected);
+    if (!m) return false;
+    var before = sbTakeSnap();
+    var p = sbClampPos(m.type, m.x + dx, m.y + dy, sb.w, sb.h, m.rot);
+    if (Math.abs(p.x - m.x) < 0.01 && Math.abs(p.y - m.y) < 0.01) return false;
+    m.x = p.x; m.y = p.y;
+    sbCommitSnap(before);
     return true;
   }
   function sbSetSize(w, h) {
+    var sb = state.sb, nw = clamp(+w || 50, 8, 500), nh = clamp(+h || 64, 8, 500);
+    if (nw === sb.w && nh === sb.h) return;
+    var before = sbTakeSnap();
+    sb.w = nw; sb.h = nh;
+    sb.modules.forEach(function (m) { var p = sbClampPos(m.type, m.x, m.y, sb.w, sb.h, m.rot); m.x = p.x; m.y = p.y; });
+    if (sb.terrain && sb.terrain.points) sb.terrain = sbMakeTerrain(sb.terrain.points, sb.w, sb.h, sb.terrain) || sb.terrain;
+    sbCommitSnap(before);
+  }
+  function sbImportTerrain(text) {
+    var r = parseTerrainCsv(text);
+    if (!r.ok) return r;
+    var sb = state.sb, before = sbTakeSnap();
+    var t = sbMakeTerrain(r.points, sb.w, sb.h, r);
+    if (!t) return { ok: false, error: 'สร้างตารางระดับดินจากจุดสำรวจไม่สำเร็จ' };
+    sb.terrain = t;
+    sbCommitSnap(before);
+    renderSandbox();
+    return { ok: true, count: r.count, minZ: r.minZ, maxZ: r.maxZ, skipped: r.skipped, badRows: r.badRows };
+  }
+  function sbResetTerrain() {
     var sb = state.sb;
-    sb.w = clamp(+w || 50, 8, 500); sb.h = clamp(+h || 64, 8, 500);
-    sb.modules.forEach(function (m) { var p = sbClampPos(m.type, m.x, m.y, sb.w, sb.h); m.x = p.x; m.y = p.y; });
+    if (!sb.terrain) return false;
+    var before = sbTakeSnap();
+    sb.terrain = null;
+    sbCommitSnap(before);
+    renderSandbox();
+    return true;
+  }
+  function terrainSampleCsv(w, h) {
+    var W = +w || 50, H = +h || 64, rows = ['x,y,z'];
+    for (var j = 0; j < 5; j++) for (var i = 0; i < 5; i++) {
+      var x = Math.round(W * i / 4 * 10) / 10, y = Math.round(H * j / 4 * 10) / 10;
+      var z = 12.5 - 4.2 * (y / H) - 1.6 * (x / W) + 0.35 * Math.sin(i * 1.1 + j * 1.7);
+      rows.push(x + ',' + y + ',' + (Math.round(z * 100) / 100));
+    }
+    return rows.join('\n') + '\n';
   }
   function sbSyncSizeInputs() {
     if (!el('sbW')) return;
@@ -1717,18 +2202,20 @@
   function sbStartBlank() {
     var sb = state.sb;
     sb.w = 50; sb.h = 64; sb.modules = []; sb.nextId = 1; sb.selected = null; sb.pending = null;
-    sb.toggles = { gravity: true, balance: true }; sb.initialized = true; sb.seededFromAuto = false;
+    sb.toggles = { gravity: true, balance: true }; sb.initialized = true; sb.seededFromAuto = false; sb.terrain = null;
+    sbResetHistory();
     sbSyncToggles(); sbSyncSizeInputs(); renderSandbox();
   }
   function sbSeedFromPlan(plan) {
     var sb = state.sb;
-    sb.nextId = 1; sb.modules = []; sb.selected = null; sb.pending = null; sb.toggles = { gravity: true, balance: true };
+    sb.nextId = 1; sb.modules = []; sb.selected = null; sb.pending = null; sb.toggles = { gravity: true, balance: true }; sb.terrain = null;
+    sbResetHistory();
     if (!plan || plan.error) { sbStartBlank(); return; }
     var bb = plan.bbox;
     sb.w = Math.max(8, Math.round(bb.w * 10) / 10); sb.h = Math.max(8, Math.round(bb.h * 10) / 10);
     function add(type, x, y) {
-      var p = sbClampPos(type, x - bb.x, y - bb.y, sb.w, sb.h);
-      sb.modules.push({ id: 'm' + (sb.nextId++), type: type, x: p.x, y: p.y });
+      var p = sbClampPos(type, x - bb.x, y - bb.y, sb.w, sb.h, 0);
+      sb.modules.push({ id: 'm' + (sb.nextId++), type: type, x: p.x, y: p.y, rot: 0 });
     }
     add('house', plan.house.center.x, plan.house.center.y);
     add('berm', plan.byId.n.cx, plan.byId.n.cy);
@@ -1788,12 +2275,27 @@
       ? res.warnings.map(function (t) { return '<li>' + t + '</li>'; }).join('')
       : '<li>ไม่พบจุดเสี่ยงจากเงื่อนไขที่เปิดตรวจ</li>';
     el('sbDelete').disabled = !sb.selected;
+    if (el('sbUndo')) el('sbUndo').disabled = !(sb.history && sb.history.length);
+    if (el('sbRedo')) el('sbRedo').disabled = !(sb.future && sb.future.length);
+    if (el('sbDup')) el('sbDup').disabled = !sb.selected;
+    var selM = sb.selected ? sbModuleById(sb.selected) : null;
+    if (el('sbRotate')) el('sbRotate').disabled = !selM || !!SB_CIRC[selM.type];
+    if (el('sbTerrainReset')) el('sbTerrainReset').hidden = !(res.terrain && res.terrain.active);
+    if (el('sbTerrainInfo')) {
+      el('sbTerrainInfo').textContent = res.terrain && res.terrain.active
+        ? 'ระดับดินจริง: ' + res.terrain.count + ' จุดสำรวจ · z ' + nf(res.terrain.minZ, 2) + ' ถึง ' + nf(res.terrain.maxZ, 2) + ' ม. (อ้างอิงระดับแปลง)'
+        : 'ระดับดิน: แปลงจำลอง — นำเข้าไฟล์สำรวจ x,y,z (เมตร) เพื่อใช้ระดับดินจริง';
+    }
+    if (el('sbZoomTag')) el('sbZoomTag').textContent = res.terrain && res.terrain.active
+      ? 'สำรวจ ' + res.terrain.count + ' จุด · ' + nf(res.terrain.minZ, 1) + ' ถึง ' + nf(res.terrain.maxZ, 1) + ' ม.'
+      : '−2.5 ถึง +3 ม.';
     Array.prototype.forEach.call(document.querySelectorAll('#modLib .modlib'), function (b) {
       b.classList.toggle('pending', b.getAttribute('data-type') === sb.pending);
     });
     el('sbHint').hidden = sb.modules.length > 0;
-    var selM = sb.selected ? sbModuleById(sb.selected) : null;
-    if (el('sbSelInfo')) el('sbSelInfo').textContent = selM ? ('เลือก: ' + SB_TYPES[selM.type].label + ' — ลากเพื่อย้าย หรือกดลบโมดูล') : 'คลิกโมดูลบนผังเพื่อเลือก';
+    if (el('sbSelInfo')) el('sbSelInfo').textContent = selM
+      ? ('เลือก: ' + SB_TYPES[selM.type].label + (!SB_CIRC[selM.type] ? ' · หมุน ' + sbNormRot(selM.rot) + '°' : '') + ' — ลากย้าย · ลูกศรขยับ · R หมุน · Ctrl+D สำเนา · Delete ลบ')
+      : 'คลิกโมดูลบนผังเพื่อเลือก (Ctrl+Z ย้อนกลับ · Ctrl+Shift+Z ทำซ้ำ · ลูกศรขยับโมดูลที่เลือก)';
   }
 
   function sbCanvasClientToWorld(clientX, clientY) {
@@ -1831,13 +2333,33 @@
   }
   function downloadSandboxSvg() {
     var res = state.sb.last || sbCompute();
-    var svg = buildSandboxSvg(state.sb, res);
-    var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: 'image/svg+xml;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = 'sovereign-land-sandbox.svg';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    downloadText('sovereign-land-sandbox.svg', '<?xml version="1.0" encoding="UTF-8"?>\n' + buildSandboxSvg(state.sb, res), 'image/svg+xml;charset=utf-8');
+  }
+  function downloadSandboxDxf() {
+    var res = state.sb.last || sbCompute();
+    downloadText('sovereign-land-sandbox.dxf', buildSandboxDxf(state.sb, res), 'application/dxf;charset=us-ascii');
+  }
+  function importTerrainFile(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var r = sbImportTerrain(String(fr.result));
+      if (!r.ok) {
+        if (el('sbIoMsg')) el('sbIoMsg').textContent = r.error;
+        if (el('sbMsg')) el('sbMsg').textContent = 'นำเข้าระดับดินไม่สำเร็จ — ' + r.error;
+        return;
+      }
+      sbSyncSizeInputs();
+      var msg = 'นำเข้าระดับดินแล้ว: ' + r.count + ' จุดสำรวจ · z ' + nf(r.minZ, 2) + ' ถึง ' + nf(r.maxZ, 2) + ' ม.' +
+        (r.skipped ? ' · ข้ามหัวตาราง/บรรทัดไม่ใช่ตัวเลข ' + r.skipped : '') + (r.badRows ? ' · นอกช่วง ' + r.badRows + ' บรรทัด' : '');
+      if (el('sbIoMsg')) el('sbIoMsg').textContent = msg;
+      if (el('sbMsg')) el('sbMsg').textContent = 'อัปเดตระดับดินจากจุดสำรวจจริง — เส้นชั้นความสูงกับทางน้ำไหลคำนวณใหม่ทันที';
+    };
+    fr.onerror = function () { if (el('sbIoMsg')) el('sbIoMsg').textContent = 'อ่านไฟล์ระดับดินไม่สำเร็จ'; };
+    fr.readAsText(file);
+  }
+  function downloadTerrainSample() {
+    downloadText('sovereign-terrain-sample.csv', terrainSampleCsv(state.sb.w, state.sb.h), 'text/csv;charset=utf-8');
   }
 
   /* ═══════════════ 11c. บันทึก/เปิดไฟล์แบบแปลน + ลิงก์แชร์ (pure + DOM) ═══════════════ */
@@ -1868,23 +2390,31 @@
       tool: 'sovereign-land-design', version: 1,
       plot: { width: Math.round(sb.w * 10) / 10, length: Math.round(sb.h * 10) / 10 },
       modules: (sb.modules || []).map(function (m) {
-        return { type: m.type, x: Math.round(m.x * 100) / 100, y: Math.round(m.y * 100) / 100 };
+        var o = { type: m.type, x: Math.round(m.x * 100) / 100, y: Math.round(m.y * 100) / 100 };
+        var r = sbNormRot(m.rot);
+        if (r) o.rot = r;
+        return o;
       }),
+      terrain: (sb.terrain && Array.isArray(sb.terrain.points) && sb.terrain.points.length >= 4)
+        ? { points: sb.terrain.points.map(function (p) { return [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100, Math.round(p[2] * 100) / 100]; }) }
+        : null,
       view: { yaw: Math.round(v.yaw * 10) / 10, pitch: Math.round(v.pitch * 10) / 10, zoom: Math.round(v.zoom * 100) / 100, panX: Math.round(v.panX * 10) / 10, panY: Math.round(v.panY * 10) / 10 },
       toggles: { gravity: sb.toggles.gravity !== false, balance: sb.toggles.balance !== false }
     };
   }
   function sbEncodeToken(sb) {
     var p = sbPackState(sb);
-    return sbB64Enc(JSON.stringify({
+    var tok = {
       v: 1, w: p.plot.width, h: p.plot.length,
-      m: p.modules.map(function (m) { return [SB_CODE[m.type] || m.type, m.x, m.y]; }),
+      m: p.modules.map(function (m) { return [SB_CODE[m.type] || m.type, m.x, m.y, m.rot || 0]; }),
       c: [p.view.yaw, p.view.pitch, p.view.zoom, p.view.panX, p.view.panY],
       t: [p.toggles.gravity ? 1 : 0, p.toggles.balance ? 1 : 0]
-    }));
+    };
+    if (p.terrain && p.terrain.points && p.terrain.points.length) tok.g = p.terrain.points;
+    return sbB64Enc(JSON.stringify(tok));
   }
   function sbDecodeToken(token) {
-    if (!token || typeof token !== 'string' || token.length > 6000) return null;
+    if (!token || typeof token !== 'string' || token.length > 24000) return null;
     var json = sbB64Dec(token);
     if (!json) return null;
     var d;
@@ -1893,13 +2423,29 @@
     var mods = [];
     d.m.forEach(function (a) {
       if (!Array.isArray(a)) return;
-      mods.push({ type: SB_TYPE_BY_CODE[a[0]] || a[0], x: a[1], y: a[2] });
+      mods.push({ type: SB_TYPE_BY_CODE[a[0]] || a[0], x: a[1], y: a[2], rot: sbNormRot(a[3]) });
     });
     return {
       version: 1, width: d.w, length: d.h, modules: mods,
+      terrain: Array.isArray(d.g) ? { points: d.g } : null,
       view: Array.isArray(d.c) ? { yaw: d.c[0], pitch: d.c[1], zoom: d.c[2], panX: d.c[3] || 0, panY: d.c[4] || 0 } : null,
       toggles: Array.isArray(d.t) ? { gravity: !!d.t[0], balance: !!d.t[1] } : { gravity: true, balance: true }
     };
+  }
+  function sbCleanTerrain(raw) {
+    var pts = raw && Array.isArray(raw.points) ? raw.points : (Array.isArray(raw) ? raw : null);
+    if (!pts) return null;
+    var out = [], bad = 0;
+    pts.slice(0, 1500).forEach(function (p) {
+      if (!Array.isArray(p) || p.length < 3) { bad++; return; }
+      var x = +p[0], y = +p[1], z = +p[2];
+      if (!isFinite(x) || !isFinite(y) || !isFinite(z) || Math.abs(x) > 10000 || Math.abs(y) > 10000 || z < -500 || z > 3000) { bad++; return; }
+      out.push([Math.round(x * 100) / 100, Math.round(y * 100) / 100, Math.round(z * 100) / 100]);
+    });
+    if (out.length < 4) return null;
+    var minZ = Infinity, maxZ = -Infinity;
+    out.forEach(function (p) { if (p[2] < minZ) minZ = p[2]; if (p[2] > maxZ) maxZ = p[2]; });
+    return { points: out, minZ: minZ, maxZ: maxZ, skipped: bad };
   }
   function sbCleanPlan(data) {
     if (!data || typeof data !== 'object') return { error: 'ข้อมูลแบบแปลนไม่ถูกต้อง' };
@@ -1912,14 +2458,17 @@
     raw.slice(0, 80).forEach(function (rm) {
       var type = rm && (SB_TYPES[rm.type] ? rm.type : SB_TYPE_BY_CODE[rm.type]);
       if (!type) { skipped++; return; }
-      var p = sbClampPos(type, sbOptNum(rm.x, w / 2), sbOptNum(rm.y, h / 2), w, h);
-      mods.push({ id: 'm' + (mods.length + 1), type: type, x: p.x, y: p.y });
+      var rot = sbNormRot(rm.rot);
+      var p = sbClampPos(type, sbOptNum(rm.x, w / 2), sbOptNum(rm.y, h / 2), w, h, rot);
+      mods.push({ id: 'm' + (mods.length + 1), type: type, x: p.x, y: p.y, rot: rot });
     });
     if (raw.length > 80) skipped += raw.length - 80;
     var tg = data.toggles && typeof data.toggles === 'object' ? data.toggles : {};
     var vw = data.view && typeof data.view === 'object' ? data.view : null;
+    var ter = sbCleanTerrain(data.terrain);
+    if (data.terrain && !ter) skipped++;
     return {
-      w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10, modules: mods, skipped: skipped,
+      w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10, modules: mods, skipped: skipped, terrain: ter,
       toggles: { gravity: tg.gravity !== false, balance: tg.balance !== false },
       view: vw ? { yaw: clamp(sbOptNum(vw.yaw, SB_VIEW_DEF.yaw), -360, 360), pitch: sbOptNum(vw.pitch, SB_VIEW_DEF.pitch), zoom: sbOptNum(vw.zoom, SB_VIEW_DEF.zoom), panX: clamp(sbOptNum(vw.panX, 0), -400, 400), panY: clamp(sbOptNum(vw.panY, 0), -300, 300) } : null
     };
@@ -1931,6 +2480,8 @@
     sb.w = p.w; sb.h = p.h; sb.modules = p.modules; sb.nextId = p.modules.length + 1;
     sb.selected = null; sb.pending = null; sb.toggles = p.toggles;
     sb.initialized = true; sb.seededFromAuto = false;
+    sb.terrain = p.terrain ? sbMakeTerrain(p.terrain.points, p.w, p.h, p.terrain) : null;
+    sbResetHistory();
     if (p.view) sb.view = sbViewOf({ view: p.view });
     sbSyncToggles(); sbSyncSizeInputs(); renderSandbox();
     return p;
@@ -2045,6 +2596,8 @@
 
   window.__land__ = {
     computePlan: computePlan, traceWorld: traceWorld, buildPlanSvg: buildPlanSvg, buildWaterChart: buildWaterChart,
+    buildPlanDxf: buildPlanDxf, buildSandboxDxf: buildSandboxDxf, boqCsv: boqCsv, parseRainCsv: parseRainCsv, parseTerrainCsv: parseTerrainCsv,
+    computeBoqCost: computeBoqCost, terrainSampleCsv: terrainSampleCsv,
     generate: generate, setTab: setTab, state: state,
     last: function () { return state.last; },
     svg: function () { return state.last ? buildPlanSvg(state.last) : ''; },
@@ -2055,9 +2608,19 @@
       last: function () { return state.sb.last; },
       add: function (type, x, y) { var m = sbAddModule(type, x, y); renderSandbox(); return m; },
       removeSelected: function () { var ok = sbRemoveSelected(); renderSandbox(); return ok; },
+      duplicate: function () { var m = sbDuplicateSelected(); renderSandbox(); return m; },
+      rotate: function () { var r = sbRotateSelected(); renderSandbox(); return r; },
+      nudge: function (dx, dy) { var ok = sbNudgeSelected(+dx || 0, +dy || 0); renderSandbox(); return ok; },
+      undo: sbUndo, redo: sbRedo,
+      canUndo: function () { return !!(state.sb.history && state.sb.history.length); },
+      canRedo: function () { return !!(state.sb.future && state.sb.future.length); },
+      importTerrainCsv: function (text) { return sbImportTerrain(String(text == null ? '' : text)); },
+      resetTerrain: sbResetTerrain,
+      terrain: function () { var sb = state.sb; return sb.terrain ? { active: true, count: sb.terrain.points.length, minZ: sb.terrain.minZ, maxZ: sb.terrain.maxZ, meanZ: sb.terrain.meanZ, points: sb.terrain.points.map(function (p) { return p.slice(); }) } : { active: false, count: 0 }; },
+      dxf: function () { var res = state.sb.last || sbCompute(); return buildSandboxDxf(state.sb, res); },
       seedFromPlan: sbSeedFromPlan, startBlank: sbStartBlank, render: renderSandbox,
       setSize: function (w, h) { sbSetSize(w, h); renderSandbox(); },
-      dropAt: sbDropAt, download: downloadSandboxSvg,
+      dropAt: sbDropAt, download: downloadSandboxSvg, downloadDxf: downloadSandboxDxf,
       project: function (x, y, z) {
         var sb = state.sb, cam = sbCam(sbViewOf(sb), sb.w, sb.h), p = sbProj(cam, x, y, z || 0);
         return { x: p[0], y: p[1], depth: p[2] };
@@ -2196,6 +2759,11 @@
       setTab('size'); syncChips(); syncSegs(); updateSizeHint(); generate();
     });
     el('dlSvg').addEventListener('click', downloadSvg);
+    if (el('dlDxf')) el('dlDxf').addEventListener('click', downloadPlanDxf);
+    if (el('boqCsv')) el('boqCsv').addEventListener('click', downloadBoqCsv);
+    if (el('rainCsvBtn')) el('rainCsvBtn').addEventListener('click', function () { if (el('rainFile')) el('rainFile').click(); });
+    if (el('rainFile')) el('rainFile').addEventListener('change', function () { importRainFile(this.files && this.files[0]); this.value = ''; });
+    if (el('rainResetBtn')) el('rainResetBtn').addEventListener('click', resetRain);
     el('printBtn').addEventListener('click', function () { window.print(); });
     if (el('hdrPrintAuto')) el('hdrPrintAuto').addEventListener('click', function () { window.print(); });
 
@@ -2408,7 +2976,7 @@
       if (!m) return;
       sb.selected = id; sb.pending = null;
       var q = sbCanvasClientToWorld(ev.clientX, ev.clientY);
-      sbDrag = { id: id, pid: ev.pointerId, ox: m.x - (q ? q.x : m.x), oy: m.y - (q ? q.y : m.y), moved: false };
+      sbDrag = { id: id, pid: ev.pointerId, ox: m.x - (q ? q.x : m.x), oy: m.y - (q ? q.y : m.y), moved: false, snap: sbTakeSnap() };
       sbDragActive = true;
       try { wrap.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
       suppressSbClick = true; setTimeout(function () { suppressSbClick = false; }, 140);
@@ -2435,7 +3003,8 @@
       if (d.moved) {
         suppressSbClick = true; setTimeout(function () { suppressSbClick = false; }, 140);
         var m = sbModuleById(d.id);
-        el('sbMsg').textContent = m ? ('ย้าย ' + SB_TYPES[m.type].label + ' แล้ว — เส้นชั้นความสูงกับทางน้ำไหลคำนวณใหม่ทันที') : '';
+        sbCommitSnap(d.snap);
+        el('sbMsg').textContent = m ? ('ย้าย ' + SB_TYPES[m.type].label + ' แล้ว — เส้นชั้นความสูงกับทางน้ำไหลคำนวณใหม่ทันที (Ctrl+Z ย้อนกลับได้)') : '';
         renderSandbox();
       }
     }
@@ -2462,13 +3031,88 @@
     });
 
     el('sbDelete').addEventListener('click', function () {
-      if (sbRemoveSelected()) { renderSandbox(); el('sbMsg').textContent = 'ลบโมดูลที่เลือกแล้ว'; }
+      if (sbRemoveSelected()) { renderSandbox(); el('sbMsg').textContent = 'ลบโมดูลที่เลือกแล้ว — Ctrl+Z ย้อนกลับได้'; }
+    });
+    if (el('sbUndo')) el('sbUndo').addEventListener('click', function () {
+      if (sbUndo()) el('sbMsg').textContent = 'ย้อนกลับหนึ่งขั้นแล้ว — กด Ctrl+Shift+Z เพื่อทำซ้ำ';
+      else el('sbMsg').textContent = 'ไม่มีขั้นตอนให้ย้อนกลับ';
+    });
+    if (el('sbRedo')) el('sbRedo').addEventListener('click', function () {
+      if (sbRedo()) el('sbMsg').textContent = 'ทำซ้ำขั้นตอนที่ย้อนไว้แล้ว';
+      else el('sbMsg').textContent = 'ไม่มีขั้นตอนให้ทำซ้ำ';
+    });
+    if (el('sbDup')) el('sbDup').addEventListener('click', function () {
+      var src = state.sb.selected ? sbModuleById(state.sb.selected) : null;
+      var m = sbDuplicateSelected();
+      if (m) { renderSandbox(); el('sbMsg').textContent = 'ทำสำเนา ' + SB_TYPES[src.type].label + ' แล้ว — ลากย้ายตำแหน่งได้เลย'; }
+      else el('sbMsg').textContent = 'เลือกโมดูลก่อนจึงจะทำสำเนาได้';
+    });
+    if (el('sbRotate')) el('sbRotate').addEventListener('click', function () {
+      var r = sbRotateSelected();
+      if (r.ok) { renderSandbox(); el('sbMsg').textContent = 'หมุน ' + SB_TYPES[r.type].label + ' เป็น ' + r.rot + '° แล้ว'; }
+      else if (r.reason === 'circle') el('sbMsg').textContent = 'โมดูลวงกลม (หนองน้ำ/บ่อปลา/บ่อบำบัด) หมุนแล้วหน้าตาเหมือนเดิม — เลือกบ้านหรือแนวคลอง/เนินดินเพื่อหมุน';
+      else el('sbMsg').textContent = 'เลือกโมดูลก่อนจึงจะหมุนได้';
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (currentScreen !== 'sandbox') return;
+      var t = ev.target, tag = t && t.tagName ? String(t.tagName).toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) return;
+      var sb = state.sb, k = (ev.key || '').toLowerCase(), ctrl = ev.ctrlKey || ev.metaKey;
+      if (ctrl && k === 'z') {
+        ev.preventDefault();
+        if (ev.shiftKey) { if (sbRedo()) el('sbMsg').textContent = 'ทำซ้ำขั้นตอนที่ย้อนไว้แล้ว'; }
+        else if (sbUndo()) el('sbMsg').textContent = 'ย้อนกลับหนึ่งขั้นแล้ว';
+        return;
+      }
+      if (ctrl && k === 'y') {
+        ev.preventDefault();
+        if (sbRedo()) el('sbMsg').textContent = 'ทำซ้ำขั้นตอนที่ย้อนไว้แล้ว';
+        return;
+      }
+      if (ctrl && k === 'd') {
+        ev.preventDefault();
+        if (sbDuplicateSelected()) { renderSandbox(); el('sbMsg').textContent = 'ทำสำเนาโมดูลที่เลือกแล้ว'; }
+        return;
+      }
+      if (ctrl || ev.altKey) return;
+      if (k === 'delete' || k === 'backspace') {
+        if (sb.selected) {
+          ev.preventDefault();
+          if (sbRemoveSelected()) { renderSandbox(); el('sbMsg').textContent = 'ลบโมดูลที่เลือกแล้ว — Ctrl+Z ย้อนกลับได้'; }
+        }
+        return;
+      }
+      if (k === 'r') {
+        if (!sb.selected) return;
+        ev.preventDefault();
+        var rr = sbRotateSelected();
+        if (rr.ok) { renderSandbox(); el('sbMsg').textContent = 'หมุน ' + SB_TYPES[rr.type].label + ' เป็น ' + rr.rot + '° แล้ว'; }
+        else if (rr.reason === 'circle') el('sbMsg').textContent = 'โมดูลวงกลมหมุนแล้วหน้าตาเหมือนเดิม — เลือกบ้านหรือแนวคลอง/เนินดินเพื่อหมุน';
+        return;
+      }
+      if (k === 'arrowleft' || k === 'arrowright' || k === 'arrowup' || k === 'arrowdown') {
+        if (!sb.selected) return;
+        ev.preventDefault();
+        var st2 = ev.shiftKey ? 2 : 0.5;
+        var dx = k === 'arrowleft' ? -st2 : k === 'arrowright' ? st2 : 0;
+        var dy = k === 'arrowup' ? -st2 : k === 'arrowdown' ? st2 : 0;
+        if (sbNudgeSelected(dx, dy)) {
+          renderSandbox();
+          var nm = sbModuleById(sb.selected);
+          el('sbMsg').textContent = nm ? ('ขยับ ' + SB_TYPES[nm.type].label + ' ' + st2 + ' ม. — ตำแหน่ง (' + nf(nm.x, 1) + ', ' + nf(nm.y, 1) + ')') : '';
+        }
+        return;
+      }
+      if (k === 'escape') {
+        if (sb.pending || sb.selected) { sb.pending = null; sb.selected = null; renderSandbox(); el('sbMsg').textContent = 'ยกเลิกการเลือกแล้ว'; }
+      }
     });
     el('sbClear').addEventListener('click', function () {
-      var sb = state.sb;
+      var sb = state.sb, before = sbTakeSnap();
       sb.modules = []; sb.nextId = 1; sb.selected = null; sb.pending = null;
+      sbCommitSnap(before);
       renderSandbox();
-      el('sbMsg').textContent = 'ล้างโมดูลทั้งหมดแล้ว — เริ่มลากวางใหม่ได้เลย';
+      el('sbMsg').textContent = 'ล้างโมดูลทั้งหมดแล้ว — เริ่มลากวางใหม่ได้เลย (Ctrl+Z ย้อนกลับได้)';
     });
     el('tgGravity').addEventListener('change', function () {
       state.sb.toggles.gravity = this.checked; renderSandbox();
@@ -2492,6 +3136,19 @@
       });
     });
     el('sbDlSvg').addEventListener('click', downloadSandboxSvg);
+    if (el('sbDlDxf')) el('sbDlDxf').addEventListener('click', downloadSandboxDxf);
+    if (el('sbTerrainCsv')) el('sbTerrainCsv').addEventListener('click', function () { if (el('sbTerrainFile')) el('sbTerrainFile').click(); });
+    if (el('sbTerrainFile')) el('sbTerrainFile').addEventListener('change', function () { importTerrainFile(this.files && this.files[0]); this.value = ''; });
+    if (el('sbTerrainSample')) el('sbTerrainSample').addEventListener('click', function () {
+      downloadTerrainSample();
+      if (el('sbIoMsg')) el('sbIoMsg').textContent = 'ดาวน์โหลดตัวอย่าง CSV ระดับดิน (x,y,z เมตร · 25 จุดทั่วแปลง) แล้วแก้ตัวเลขเป็นค่าระดับจริงจากหน้างานได้';
+    });
+    if (el('sbTerrainReset')) el('sbTerrainReset').addEventListener('click', function () {
+      if (sbResetTerrain()) {
+        if (el('sbIoMsg')) el('sbIoMsg').textContent = 'กลับไปใช้ระดับดินจำลองของแปลงแล้ว';
+        if (el('sbMsg')) el('sbMsg').textContent = 'รีเซ็ตระดับดินเป็นแปลงจำลองแล้ว — Ctrl+Z ย้อนกลับได้';
+      }
+    });
     el('sbPrint').addEventListener('click', function () { window.print(); });
 
     /* ---- หน้า 3: บันทึก/เปิดไฟล์แบบแปลน + ลิงก์แชร์ ---- */

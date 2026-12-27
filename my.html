@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>งานของฉัน — งานและข้อมูลที่เก็บในเครื่องคุณ | Project Sovereign</title>
+<meta name="description" content="รวมงานที่คุณทำในเว็บนี้ไว้ที่เดียว: บิลขายออฟไลน์ ออเดอร์เดโม สถานะเช็กลิสต์สำรอง และเครื่องมือที่ใช้บ่อย — ข้อมูลอยู่ในเบราว์เซอร์เครื่องคุณ สำรองและกู้คืนได้">
+<meta name="theme-color" content="#030712">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Ccircle cx='8' cy='8' r='4.5' fill='none' stroke='%2322d3ee' stroke-width='1.5'/%3E%3Cpath d='M6 10l2 2 4-4' stroke='%2334d399' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://sovereignoriginshop.dpdns.org/my.html">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Project Sovereign">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="งานของฉัน — งานและข้อมูลที่เก็บในเครื่องคุณ">
+<meta property="og:description" content="รวมบิลขายออฟไลน์ ออเดอร์เดโม และเช็กลิสต์สำรองไว้ที่เดียว สำรองและกู้คืนงานทั้งหมดได้จากไฟล์เดียว ข้อมูลอยู่ในเครื่องคุณ">
+<meta property="og:url" content="https://sovereignoriginshop.dpdns.org/my.html">
+<meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<meta property="og:image:alt" content="Project Sovereign — ระบบหลังบ้านร้านค้า ฟาร์ม และบัญชี">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="งานของฉัน — งานและข้อมูลที่เก็บในเครื่องคุณ">
+<meta name="twitter:description" content="รวมบิลขายออฟไลน์ ออเดอร์เดโม และเช็กลิสต์สำรองไว้ที่เดียว สำรองและกู้คืนงานทั้งหมดได้จากไฟล์เดียว">
+<meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css">
+<style>
+:root{
+  --bg:#030712; --panel:rgba(17,24,39,.55); --line:rgba(52,211,153,.16);
+  --green:#34d399; --cyan:#22d3ee; --txt:#e5e7eb; --dim:#9ca3af; --faint:#6b7280;
+  --warn:#fbbf24; --danger:#f87171;
+  --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
+  --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--thai);line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(1100px 620px at 10% -12%,rgba(52,211,153,.11),transparent 62%),
+  radial-gradient(980px 620px at 90% -8%,rgba(34,211,238,.10),transparent 64%),
+  radial-gradient(1200px 700px at 50% 115%,rgba(52,211,153,.06),transparent 62%)}
+::selection{background:rgba(52,211,153,.35);color:#ecfdf5}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+a{color:var(--green)}
+.topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:13px 24px;border-bottom:1px solid var(--line);background:rgba(3,7,18,.86);backdrop-filter:blur(8px)}
+.topnav{display:flex;gap:15px;font-family:var(--mono);font-size:.72rem;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{color:var(--dim);text-decoration:none}
+.topnav a:hover{color:var(--green)}
+.topnav a[aria-current="page"]{color:var(--green);border-bottom:1px solid var(--green)}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.85rem;text-decoration:none;padding:9px 16px;border-radius:8px;transition:box-shadow .15s ease,background .15s ease,border-color .15s ease;cursor:pointer;border:none;font-family:inherit;white-space:nowrap}
+.btn-primary{background:var(--green);color:#030712}
+.btn-primary:hover{box-shadow:0 0 24px rgba(52,211,153,.4)}
+.btn-ghost{border:1px solid rgba(52,211,153,.4);color:var(--green);background:transparent}
+.btn-ghost:hover{border-color:var(--green);background:rgba(52,211,153,.08)}
+.btn-sm{font-size:.75rem;padding:6px 12px}
+.sbtn{font-family:var(--mono);font-size:.74rem;padding:9px 14px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(52,211,153,.4);background:transparent;color:var(--green);display:inline-flex;align-items:center;gap:6px}
+.sbtn:hover{background:rgba(52,211,153,.08)}
+.sbtn.solid{background:var(--green);color:#030712;border-color:var(--green);font-weight:700}
+.sbtn.solid:hover{box-shadow:0 0 20px rgba(52,211,153,.35)}
+.sbtn.danger{border-color:rgba(248,113,113,.45);color:var(--danger)}
+.sbtn.danger:hover{background:rgba(248,113,113,.08)}
+
+html{scroll-padding-top:70px}
+main section{max-width:1080px;margin:0 auto;padding:40px 24px;scroll-margin-top:70px}
+.hero{padding-top:58px;padding-bottom:22px}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;color:var(--cyan);margin:0 0 14px}
+h1{font-size:clamp(1.9rem,5vw,3.1rem);font-weight:700;line-height:1.2;margin:0 0 18px;max-width:820px}
+h1 em{font-style:normal;color:var(--green);text-shadow:0 0 24px rgba(52,211,153,.35)}
+h2{font-size:1.45rem;font-weight:600;margin:0 0 8px}
+h3{font-size:1rem;font-weight:600;margin:0 0 6px}
+.lede{color:var(--dim);font-size:1.02rem;max-width:700px;margin:0 0 14px}
+.meta-line{font-family:var(--mono);font-size:.72rem;color:var(--faint);margin:0 0 22px}
+.sub{color:var(--dim);font-size:.92rem;max-width:720px;margin:0 0 8px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.k-ch{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;color:var(--cyan);margin:0 0 10px}
+.k-ch b{color:var(--green)}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel)}
+.stat span{display:block;font-family:var(--mono);font-size:.68rem;color:var(--dim);letter-spacing:.04em}
+.stat b{display:block;font-size:1.7rem;font-weight:700;color:#ecfdf5;line-height:1.35;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:.74rem;color:var(--faint)}
+
+.worklist{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.work{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;color:inherit}
+.work:hover{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.06)}
+.work .wt{display:grid;gap:2px;min-width:0}
+.work .wk{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;color:var(--cyan)}
+.work .wn{font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
+.work .wm{font-size:.76rem;color:var(--dim)}
+.work .wa{font-family:var(--mono);font-size:.82rem;color:var(--green);white-space:nowrap}
+.worklist .empty{color:var(--dim);font-size:.9rem;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;margin:0}
+.rowacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+.box{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px;margin-top:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.filebtn{position:relative}
+.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.status{font-size:.82rem;color:var(--warn);margin:12px 0 0;line-height:1.6}
+.status.ok{color:var(--green)}
+
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.tool{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.tool h3{margin:0;color:#ecfdf5}
+.tool p{margin:0;font-size:.84rem;color:var(--dim);line-height:1.7}
+.tool a{margin-top:10px;font-family:var(--mono);font-size:.74rem;text-decoration:none;color:var(--green)}
+.tool a:hover{text-decoration:underline}
+.fb{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.fb p{margin:0;flex:1 1 320px}
+footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:.68rem;color:var(--faint);line-height:1.9}
+
+@media (max-width:900px){
+  .stats{grid-template-columns:1fr 1fr}
+  .tools{grid-template-columns:1fr 1fr}
+  main section{padding:30px 18px}
+  .topbar{padding:10px 14px}
+}
+@media (max-width:560px){
+  .tools{grid-template-columns:1fr}
+  .work{flex-direction:column;align-items:flex-start;gap:4px}
+  footer{padding:22px 18px 34px}
+}
+</style>
+</head>
+<body class="shell">
+<a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+<button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">&#9788;</button>
+<aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
+  <a class="spine" href="index.html" aria-label="กลับหน้าภาพรวม (PROJECT SOVEREIGN)"><span class="spine-t">PROJECT SOVEREIGN</span></a>
+  <p class="seclab">ของฉัน</p>
+  <a href="my.html" aria-current="page">งานของฉัน</a>
+  <p class="seclab">เครื่องมือฟรี</p>
+  <a href="land-design.html">ออกแบบที่ดิน 8 ทิศ</a>
+  <a href="pos.html">ขายออฟไลน์</a>
+  <a href="demo-os.html">ทดลองใช้ Sovereign OS</a>
+  <a href="demo.html">ทดลองใช้ Harvest Ledger</a>
+  <a href="verify.html">ตรวจใบเสร็จ</a>
+  <a href="backup.html">สำรองข้อมูล</a>
+  <a href="media.html">คลังสื่อ</a>
+  <a href="shop.html">ร้านค้า</a>
+  <p class="seclab">หน้าเว็บ</p>
+  <a href="index.html">ภาพรวม</a>
+  <a href="projects.html">ผลงาน</a>
+  <a href="farm.html">เกษตร &amp; สมุนไพร</a>
+  <a href="livestock.html">ปศุสัตว์</a>
+  <a href="fishery.html">การประมง</a>
+  <a href="water.html">ชัยภูมิน้ำ</a>
+  <a href="iot.html">บ้าน IoT</a>
+  <a href="education.html">AI สอนลูก</a>
+  <a href="books.html">คลังหนังสือ</a>
+  <a href="guardmini.html">SovereignGuardMini</a>
+  <a href="search.html">ค้นหา</a>
+  <a href="me.html">ผู้เขียน</a>
+  <a href="en.html">EN</a>
+</aside>
+
+<header class="topbar">
+  <nav class="topnav" aria-label="เมนูหลัก">
+    <a href="index.html">ภาพรวม</a>
+    <a href="my.html" aria-current="page">งานของฉัน</a>
+    <a href="land-design.html">ออกแบบที่ดิน</a>
+    <a href="pos.html">ขายออฟไลน์</a>
+    <a href="demo-os.html">ทดลอง Sovereign OS</a>
+    <a href="buy.html">ราคา</a>
+  </nav>
+  <div class="topbar-actions">
+    <a href="buy.html" class="btn btn-primary btn-sm">ดูราคา</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <p class="eyebrow">SOVEREIGN · งานของฉัน</p>
+  <h1>งานของคุณ <em>อยู่ที่เดียว</em></h1>
+  <p class="lede">หน้านี้รวมงานที่คุณทำในเครื่องมือของเว็บนี้ — บิลขายออฟไลน์ ออเดอร์เดโม และเช็กลิสต์สำรองข้อมูล — ไว้ในหน้าเดียว เปิดต่อจากจุดที่ค้างได้ทันที และสำรองทุกอย่างออกเป็นไฟล์เดียวได้</p>
+  <p class="meta-line">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่มีการส่งออกไปเซิร์ฟเวอร์</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="land-design.html">เริ่มออกแบบที่ดิน →</a>
+    <a class="btn btn-ghost" href="pos.html">เปิดขายออฟไลน์</a>
+  </div>
+</section>
+
+<section id="summary">
+  <p class="k-ch">// ภาพรวม · <b>ข้อมูลในเครื่อง</b></p>
+  <h2>ตอนนี้มีงานอยู่ในเครื่องเท่าไหร่</h2>
+  <div class="stats">
+    <div class="stat"><span>บิลขายออฟไลน์</span><b id="stBills">0</b><small id="stBillsSum">ยังไม่มีบิล</small></div>
+    <div class="stat"><span>ออเดอร์เดโม Sovereign OS</span><b id="stOrders">0</b><small id="stOrdersSum">ยังไม่มีออเดอร์</small></div>
+    <div class="stat"><span>เช็กลิสต์สำรองข้อมูล</span><b id="stBk">0%</b><small id="stBkCount">ยังไม่เริ่ม</small></div>
+    <div class="stat"><span>ข้อมูลในเครื่องรวม</span><b id="stSize">0 KB</b><small>สำรองได้จากปุ่มด้านล่าง</small></div>
+  </div>
+</section>
+
+<section id="works">
+  <p class="k-ch">// งานล่าสุด · <b>เปิดต่อได้ทันที</b></p>
+  <h2>รายการล่าสุดจากทุกเครื่องมือ</h2>
+  <p class="sub">เรียงจากงานล่าสุด — กดที่รายการเพื่อกลับไปเปิดเครื่องมือต้นทาง</p>
+  <ul class="worklist" id="workList"><li class="empty">กำลังอ่านข้อมูลในเครื่อง…</li></ul>
+  <div class="rowacts">
+    <a class="btn btn-ghost btn-sm" href="pos.html">ไปหน้าขายออฟไลน์</a>
+    <a class="btn btn-ghost btn-sm" href="demo-os.html">ไปเดโม Sovereign OS</a>
+    <a class="btn btn-ghost btn-sm" href="backup.html#check">ไปเช็กลิสต์สำรอง</a>
+  </div>
+</section>
+
+<section id="backup">
+  <p class="k-ch">// สำรองรวม · <b>ย้ายเครื่องได้</b></p>
+  <h2>สำรองและกู้คืนงานทั้งหมด</h2>
+  <p class="sub">ดาวน์โหลดไฟล์ JSON ที่รวมข้อมูลของหน้าขายออฟไลน์ เดโม Sovereign OS และเช็กลิสต์สำรองไว้ก้อนเดียว เก็บไฟล์ไว้ในเครื่องหรือดิสก์นอก แล้วกู้คืนกลับได้เมื่อเปลี่ยนเครื่องหรือล้างเบราว์เซอร์</p>
+  <div class="box">
+    <div class="acts">
+      <button class="sbtn solid" id="exportAll" type="button">ดาวน์โหลดสำรองรวม (JSON)</button>
+      <label class="sbtn filebtn"><input id="importFile" type="file" accept=".json,application/json">กู้คืนจากไฟล์สำรอง</label>
+      <button class="sbtn danger" id="clearAll" type="button">ล้างข้อมูลในเครื่อง</button>
+    </div>
+    <p class="status" id="backupMsg" role="status" aria-live="polite">ยังไม่ได้สำรองรอบนี้ — แนะนำให้สำรองก่อนล้างข้อมูลเว็บหรือเปลี่ยนเครื่อง</p>
+  </div>
+</section>
+
+<section id="tools">
+  <p class="k-ch">// ทำงานต่อ · <b>เลือกเครื่องมือ</b></p>
+  <h2>เครื่องมือที่ทำงานกับข้อมูลชุดนี้</h2>
+  <div class="tools">
+    <article class="tool"><h3>ออกแบบที่ดิน 8 ทิศ</h3><p>วางผังแปลง ค่ายกล 8 ทิศ และภูมิประเทศ 3D บันทึกเป็นไฟล์แบบแปลนหรือลิงก์แชร์</p><a href="land-design.html">เปิดเครื่องมือ →</a></article>
+    <article class="tool"><h3>ขายออฟไลน์</h3><p>สมุดบิลเงินสดในเครื่อง เน็ตตัดก็ขายต่อได้ แล้วส่งออก CSV หรือ JSON ไปทำบัญชี</p><a href="pos.html">เปิดหน้าขาย →</a></article>
+    <article class="tool"><h3>ทดลองใช้ Sovereign OS</h3><p>ลองขาย ตัดสต็อก ออกใบเสร็จ แยก VAT และดูรายงานภาษีด้วยข้อมูลตัวอย่าง</p><a href="demo-os.html">เปิดเดโม →</a></article>
+    <article class="tool"><h3>ตรวจใบเสร็จ</h3><p>ตรวจความถูกต้องของยอดในใบเสร็จก่อนบันทึกบัญชี</p><a href="verify.html">เปิดหน้าตรวจ →</a></article>
+    <article class="tool"><h3>สำรองข้อมูล</h3><p>คู่มือและเช็กลิสต์สำรองข้อมูลโพสต์ รูป และไฟล์สำคัญไม่ให้หาย</p><a href="backup.html">เปิดคู่มือสำรอง →</a></article>
+    <article class="tool"><h3>คลังสื่อ</h3><p>เปิดดูวิดีโอและเพลงจากโฟลเดอร์ในเครื่องได้ทันที ไม่มีการอัปโหลด</p><a href="media.html">เปิดคลังสื่อ →</a></article>
+  </div>
+</section>
+
+<section id="feedback">
+  <p class="k-ch">// ช่วยบอกเรา</p>
+  <h2>ใช้แล้วติดตรงไหน บอกได้เลย</h2>
+  <div class="box fb">
+    <p class="sub">ข้อความจากผู้ใช้คือสิ่งที่ทำให้เครื่องมือรอบถัดไปดีขึ้น เล่าขั้นตอนที่คุณกำลังทำ หน้าจอที่ติด หรือสิ่งที่อยากให้มีเพิ่ม</p>
+    <a class="btn btn-ghost" href="projects.html#contact">ส่งข้อความถึงผู้พัฒนา</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  PROJECT SOVEREIGN · งานของฉัน · ข้อมูลอยู่ใน localStorage ของเบราว์เซอร์เครื่องนี้เท่านั้น<br>
+  หน้านี้ทำงานในเบราว์เซอร์ล้วน ไม่มีข้อมูลออกจากเครื่อง · โฮสต์ฟรีด้วย GitHub Pages
+</footer>
+
+<script src="nav.js" defer></script>
+<script src="pwa.js" defer></script>
+<script>
+(function(){
+  'use strict';
+  var K_POS = 'sovereign_pos_bills', K_ORD = 'demo_os_orders_v1', K_PROD = 'demo_os_products_v1', K_CART = 'demo_os_cart_v1', K_BK = 'sovereign_bk_check';
+  var ALL_KEYS = [K_POS, K_ORD, K_PROD, K_CART, K_BK];
+
+  function getRaw(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function putRaw(k, v){ try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function delRaw(k){ try { localStorage.removeItem(k); } catch (e) {} }
+  function parse(v, fb){ try { var x = JSON.parse(v); return x == null ? fb : x; } catch (e) { return fb; } }
+  function fmt(n){
+    var x = typeof n === 'number' ? n : parseFloat(n);
+    if (!isFinite(x)) x = 0;
+    return x.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtDate(iso){
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var msgEl = document.getElementById('backupMsg');
+  function say(text, ok){
+    if (!msgEl) return;
+    msgEl.textContent = text;
+    msgEl.className = 'status' + (ok ? ' ok' : '');
+  }
+
+  function render(){
+    var bills = parse(getRaw(K_POS), []);
+    if (!Array.isArray(bills)) bills = [];
+    var orders = parse(getRaw(K_ORD), []);
+    if (!Array.isArray(orders)) orders = [];
+    var cart = parse(getRaw(K_CART), []);
+    if (!Array.isArray(cart)) cart = [];
+    var bk = parse(getRaw(K_BK), {});
+    if (!bk || typeof bk !== 'object') bk = {};
+
+    var billSum = 0;
+    bills.forEach(function(b){ billSum += (typeof b.total === 'number' ? b.total : parseFloat(b.total) || 0); });
+    var orderSum = 0;
+    orders.forEach(function(o){ orderSum += (typeof o.total === 'number' ? o.total : parseFloat(o.total) || 0); });
+    var bkDone = 0;
+    Object.keys(bk).forEach(function(k){ if (bk[k]) bkDone++; });
+
+    document.getElementById('stBills').textContent = String(bills.length);
+    document.getElementById('stBillsSum').textContent = bills.length ? 'รวม ' + fmt(billSum) + ' บาท' : 'ยังไม่มีบิล';
+    document.getElementById('stOrders').textContent = String(orders.length);
+    document.getElementById('stOrdersSum').textContent = orders.length ? 'รวม ' + fmt(orderSum) + ' บาท (ตัวอย่าง)' : 'ยังไม่มีออเดอร์';
+    document.getElementById('stBk').textContent = Math.round(bkDone * 100 / 8) + '%';
+    document.getElementById('stBkCount').textContent = bkDone ? 'ติ๊กแล้ว ' + bkDone + '/8 ข้อ' : 'ยังไม่เริ่ม';
+
+    var bytes = 0;
+    ALL_KEYS.forEach(function(k){ var v = getRaw(k); if (v != null) bytes += v.length * 2; });
+    document.getElementById('stSize').textContent = bytes >= 1024 ? (Math.round(bytes / 102.4) / 10) + ' KB' : bytes + ' B';
+
+    var rows = [];
+    bills.forEach(function(b){
+      var lines = Array.isArray(b.lines) ? b.lines : [];
+      rows.push({
+        kind: 'บิลขายออฟไลน์',
+        name: 'บิล ' + (b.id || '-'),
+        meta: [fmtDate(b.ts), lines.length + ' รายการ'].filter(Boolean).join(' · '),
+        amount: fmt(b.total) + ' บาท',
+        ts: b.ts || '', href: 'pos.html'
+      });
+    });
+    orders.forEach(function(o){
+      var lines = Array.isArray(o.lines) ? o.lines : [];
+      rows.push({
+        kind: 'ออเดอร์เดโม Sovereign OS',
+        name: (o.id || '-'),
+        meta: [fmtDate(o.ts), lines.length + ' รายการ', 'ข้อมูลตัวอย่าง'].filter(Boolean).join(' · '),
+        amount: fmt(o.total) + ' บาท',
+        ts: o.ts || '', href: 'demo-os.html'
+      });
+    });
+    if (cart.length){
+      rows.push({
+        kind: 'ตะกร้าเดโม Sovereign OS',
+        name: 'ตะกร้าค้างอยู่ ' + cart.length + ' รายการ',
+        meta: 'ยังไม่ได้ชำระ — กลับไปขายต่อได้',
+        amount: '', ts: '', href: 'demo-os.html#sell'
+      });
+    }
+    if (bkDone){
+      rows.push({
+        kind: 'เช็กลิสต์สำรองข้อมูล',
+        name: 'ติ๊กแล้ว ' + bkDone + '/8 ข้อ',
+        meta: 'สถานะเก็บในเครื่องนี้ — กลับไปทำต่อได้',
+        amount: '', ts: '', href: 'backup.html#check'
+      });
+    }
+    rows.sort(function(a, b){
+      var ta = Date.parse(a.ts) || 0, tb = Date.parse(b.ts) || 0;
+      return tb - ta;
+    });
+    rows = rows.slice(0, 12);
+
+    var list = document.getElementById('workList');
+    list.textContent = '';
+    if (!rows.length){
+      list.appendChild(el('li', 'empty', 'ยังไม่มีงานในเครื่องนี้ — เริ่มจากออกแบบที่ดินหรือขายออฟไลน์ แล้วงานจะมาโผล่ที่นี่'));
+      return;
+    }
+    rows.forEach(function(r){
+      var li = el('li');
+      var a = el('a', 'work');
+      a.href = r.href;
+      var t = el('span', 'wt');
+      t.appendChild(el('span', 'wk', r.kind));
+      t.appendChild(el('span', 'wn', r.name));
+      if (r.meta) t.appendChild(el('span', 'wm', r.meta));
+      a.appendChild(t);
+      if (r.amount) a.appendChild(el('span', 'wa', r.amount));
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+  }
+
+  function buildBackup(){
+    var data = {};
+    ALL_KEYS.forEach(function(k){ var v = getRaw(k); if (v != null) data[k] = v; });
+    return { app: 'sovereign-origin', kind: 'my-works-backup', version: 1, exportedAt: new Date().toISOString(), data: data };
+  }
+
+  document.getElementById('exportAll').addEventListener('click', function(){
+    try {
+      var blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: 'application/json;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sovereign-my-works.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      say('ดาวน์โหลดไฟล์สำรองรวมแล้ว — เก็บไฟล์ sovereign-my-works.json ไว้ในเครื่องหรือดิสก์นอก', true);
+    } catch (e) {
+      say('สร้างไฟล์สำรองไม่สำเร็จ — เบราว์เซอร์นี้อาจปิดการดาวน์โหลดไว้');
+    }
+  });
+
+  document.getElementById('importFile').addEventListener('change', function(){
+    var input = this;
+    var f = input.files && input.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var obj = null;
+      try { obj = JSON.parse(String(reader.result)); } catch (e) { obj = null; }
+      if (!obj || obj.kind !== 'my-works-backup' || !obj.data || typeof obj.data !== 'object'){
+        say('ไฟล์นี้ไม่ใช่ไฟล์สำรองรวมของเว็บนี้ — เลือกไฟล์ sovereign-my-works.json');
+        return;
+      }
+      var n = 0, bad = 0;
+      ALL_KEYS.forEach(function(k){
+        if (Object.prototype.hasOwnProperty.call(obj.data, k)){
+          if (typeof obj.data[k] === 'string' && putRaw(k, obj.data[k])) n++; else bad++;
+        }
+      });
+      input.value = '';
+      render();
+      say('กู้คืนแล้ว ' + n + ' รายการ' + (bad ? ' (ข้าม ' + bad + ' รายการที่ไม่ถูกต้อง)' : ''), bad === 0);
+    };
+    reader.onerror = function(){ say('อ่านไฟล์ไม่สำเร็จ — ลองเลือกไฟล์อีกครั้ง'); };
+    reader.readAsText(f);
+  });
+
+  document.getElementById('clearAll').addEventListener('click', function(){
+    var ok = false;
+    try { ok = window.confirm('ล้างข้อมูลงานทั้งหมดในเบราว์เซอร์นี้? ถ้ายังไม่ได้สำรอง ข้อมูลจะหายถาวร'); } catch (e) { ok = false; }
+    if (!ok) return;
+    ALL_KEYS.forEach(delRaw);
+    render();
+    say('ล้างข้อมูลในเครื่องแล้ว', true);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

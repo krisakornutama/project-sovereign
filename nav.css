@@ -26,7 +26,7 @@ body.shell{--rail-w:190px}
 
 .rail .seclab{padding:12px 16px 4px;font-family:var(--mono);font-size:.58rem;letter-spacing:.22em;
   color:var(--faint);text-transform:uppercase}
-.rail a:not(.spine){padding:10px 14px 10px 16px;font-family:var(--mono);font-size:.72rem;
+.rail a:not(.spine){padding:7px 14px 7px 16px;font-family:var(--mono);font-size:.7rem;
   color:var(--dim);text-decoration:none;white-space:nowrap;border-left:2px solid transparent}
 .rail a:not(.spine):hover{color:var(--green);background:rgba(52,211,153,.06)}
 .rail a[aria-current="page"]{color:var(--green);border-left-color:var(--green);background:rgba(52,211,153,.08)}
@@ -50,6 +50,7 @@ body.shell footer{margin-left:var(--rail-w)}
   .rail{width:min(84vw,300px);transform:translateX(-102%);transition:transform .22s ease;
     box-shadow:14px 0 40px rgba(0,0,0,.5)}
   body.rail-open .rail{transform:none}
+  body.rail-open .rail .seclab:first-of-type{padding-top:58px} /* เผื่อที่ให้ปุ่ม ☰ ไม่ทับหัวข้อแรก */
   .rail-scrim{position:fixed;inset:0;z-index:45;display:none;background:rgba(3,7,18,.55)}
   body.rail-open .rail-scrim{display:block}
 }
