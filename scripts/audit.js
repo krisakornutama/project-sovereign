@@ -459,6 +459,104 @@ async function main() {
     };
   });
 
+  // land-design: 8-direction land planner — size + image modes, pure engine, water balance, warnings
+  await goto('land-design.html');
+  const ldApi = await p.evaluate(() => {
+    const L = window.__land__ || {};
+    return typeof L.computePlan === 'function' && typeof L.buildPlanSvg === 'function' && typeof L.generate === 'function' && typeof L.last === 'function' && !!L.last();
+  });
+  report(ldApi, 'widget land-design: __land__ API (computePlan, buildPlanSvg, generate, last)');
+  const ldInit = await p.evaluate(() => {
+    const lp = window.__land__.last();
+    return {
+      mode: lp.mode, area: Math.round(lp.area), zones: lp.zones.length,
+      cards: document.querySelectorAll('#summaryCards .scard').length,
+      rows: document.querySelectorAll('#zoneRows tr').length,
+      sys: document.querySelectorAll('#systemList .syscard').length,
+      wrows: document.querySelectorAll('#waterRows tr').length,
+      warns: document.querySelectorAll('#warnList li').length,
+      checks: document.querySelectorAll('#checkList li').length,
+      svg: document.querySelectorAll('#planWrap svg').length,
+      chart: document.querySelectorAll('#waterChart svg').length,
+      zoneSum: lp.zones.reduce((s, z) => s + z.area, 0), total: lp.area
+    };
+  });
+  report(ldInit.mode === 'rect' && ldInit.area === 4900 && ldInit.cards === 4 && ldInit.rows === 9 && ldInit.zones === 9 &&
+    ldInit.sys === 6 && ldInit.wrows === 12 && ldInit.svg === 1 && ldInit.chart === 1 && ldInit.warns >= 1 && ldInit.checks === 9 &&
+    Math.abs(ldInit.zoneSum - ldInit.total) < 1e-6,
+    'widget land-design: initial 70×70 plan renders 9 zones summing to plot area + cards/table/chart/warnings', JSON.stringify(ldInit));
+  const ldPure = await p.evaluate(() => {
+    const L = window.__land__;
+    const out = {};
+    const cases = {
+      rect100: { mode: 'rect', w: 100, l: 60, region: 'central', soil: 'clay', people: 4, low: 'SE', road: 'S' },
+      west: { mode: 'rect', w: 100, l: 60, region: 'ne', soil: 'sandy', people: 6, low: 'W', road: 'N' },
+      noRoad: { mode: 'rect', w: 40, l: 40, region: 'south', soil: 'loam', people: 12, low: 'auto', road: 'none' },
+      bad: { mode: 'rect', w: 2, l: 2 }
+    };
+    for (const [k, o] of Object.entries(cases)) {
+      const r = L.computePlan(o);
+      out[k] = r.error ? { error: r.error } : {
+        area: Math.round(r.area), low: r.byId.se.dir, gate: r.byId.s.dir, house: r.byId.sw.dir, catchm: r.byId.ne.dir,
+        pond: Math.round(r.pond.area), depth: r.pond.depth, sum: r.zones.reduce((s, z) => s + z.area, 0),
+        total: r.area, short: r.water.cntShort, spill: r.water.cntSpill, warn: r.warnings.length, roadNone: r.roadNone
+      };
+    }
+    return out;
+  });
+  report(ldPure.rect100.area === 6000 && ldPure.rect100.low === 'SE' && ldPure.rect100.gate === 'S' && ldPure.rect100.house === 'SW' &&
+    ldPure.rect100.catchm === 'NE' && Math.abs(ldPure.rect100.sum - ldPure.rect100.total) < 1e-6 && ldPure.rect100.pond > 0,
+    'widget land-design: pure computePlan(100×60) keeps pond SE, gate S, house SW, catchment NE; zones sum = area', JSON.stringify(ldPure.rect100));
+  report(/^(NW|SW)$/.test(ldPure.west.low) && ldPure.west.gate === 'N' && ldPure.west.depth === 4 && ldPure.west.warn >= 1,
+    'widget land-design: low=W + road=N rotates layout (pond snaps to west corner, gate N, sandy pond 4 m)', JSON.stringify(ldPure.west));
+  report(ldPure.noRoad.roadNone === true && ldPure.noRoad.warn > 0 && typeof ldPure.noRoad.low === 'string' && !!ldPure.bad.error,
+    'widget land-design: road=none + 40×40 + 12 people handled with warnings; invalid size returns error', JSON.stringify({ noRoad: ldPure.noRoad, bad: ldPure.bad }));
+  // resize via the UI: 40×40 + generate → new plan + new DOM
+  const ldSum0 = await p.locator('#summaryCards').innerText();
+  await p.fill('#landW', '40'); await p.fill('#landL', '40');
+  await p.click('#genBtn'); await p.waitForTimeout(120);
+  const ldSum1 = await p.locator('#summaryCards').innerText();
+  const ldResize = await p.evaluate(() => {
+    const lp = window.__land__.last();
+    return { area: Math.round(lp.area), bbox: [Math.round(lp.bbox.w), Math.round(lp.bbox.h)], hint: document.getElementById('areaHint').textContent };
+  });
+  report(ldSum0 !== ldSum1 && ldResize.area === 1600 && ldResize.bbox[0] === 40 && ldResize.bbox[1] === 40 && /1,600/.test(ldResize.hint),
+    'widget land-design: 40×40 inputs + generate recompute plan and redraw outputs', JSON.stringify(ldResize));
+  // image mode: upload → trace vertices → drag → calibrate edge → generate embeds image in the plan
+  await p.click('#tabImage');
+  const probeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="400" height="240" fill="#35502a"/><rect x="60" y="30" width="280" height="180" fill="#6b8e23"/></svg>';
+  await p.setInputFiles('#mapFile', { name: 'deed.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(probeSvg) });
+  await p.waitForFunction(() => { const L = window.__land__; return L && L.state && L.state.points.length === 4 && !!L.state.image; }, null, { timeout: 5000 });
+  const ldTrace0 = await p.evaluate(() => ({
+    circles: document.querySelectorAll('#traceSvg circle[data-idx]').length,
+    opts: document.querySelectorAll('#edgeSel option').length,
+    edgeOff: document.getElementById('edgeLen').disabled,
+    area: document.getElementById('imgArea').textContent
+  }));
+  report(ldTrace0.circles === 4 && ldTrace0.opts === 4 && ldTrace0.edgeOff === false && /ตร\.ม\./.test(ldTrace0.area),
+    'widget land-design: uploaded image renders 4 draggable trace vertices + edge picker + live area', JSON.stringify(ldTrace0));
+  await p.locator('#traceSvg').scrollIntoViewIfNeeded();
+  await p.waitForTimeout(150);
+  const ldCb = await p.locator('#traceSvg circle[data-idx="0"]').boundingBox();
+  const ldArea0 = await p.locator('#imgArea').innerText();
+  await p.mouse.move(ldCb.x + ldCb.width / 2, ldCb.y + ldCb.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(ldCb.x + ldCb.width / 2 + 32, ldCb.y + ldCb.height / 2 + 18, { steps: 4 });
+  await p.mouse.up();
+  await p.waitForTimeout(120);
+  const ldArea1 = await p.locator('#imgArea').innerText();
+  const ldP0 = await p.evaluate(() => window.__land__.state.points[0]);
+  report(ldArea0 !== ldArea1 && ldP0.x > 60 && ldP0.y > 40,
+    'widget land-design: dragging vertex 0 moves it in viewBox coords and recalibrates trace area', JSON.stringify({ from: ldArea0, to: ldArea1, p0: { x: +ldP0.x.toFixed(1), y: +ldP0.y.toFixed(1) } }));
+  await p.fill('#edgeLen', '60');
+  await p.click('#genBtn'); await p.waitForTimeout(150);
+  const ldImg = await p.evaluate(() => {
+    const lp = window.__land__.last();
+    return { mode: lp.mode, area: Math.round(lp.area), img: !!lp.image, poly: lp.poly.length, rows: document.querySelectorAll('#zoneRows tr').length, planImg: document.querySelectorAll('#planWrap svg image').length };
+  });
+  report(ldImg.mode === 'image' && ldImg.img === true && ldImg.poly === 4 && ldImg.rows === 9 && ldImg.planImg === 1 && ldImg.area > 1600,
+    'widget land-design: image-mode generate draws 9 zones over the uploaded photo (image embedded, clipped, rescaled by edge 60 m)', JSON.stringify(ldImg));
+
   // search: runtime index builds, query returns hits, type filter works
   await goto('search.html');
   await p.waitForFunction(() => window.__search__ && window.__search__.ready() > 50, null, { timeout: 15000 });
@@ -487,6 +585,8 @@ async function main() {
   await p.waitForTimeout(250);
   const taxHits = await p.locator('.hit').count();
   report(taxHits >= 1, 'widget search: typing in the box renders hits', `hits=${taxHits}`);
+  const landHits = await p.evaluate(() => window.__search__.find('ออกแบบที่ดิน 8 ทิศ'));
+  report(landHits >= 1, 'widget search: land-design page is indexed (heading + meta description)', `hits=${landHits}`);
 
   // en: english landing renders the full tour
   await goto('en.html');

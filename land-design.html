@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ออกแบบที่ดินค่ายกล 8 ทิศ — Project Sovereign</title>
+<meta name="description" content="เครื่องมือออกแบบที่ดินฟรี: อัปโหลดรูปโฉนดหรือภาพถ่ายทางอากาศ หรือกรอกขนาดที่ดิน แล้วระบบแบ่งพื้นที่ตามค่ายกล 8 ทิศ — ที่ตั้งบ้าน โซลาร์ หนองน้ำหลัก บ่อปลา แปลงผัก ระบบกรองน้ำ และสมดุลน้ำรายเดือน ทำงานในเบราว์เซอร์ 100% รูปไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://sovereignoriginshop.dpdns.org/land-design.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ออกแบบที่ดินค่ายกล 8 ทิศ — Project Sovereign">
+<meta property="og:description" content="ส่งรูปโฉนดหรือภาพถ่ายทางอากาศ แล้วได้ผังแบ่งพื้นที่: บ้าน โซลาร์ หนองน้ำหลัก บ่อปลา แปลงผัก ระบบน้ำ และสมดุลน้ำรายเดือน — ฟรี ในเบราว์เซอร์">
+<meta property="og:url" content="https://sovereignoriginshop.dpdns.org/land-design.html">
+<meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Cpath d='M3 10c2-3 8-3 10 0-2 3-8 3-10 0z' fill='%2322d3ee'/%3E%3Cpath d='M8 4c1.2 1.4 1.2 2.6 0 4-1.2-1.4-1.2-2.6 0-4z' fill='%2334d399'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#030712; --panel:rgba(17,24,39,.58); --line:rgba(52,211,153,.16);
+  --green:#34d399; --cyan:#22d3ee; --amber:#fbbf24; --rose:#fb7185;
+  --txt:#e5e7eb; --dim:#9ca3af; --faint:#6b7280;
+  --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
+  --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--thai);line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(1100px 620px at 12% -12%,rgba(34,211,238,.12),transparent 62%),
+  radial-gradient(980px 620px at 88% -8%,rgba(52,211,153,.09),transparent 64%),
+  radial-gradient(1200px 700px at 50% 115%,rgba(34,211,238,.06),transparent 62%)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:
+  linear-gradient(rgba(34,211,238,.02) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(52,211,153,.015) 1px,transparent 1px);background-size:36px 36px;
+  -webkit-mask-image:radial-gradient(1200px 700px at 50% 40%,#000 30%,transparent 100%);
+  mask-image:radial-gradient(1200px 700px at 50% 40%,#000 30%,transparent 100%)}
+::selection{background:rgba(34,211,238,.35);color:#ecfdf5}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+a{color:var(--cyan)}
+
+.topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:13px 24px;border-bottom:1px solid var(--line);background:rgba(3,7,18,.86);backdrop-filter:blur(8px)}
+.topnav{display:flex;gap:15px;font-family:var(--mono);font-size:.72rem;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{color:var(--dim);text-decoration:none}
+.topnav a:hover{color:var(--cyan)}
+.topnav a[aria-current="page"]{color:var(--cyan);border-bottom:1px solid var(--cyan)}
+
+.hero{max-width:1120px;margin:0 auto;padding:64px 24px 44px}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;color:var(--cyan);margin:0 0 14px}
+h1{font-size:clamp(1.9rem,5vw,3.2rem);font-weight:700;line-height:1.2;margin:0 0 18px;max-width:860px}
+h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 24px rgba(34,211,238,.35)}
+.lede{color:var(--dim);font-size:1.02rem;max-width:760px;margin:0 0 22px}
+.lede b{color:#ecfdf5}
+.meta-line{font-family:var(--mono);font-size:.72rem;color:var(--faint);margin:0;max-width:820px;line-height:1.8}
+.hl{color:#ecfdf5}
+
+section{max-width:1120px;margin:0 auto;padding:48px 24px}
+.k-ch{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;color:var(--cyan);margin:0 0 10px}
+.k-ch b{color:var(--green)}
+h2{font-size:1.55rem;font-weight:600;margin:0 0 8px}
+h3{font-size:1rem;font-weight:600;margin:0 0 8px}
+.sub{color:var(--dim);font-size:.9rem;margin:0 0 24px;max-width:760px}
+.bullet{color:var(--dim);font-size:.86rem;padding-left:20px;margin:0;line-height:2}
+.bullet b{color:#ecfdf5}
+
+.btn{display:inline-flex;align-items:center;gap:7px;font-family:var(--thai);font-weight:600;font-size:.86rem;text-decoration:none;padding:10px 18px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:box-shadow .15s ease,background .15s ease,border-color .15s ease,color .15s ease}
+.btn-primary{background:var(--cyan);color:#030712}
+.btn-primary:hover{box-shadow:0 0 24px rgba(34,211,238,.35)}
+.btn-ghost{border-color:rgba(52,211,153,.4);color:var(--green);background:transparent}
+.btn-ghost:hover{border-color:var(--green);background:rgba(52,211,153,.08)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+.toolgrid{display:grid;grid-template-columns:minmax(0,372px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px;min-width:0}
+.panel h3{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ptag{font-family:var(--mono);font-size:.58rem;letter-spacing:.12em;color:var(--green);border:1px solid rgba(52,211,153,.3);border-radius:999px;padding:2px 8px;font-weight:400}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(3,7,18,.6);border:1px solid var(--line);border-radius:11px;padding:4px;margin:0 0 14px}
+.tab{font-family:var(--thai);font-size:.8rem;font-weight:600;color:var(--dim);background:transparent;border:0;border-radius:8px;padding:8px 6px;cursor:pointer}
+.tab[aria-selected="true"]{background:rgba(34,211,238,.14);color:#ecfdf5;box-shadow:inset 0 0 0 1px rgba(34,211,238,.45)}
+
+.fld{display:block;margin:0 0 12px}
+.fld>span{display:block;font-size:.74rem;color:var(--dim);margin:0 0 5px}
+.fld small{display:block;font-size:.68rem;color:var(--faint);margin-top:4px;line-height:1.55}
+input[type="number"],input[type="text"],select{width:100%;background:#0a1220;color:var(--txt);border:1px solid rgba(148,163,184,.28);border-radius:8px;padding:9px 10px;font-family:var(--mono);font-size:.82rem}
+select{font-family:var(--thai)}
+input[type="number"]:focus,select:focus{border-color:var(--cyan)}
+input[type="file"]{width:100%;font-size:.76rem;color:var(--dim)}
+input[type="file"]::file-selector-button{font-family:var(--thai);font-size:.76rem;font-weight:600;color:#030712;background:var(--cyan);border:0;border-radius:7px;padding:7px 12px;margin-right:10px;cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chipbtn{font-family:var(--mono);font-size:.68rem;color:var(--dim);background:transparent;border:1px solid rgba(148,163,184,.3);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chipbtn:hover{color:#ecfdf5;border-color:rgba(34,211,238,.55)}
+.chipbtn.on{background:rgba(34,211,238,.16);color:#ecfdf5;border-color:var(--cyan)}
+
+.arealine{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:.74rem;color:var(--dim);border-top:1px dashed rgba(148,163,184,.22);padding-top:10px;margin-top:4px}
+.arealine b{color:var(--cyan)}
+
+.tracetools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sbtn{font-family:var(--thai);font-size:.74rem;font-weight:600;color:var(--dim);background:rgba(3,7,18,.5);border:1px solid rgba(148,163,184,.28);border-radius:8px;padding:6px 10px;cursor:pointer}
+.sbtn:hover{color:#ecfdf5;border-color:rgba(34,211,238,.5)}
+.sbtn[disabled]{opacity:.4;cursor:not-allowed}
+.tracebox{position:relative;border:1px dashed rgba(34,211,238,.35);border-radius:12px;background:#07101f;overflow:hidden;min-height:190px}
+.tracebox svg{display:block;width:100%;height:auto;max-height:460px;touch-action:none;cursor:crosshair}
+.traceempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--faint);font-size:.8rem;pointer-events:none}
+.tracehint{font-size:.72rem;color:var(--faint);margin:8px 0 0;line-height:1.7}
+.imgmeta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;font-family:var(--mono);font-size:.68rem;color:var(--dim)}
+.imgmeta span{border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+
+.genrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.genrow .sbtn{font-size:.78rem;padding:10px 14px}
+.genmsg{font-size:.78rem;color:var(--amber);margin:8px 0 0;min-height:1.2em}
+
+.resultwrap{display:grid;gap:14px;min-width:0}
+.planhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.planhead h3{margin:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:7px}
+.planbox{border:1px solid var(--line);border-radius:12px;background:#07101f;overflow:hidden;position:relative}
+.planbox svg{display:block;width:100%;height:auto}
+.plancap{font-size:.72rem;color:var(--faint);margin:8px 0 0;line-height:1.7}
+
+.sumcards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.scard{border:1px solid var(--line);border-radius:12px;background:rgba(3,7,18,.5);padding:12px}
+.scard .lab{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;color:var(--faint);margin:0 0 4px}
+.scard .val{font-family:var(--mono);font-size:1.05rem;font-weight:700;color:var(--cyan);margin:0}
+.scard .val small{font-family:var(--thai);font-weight:400;font-size:.68rem;color:var(--dim);margin-left:3px}
+.scard .sub2{font-size:.7rem;color:var(--dim);margin:4px 0 0;line-height:1.55}
+
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl-zone{min-width:600px;table-layout:fixed}
+.tbl-water{min-width:540px;table-layout:fixed}
+.tbl-zone th,.tbl-water th{white-space:normal}
+table{border-collapse:collapse;width:100%;font-size:.78rem}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid rgba(148,163,184,.14);vertical-align:top}
+th{font-family:var(--mono);font-weight:500;font-size:.64rem;letter-spacing:.05em;color:var(--faint);white-space:nowrap}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:7px;border:1px solid rgba(255,255,255,.2)}
+.zone-name{color:#ecfdf5;font-weight:600}
+.zone-note{color:var(--faint);font-size:.7rem;display:block;line-height:1.55;margin-top:1px}
+.gatetag{font-family:var(--mono);font-size:.62rem;color:var(--cyan)}
+
+.syscards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.syscard{border:1px solid var(--line);border-radius:12px;background:rgba(3,7,18,.4);padding:13px 14px}
+.syscard h4{margin:0 0 6px;font-size:.82rem;font-weight:600;color:#ecfdf5}
+.syscard p{margin:0;font-size:.76rem;color:var(--dim);line-height:1.75}
+.syscard p b{color:#a5f3fc}
+
+.watergrid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+.chartbox{border:1px solid var(--line);border-radius:12px;background:#07101f;padding:10px}
+.chartbox svg{display:block;width:100%;height:auto}
+.chartlegend{display:flex;flex-wrap:wrap;gap:12px;font-size:.68rem;color:var(--dim);margin:6px 0 0}
+.chartlegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.watch{color:var(--amber)}
+.okline{color:var(--green)}
+
+.warnbox{border:1px dashed rgba(245,158,11,.42);background:rgba(245,158,11,.05);border-radius:12px;padding:14px 16px}
+.warnbox h4{margin:0 0 8px;font-size:.84rem;color:var(--amber)}
+.warnbox ul{margin:0;padding-left:20px}
+.warnbox li{font-size:.78rem;color:var(--dim);margin:5px 0;line-height:1.7}
+.warnbox li b{color:#fde68a}
+.checklist{columns:2;column-gap:26px;padding-left:20px;margin:0}
+.checklist li{font-size:.78rem;color:var(--dim);margin:5px 0;line-height:1.7;break-inside:avoid}
+.checklist li b{color:#ecfdf5}
+
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gate{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 13px}
+.gate .gdir{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;color:var(--cyan);margin:0 0 2px}
+.gate h3{margin:0 0 4px;font-size:.86rem;color:#ecfdf5}
+.gate p{margin:0;font-size:.72rem;color:var(--dim);line-height:1.65}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}
+.step{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px}
+.step .n{font-family:var(--mono);font-size:.6rem;color:var(--cyan);letter-spacing:.14em;margin:0 0 5px}
+.step h3{font-size:.9rem;margin:0 0 5px}
+.step p{font-size:.78rem;color:var(--dim);margin:0;line-height:1.7}
+.honest{border:1px dashed rgba(34,211,238,.35);background:rgba(34,211,238,.04);border-radius:12px;padding:18px 20px}
+.honest h3{margin:0 0 8px;font-size:.92rem;color:#a5f3fc}
+.honest li{font-size:.8rem;color:var(--dim);margin:6px 0;line-height:1.75}
+.honest code{font-family:var(--mono);font-size:.72rem;color:#a5f3fc;background:rgba(34,211,238,.08);padding:1px 6px;border-radius:5px}
+.ctarow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px 38px;font-family:var(--mono);font-size:.68rem;color:var(--faint);line-height:2}
+
+@media (max-width:980px){
+  .toolgrid{grid-template-columns:1fr}
+  .sumcards{grid-template-columns:repeat(2,1fr)}
+  .watergrid{grid-template-columns:1fr}
+  .gates{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .hero{padding:44px 18px 30px}
+  section{padding:36px 18px}
+  .row3{grid-template-columns:1fr 1fr}
+  .syscards{grid-template-columns:1fr}
+  .gates,.steps{grid-template-columns:1fr}
+  .checklist{columns:1}
+  .sumcards{grid-template-columns:1fr 1fr}
+  .topnav{gap:10px;font-size:.64rem}
+  .planhead{flex-direction:column;align-items:flex-start}
+}
+@media print{
+  body{background:#fff;color:#111}
+  body::before,body::after{display:none}
+  .topbar,.rail,.rail-toggle,.skip-link,.hero,.dform,.toolbar,#how,#gates,#honest,footer,.rails-scrim,.rail-scrim{display:none!important}
+  body.shell .topbar,body.shell main,body.shell footer{margin-left:0}
+  section{padding:8px 0;max-width:none}
+  #designer{padding-top:0}
+  .panel,.scard,.syscard,.chartbox,.warnbox,.planbox{border-color:#cbd5e1;background:#fff;color:#111}
+  .planbox,.chartbox{background:#07101f}
+  .scard .val{color:#0e7490}
+  .zone-name,.syscard h4,.checklist li b,.bullet b{color:#111}
+  .sub,.scard .sub2,.syscard p,.checklist li,.warnbox li,td{color:#334155}
+  th{color:#475569}
+  h1,h2,h3,.lede,.k-ch{color:#111}
+  a{color:#0e7490}
+  .resultwrap > *{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+<link rel="stylesheet" href="nav.css">
+</head>
+<body class="shell">
+
+<button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">☰</button>
+<aside class="rail" id="siteRail">
+  <a class="spine" href="index.html" aria-label="กลับหน้าภาพรวม (PROJECT SOVEREIGN)"><span class="spine-t">PROJECT SOVEREIGN</span></a>
+  <p class="seclab">หน้าเว็บ</p>
+  <a href="index.html">ภาพรวม</a>
+  <a href="projects.html">ผลงาน</a>
+  <a href="fishery.html">การประมง</a>
+  <a href="farm.html">เกษตร &amp; สมุนไพร</a>
+  <a href="guardmini.html">SovereignGuardMini</a>
+  <a href="iot.html">บ้าน IoT</a>
+  <a href="education.html">AI สอนลูก</a>
+  <a href="books.html">คลังหนังสือ</a>
+  <a href="water.html">ชัยภูมิน้ำ</a>
+  <p class="seclab">เครื่องมือ</p>
+  <a href="land-design.html" aria-current="page">ออกแบบที่ดิน 8 ทิศ</a>
+  <a href="demo.html">ทดลองใช้ Harvest Ledger</a>
+  <a href="demo-os.html">ทดลองใช้ Sovereign OS</a>
+  <a href="search.html">ค้นหา</a>
+  <a href="me.html">ผู้เขียน</a>
+  <a href="en.html">EN</a>
+</aside>
+
+<header class="topbar">
+  <nav class="topnav" aria-label="เมนูหลัก">
+    <a href="index.html">ภาพรวม</a>
+    <a href="index.html#sell">๑ ขาย</a>
+    <a href="index.html#fulfil">๒ ส่ง</a>
+    <a href="index.html#money">๓ เงิน</a>
+    <a href="index.html#tax">๔ ภาษี</a>
+    <a href="index.html#remind">๕ เตือน</a>
+    <a href="index.html#ai">๖ AI</a>
+    <a href="index.html#ops">๗ เฝ้าระบบ</a>
+    <a href="water.html">ชัยภูมิน้ำ</a>
+    <a href="land-design.html" aria-current="page">ออกแบบที่ดิน</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- ═══ HERO ═══ -->
+  <section class="hero">
+    <p class="eyebrow">PROJECT SOVEREIGN · LAND DESIGN TOOL (ค่ายกล 8 ทิศ)</p>
+    <h1>ส่งรูปที่ดินของคุณ<br><em>ได้ผังค่ายกล 8 ทิศ</em> พร้อมระบบน้ำ</h1>
+    <p class="lede"><b>อัปโหลดรูปโฉนดหรือภาพถ่ายทางอากาศ</b> แล้วลากกรอบหรือวาดขอบเขตที่ดินของจริง — หรือจะกรอกแค่กว้าง×ยาวก็ได้ ระบบจะแบ่งพื้นที่เป็นโซนตาม<b>ค่ายกล 8 ทิศ</b>: ที่ตั้งบ้านกับโซลาร์ หนองน้ำหลัก บ่อปลาแยกขาด แปลงผัก ป่าซับน้ำ คลองชะลอน้ำ แนวพืชบังตา และคำนวณสมดุลน้ำรายเดือนให้ดูว่าแล้งแค่ไหนยังเหลือน้ำ</p>
+    <p class="meta-line">ที่ดินกี่ไร่ก็ใช้ได้ · ทำงานในเบราว์เซอร์ 100% รูปของคุณไม่ถูกอัปโหลดไปเซิร์ฟเวอร์ · ผลลัพธ์เป็นแบบแปลนแนวคิด + ประมาณการ ต้องวัดระดับและสำรวจจริงก่อนขุด</p>
+  </section>
+
+  <!-- ═══ DESIGNER ═══ -->
+  <section id="designer">
+    <p class="k-ch">// เครื่องมือออกแบบ · <b>ได้ผังทันที</b></p>
+    <h2>แปลงที่ดิน → ผังค่ายกล 8 ทิศ</h2>
+    <p class="sub">เลือกวิธีส่งข้อมูลที่ดินด้านซ้าย แล้วกดปุ่มออกแบบ — ระบบจะหมุน/พลิกค่ายกลให้หนองน้ำหลักไปอยู่จุดต่ำสุด ทางเข้าตรงด้านถนน และบ้านหันรับแดดให้มากที่สุด</p>
+
+    <div class="toolgrid">
+      <div class="panel dform">
+        <h3>ข้อมูลที่ดิน <span class="ptag">ขั้นที่ 1</span></h3>
+        <div class="tabs" role="tablist" aria-label="วิธีระบุขนาดที่ดิน">
+          <button class="tab" type="button" role="tab" id="tabSize" aria-selected="true" aria-controls="panelSize">กรอกขนาด</button>
+          <button class="tab" type="button" role="tab" id="tabImage" aria-selected="false" aria-controls="panelImage">รูปโฉนด / ภาพถ่าย</button>
+        </div>
+
+        <div id="panelSize" role="tabpanel" aria-labelledby="tabSize">
+          <div class="chips" id="presetChips" role="group" aria-label="ขนาดตัวอย่าง">
+            <button class="chipbtn" type="button" data-w="40" data-l="40">1 ไร่ · 40×40</button>
+            <button class="chipbtn" type="button" data-w="50" data-l="64">2 ไร่ · 50×64</button>
+            <button class="chipbtn on" type="button" data-w="70" data-l="70">3 ไร่ · 70×70</button>
+            <button class="chipbtn" type="button" data-w="80" data-l="100">5 ไร่ · 80×100</button>
+          </div>
+          <div class="row2">
+            <label class="fld"><span>กว้าง (ตะวันออก–ตก) เมตร</span><input id="landW" type="number" min="8" max="2000" step="0.1" value="70" inputmode="decimal"></label>
+            <label class="fld"><span>ยาว (เหนือ–ใต้) เมตร</span><input id="landL" type="number" min="8" max="2000" step="0.1" value="70" inputmode="decimal"></label>
+          </div>
+          <div class="arealine"><span>พื้นที่รวม</span><b id="areaHint">4,900 ตร.ม. · 3.06 ไร่</b></div>
+        </div>
+
+        <div id="panelImage" role="tabpanel" aria-labelledby="tabImage" hidden>
+          <label class="fld"><span>อัปโหลดรูปโฉนด / ภาพถ่ายทางอากาศ</span>
+            <input id="mapFile" type="file" accept="image/*">
+            <small>รูปถูกอ่านในเบราว์เซอร์เท่านั้น ไม่มีการส่งออกจากเครื่อง · รองรับ JPG/PNG/WebP</small>
+          </label>
+          <div class="tracebox" id="traceBox">
+            <svg id="traceSvg" viewBox="0 0 400 260" role="img" aria-label="พื้นที่วาดขอบเขตที่ดินบนรูปภาพ"></svg>
+            <div class="traceempty" id="traceEmpty">เลือกรูปด้านบน แล้วลากจุดมุมสีฟ้าให้ตรงขอบเขตที่ดิน<br>คลิกในช่องว่างเพื่อเพิ่มจุดมุมได้</div>
+          </div>
+          <div class="tracetools">
+            <button class="sbtn" id="traceUndo" type="button" disabled>ย้อนจุด</button>
+            <button class="sbtn" id="traceReset" type="button" disabled>เริ่มวาดใหม่</button>
+            <button class="sbtn" id="traceFull" type="button" disabled>ใช้ขอบภาพทั้งหมด</button>
+          </div>
+          <div class="row2">
+            <label class="fld"><span>ด้านอ้างอิง</span><select id="edgeSel" disabled><option value="0">ด้าน 1</option></select></label>
+            <label class="fld"><span>ด้านนี้ยาวจริง (ม.)</span><input id="edgeLen" type="number" min="1" max="5000" step="0.1" value="40" inputmode="decimal" disabled></label>
+          </div>
+          <label class="fld"><span>ทิศเหนือในรูปชี้ไปทาง</span>
+            <select id="northSel">
+              <option value="up">ขึ้น (ด้านบนของรูป)</option>
+              <option value="right">ขวา</option>
+              <option value="down">ลง (ด้านล่างของรูป)</option>
+              <option value="left">ซ้าย</option>
+            </select>
+          </label>
+          <div class="imgmeta"><span id="imgMeta">ยังไม่ได้เลือกรูป</span><span id="imgArea">พื้นที่ —</span></div>
+          <p class="tracehint">วิธีใช้: เลือกรูป → ลากจุด 4 มุมให้ตรงขอบเขต (คลิกเพิ่ม/ย้อนจุดได้) → เลือกด้านที่รู้ความยาวจริงแล้วกรอกตัวเลข ระบบจะคำนวณมาตราส่วนและพื้นที่ให้เอง</p>
+        </div>
+
+        <h3 style="margin-top:18px">สภาพแปลงและความต้องการ <span class="ptag">ขั้นที่ 2</span></h3>
+        <div class="row2">
+          <label class="fld"><span>จุดต่ำสุด / ทางน้ำออก</span>
+            <select id="lowSel">
+              <option value="auto">อัตโนมัติ (ใช้ด้านใต้)</option>
+              <option value="N">เหนือ</option>
+              <option value="NE">ตะวันออกเฉียงเหนือ</option>
+              <option value="E">ตะวันออก</option>
+              <option value="SE" selected>ตะวันออกเฉียงใต้ (มุมขวาล่าง)</option>
+              <option value="S">ใต้</option>
+              <option value="SW">ตะวันตกเฉียงใต้</option>
+              <option value="W">ตะวันตก</option>
+              <option value="NW">ตะวันตกเฉียงเหนือ</option>
+            </select>
+          </label>
+          <label class="fld"><span>ด้านติดถนน / ทางเข้า</span>
+            <select id="roadSel">
+              <option value="S" selected>ใต้</option>
+              <option value="N">เหนือ</option>
+              <option value="E">ตะวันออก</option>
+              <option value="W">ตะวันตก</option>
+              <option value="SW">ตะวันตกเฉียงใต้</option>
+              <option value="SE">ตะวันออกเฉียงใต้</option>
+              <option value="NW">ตะวันตกเฉียงเหนือ</option>
+              <option value="NE">ตะวันออกเฉียงเหนือ</option>
+              <option value="none">ไม่มีถนนติด (ประตูอิสระ)</option>
+            </select>
+          </label>
+        </div>
+        <div class="row2">
+          <label class="fld"><span>ภาค / ภูมิอากาศ</span>
+            <select id="regionSel">
+              <option value="central" selected>ภาคกลาง</option>
+              <option value="ne">ภาคตะวันออกเฉียงเหนือ</option>
+              <option value="north">ภาคเหนือ</option>
+              <option value="east">ภาคตะวันออก</option>
+              <option value="west">ภาคตะวันตก</option>
+              <option value="south">ภาคใต้</option>
+            </select>
+          </label>
+          <label class="fld"><span>ชนิดดินหลัก</span>
+            <select id="soilSel">
+              <option value="clay" selected>ดินเหนียว</option>
+              <option value="loam">ดินร่วน / ร่วนปนทราย</option>
+              <option value="sandy">ดินทราย / ลูกรัง</option>
+            </select>
+          </label>
+        </div>
+        <label class="fld"><span>จำนวนคนในบ้าน (ใช้คำนวณน้ำอุปโภค)</span>
+          <input id="peopleIn" type="number" min="1" max="30" step="1" value="4" inputmode="numeric">
+        </label>
+
+        <div class="genrow">
+          <button class="btn btn-primary" id="genBtn" type="button">ออกแบบค่ายกล 8 ทิศ →</button>
+          <button class="sbtn" id="resetBtn" type="button">คืนค่าเริ่มต้น</button>
+        </div>
+        <p class="genmsg" id="genMsg" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="resultwrap" id="result">
+        <div class="panel">
+          <div class="planhead">
+            <h3>แผนผังที่ดิน <span class="ptag" id="layoutTag">แบบแปลนแนวคิด</span></h3>
+            <div class="toolbar">
+              <button class="sbtn" id="dlSvg" type="button">ดาวน์โหลด SVG</button>
+              <button class="sbtn" id="printBtn" type="button">พิมพ์ / บันทึก PDF</button>
+            </div>
+          </div>
+          <div class="planbox">
+            <div id="planWrap"></div>
+          </div>
+          <p class="plancap" id="planCaption"></p>
+        </div>
+
+        <div class="sumcards" id="summaryCards"></div>
+
+        <div class="panel">
+          <h3>แบ่งพื้นที่ตามค่ายกล 8 ทิศ</h3>
+          <div class="tblwrap">
+            <table class="tbl-zone" aria-label="ตารางแบ่งพื้นที่">
+              <colgroup><col style="width:19%"><col><col style="width:16%"><col style="width:13%"><col style="width:11%"></colgroup>
+              <thead><tr><th>หมายเลข / ประตู</th><th>โซนและสิ่งที่วาง</th><th>ทิศในผัง</th><th class="num">พื้นที่ (ตร.ม.)</th><th class="num">สัดส่วน</th></tr></thead>
+              <tbody id="zoneRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>ระบบน้ำ ไฟ และชีวิตในแปลง</h3>
+          <div class="syscards" id="systemList"></div>
+        </div>
+
+        <div class="panel">
+          <h3>สมดุลน้ำรายเดือน</h3>
+          <p class="sub" style="margin-bottom:14px">เริ่มต้นปีที่ระดับกักเก็บเต็ม แล้วคิดรายเดือน: ฝนตกลงพื้นที่รับน้ำ + ฝนจากหลังคาบ้าน − ระเหยผิวน้ำ − น้ำซึม − น้ำอุปโภค ส่วนที่ขาดดึงจากหนองหลัก (ค่าภูมิอากาศเป็นค่าประมาณเพื่อเทียบแนวโน้ม ต้องดูข้อมูลสถานีใกล้แปลงอีกครั้ง)</p>
+          <div class="watergrid">
+            <div class="tblwrap">
+              <table class="tbl-water" aria-label="ตารางสมดุลน้ำรายเดือน">
+                <colgroup><col style="width:14%"><col style="width:17%"><col style="width:17%"><col style="width:24%"><col style="width:28%"></colgroup>
+                <thead><tr><th>เดือน</th><th class="num">น้ำเข้า (ลบ.ม.)</th><th class="num">จ่ายออก (ลบ.ม.)</th><th class="num">คงเหลือ (ลบ.ม.)</th><th>สถานะ</th></tr></thead>
+                <tbody id="waterRows"></tbody>
+              </table>
+            </div>
+            <div class="chartbox">
+              <div id="waterChart"></div>
+              <p class="chartlegend"><span><i style="background:#22d3ee"></i>น้ำคงเหลือในหนอง</span><span><i style="background:#34d399"></i>น้ำเข้า (ฝน+หลังคา)</span><span><i style="background:#fb7185"></i>จ่ายออก</span></p>
+            </div>
+          </div>
+          <div class="warnbox" id="warnBox" style="margin-top:14px">
+            <h4>จุดเสี่ยงและข้อควรระวังของแปลงนี้</h4>
+            <ul id="warnList"></ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>ลำดับลงมือและข้อตรวจหน้างาน</h3>
+          <ul class="checklist" id="checkList"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ GATES ═══ -->
+  <section id="gates">
+    <p class="k-ch">// ค่ายกล 8 ทิศ · <b>แปดประตูในผังเดียว</b></p>
+    <h2>แปดประตูของค่ายกล — แต่ละประตูมีหน้าที่ของมัน</h2>
+    <p class="sub">เครื่องมือหมุนและพลิกค่ายกลทั้งชุดให้เข้ากับสภาพจริงของที่ดินคุณ (จุดต่ำสุด ด้านถนน แดด และลม) โดยรักษาหน้าที่ของแต่ละประตูไว้ — ชุดประตูค่าตั้งต้นด้านล่างคือตอนที่หนองน้ำหลักอยู่ตะวันออกเฉียงใต้และถนนอยู่ใต้</p>
+    <div class="gates">
+      <div class="gate"><p class="gdir">เหนือ · N</p><h3>ประตูกันลม (โคกป่าไผ่)</h3><p>แนวไผ่และไม้ผลสูง 3 ชั้นบังลมบังตา กันสายตาและฝุ่นจากด้านเหนือ</p></div>
+      <div class="gate"><p class="gdir">ตะวันออกเฉียงเหนือ · NE</p><h3>ประตูดูดซับ (ป่าซับน้ำ)</h3><p>หลุมขนมครกและแนวหญ้าแฝกจับน้ำฝนให้ซึมลงดิน ลดน้ำหลากก่อนถึงหนองหลัก</p></div>
+      <div class="gate"><p class="gdir">ตะวันออก · E</p><h3>ประตูระบายของเสีย (บ่อบำบัด)</h3><p>บ่อดักไขมันและบ่อรากพืชบำบัดน้ำเทา กับลานปุ๋ยหมัก ห่างจากแหล่งน้ำ</p></div>
+      <div class="gate"><p class="gdir">ตะวันออกเฉียงใต้ · SE</p><h3>ประตูภาพ (หนองน้ำหลัก)</h3><p>หนองน้ำหลักที่จุดต่ำสุด รับน้ำทั้งค่าย พร้อมทางน้ำล้นฉุกเฉินไปนอกแปลง</p></div>
+      <div class="gate"><p class="gdir">ใต้ · S</p><h3>ประตูเปิด (ทางเข้า)</h3><p>ประตูทางเข้าหักมุม กำแพงพืชบังสายตาตรงหน้า และลานจอด</p></div>
+      <div class="gate"><p class="gdir">ตะวันตกเฉียงใต้ · SW</p><h3>ประตูพัก (บ้านพักและโซลาร์)</h3><p>บ้านพัก โซลาร์เซลล์ ถังพักน้ำ บ่อปลานิลแยกจากหนองหลัก และแปลงผัก</p></div>
+      <div class="gate"><p class="gdir">ตะวันตก · W</p><h3>ประตูปลูก (แปลงหลัก)</h3><p>พื้นที่เพาะปลูกหลักกับรางน้ำเข้าออกให้ทุกแปลงมีน้ำคนละทาง</p></div>
+      <div class="gate"><p class="gdir">ตะวันตกเฉียงเหนือ · NW</p><h3>ประตูพักใจ (ป่าชุ่มน้ำ)</h3><p>แนวกำแพงพืชพี่เลี้ยงและบ่อซับน้ำสำรอง กันแดดให้บ้านและเก็บความชื้น</p></div>
+      <div class="gate"><p class="gdir">กลาง · C</p><h3>แกนกลาง (ลานส่วนตัว)</h3><p>ลานส่วนตัวในวงกำแพงพืช ตรงกลางค่ายกล สะพานเยื้องสลับฟันปลาไม่ให้มองทะลุ</p></div>
+    </div>
+  </section>
+
+  <!-- ═══ HOW ═══ -->
+  <section id="how">
+    <p class="k-ch">// ทำงานอย่างไร · <b>ไส้ในโปร่งใส</b></p>
+    <h2>สามชั้นการตัดสินใจของเครื่องมือ</h2>
+    <div class="steps">
+      <div class="step"><p class="n">ชั้นที่ 1</p><h3>อ่านที่ดิน</h3><p>ขนาด รูปร่าง ทิศเหนือ จุดต่ำสุด ด้านถนน ภาค ภูมิอากาศ และชนิดดิน — ทั้งหมดกลายเป็นตัวเลขจริงในตาราง</p></div>
+      <div class="step"><p class="n">ชั้นที่ 2</p><h3>หมุนค่ายกล 8 ทิศ</h3><p>เทียบ 8 แบบ (หมุน 4 มุม × พลิกซ้าย-ขวา) ให้หนองน้ำไปจุดต่ำสุด ทางเข้าตรงถนน บ้านหันรับแดด และป่าซับน้ำอยู่ด้านสูงที่สุด</p></div>
+      <div class="step"><p class="n">ชั้นที่ 3</p><h3>คำนวณน้ำ-ดิน-ของ</h3><p>ขนาดหนอง ความจุจริง ปริมาตรขุด บ่อปลาแยกจากหนอง บ่อบำบัด และสมดุลน้ำรายเดือน พร้อมจุดเสี่ยงที่ต้องไปดูหน้างาน</p></div>
+    </div>
+    <ul class="bullet">
+      <li><b>ไม่มีการเก็บข้อมูลบนเซิร์ฟเวอร์</b> — รูปและตัวเลขอยู่ในหน้าเว็บนี้เท่านั้น ปิดหน้าแล้วหาย อยากเก็บให้ดาวน์โหลด SVG หรือพิมพ์เป็น PDF</li>
+      <li><b>ที่ดินกี่ไร่ก็ได้</b> — ระบบย่อ/ขยายทุกโซนตามสัดส่วนพื้นที่ มีขีดจำกัดขั้นต่ำของบ่อปลาและบ้านกันที่ดินเล็กเกินไป</li>
+      <li><b>ไม่ใช่การทำนายอนาคต</b> — สมดุลน้ำใช้ค่าเฉลี่ยภูมิอากาศรายเดือน ควรขุดบ่อเผื่อน้ำไว้และตรวจระดับน้ำจริง</li>
+    </ul>
+  </section>
+
+  <!-- ═══ HONEST ═══ -->
+  <section id="honest">
+    <p class="k-ch">// ตรงไปตรงมา</p>
+    <h2>ข้อจำกัดที่ต้องรู้ก่อนใช้แบบแปลน</h2>
+    <div class="honest">
+      <h3>อ่านก่อนขุด</h3>
+      <ul>
+        <li><b>เป็นแบบแปลนแนวคิด ไม่ใช่แบบก่อสร้าง</b> — ต้องให้ช่างหรือวิศวกรสำรวจระดับดินจริง ตรวจแนวเขตจากโฉนด และขออนุญาตตามกฎหมายท้องถิ่นก่อนขุด</li>
+        <li><b>ตัวเลขน้ำเป็นค่าประมาณจากภูมิอากาศรายภาค</b> — ใช้ดูแนวโน้มว่าเดือนไหนขาด เดือนไหนล้น ไม่ใช่ค่าสถานีตรวจวัดจริง</li>
+        <li><b>ระบบอยู่รอดได้เองแต่ไม่ใช่ไม่ต้องดูแลเลย</b> — ต้องมีคนตรวจอย่างน้อยเดือนละครั้ง: ล้างตะแกรง ดูระดับน้ำ ดูออกซิเจนบ่อปลา และลอกตะกอนตามรอบ</li>
+        <li><b>รูปภาพใช้เป็นฉากหลังเท่านั้น</b> — ระบบไม่ได้ตีความรูปอัตโนมัติ (ไม่มี AI อ่านภาพ) คุณเป็นคนลากขอบเขตแล้วระบุมาตราส่วนจากด้านที่รู้ความยาวจริง</li>
+      </ul>
+    </div>
+    <div class="ctarow">
+      <a class="btn btn-primary" href="projects.html#contact">ปรึกษาออกแบบละเอียด / จ้างสำรวจหน้างาน →</a>
+      <a class="btn btn-ghost" href="water.html">ดูแนวคิดชัยภูมิน้ำและค่ายกล 8 ทิศ</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  PROJECT SOVEREIGN · เครื่องมือออกแบบที่ดินค่ายกล 8 ทิศ · ทำงานในเบราว์เซอร์ 100%<br>
+  หน้านี้เป็นแบบแปลนแนวคิด ไม่ใช่แบบก่อสร้าง · ตัวเลขภูมิอากาศเป็นค่าประมาณ
+</footer>
+
+<script src="land-design.js"></script>
+<script src="nav.js" defer></script>
+</body>
+</html>
