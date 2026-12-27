@@ -394,117 +394,239 @@
     return (f >= 5 ? 5 : f >= 2 ? 2 : 1) * e;
   }
 
+  var GATE_NO = { n: '1', ne: '2', e: '3', se: '4', s: '5', sw: '6', w: '7', nw: '8' };
+  function gateCall(id) {
+    switch (id) {
+      case 'n': return ['กันลม', 'ป่าไผ่ / ไม้ผล'];
+      case 'ne': return ['ดูดซับ', 'คลองไส้ไก่ & ป่า 3 ชั้น'];
+      case 'e': return ['บำบัด', 'บ่อดักไขมัน / กรองน้ำ'];
+      case 'se': return ['หนองหลัก', 'บ่อน้ำ / จุดต่ำสุด'];
+      case 's': return ['ทางเข้า', 'ลานจอด & อาคารบริการ'];
+      case 'sw': return ['บ้าน & โซลาร์เซลล์', 'บ้านพัก โซลาร์ ถังน้ำ'];
+      case 'w': return ['แปลงปลูก', 'ผักผลไม้หมุนเวียน'];
+      default: return ['ป่าชุ่มน้ำ', 'ไม้พี่เลี้ยงเก็บความชื้น'];
+    }
+  }
+
   function buildPlanSvg(plan) {
     var bb = plan.bbox, Wb = bb.w, Hb = bb.h, M = plan.M, poly = plan.poly;
-    var pad = Math.max(Wb, Hb) * 0.075;
-    var vb = [bb.x - pad, bb.y - pad, Wb + pad * 2, Hb + pad * 2];
-    var fs = Math.max(Wb, Hb) * 0.026, fsS = fs * 0.72;
-    var rMin = Math.min(Wb, Hb), dotR = rMin * 0.014;
+    var C = 0.86, SV = 0.42, CX = 500, CY = 300, VW = 1000, VH = 560;
+    var sc = 520 / Math.max(1e-6, (Wb + Hb) * C);
+    var xc = bb.x + Wb / 2, yc = bb.y + Hb / 2;
+    function P(x, y) { return { x: CX + sc * C * ((x - xc) - (y - yc)), y: CY + sc * SV * ((x - xc) + (y - yc)) }; }
+    function PS(x, y) { var q = P(x, y); return q.x.toFixed(1) + ',' + q.y.toFixed(1); }
+    function MU(u, v) { var q = M(u, v); return P(q.x, q.y); }
+    function mus(u, v) { var q = M(u, v); return PS(q.x, q.y); }
+    function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
     var o = [];
-    o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.join(' ') + '" width="1000" height="' + Math.max(120, Math.round(1000 * vb[3] / vb[2])) + '" role="img" aria-label="แผนผังที่ดินค่ายกล 8 ทิศ" style="width:100%;height:auto;display:block">');
-    o.push('<defs><clipPath id="ldClip"><polygon points="' + fmtPts(poly) + '"/></clipPath>' +
-      '<radialGradient id="ldPond" cx="42%" cy="38%" r="75%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#075985"/></radialGradient></defs>');
-    o.push('<rect x="' + vb[0].toFixed(1) + '" y="' + vb[1].toFixed(1) + '" width="' + vb[2].toFixed(1) + '" height="' + vb[3].toFixed(1) + '" fill="#07101f" rx="' + (pad * 0.25).toFixed(1) + '"/>');
+    o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + VW + ' ' + VH + '" width="1000" height="560" role="img" aria-label="แผนผังค่ายกล 8 ทิศอัตโนมัติ — ไดอะแกรมไอโซเมตริกพร้อมคำอธิบายทั้ง 8 ประตู" style="width:100%;height:auto;display:block">');
+    o.push('<defs>' +
+      '<clipPath id="ldClip"><polygon points="' + poly.map(function (q) { return PS(q.x, q.y); }).join(' ') + '"/></clipPath>' +
+      '<linearGradient id="ldSurf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#123c3a"/><stop offset="52%" stop-color="#0d2f30"/><stop offset="100%" stop-color="#0a2230"/></linearGradient>' +
+      '<linearGradient id="ldSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b2a2c"/><stop offset="100%" stop-color="#06141d"/></linearGradient>' +
+      '<radialGradient id="ldPond" cx="40%" cy="36%" r="76%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#0e7490"/><stop offset="100%" stop-color="#083344"/></radialGradient>' +
+      '<linearGradient id="ldRoof" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#0e7490"/></linearGradient>' +
+      '<radialGradient id="ldGlow" cx="50%" cy="46%" r="55%"><stop offset="0%" stop-color="#34d399" stop-opacity=".16"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/></radialGradient>' +
+      '<filter id="ldSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>' +
+      '</defs>');
+    o.push('<rect x="0" y="0" width="' + VW + '" height="' + VH + '" rx="14" fill="#07121c"/>');
+    o.push('<rect x="0" y="0" width="' + VW + '" height="' + VH + '" rx="14" fill="url(#ldGlow)"/>');
+    /* faint blueprint grid */
+    var grid = '<g stroke="#3f7f8c" stroke-opacity=".10" stroke-width="1">';
+    for (var gx = 40; gx < VW; gx += 40) grid += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + VH + '"/>';
+    for (var gy = 40; gy < VH; gy += 40) grid += '<line x1="0" y1="' + gy + '" x2="' + VW + '" y2="' + gy + '"/>';
+    o.push(grid + '</g>');
+
+    /* projected plot corners (order follows poly: TL, TR, BR, BL) */
+    var corners = poly.map(function (q) { return P(q.x, q.y); });
+    var cMinX = Math.min.apply(null, corners.map(function (q) { return q.x; })), cMaxX = Math.max.apply(null, corners.map(function (q) { return q.x; }));
+    var cMaxY = Math.max.apply(null, corners.map(function (q) { return q.y; }));
+    var TH = 22;
+    /* under-glow + extruded earth sides */
+    o.push('<ellipse cx="' + CX + '" cy="' + (CY + 12) + '" rx="270" ry="128" fill="#0a2a2a" opacity=".55" filter="url(#ldSoft)"/>');
+    o.push('<polygon points="' + corners.map(function (q) { return q.x.toFixed(1) + ',' + (q.y + TH).toFixed(1); }).join(' ') + '" fill="url(#ldSide)" stroke="#0e3a3a" stroke-width="1"/>');
+    o.push('<polyline points="' + corners[3].x.toFixed(1) + ',' + corners[3].y.toFixed(1) + ' ' + corners[2].x.toFixed(1) + ',' + (corners[2].y + TH).toFixed(1) + ' ' + corners[1].x.toFixed(1) + ',' + (corners[1].y + TH).toFixed(1) + ' ' + corners[1].x.toFixed(1) + ',' + corners[1].y.toFixed(1) + '" fill="none" stroke="#1f6b5c" stroke-width="1.2" opacity=".8"/>');
 
     if (plan.image && plan.image.matrix) {
       var im = plan.image.matrix;
-      var mtx = [im.a, im.b, im.c, im.d, im.e, im.f].map(function (v) { return (+v).toFixed(5); }).join(' ');
-      o.push('<image href="' + plan.image.dataUrl + '" x="0" y="0" width="' + plan.image.vbW + '" height="' + plan.image.vbH + '" preserveAspectRatio="none" opacity="0.5" clip-path="url(#ldClip)" transform="matrix(' + mtx + ')"/>');
+      var imx = [sc * C * (im.a - im.b), sc * SV * (im.a + im.b), sc * C * (im.c - im.d), sc * SV * (im.c + im.d),
+        CX + sc * C * (im.e - im.f - xc + yc), CY + sc * SV * (im.e + im.f - xc - yc)].map(function (v) { return (+v).toFixed(4); }).join(' ');
+      o.push('<g clip-path="url(#ldClip)"><image href="' + plan.image.dataUrl + '" x="0" y="0" width="' + plan.image.vbW + '" height="' + plan.image.vbH + '" preserveAspectRatio="none" opacity="0.42" transform="matrix(' + imx + ')"/></g>');
     }
 
     o.push('<g clip-path="url(#ldClip)">');
-    /* โซนทั้ง 9 */
+    o.push('<polygon points="' + poly.map(function (q) { return PS(q.x, q.y); }).join(' ') + '" fill="url(#ldSurf)"/>');
+    /* zone fills */
     plan.zones.forEach(function (z, i) {
       var d = ZONES[i];
-      o.push('<polygon points="' + fmtPts([M(d.u0, d.v0), M(d.u1, d.v0), M(d.u1, d.v1), M(d.u0, d.v1)]) + '" fill="' + d.color + '" fill-opacity="0.72" stroke="#0b1220" stroke-width="1" stroke-opacity="0.5"/>');
+      var pts = [MU(d.u0, d.v0), MU(d.u1, d.v0), MU(d.u1, d.v1), MU(d.u0, d.v1)];
+      var isPond = z.id === 'se', isHouse = z.id === 'sw';
+      o.push('<polygon points="' + pts.map(function (q) { return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' ') + '" fill="' + z.color + '" fill-opacity="' + (isPond ? '.36' : isHouse ? '.30' : '.24') + '" stroke="#5eead4" stroke-opacity=".22" stroke-width="1"/>');
     });
-    /* หลุมขนมครก (NE) */
-    for (var i = 0; i < 4; i++) for (var j = 0; j < 3; j++) {
-      var q = M(0.635 + i * 0.09, 0.045 + j * 0.055);
-      o.push('<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + dotR.toFixed(2) + '" fill="#bbf7d0" fill-opacity="0.8"/>');
+    /* internal field rows / texture (world-space lines) */
+    var tex = '<g fill="none" stroke="#8fe3c3" stroke-opacity=".22" stroke-width="1">';
+    for (var row = 0; row < 5; row++) {
+      var v = 0.24 + row * 0.026;
+      tex += '<line x1="' + MU(0.03, v).x.toFixed(1) + '" y1="' + MU(0.03, v).y.toFixed(1) + '" x2="' + MU(0.24, v).x.toFixed(1) + '" y2="' + MU(0.24, v).y.toFixed(1) + '"/>';
     }
-    /* แนวกันลม (N) */
-    for (var t = 0; t < 6; t++) {
-      var qn = M(0.29 + t * 0.06, 0.10);
-      o.push('<circle cx="' + qn.x.toFixed(1) + '" cy="' + qn.y.toFixed(1) + '" r="' + (dotR * 1.3).toFixed(2) + '" fill="#86efac" fill-opacity="0.85" stroke="#14532d" stroke-width="0.7" vector-effect="non-scaling-stroke"/>');
+    for (var q2 = 0; q2 < 4; q2++) {
+      var u2 = 0.30 + q2 * 0.035;
+      tex += '<line x1="' + MU(u2, 0.24).x.toFixed(1) + '" y1="' + MU(u2, 0.24).y.toFixed(1) + '" x2="' + MU(u2, 0.56).x.toFixed(1) + '" y2="' + MU(u2, 0.56).y.toFixed(1) + '"/>';
     }
-    /* รางน้ำตามฤดูกาล + คูชะลอ (หลุมขนมครก) */
-    var chA = [M(0.80, 0.20), M(0.86, 0.38), M(0.86, 0.52), M(0.82, 0.64)];
-    var chB = [M(0.20, 0.54), M(0.42, 0.54), M(0.60, 0.58), M(0.80, 0.66)];
-    var swA = [M(0.60, 0.02), M(0.79, 0.085), M(0.99, 0.03)];
-    [chA, chB].forEach(function (ch) {
-      o.push('<polyline points="' + fmtPts(ch) + '" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-dasharray="7 4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity="0.9"/>');
-    });
-    o.push('<polyline points="' + fmtPts(swA) + '" fill="none" stroke="#86efac" stroke-width="1.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" opacity="0.9"/>');
-    /* สะพานฟันปลา */
-    [[0.86, 0.45], [0.51, 0.56]].forEach(function (uv) {
-      var c = M(uv[0], uv[1]), bwid = rMin * 0.105, bht = rMin * 0.032;
-      o.push('<rect x="' + (c.x - bwid / 2).toFixed(1) + '" y="' + (c.y - bht / 2).toFixed(1) + '" width="' + bwid.toFixed(1) + '" height="' + bht.toFixed(1) + '" rx="' + (bht * 0.35).toFixed(1) + '" fill="#fde68a" stroke="#78350f" stroke-width="0.8" vector-effect="non-scaling-stroke"/>');
-    });
-    /* ทางเดินหลักจากประตู → ลานกลาง → บ้าน */
-    var path = [M(0.42, 0.985), M(0.42, 0.60), M(0.21, 0.60), M(0.14, 0.64)];
-    o.push('<polyline points="' + fmtPts(path) + '" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.75"/>');
+    o.push(tex + '</g>');
 
-    /* หนองน้ำหลัก + ทางล้น */
-    var sp1 = M(0.997, 0.997);
-    o.push('<line x1="' + plan.pond.edge.x.toFixed(1) + '" y1="' + plan.pond.edge.y.toFixed(1) + '" x2="' + sp1.x.toFixed(1) + '" y2="' + sp1.y.toFixed(1) + '" stroke="#7dd3fc" stroke-width="2.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>');
-    o.push('<circle cx="' + sp1.x.toFixed(1) + '" cy="' + sp1.y.toFixed(1) + '" r="' + (dotR * 1.4).toFixed(2) + '" fill="#7dd3fc"/>');
-    o.push('<polygon points="' + fmtPts(plan.pond.poly) + '" fill="url(#ldPond)" fill-opacity="0.92" stroke="#7dd3fc" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>');
-    /* บ่อปลานิลแยก */
-    var fc = plan.fish.center, fr = plan.fish.r;
-    o.push('<circle cx="' + fc.x.toFixed(1) + '" cy="' + fc.y.toFixed(1) + '" r="' + fr.toFixed(2) + '" fill="#0891b2" stroke="#67e8f9" stroke-width="1.5" vector-effect="non-scaling-stroke"/>');
-    o.push('<circle cx="' + (fc.x - fr * 0.25).toFixed(1) + '" cy="' + (fc.y - fr * 0.2).toFixed(1) + '" r="' + (fr * 0.42).toFixed(2) + '" fill="#22d3ee" fill-opacity="0.35"/>');
-    /* บ้าน + หลังคาโซลาร์ */
-    var hc = plan.house.center, hw = plan.house.w, hd = plan.house.d;
-    var hx = hc.x - hw / 2, hy = hc.y - hd / 2;
-    o.push('<rect x="' + hx.toFixed(1) + '" y="' + hy.toFixed(1) + '" width="' + hw.toFixed(1) + '" height="' + hd.toFixed(1) + '" rx="' + (rMin * 0.008).toFixed(1) + '" fill="#f59e0b" stroke="#fde68a" stroke-width="1.5" vector-effect="non-scaling-stroke"/>');
-    var sx = hx + hw * 0.12, sy = hy + hd * 0.14, sw2 = hw * 0.76, sh2 = hd * 0.36;
-    o.push('<rect x="' + sx.toFixed(1) + '" y="' + sy.toFixed(1) + '" width="' + sw2.toFixed(1) + '" height="' + sh2.toFixed(1) + '" fill="#1d4ed8" stroke="#93c5fd" stroke-width="0.8" vector-effect="non-scaling-stroke"/>');
-    for (var p = 1; p < 4; p++) {
-      var lx = sx + sw2 * p / 4;
-      o.push('<line x1="' + lx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + (sy + sh2).toFixed(1) + '" stroke="#93c5fd" stroke-width="0.6" vector-effect="non-scaling-stroke"/>');
+    /* catchment pits (NE) */
+    for (var i2 = 0; i2 < 4; i2++) for (var j2 = 0; j2 < 3; j2++) {
+      var pq = MU(0.635 + i2 * 0.09, 0.045 + j2 * 0.055);
+      o.push('<ellipse cx="' + pq.x.toFixed(1) + '" cy="' + pq.y.toFixed(1) + '" rx="4.2" ry="2.2" fill="#0b3b3b" stroke="#5eead4" stroke-width="1" stroke-opacity=".75"/>');
     }
-    /* ถังพักน้ำ */
-    var tk = M(0.235, 0.73), tkr = Math.max(rMin * 0.012, rMin * 0.02);
-    o.push('<circle cx="' + tk.x.toFixed(1) + '" cy="' + tk.y.toFixed(1) + '" r="' + tkr.toFixed(2) + '" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1" vector-effect="non-scaling-stroke"/>');
-    /* บ่อรากพืชบำบัดน้ำเทา + บ่อเกรอะ + ลานปุ๋ยหมัก */
-    var rc = plan.waste.reedC, rr = plan.waste.reedR;
-    o.push('<ellipse cx="' + rc.x.toFixed(1) + '" cy="' + rc.y.toFixed(1) + '" rx="' + rr.toFixed(2) + '" ry="' + (rr * 0.68).toFixed(2) + '" fill="#14b8a6" stroke="#99f6e4" stroke-width="1.2" vector-effect="non-scaling-stroke"/>');
-    o.push('<line x1="' + (rc.x - rr * 0.6).toFixed(1) + '" y1="' + (rc.y - rr * 0.15).toFixed(1) + '" x2="' + (rc.x + rr * 0.6).toFixed(1) + '" y2="' + (rc.y + rr * 0.22).toFixed(1) + '" stroke="#99f6e4" stroke-width="0.8" vector-effect="non-scaling-stroke" opacity="0.8"/>');
-    var sc = plan.waste.septicC, sr = rMin * 0.019;
-    o.push('<circle cx="' + sc.x.toFixed(1) + '" cy="' + sc.y.toFixed(1) + '" r="' + sr.toFixed(2) + '" fill="#a78bfa" stroke="#ede9fe" stroke-width="1" vector-effect="non-scaling-stroke"/>');
-    var cc = plan.waste.compostC, chs = rMin * 0.024;
-    o.push('<rect x="' + (cc.x - chs / 2).toFixed(1) + '" y="' + (cc.y - chs / 2).toFixed(1) + '" width="' + chs.toFixed(1) + '" height="' + chs.toFixed(1) + '" fill="#a16207" stroke="#fde68a" stroke-width="0.9" vector-effect="non-scaling-stroke"/>');
-    /* ประตูทางเข้า */
-    var gt = M(0.42, 0.972), gs = rMin * 0.036;
-    o.push('<polygon points="' + fmtPts([{ x: gt.x - gs, y: gt.y + gs * 0.6 }, { x: gt.x + gs, y: gt.y + gs * 0.6 }, { x: gt.x, y: gt.y - gs * 0.9 }]) + '" fill="#fbbf24" stroke="#78350f" stroke-width="1" vector-effect="non-scaling-stroke"/>');
-    o.push('</g>');
+    /* windbreak bamboo / trees (N) + forest clumps (NW, NE, W) */
+    function trees(list) {
+      var t = '<g>';
+      list.forEach(function (uv) {
+        var q = MU(uv[0], uv[1]), r = uv[2];
+        t += '<ellipse cx="' + q.x.toFixed(1) + '" cy="' + (q.y + r * 0.25).toFixed(1) + '" rx="' + (r * 0.95).toFixed(1) + '" ry="' + (r * 0.5).toFixed(1) + '" fill="#04151a" opacity=".55"/>';
+        t += '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#166534" stroke="#4ade80" stroke-width="1" stroke-opacity=".85"/>';
+        t += '<circle cx="' + (q.x - r * 0.28).toFixed(1) + '" cy="' + (q.y - r * 0.3).toFixed(1) + '" r="' + (r * 0.42).toFixed(1) + '" fill="#22c55e" opacity=".5"/>';
+      });
+      return t + '</g>';
+    }
+    o.push(trees([
+      [0.30, 0.10, 6], [0.36, 0.085, 6.5], [0.42, 0.105, 6], [0.48, 0.085, 6.5], [0.54, 0.10, 6],
+      [0.04, 0.10, 6.4], [0.09, 0.06, 7], [0.14, 0.10, 6], [0.19, 0.065, 6.6], [0.06, 0.155, 5.6],
+      [0.70, 0.07, 6], [0.76, 0.10, 6.4], [0.82, 0.065, 5.6], [0.90, 0.08, 6.6], [0.96, 0.06, 5.8],
+      [0.03, 0.27, 5.4], [0.08, 0.32, 5.9], [0.05, 0.38, 5.2]
+    ]));
 
-    /* ชื่อโซน (วาดทับหลังฟีเจอร์ ให้อ่านชัด) */
-    o.push('<g font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" text-anchor="middle">');
+    /* canals / swales from NE & W toward the pond (SE) */
+    function canal(uvs, col, w, dash, op) {
+      var pts = uvs.map(function (uv) { return mus(uv[0], uv[1]); }).join(' ');
+      return '<polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' stroke-linecap="round" stroke-linejoin="round" opacity="' + op + '"/>';
+    }
+    o.push(canal([[0.66, 0.14], [0.72, 0.26], [0.76, 0.40], [0.80, 0.56], [0.83, 0.68]], '#38bdf8', 3.4, '9 6', '.9'));
+    o.push(canal([[0.62, 0.66], [0.70, 0.70], [0.78, 0.73]], '#38bdf8', 2.6, '7 5', '.85'));
+    o.push(canal([[0.24, 0.72], [0.42, 0.74], [0.60, 0.78], [0.74, 0.82]], '#38bdf8', 2.6, '7 5', '.75'));
+
+    /* access path: S gate → center → house */
+    o.push(canal([[0.48, 0.975], [0.47, 0.82], [0.44, 0.66], [0.30, 0.66], [0.19, 0.70]], '#e2e8f0', 2.2, '6 5', '.7'));
+
+    /* pond (SE) */
+    var pc = P(plan.pond.center.x, plan.pond.center.y);
+    var prx = plan.pond.r * sc * C * 1.19, pry = plan.pond.r * sc * SV * 1.19;
+    o.push('<ellipse cx="' + pc.x.toFixed(1) + '" cy="' + pc.y.toFixed(1) + '" rx="' + (prx * 1.14).toFixed(1) + '" ry="' + (pry * 1.16).toFixed(1) + '" fill="#0a2a2a" stroke="#34d399" stroke-opacity=".55" stroke-width="1.6"/>');
+    o.push('<ellipse cx="' + pc.x.toFixed(1) + '" cy="' + pc.y.toFixed(1) + '" rx="' + prx.toFixed(1) + '" ry="' + pry.toFixed(1) + '" fill="url(#ldPond)" stroke="#7dd3fc" stroke-width="1.8"/>');
+    o.push('<ellipse cx="' + (pc.x - prx * 0.24).toFixed(1) + '" cy="' + (pc.y - pry * 0.26).toFixed(1) + '" rx="' + (prx * 0.42).toFixed(1) + '" ry="' + (pry * 0.36).toFixed(1) + '" fill="#bae6fd" opacity=".3"/>');
+    o.push('<path d="M' + (pc.x - prx * 0.42).toFixed(1) + ' ' + (pc.y + pry * 0.2).toFixed(1) + 'q' + (prx * 0.42).toFixed(1) + ' ' + (pry * 0.3).toFixed(1) + ' ' + (prx * 0.84).toFixed(1) + ' 0" fill="none" stroke="#bae6fd" stroke-width="1.3" opacity=".65"/>');
+
+    /* fish pond (in SW zone near house) */
+    var fc = P(plan.fish.center.x, plan.fish.center.y);
+    var frx = plan.fish.r * sc * C * 1.19, fry = plan.fish.r * sc * SV * 1.19;
+    o.push('<ellipse cx="' + fc.x.toFixed(1) + '" cy="' + fc.y.toFixed(1) + '" rx="' + frx.toFixed(1) + '" ry="' + fry.toFixed(1) + '" fill="#0891b2" stroke="#67e8f9" stroke-width="1.5"/>');
+    o.push('<ellipse cx="' + (fc.x - frx * 0.22).toFixed(1) + '" cy="' + (fc.y - fry * 0.24).toFixed(1) + '" rx="' + (frx * 0.4).toFixed(1) + '" ry="' + (fry * 0.34).toFixed(1) + '" fill="#22d3ee" opacity=".4"/>');
+
+    /* house + solar roof (isometric box) */
+    var hc = P(plan.house.center.x, plan.house.center.y), hs = plan.house.w * sc;
+    var hw2 = hs * C * 0.62, hd2 = hs * SV * 0.62, hh = hs * 0.52;
+    var fx = hc.x, fy = hc.y;
+    var B = { t: [fx, fy - hd2 * 1.25], r: [fx + hw2, fy - hd2 * 0.42], b: [fx, fy + hd2 * 0.42], l: [fx - hw2, fy - hd2 * 0.42] };
+    o.push('<ellipse cx="' + fx.toFixed(1) + '" cy="' + (fy + 5).toFixed(1) + '" rx="' + (hw2 * 1.25).toFixed(1) + '" ry="' + (hd2 * 1.1).toFixed(1) + '" fill="#03101a" opacity=".55"/>');
+    o.push('<polygon points="' + [B.l, B.b, [B.b[0], B.b[1] + hh], [B.l[0], B.l[1] + hh]].map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="#b45309" stroke="#fbbf24" stroke-width="1.2"/>');
+    o.push('<polygon points="' + [B.b, B.r, [B.r[0], B.r[1] + hh], [B.b[0], B.b[1] + hh]].map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="#78350f" stroke="#fbbf24" stroke-width="1.2"/>');
+    o.push('<polygon points="' + [B.l, B.b, B.r, B.t].map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '" fill="url(#ldRoof)" stroke="#93c5fd" stroke-width="1.4"/>');
+    for (var s2 = 1; s2 < 4; s2++) {
+      var f2 = s2 / 4;
+      o.push('<line x1="' + (B.l[0] + (B.b[0] - B.l[0]) * f2).toFixed(1) + '" y1="' + (B.l[1] + (B.b[1] - B.l[1]) * f2).toFixed(1) + '" x2="' + (B.t[0] + (B.r[0] - B.t[0]) * f2).toFixed(1) + '" y2="' + (B.t[1] + (B.r[1] - B.t[1]) * f2).toFixed(1) + '" stroke="#bfdbfe" stroke-width="1" opacity=".7"/>');
+    }
+
+    /* treatment reed bed (E) + compost + tank */
+    var rc = P(plan.waste.reedC.x, plan.waste.reedC.y), rr = plan.waste.reedR * sc;
+    o.push('<ellipse cx="' + rc.x.toFixed(1) + '" cy="' + rc.y.toFixed(1) + '" rx="' + (rr * 1.5 * C).toFixed(1) + '" ry="' + (rr * 1.5 * SV * 1.3).toFixed(1) + '" fill="#115e59" stroke="#5eead4" stroke-width="1.3"/>');
+    o.push('<g stroke="#99f6e4" stroke-width="1.2" stroke-linecap="round" opacity=".85">' +
+      '<line x1="' + (rc.x - 9).toFixed(1) + '" y1="' + (rc.y + 3).toFixed(1) + '" x2="' + (rc.x - 8).toFixed(1) + '" y2="' + (rc.y - 8).toFixed(1) + '"/>' +
+      '<line x1="' + rc.x.toFixed(1) + '" y1="' + (rc.y + 3).toFixed(1) + '" x2="' + (rc.x + 1).toFixed(1) + '" y2="' + (rc.y - 9).toFixed(1) + '"/>' +
+      '<line x1="' + (rc.x + 9).toFixed(1) + '" y1="' + (rc.y + 3).toFixed(1) + '" x2="' + (rc.x + 9).toFixed(1) + '" y2="' + (rc.y - 8).toFixed(1) + '"/></g>');
+    var tk = M(0.235, 0.73), tkp = P(tk.x, tk.y);
+    o.push('<ellipse cx="' + tkp.x.toFixed(1) + '" cy="' + tkp.y.toFixed(1) + '" rx="6" ry="4.2" fill="#0e7490" stroke="#7dd3fc" stroke-width="1.2"/>');
+    o.push('<ellipse cx="' + tkp.x.toFixed(1) + '" cy="' + (tkp.y - 3).toFixed(1) + '" rx="6" ry="4.2" fill="#22d3ee" stroke="#e0f2fe" stroke-width="1"/>');
+
+    /* entry gate (S) */
+    var gt = MU(0.48, 0.965);
+    o.push('<polygon points="' + (gt.x - 10).toFixed(1) + ',' + (gt.y + 3).toFixed(1) + ' ' + (gt.x + 10).toFixed(1) + ',' + (gt.y + 3).toFixed(1) + ' ' + gt.x.toFixed(1) + ',' + (gt.y - 10).toFixed(1) + '" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>');
+    o.push('</g>'); /* end clip */
+
+    /* zone short labels */
     plan.zones.forEach(function (z) {
-      o.push('<text x="' + z.cx.toFixed(1) + '" y="' + z.cy.toFixed(1) + '" font-size="' + fs.toFixed(2) + '" font-weight="600" fill="#f8fafc" stroke="#030712" stroke-width="' + (fs * 0.24).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round">' + z.short + '</text>');
+      var zp = P(z.cx, z.cy);
+      o.push('<text x="' + zp.x.toFixed(1) + '" y="' + (zp.y + 4).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="11.5" font-weight="600" fill="#d7f7ec" stroke="#04121a" stroke-width="3" paint-order="stroke" stroke-linejoin="round" opacity=".92">' + esc(z.short) + '</text>');
     });
-    var se = plan.byId.se, swz = plan.byId.sw;
-    o.push('<text x="' + se.cx.toFixed(1) + '" y="' + (se.cy + fsS * 1.25).toFixed(1) + '" font-size="' + fsS.toFixed(2) + '" fill="#e0f2fe" stroke="#030712" stroke-width="' + (fsS * 0.24).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round">' + nf(plan.pond.area, 0) + ' ตร.ม. · ลึก ' + nf(plan.pond.depth, 1) + ' ม.</text>');
-    o.push('<text x="' + swz.cx.toFixed(1) + '" y="' + (swz.cy + fsS * 1.25).toFixed(1) + '" font-size="' + fsS.toFixed(2) + '" fill="#fde68a" stroke="#030712" stroke-width="' + (fsS * 0.24).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round">บ้าน ' + nf(plan.house.footprint, 0) + ' ตร.ม. · ' + nf(plan.house.solarKW, 1) + ' kW</text>');
-    o.push('</g>');
+    /* plot outline */
+    o.push('<polygon points="' + poly.map(function (q) { return PS(q.x, q.y); }).join(' ') + '" fill="none" stroke="#5eead4" stroke-width="2" stroke-linejoin="round" opacity=".9"/>');
 
-    /* เส้นขอบที่ดิน */
-    o.push('<polygon points="' + fmtPts(poly) + '" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>');
+    /* lowest point pill */
+    var lowPillX = clamp(pc.x, 420, 660), lowPillY = Math.min(506, cMaxY + 46);
+    o.push('<line x1="' + pc.x.toFixed(1) + '" y1="' + (pc.y + pry).toFixed(1) + '" x2="' + lowPillX.toFixed(1) + '" y2="' + (lowPillY - 10).toFixed(1) + '" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="4 3"/>');
+    o.push('<rect x="' + (lowPillX - 82).toFixed(1) + '" y="' + (lowPillY - 12).toFixed(1) + '" width="164" height="26" rx="13" fill="#082338" stroke="#38bdf8" stroke-width="1.2"/>');
+    o.push('<text x="' + lowPillX.toFixed(1) + '" y="' + (lowPillY + 5).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="12" font-weight="700" fill="#bae6fd">จุดต่ำสุด ' + nf(-plan.pond.depth, 1) + ' ม.</text>');
 
-    /* เข็มทิศเหนือ (ในมุมขวาบนของกรอบ) */
-    var nx = bb.x + Wb + pad * 0.42, nTip = bb.y - pad * 0.52, nBase = bb.y - pad * 0.10;
-    o.push('<g stroke="#e2e8f0" fill="#e2e8f0"><line x1="' + nx.toFixed(1) + '" y1="' + nBase.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y2="' + nTip.toFixed(1) + '" stroke-width="1.8" vector-effect="non-scaling-stroke"/><polygon points="' + fmtPts([{ x: nx, y: nTip }, { x: nx - pad * 0.13, y: nTip + pad * 0.22 }, { x: nx + pad * 0.13, y: nTip + pad * 0.22 }]) + '" stroke="none"/></g>');
-    o.push('<text x="' + nx.toFixed(1) + '" y="' + (nTip - fsS * 0.3).toFixed(1) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="' + fsS.toFixed(2) + '" font-weight="700" fill="#e2e8f0">N</text>');
-
-    /* มาตราส่วน (ขีด + ตัวเลขต่อท้ายเส้น — กันเส้นหนาเกินเพราะ stroke ต้องมี vector-effect รายเส้น) */
-    var sl = niceLen(Wb * 0.28), sx0 = bb.x + pad * 0.15, sy0 = bb.y + Hb + pad * 0.58, sk = pad * 0.085;
-    function sline(x1, y1, x2, y2) {
-      return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" vector-effect="non-scaling-stroke"/>';
+    /* gate anchors + callout columns */
+    var gates = [];
+    plan.zones.forEach(function (z) {
+      if (z.id === 'c') return;
+      var dx = z.cx - plan.centroid.x, dy = z.cy - plan.centroid.y, dl = Math.hypot(dx, dy) || 1;
+      /* find boundary point along the ray */
+      var bestT = 1;
+      for (var k = 0; k < 40; k++) {
+        var t = 0.55 + k * 0.02, wx = plan.centroid.x + dx / dl * t * Math.max(Wb, Hb), wy = plan.centroid.y + dy / dl * t * Math.max(Wb, Hb);
+        if (!pointInPoly(wx, wy, poly)) break;
+        bestT = t;
+      }
+      var gx = plan.centroid.x + dx / dl * bestT * Math.max(Wb, Hb) * 0.93, gy = plan.centroid.y + dy / dl * bestT * Math.max(Wb, Hb) * 0.93;
+      var gp = P(gx, gy);
+      gates.push({ id: z.id, x: gp.x, y: gp.y });
+    });
+    gates.sort(function (a, b) { return a.x - b.x; });
+    var left = gates.slice(0, 4).sort(function (a, b) { return a.y - b.y; });
+    var right = gates.slice(4).sort(function (a, b) { return a.y - b.y; });
+    var y0 = 106, dy2 = 66;
+    function callout(g, i, side) {
+      var bx = side === 'L' ? 12 : 776, bw = 212, bh = 54, by = y0 + i * dy2;
+      var call = gateCall(g.id), num = GATE_NO[g.id] || '';
+      var ax = side === 'L' ? bx + bw : bx, ay = by + bh / 2;
+      var knee = side === 'L' ? ax + 14 : ax - 14;
+      var s = [];
+      s.push('<path d="M' + ax + ' ' + ay + ' H' + knee + ' L' + g.x.toFixed(1) + ' ' + g.y.toFixed(1) + '" fill="none" stroke="#4fd1b5" stroke-width="1.2" stroke-opacity=".78"/>');
+      s.push('<circle cx="' + g.x.toFixed(1) + '" cy="' + g.y.toFixed(1) + '" r="5.5" fill="#04161c" stroke="#5eead4" stroke-width="1.8"/>');
+      s.push('<circle cx="' + g.x.toFixed(1) + '" cy="' + g.y.toFixed(1) + '" r="2" fill="#a7f3d0"/>');
+      s.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="9" fill="#0a1a27" stroke="#2c5566" stroke-width="1.2"/>');
+      s.push('<rect x="' + bx + '" y="' + by + '" width="3.5" height="' + bh + '" rx="1.7" fill="' + (side === 'L' ? '#34d399' : '#22d3ee') + '" opacity=".85"/>');
+      s.push('<circle cx="' + (bx + 25) + '" cy="' + (by + bh / 2) + '" r="12" fill="' + (side === 'L' ? '#0f3f36' : '#0f3547') + '" stroke="' + (side === 'L' ? '#34d399' : '#22d3ee') + '" stroke-width="1.3"/>');
+      s.push('<text x="' + (bx + 25) + '" y="' + (by + bh / 2 + 4.5) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#eafff5">' + num + '</text>');
+      s.push('<text x="' + (bx + 45) + '" y="' + (by + 24) + '" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="13.5" font-weight="700" fill="#f2fbf7">ประตู ' + num + ' ' + esc(call[0]) + '</text>');
+      s.push('<text x="' + (bx + 45) + '" y="' + (by + 42) + '" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="11" font-weight="500" fill="#93b3c2">' + esc(call[1]) + '</text>');
+      return s.join('');
     }
-    o.push('<g stroke="#cbd5e1" stroke-width="2" stroke-linecap="round">' + sline(sx0, sy0, sx0 + sl, sy0) + sline(sx0, sy0 - sk, sx0, sy0 + sk) + sline(sx0 + sl, sy0 - sk, sx0 + sl, sy0 + sk) + '</g>');
-    o.push('<text x="' + (sx0 + sl + pad * 0.14).toFixed(1) + '" y="' + (sy0 + fsS * 0.36).toFixed(1) + '" font-family="IBM Plex Sans Thai Looped, sans-serif" font-size="' + fsS.toFixed(2) + '" fill="#cbd5e1">' + nf(sl, 0) + ' ม.</text>');
+    left.forEach(function (g, i) { o.push(callout(g, i, 'L')); });
+    right.forEach(function (g, i) { o.push(callout(g, i, 'R')); });
+
+    /* auto banner */
+    o.push('<g><rect x="12" y="14" width="520" height="32" rx="16" fill="#0c2f2b" stroke="#34d399" stroke-width="1.2"/>' +
+      '<circle cx="32" cy="30" r="4.5" fill="#34d399"/><circle cx="32" cy="30" r="8" fill="none" stroke="#34d399" stroke-opacity=".45" stroke-width="1.2"/>' +
+      '<text x="48" y="34.5" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="12.5" font-weight="600" fill="#c9f7e6">ระบบคำนวณอัตโนมัติ: หนองน้ำอยู่จุดต่ำสุด · ทางเข้าติดถนน · บ้านรับทิศแดด</text></g>');
+
+    /* compass */
+    var cpx = 946, cpy = 50;
+    o.push('<g transform="translate(' + cpx + ' ' + cpy + ')">' +
+      '<circle r="24" fill="#081a26" stroke="#3f7f96" stroke-width="1.4"/><circle r="18" fill="none" stroke="#3f7f96" stroke-opacity=".5" stroke-width="1"/>' +
+      '<g transform="rotate(-26)"><polygon points="0,-17 5.5,0 0,-3 -5.5,0" fill="#5eead4"/><polygon points="0,17 5.5,0 0,3 -5.5,0" fill="#1e4a5e"/></g>' +
+      '<circle r="2.4" fill="#e2e8f0"/></g>');
+    o.push('<text x="' + (cpx - 36) + '" y="' + (cpy - 2) + '" text-anchor="end" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="13" font-weight="700" fill="#e6f4fb">ทิศเหนือ (N)</text>');
+    o.push('<text x="' + (cpx - 36) + '" y="' + (cpy + 15) + '" text-anchor="end" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="10.5" fill="#7fa4b8">8 ประตูตามทิศจริงของแปลง</text>');
+
+    /* scale bar */
+    var sl = niceLen(Wb * 0.25), sxp = 24, syp = 536, sk = sl * sc * C;
+    o.push('<g stroke="#9fc4d3" stroke-width="2" stroke-linecap="round"><line x1="' + sxp + '" y1="' + syp + '" x2="' + (sxp + sk).toFixed(1) + '" y2="' + syp + '"/><line x1="' + sxp + '" y1="' + (syp - 5) + '" x2="' + sxp + '" y2="' + (syp + 5) + '"/><line x1="' + (sxp + sk).toFixed(1) + '" y1="' + (syp - 5) + '" x2="' + (sxp + sk).toFixed(1) + '" y2="' + (syp + 5) + '"/></g>');
+    o.push('<text x="' + (sxp + sk + 10).toFixed(1) + '" y="' + (syp + 4) + '" font-family="JetBrains Mono, monospace" font-size="11" fill="#9fc4d3">' + nf(sl, 0) + ' ม.</text>');
+    o.push('<text x="' + (VW - 20) + '" y="' + (syp + 4) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#52788c">' + nf(Wb, 0) + ' × ' + nf(Hb, 0) + ' ม. · ' + nf(plan.area, 0) + ' ตร.ม.</text>');
     o.push('</svg>');
     return o.join('');
   }
@@ -512,26 +634,43 @@
 
   /* ═══════════════ 8. กราฟสมดุลน้ำรายเดือน (Traffic Light Bar 12 เดือน) ═══════════════ */
   function buildWaterChart(plan) {
-    var ms = plan.water.months, W = 520, H = 214, x0 = 38, x1 = 512, y0 = 26, y1 = 170;
+    var ms = plan.water.months, W = 660, H = 240, x0 = 42, x1 = 650, y0 = 22, y1 = 164;
     function yP(p) { return y1 - clamp(p, 0, 1) * (y1 - y0); }
     var s = [];
-    s.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="กราฟแท่งสมดุลน้ำรายเดือนแบบไฟจราจร: ส้มน้ำน้อยต้องสำรอง เขียวสมดุล ฟ้าน้ำหลากเต็มหนอง" style="width:100%;height:auto;display:block">');
+    s.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="กราฟแท่งสมดุลน้ำรายเดือน 12 เดือน: ส้มน้ำน้อยต้องสำรอง เขียวสมดุล ฟ้าน้ำหลากกักเก็บเต็ม เหลืองเฝ้าระวัง" style="width:100%;height:auto;display:block">');
+    s.push('<defs>' +
+      '<linearGradient id="wcAm" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#c2410c"/><stop offset="100%" stop-color="#fdba74"/></linearGradient>' +
+      '<linearGradient id="wcGr" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#6ee7b7"/></linearGradient>' +
+      '<linearGradient id="wcCy" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#0369a1"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient>' +
+      '<linearGradient id="wcYe" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#b45309"/><stop offset="100%" stop-color="#fde68a"/></linearGradient>' +
+      '</defs>');
     [0, 0.25, 0.5, 0.75, 1].forEach(function (p) {
       var gy = yP(p);
-      s.push('<line x1="' + x0 + '" y1="' + gy.toFixed(1) + '" x2="' + x1 + '" y2="' + gy.toFixed(1) + '" stroke="#1e293b" stroke-width="1"/>');
-      s.push('<text x="' + (x0 - 6) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + Math.round(p * 100) + '%</text>');
+      s.push('<line x1="' + x0 + '" y1="' + gy.toFixed(1) + '" x2="' + x1 + '" y2="' + gy.toFixed(1) + '" stroke="#1c3347" stroke-width="1"/>');
+      s.push('<text x="' + (x0 - 7) + '" y="' + (gy + 3.6).toFixed(1) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#6f8aa1">' + Math.round(p * 100) + '%</text>');
     });
-    s.push('<line x1="' + x0 + '" y1="' + yP(0.3).toFixed(1) + '" x2="' + x1 + '" y2="' + yP(0.3).toFixed(1) + '" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 4" opacity="0.7"/>');
-    s.push('<text x="' + (x1 - 2) + '" y="' + (yP(0.3) - 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="#fbbf24">เส้นเตือน 30%</text>');
-    var step = (x1 - x0) / 12, bw = Math.min(16, step * 0.56);
+    s.push('<line x1="' + x0 + '" y1="' + yP(0.3).toFixed(1) + '" x2="' + x1 + '" y2="' + yP(0.3).toFixed(1) + '" stroke="#fbbf24" stroke-width="1" stroke-dasharray="5 4" opacity="0.75"/>');
+    s.push('<text x="' + (x1 - 2) + '" y="' + (yP(0.3) - 4).toFixed(1) + '" text-anchor="end" font-family="IBM Plex Sans Thai Looped, sans-serif" font-size="9.5" fill="#fbbf24">เส้นเตือน 30%</text>');
+    var step = (x1 - x0) / 12, bw = Math.min(30, step * 0.62);
     ms.forEach(function (m, i) {
       var cx = x0 + step * (i + 0.5);
-      var col = m.short > 0.5 ? '#fb923c' : m.spill > 0.5 ? '#38bdf8' : m.status === 'เฝ้าระวัง' ? '#fbbf24' : '#34d399';
-      var yy = yP(m.pct), hh = Math.max(2, y1 - yy);
-      s.push('<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="' + col + '" fill-opacity="0.9"><title>' + m.name + ': เหลือ ' + nf(m.pct * 100, 0) + '% · ' + m.status + '</title></rect>');
-      s.push('<text x="' + cx.toFixed(1) + '" y="' + (y1 + 18) + '" text-anchor="middle" font-size="12" fill="#cbd5e1">' + m.name + '</text>');
-      if (m.short > 0.5) s.push('<text x="' + cx.toFixed(1) + '" y="' + (y1 + 31) + '" text-anchor="middle" font-size="10" fill="#fb923c">ขาด ' + nf(m.short, 0) + '</text>');
-      else if (m.spill > 0.5) s.push('<text x="' + cx.toFixed(1) + '" y="' + (y1 + 31) + '" text-anchor="middle" font-size="10" fill="#38bdf8">ล้น ' + nf(m.spill, 0) + '</text>');
+      var key = m.short > 0.5 ? 'wcAm' : m.spill > 0.5 ? 'wcCy' : m.status === 'เฝ้าระวัง' ? 'wcYe' : 'wcGr';
+      var yy = yP(m.pct), hh = Math.max(4, y1 - yy);
+      s.push('<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="7" fill="url(#' + key + ')"><title>' + m.name + ': เหลือ ' + nf(m.pct * 100, 0) + '% · ' + m.status + '</title></rect>');
+      s.push('<text x="' + cx.toFixed(1) + '" y="' + (y1 + 17) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="11" fill="#b8cbdb">' + m.name + '</text>');
+      if (m.short > 0.5) s.push('<text x="' + cx.toFixed(1) + '" y="' + (y1 + 30) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, sans-serif" font-size="9" fill="#fdba74">ขาด ' + nf(m.short, 0) + '</text>');
+      else if (m.spill > 0.5) s.push('<text x="' + cx.toFixed(1) + '" y="' + (y1 + 30) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, sans-serif" font-size="9" fill="#7dd3fc">ล้น ' + nf(m.spill, 0) + '</text>');
+    });
+    /* group captions (legend circles + text, no extra rects) */
+    var caps = [
+      [x0, '#fdba74', 'ระวังน้ำน้อย / ควรสำรอง'],
+      [202, '#6ee7b7', 'สมดุลพอดี'],
+      [326, '#7dd3fc', 'น้ำหลาก / กักเก็บเต็ม'],
+      [488, '#fde68a', 'น้ำพอเพียง']
+    ];
+    caps.forEach(function (c) {
+      s.push('<circle cx="' + (c[0] + 5) + '" cy="212" r="5" fill="' + c[1] + '"/>');
+      s.push('<text x="' + (c[0] + 16) + '" y="216" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="10.5" font-weight="600" fill="#9fb6c9">' + c[2] + '</text>');
     });
     s.push('</svg>');
     return s.join('');
@@ -764,44 +903,102 @@
 
   function sbArrow(px, py, dx, dy, size) {
     var L = Math.sqrt(dx * dx + dy * dy) || 1; dx /= L; dy /= L;
-    var bx = px - dx * size, by = py - dy * size, wx = -dy * size * 0.5, wy = dx * size * 0.5;
-    return '<polygon points="' + px.toFixed(2) + ',' + py.toFixed(2) + ' ' + (bx + wx).toFixed(2) + ',' + (by + wy).toFixed(2) + ' ' + (bx - wx).toFixed(2) + ',' + (by - wy).toFixed(2) + '" fill="#38bdf8"/>';
+    var bx = px - dx * size, by = py - dy * size, wx = -dy * size * 0.52, wy = dx * size * 0.52;
+    return '<polygon points="' + px.toFixed(2) + ',' + py.toFixed(2) + ' ' + (bx + wx).toFixed(2) + ',' + (by + wy).toFixed(2) + ' ' + (bx - wx).toFixed(2) + ',' + (by - wy).toFixed(2) + '" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.6"/>';
   }
   function sbLabel(m) {
     var T = SB_TYPES[m.type];
     return T.short + ' ' + (T.elev > 0 ? '+' : '') + T.elev.toFixed(1) + ' ม.';
   }
+  function sbBadge(t) {
+    return (t.elev > 0 ? '+' : '−') + Math.abs(t.elev).toFixed(1) + 'm';
+  }
   function buildSandboxSvg(sb, res) {
-    var W = res.w, H = res.h, pad = Math.max(W, H) * 0.05, vb = [-pad, -pad, W + pad * 2, H + pad * 2];
-    var maxD = Math.max(W, H), lw = maxD * 0.0022, fs = maxD * 0.026, fsS = fs * 0.8;
+    var W = res.w, H = res.h, maxD = Math.max(W, H);
+    var padX = Math.max(maxD * 0.15, 4), padY = Math.max(maxD * 0.15, 4);
+    var vb = [-padX, -padY, W + padX * 2, H + padY * 2];
+    var lw = maxD * 0.0024, fs = maxD * 0.03, fsS = fs * 0.78, EXT = maxD * 0.07;
     var o = [];
-    o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.map(function (v) { return v.toFixed(2); }).join(' ') + '" width="1000" height="' + Math.max(140, Math.round(1000 * vb[3] / vb[2])) + '" role="img" aria-label="ผังความสูงต่ำ 2.5D และเส้นทางน้ำไหลตามแรงโน้มถ่วง" style="width:100%;height:auto;display:block;touch-action:none;user-select:none">');
-    o.push('<defs><linearGradient id="sbPond" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#075985"/></linearGradient></defs>');
-    o.push('<rect x="' + vb[0].toFixed(2) + '" y="' + vb[1].toFixed(2) + '" width="' + vb[2].toFixed(2) + '" height="' + vb[3].toFixed(2) + '" rx="' + (pad * 0.55).toFixed(2) + '" fill="#0b1522"/>');
-    o.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#0e1a2b"/>');
-    var stepG = niceLen(Math.min(W, H) / 5), gx;
-    var grid = '<g stroke="#1e293b" stroke-width="' + (lw * 0.6).toFixed(3) + '">';
-    for (gx = stepG; gx < W - 0.01; gx += stepG) grid += '<line x1="' + gx.toFixed(2) + '" y1="0" x2="' + gx.toFixed(2) + '" y2="' + H + '"/>';
-    for (gx = stepG; gx < H - 0.01; gx += stepG) grid += '<line x1="0" y1="' + gx.toFixed(2) + '" x2="' + W + '" y2="' + gx.toFixed(2) + '"/>';
+    o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.map(function (v) { return v.toFixed(2); }).join(' ') + '" width="1000" height="' + Math.max(140, Math.round(1000 * vb[3] / vb[2])) + '" role="img" aria-label="แผนผังวิศวกรรม 2.5D พร้อมเส้นชั้นความสูงและเส้นทางน้ำไหลตามแรงโน้มถ่วง" style="width:100%;height:auto;display:block;touch-action:none;user-select:none">');
+    o.push('<defs>' +
+      '<clipPath id="sbPlotClip"><rect x="0" y="0" width="' + W.toFixed(2) + '" height="' + H.toFixed(2) + '" rx="' + (maxD * 0.02).toFixed(2) + '"/></clipPath>' +
+      '<linearGradient id="sbBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a1a28"/><stop offset="55%" stop-color="#071320"/><stop offset="100%" stop-color="#050d17"/></linearGradient>' +
+      '<linearGradient id="sbSurf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#143a36"/><stop offset="48%" stop-color="#0f2c30"/><stop offset="100%" stop-color="#0b2233"/></linearGradient>' +
+      '<linearGradient id="sbEarth" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5b4130"/><stop offset="55%" stop-color="#3a281d"/><stop offset="100%" stop-color="#1a110c"/></linearGradient>' +
+      '<linearGradient id="sbEarth2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2b1c14"/><stop offset="100%" stop-color="#120b07"/></linearGradient>' +
+      '<linearGradient id="sbPond" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#0e7490"/><stop offset="100%" stop-color="#082f49"/></linearGradient>' +
+      '<linearGradient id="sbFish" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#0e7490"/></linearGradient>' +
+      '<linearGradient id="sbWet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5eead4"/><stop offset="100%" stop-color="#115e59"/></linearGradient>' +
+      '<linearGradient id="sbRoof" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="45%" stop-color="#2563eb"/><stop offset="100%" stop-color="#0e7490"/></linearGradient>' +
+      '<linearGradient id="sbWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient>' +
+      '<radialGradient id="sbBerm" cx="42%" cy="36%" r="70%"><stop offset="0%" stop-color="#86efac"/><stop offset="45%" stop-color="#16a34a"/><stop offset="100%" stop-color="#14532d"/></radialGradient>' +
+      '<linearGradient id="sbSwale" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#115e59"/><stop offset="50%" stop-color="#0e7490"/><stop offset="100%" stop-color="#115e59"/></linearGradient>' +
+      '<linearGradient id="sbFlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient>' +
+      '<radialGradient id="sbHi" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#34d399" stop-opacity=".28"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="sbLo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0ea5e9" stop-opacity=".26"/><stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/></radialGradient>' +
+      '<filter id="sbBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="' + (maxD * 0.02).toFixed(2) + '"/></filter>' +
+      '</defs>');
+    o.push('<rect x="' + vb[0].toFixed(2) + '" y="' + vb[1].toFixed(2) + '" width="' + vb[2].toFixed(2) + '" height="' + vb[3].toFixed(2) + '" rx="' + (maxD * 0.04).toFixed(2) + '" fill="url(#sbBg)"/>');
+    /* faint topo rings in the dark margin */
+    var topo = '<g fill="none" stroke="#2f7d86" stroke-opacity=".16" stroke-width="' + (lw * 0.8).toFixed(3) + '">';
+    for (var tr = 1; tr <= 4; tr++) {
+      topo += '<ellipse cx="' + (W * 0.5).toFixed(2) + '" cy="' + (H * 0.5).toFixed(2) + '" rx="' + (W * (0.62 + tr * 0.11)).toFixed(2) + '" ry="' + (H * (0.60 + tr * 0.10)).toFixed(2) + '"/>';
+    }
+    o.push(topo + '</g>');
+
+    /* extruded earth block: bottom & right faces + cast shadow */
+    var sx = EXT * 0.9, sy = EXT * 0.78;
+    o.push('<rect x="' + (sx * 0.9).toFixed(2) + '" y="' + (H - EXT * 0.4).toFixed(2) + '" width="' + (W + sx).toFixed(2) + '" height="' + (sy + EXT * 0.7).toFixed(2) + '" rx="' + (maxD * 0.03).toFixed(2) + '" fill="#020810" opacity=".7" filter="url(#sbBlur)"/>');
+    o.push('<path d="M0 ' + H.toFixed(2) + ' L' + W.toFixed(2) + ' ' + H.toFixed(2) + ' L' + (W + sx).toFixed(2) + ' ' + (H + sy).toFixed(2) + ' L' + sx.toFixed(2) + ' ' + (H + sy).toFixed(2) + ' Z" fill="url(#sbEarth)"/>');
+    o.push('<path d="M' + W.toFixed(2) + ' 0 L' + (W + sx).toFixed(2) + ' ' + sy.toFixed(2) + ' L' + (W + sx).toFixed(2) + ' ' + (H + sy).toFixed(2) + ' L' + W.toFixed(2) + ' ' + H.toFixed(2) + ' Z" fill="url(#sbEarth2)"/>');
+    /* strata lines on the earth faces */
+    for (var sl2 = 1; sl2 <= 3; sl2++) {
+      var fy = H + sy * sl2 / 4;
+      o.push('<line x1="' + (sx * sl2 / 4 + 0.3).toFixed(2) + '" y1="' + fy.toFixed(2) + '" x2="' + (W + sx * sl2 / 4).toFixed(2) + '" y2="' + fy.toFixed(2) + '" stroke="#0d0806" stroke-width="' + (lw * 0.9).toFixed(3) + '" stroke-opacity=".55"/>');
+    }
+    for (var sr = 1; sr <= 2; sr++) {
+      var fxx = W + sx * sr / 3;
+      o.push('<line x1="' + fxx.toFixed(2) + '" y1="' + (sy * (sr - 0.2)).toFixed(2) + '" x2="' + fxx.toFixed(2) + '" y2="' + (H + sy * (sr - 0.2)).toFixed(2) + '" stroke="#0d0806" stroke-width="' + (lw * 0.9).toFixed(3) + '" stroke-opacity=".5"/>');
+    }
+
+    /* top surface */
+    o.push('<rect x="0" y="0" width="' + W.toFixed(2) + '" height="' + H.toFixed(2) + '" rx="' + (maxD * 0.02).toFixed(2) + '" fill="url(#sbSurf)"/>');
+    o.push('<g clip-path="url(#sbPlotClip)">');
+    /* soft terrain tint: high ground tint top, basin tint toward bottom-right */
+    o.push('<ellipse cx="' + (W * 0.3).toFixed(2) + '" cy="' + (H * 0.22).toFixed(2) + '" rx="' + (W * 0.42).toFixed(2) + '" ry="' + (H * 0.3).toFixed(2) + '" fill="url(#sbHi)"/>');
+    o.push('<ellipse cx="' + (W * 0.78).toFixed(2) + '" cy="' + (H * 0.82).toFixed(2) + '" rx="' + (W * 0.42).toFixed(2) + '" ry="' + (H * 0.3).toFixed(2) + '" fill="url(#sbLo)"/>');
+    var stepG = niceLen(Math.min(W, H) / 6), gx;
+    var grid = '<g stroke="#7fd8c8" stroke-opacity=".09" stroke-width="' + (lw * 0.55).toFixed(3) + '">';
+    for (gx = stepG; gx < W - 0.01; gx += stepG) grid += '<line x1="' + gx.toFixed(2) + '" y1="0" x2="' + gx.toFixed(2) + '" y2="' + H.toFixed(2) + '"/>';
+    for (gx = stepG; gx < H - 0.01; gx += stepG) grid += '<line x1="0" y1="' + gx.toFixed(2) + '" x2="' + W.toFixed(2) + '" y2="' + gx.toFixed(2) + '"/>';
     o.push(grid + '</g>');
 
-    /* เส้นชั้นความสูง +3 ถึง −2.5 ม. (marching squares บนกริดความสูงจริง) */
+    /* marching-squares contours: soft relief bands first, then crisp lines */
     var levels = [-2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3];
-    var labelLv = { '-2.5': 1, '0': 1, '2.5': 1 };
+    var labelLv = { '-2': 1, '0': 1, '2': 1 };
+    var contourData = [];
     levels.forEach(function (lv) {
       var d = sbContour(res.grid, lv);
-      if (!d) return;
-      var col = lv < 0 ? '#38bdf8' : lv > 0 ? '#f59e0b' : '#e2e8f0';
-      o.push('<path class="sb-contour" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (lv === 0 ? lw * 1.3 : lw * 0.8).toFixed(3) + '" stroke-opacity="' + (lv === 0 ? 0.6 : 0.34) + '" stroke-linecap="round"/>');
+      if (d) contourData.push({ lv: lv, d: d });
+    });
+    contourData.forEach(function (c) {
+      var bandCol = c.lv < 0 ? '#0ea5e9' : c.lv > 0 ? '#34d399' : '#e2e8f0';
+      o.push('<path d="' + c.d + '" fill="none" stroke="' + bandCol + '" stroke-width="' + (fs * 0.34).toFixed(3) + '" stroke-opacity=".055" stroke-linecap="round" stroke-linejoin="round"/>');
+    });
+    contourData.forEach(function (c) {
+      var lv = c.lv, d = c.d;
+      var col = lv < 0 ? '#7dd3fc' : lv > 0 ? '#86efac' : '#f8fafc';
+      o.push('<path class="sb-contour" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (lv === 0 ? lw * 1.5 : lw * 0.95).toFixed(3) + '" stroke-opacity="' + (lv === 0 ? 0.62 : 0.42) + '" stroke-linecap="round" stroke-linejoin="round"' + (lv === 0 ? ' stroke-dasharray="' + (lw * 6).toFixed(2) + ' ' + (lw * 4).toFixed(2) + '"' : '') + '/>');
       var key = String(lv), mm = /^M([\d.\-]+) ([\d.\-]+)/.exec(d);
       if (labelLv[key] && mm) {
-        o.push('<text x="' + mm[1] + '" y="' + mm[2] + '" dx="' + (fsS * 0.3).toFixed(2) + '" dy="' + (-fsS * 0.18).toFixed(2) + '" font-family="JetBrains Mono, monospace" font-size="' + (fsS * 0.82).toFixed(2) + '" fill="' + col + '" stroke="#0e1a2b" stroke-width="' + (fsS * 0.24).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round">' + (lv > 0 ? '+' : '') + lv + ' ม.</text>');
+        var tx = clamp(+mm[1], fs * 1.6, W - fs * 1.6), ty = clamp(+mm[2], fs * 1.2, H - fs * 0.5);
+        o.push('<text x="' + tx.toFixed(2) + '" y="' + ty.toFixed(2) + '" font-family="JetBrains Mono, Noto Sans Thai Looped, monospace" font-size="' + (fsS * 0.82).toFixed(2) + '" font-weight="700" fill="' + col + '" stroke="#06121c" stroke-width="' + (fsS * 0.28).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round">' + (lv > 0 ? '+' : '') + lv + ' ม.</text>');
       }
     });
 
-    /* ลูกศรน้ำไหลตามแรงโน้มถ่วง (แสดงเมื่อเปิด Auto-Gravity Flow Check) */
+    /* gravity flows (paths) + arrows */
     if (res.toggles.gravity && res.gravity.seeds > 0) {
-      o.push('<g class="sb-flows" fill="none" stroke="#38bdf8" stroke-width="' + (lw * 0.7).toFixed(3) + '" stroke-opacity="0.34" stroke-linecap="round" stroke-linejoin="round">');
+      o.push('<g class="sb-flows" fill="none" stroke="url(#sbFlow)" stroke-width="' + (lw * 1.5).toFixed(3) + '" stroke-opacity="0.62" stroke-linecap="round" stroke-linejoin="round">');
       res.gravity.flows.forEach(function (f) {
         if (f.pts.length < 2) return;
         o.push('<path d="M' + f.pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + '"/>');
@@ -813,45 +1010,140 @@
         marks.forEach(function (idx) {
           var a = f.pts[Math.max(0, idx - 1)], b = f.pts[idx];
           if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.05) return;
-          o.push(sbArrow(b[0], b[1], b[0] - a[0], b[1] - a[1], fs * 0.44));
+          o.push(sbArrow(b[0], b[1], b[0] - a[0], b[1] - a[1], fs * 0.62));
         });
       });
       o.push('</g>');
     }
+    o.push('</g>'); /* end clip */
 
-    /* โมดูลที่วางอยู่ */
-    res.modules.forEach(function (m) {
+    /* modules, drawn low (larger y) last so lower modules overlap upper ones */
+    var ordered = res.modules.slice().sort(function (a, b) { return a.y - b.y; });
+    ordered.forEach(function (m) {
       var T = SB_TYPES[m.type], g = m.geom, sel = sb && sb.selected === m.id;
-      var bx = m.x, by = m.y, ex, ey;
-      if (m.type === 'pond' || m.type === 'fish' || m.type === 'wetland') { ex = ey = g.r; }
-      else if (m.type === 'house') { ex = g.w / 2; ey = g.d / 2; }
-      else { ex = g.len / 2; ey = g.wid / 2; }
-      o.push('<g class="sb-mod" data-mid="' + m.id + '" style="cursor:grab">');
+      var bad = m.type === 'house' && res.toggles.gravity && res.gravity.hitHouse > 0;
+      var ex, ey, s = [];
+      var cid = 'data-mid="' + m.id + '"';
       if (m.type === 'pond' || m.type === 'fish' || m.type === 'wetland') {
-        var fill = m.type === 'pond' ? 'url(#sbPond)' : T.color;
-        o.push('<circle cx="' + m.x.toFixed(2) + '" cy="' + m.y.toFixed(2) + '" r="' + g.r.toFixed(2) + '" fill="' + fill + '" fill-opacity="0.92" stroke="' + T.edge + '" stroke-width="' + (lw * 1.4).toFixed(3) + '"/>');
-        if (m.type === 'pond') o.push('<ellipse cx="' + (m.x - g.r * 0.24).toFixed(2) + '" cy="' + (m.y - g.r * 0.26).toFixed(2) + '" rx="' + (g.r * 0.4).toFixed(2) + '" ry="' + (g.r * 0.16).toFixed(2) + '" fill="#bae6fd" fill-opacity="0.32"/>');
+        var r = g.r; ex = r * 1.1; ey = r * 1.02;
+        s.push('<g class="sb-mod" ' + cid + ' style="cursor:grab">');
+        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y + r * 0.16).toFixed(2) + '" rx="' + (r * 1.16).toFixed(2) + '" ry="' + (r * 0.94).toFixed(2) + '" fill="#020a12" opacity=".55"/>');
+        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + m.y.toFixed(2) + '" rx="' + (r * 1.12).toFixed(2) + '" ry="' + (r * 0.96).toFixed(2) + '" fill="#0b2a26" stroke="' + (m.type === 'pond' ? '#34d399' : T.edge) + '" stroke-width="' + (lw * 1.6).toFixed(3) + '" stroke-opacity=".85"/>');
+        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y + r * 0.05).toFixed(2) + '" rx="' + (r * 0.94).toFixed(2) + '" ry="' + (r * 0.8).toFixed(2) + '" fill="' + (m.type === 'pond' ? 'url(#sbPond)' : m.type === 'fish' ? 'url(#sbFish)' : 'url(#sbWet)') + '" stroke="' + T.edge + '" stroke-width="' + (lw * 1.2).toFixed(3) + '"/>');
+        s.push('<ellipse cx="' + (m.x - r * 0.28).toFixed(2) + '" cy="' + (m.y - r * 0.22).toFixed(2) + '" rx="' + (r * 0.42).toFixed(2) + '" ry="' + (r * 0.24).toFixed(2) + '" fill="#e0f2fe" opacity=".34"/>');
+        if (m.type === 'pond') {
+          s.push('<path d="M' + (m.x - r * 0.5).toFixed(2) + ' ' + (m.y + r * 0.28).toFixed(2) + ' q' + (r * 0.5).toFixed(2) + ' ' + (r * 0.26).toFixed(2) + ' ' + r.toFixed(2) + ' 0" fill="none" stroke="#bae6fd" stroke-width="' + (lw * 1.1).toFixed(3) + '" opacity=".7" stroke-linecap="round"/>');
+          s.push('<path d="M' + (m.x - r * 0.32).toFixed(2) + ' ' + (m.y + r * 0.5).toFixed(2) + ' q' + (r * 0.32).toFixed(2) + ' ' + (r * 0.16).toFixed(2) + ' ' + (r * 0.64).toFixed(2) + ' 0" fill="none" stroke="#bae6fd" stroke-width="' + (lw * 1).toFixed(3) + '" opacity=".45" stroke-linecap="round"/>');
+        } else if (m.type === 'fish') {
+          s.push('<path d="M' + (m.x - r * 0.38).toFixed(2) + ' ' + (m.y + r * 0.08).toFixed(2) + ' q' + (r * 0.38).toFixed(2) + ' ' + (-r * 0.3).toFixed(2) + ' ' + (r * 0.76).toFixed(2) + ' 0 q' + (-r * 0.38).toFixed(2) + ' ' + (r * 0.3).toFixed(2) + ' ' + (-r * 0.76).toFixed(2) + ' 0 z" fill="#a5f3fc" opacity=".8"/>');
+        } else {
+          [[-0.5, 0.1], [-0.2, -0.06], [0.1, -0.1], [0.42, 0.06]].forEach(function (uv) {
+            s.push('<line x1="' + (m.x + r * uv[0]).toFixed(2) + '" y1="' + (m.y + r * 0.18).toFixed(2) + '" x2="' + (m.x + r * uv[0]).toFixed(2) + '" y2="' + (m.y + r * uv[1] - r * 0.55).toFixed(2) + '" stroke="#99f6e4" stroke-width="' + (lw * 1.1).toFixed(3) + '" stroke-linecap="round"/>');
+            s.push('<ellipse cx="' + (m.x + r * uv[0]).toFixed(2) + '" cy="' + (m.y + r * uv[1] - r * 0.62).toFixed(2) + '" rx="' + (r * 0.05).toFixed(2) + '" ry="' + (r * 0.13).toFixed(2) + '" fill="#a7f3d0"/>');
+          });
+        }
       } else if (m.type === 'house') {
-        var hx = m.x - g.w / 2, hy = m.y - g.d / 2, bad = res.toggles.gravity && res.gravity.hitHouse > 0;
-        o.push('<rect x="' + hx.toFixed(2) + '" y="' + hy.toFixed(2) + '" width="' + g.w.toFixed(2) + '" height="' + g.d.toFixed(2) + '" rx="' + (g.w * 0.05).toFixed(2) + '" fill="' + T.color + '" stroke="' + (bad ? '#fb7185' : T.edge) + '" stroke-width="' + (lw * (bad ? 2.4 : 1.6)).toFixed(3) + '"/>');
-        o.push('<rect x="' + (hx + g.w * 0.14).toFixed(2) + '" y="' + (hy + g.d * 0.14).toFixed(2) + '" width="' + (g.w * 0.72).toFixed(2) + '" height="' + (g.d * 0.34).toFixed(2) + '" fill="#1d4ed8" stroke="#93c5fd" stroke-width="' + (lw * 0.8).toFixed(3) + '"/>');
-        for (var q = 1; q < 4; q++) o.push('<line x1="' + (hx + g.w * (0.14 + 0.72 * q / 4)).toFixed(2) + '" y1="' + (hy + g.d * 0.14).toFixed(2) + '" x2="' + (hx + g.w * (0.14 + 0.72 * q / 4)).toFixed(2) + '" y2="' + (hy + g.d * 0.48).toFixed(2) + '" stroke="#93c5fd" stroke-width="' + (lw * 0.5).toFixed(3) + '"/>');
+        var w = g.w, d = g.d, lift = EXT * 1.05;
+        ex = w * 0.66; ey = d * 0.66 + lift * 0.5;
+        var badCol = bad ? '#fb7185' : '#fbbf24';
+        s.push('<g class="sb-mod" ' + cid + ' style="cursor:grab">');
+        s.push('<ellipse cx="' + (m.x + w * 0.08).toFixed(2) + '" cy="' + (m.y + d * 0.12).toFixed(2) + '" rx="' + (w * 0.72).toFixed(2) + '" ry="' + (d * 0.6).toFixed(2) + '" fill="#020a12" opacity=".6"/>');
+        /* raised stone plinth (sides then top) */
+        var pw = w * 1.26, pd = d * 1.26, px0 = m.x - pw / 2, py0 = m.y - pd / 2 - lift * 0.36;
+        s.push('<rect x="' + px0.toFixed(2) + '" y="' + (py0 + lift * 0.36).toFixed(2) + '" width="' + pw.toFixed(2) + '" height="' + (pd + lift * 0.2).toFixed(2) + '" rx="' + (maxD * 0.012).toFixed(2) + '" fill="#334155"/>');
+        s.push('<rect x="' + px0.toFixed(2) + '" y="' + py0.toFixed(2) + '" width="' + pw.toFixed(2) + '" height="' + pd.toFixed(2) + '" rx="' + (maxD * 0.012).toFixed(2) + '" fill="#475569" stroke="#94a3b8" stroke-width="' + (lw * 1.1).toFixed(3) + '"/>');
+        /* body + solar roof */
+        var bx0 = m.x - w / 2, by0 = m.y - d / 2 - lift * 0.72;
+        s.push('<rect x="' + bx0.toFixed(2) + '" y="' + by0.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + d.toFixed(2) + '" rx="' + (w * 0.05).toFixed(2) + '" fill="url(#sbWall)" stroke="' + badCol + '" stroke-width="' + (lw * (bad ? 2.6 : 1.5)).toFixed(3) + '"/>');
+        s.push('<rect x="' + (bx0 - w * 0.08).toFixed(2) + '" y="' + (by0 - d * 0.12).toFixed(2) + '" width="' + (w * 1.16).toFixed(2) + '" height="' + (d * 0.82).toFixed(2) + '" rx="' + (w * 0.06).toFixed(2) + '" fill="url(#sbRoof)" stroke="#bfdbfe" stroke-width="' + (lw * 1.4).toFixed(3) + '"/>');
+        for (var q = 1; q < 4; q++) {
+          s.push('<line x1="' + ((bx0 - w * 0.08) + w * 1.16 * q / 4).toFixed(2) + '" y1="' + (by0 - d * 0.12).toFixed(2) + '" x2="' + ((bx0 - w * 0.08) + w * 1.16 * q / 4).toFixed(2) + '" y2="' + (by0 + d * 0.7).toFixed(2) + '" stroke="#dbeafe" stroke-width="' + (lw * 0.7).toFixed(3) + '" opacity=".7"/>');
+        }
+        s.push('<line x1="' + (bx0 - w * 0.08).toFixed(2) + '" y1="' + (by0 + d * 0.29).toFixed(2) + '" x2="' + (bx0 + w * 1.08).toFixed(2) + '" y2="' + (by0 + d * 0.29).toFixed(2) + '" stroke="#dbeafe" stroke-width="' + (lw * 0.7).toFixed(3) + '" opacity=".7"/>');
+        /* door + window on the front wall */
+        s.push('<rect x="' + (m.x - w * 0.08).toFixed(2) + '" y="' + (by0 + d * 0.66).toFixed(2) + '" width="' + (w * 0.16).toFixed(2) + '" height="' + (d * 0.3).toFixed(2) + '" fill="#3b1d0a" stroke="#fde68a" stroke-width="' + (lw * 0.7).toFixed(3) + '"/>');
+        s.push('<rect x="' + (m.x + w * 0.16).toFixed(2) + '" y="' + (by0 + d * 0.68).toFixed(2) + '" width="' + (w * 0.16).toFixed(2) + '" height="' + (d * 0.16).toFixed(2) + '" fill="#7dd3fc" opacity=".85"/>');
+        /* small sun-bolt badge */
+        s.push('<circle cx="' + (bx0 + w * 1.04).toFixed(2) + '" cy="' + (by0 - d * 0.02).toFixed(2) + '" r="' + (w * 0.14).toFixed(2) + '" fill="#0b1a27" stroke="#6ee7b7" stroke-width="' + (lw * 1.1).toFixed(3) + '"/>');
+        s.push('<path d="M' + (bx0 + w * 1.0).toFixed(2) + ' ' + (by0 - d * 0.07).toFixed(2) + ' l' + (w * 0.09).toFixed(2) + ' 0 l' + (-w * 0.05).toFixed(2) + ' ' + (d * 0.1).toFixed(2) + ' l' + (w * 0.07).toFixed(2) + ' 0 l' + (-w * 0.1).toFixed(2) + ' ' + (d * 0.12).toFixed(2) + ' z" fill="#6ee7b7"/>');
+      } else if (m.type === 'berm') {
+        var bl = g.len, bw = g.wid, brx = bl / 2 * 1.06, bry = bw / 2 * 1.55;
+        ex = brx; ey = bry + EXT * 0.4;
+        s.push('<g class="sb-mod" ' + cid + ' style="cursor:grab">');
+        s.push('<ellipse cx="' + (m.x + brx * 0.06).toFixed(2) + '" cy="' + (m.y + bry * 0.24).toFixed(2) + '" rx="' + brx.toFixed(2) + '" ry="' + bry.toFixed(2) + '" fill="#020a12" opacity=".55"/>');
+        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y + EXT * 0.16).toFixed(2) + '" rx="' + brx.toFixed(2) + '" ry="' + bry.toFixed(2) + '" fill="#14532d" stroke="#4ade80" stroke-width="' + (lw * 1.5).toFixed(3) + '"/>');
+        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y - EXT * 0.28).toFixed(2) + '" rx="' + (brx * 0.9).toFixed(2) + '" ry="' + (bry * 0.84).toFixed(2) + '" fill="url(#sbBerm)" stroke="#a7f3a0" stroke-width="' + (lw * 1.2).toFixed(3) + '"/>');
+        s.push('<ellipse cx="' + (m.x - brx * 0.08).toFixed(2) + '" cy="' + (m.y - EXT * 0.5).toFixed(2) + '" rx="' + (brx * 0.62).toFixed(2) + '" ry="' + (bry * 0.5).toFixed(2) + '" fill="#bbf7d0" opacity=".22"/>');
+        s.push('<path d="M' + (m.x - brx * 0.78).toFixed(2) + ' ' + (m.y - EXT * 0.34).toFixed(2) + ' Q' + m.x.toFixed(2) + ' ' + (m.y - bry * 0.95 - EXT * 0.3).toFixed(2) + ' ' + (m.x + brx * 0.78).toFixed(2) + ' ' + (m.y - EXT * 0.34).toFixed(2) + '" fill="none" stroke="#dcfce7" stroke-width="' + (lw * 1.1).toFixed(3) + '" stroke-dasharray="' + (lw * 5).toFixed(2) + ' ' + (lw * 4).toFixed(2) + '" opacity=".75"/>');
+        [[-0.62, -0.5], [-0.3, -0.64], [0.08, -0.6], [0.44, -0.5], [0.72, -0.3]].forEach(function (uv) {
+          s.push('<circle cx="' + (m.x + brx * uv[0]).toFixed(2) + '" cy="' + (m.y + bry * uv[1] - EXT * 0.28).toFixed(2) + '" r="' + (maxD * 0.013).toFixed(2) + '" fill="#166534" stroke="#86efac" stroke-width="' + (lw * 0.9).toFixed(3) + '"/>');
+        });
+        s.push('<text x="' + m.x.toFixed(2) + '" y="' + (m.y - EXT * 1.02).toFixed(2) + '" text-anchor="middle" font-family="JetBrains Mono, Noto Sans Thai Looped, monospace" font-size="' + (fsS * 0.92).toFixed(2) + '" font-weight="700" fill="#86efac" stroke="#06121c" stroke-width="' + (fsS * 0.28).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round" style="pointer-events:none">+' + T.elev.toFixed(1) + 'm</text>');
       } else {
-        o.push('<rect x="' + (m.x - g.len / 2).toFixed(2) + '" y="' + (m.y - g.wid / 2).toFixed(2) + '" width="' + g.len.toFixed(2) + '" height="' + g.wid.toFixed(2) + '" rx="' + (g.wid * 0.45).toFixed(2) + '" fill="' + T.color + '" fill-opacity="' + (m.type === 'berm' ? 0.88 : 0.55) + '" stroke="' + T.edge + '" stroke-width="' + (lw * 1.3).toFixed(3) + '"' + (m.type === 'swale' ? ' stroke-dasharray="' + (lw * 4).toFixed(2) + ' ' + (lw * 2.5).toFixed(2) + '"' : '') + '/>');
-        if (m.type === 'berm') o.push('<line x1="' + (m.x - g.len * 0.36).toFixed(2) + '" y1="' + m.y.toFixed(2) + '" x2="' + (m.x + g.len * 0.36).toFixed(2) + '" y2="' + m.y.toFixed(2) + '" stroke="' + T.edge + '" stroke-width="' + (lw * 0.8).toFixed(3) + '" stroke-opacity="0.65"/>');
+        /* swale */
+        var sll = g.len, slw = g.wid;
+        ex = sll * 0.54; ey = slw * 1.05;
+        s.push('<g class="sb-mod" ' + cid + ' style="cursor:grab">');
+        s.push('<rect x="' + (m.x - sll * 0.53).toFixed(2) + '" y="' + (m.y - slw * 0.9 + EXT * 0.2).toFixed(2) + '" width="' + (sll * 1.06).toFixed(2) + '" height="' + (slw * 1.8).toFixed(2) + '" rx="' + (slw * 0.9).toFixed(2) + '" fill="#020a12" opacity=".5"/>');
+        s.push('<rect x="' + (m.x - sll * 0.52).toFixed(2) + '" y="' + (m.y - slw * 0.92).toFixed(2) + '" width="' + (sll * 1.04).toFixed(2) + '" height="' + (slw * 1.84).toFixed(2) + '" rx="' + (slw * 0.9).toFixed(2) + '" fill="#134e4a" stroke="#4ade80" stroke-width="' + (lw * 1.4).toFixed(3) + '"/>');
+        s.push('<rect x="' + (m.x - sll * 0.46).toFixed(2) + '" y="' + (m.y - slw * 0.5).toFixed(2) + '" width="' + (sll * 0.92).toFixed(2) + '" height="' + (slw * 1).toFixed(2) + '" rx="' + (slw * 0.5).toFixed(2) + '" fill="url(#sbSwale)" stroke="#38bdf8" stroke-width="' + (lw * 1.2).toFixed(3) + '" stroke-dasharray="' + (lw * 5).toFixed(2) + ' ' + (lw * 3).toFixed(2) + '"/>');
+        s.push('<path d="M' + (m.x - sll * 0.4).toFixed(2) + ' ' + m.y.toFixed(2) + ' q' + (sll * 0.2).toFixed(2) + ' ' + (-slw * 0.28).toFixed(2) + ' ' + (sll * 0.4).toFixed(2) + ' 0 q' + (sll * 0.2).toFixed(2) + ' ' + (slw * 0.28).toFixed(2) + ' ' + (sll * 0.4).toFixed(2) + ' 0" fill="none" stroke="#e0f2fe" stroke-width="' + (lw * 1.1).toFixed(3) + '" opacity=".75" stroke-linecap="round"/>');
+        [[-0.46, -0.78], [-0.24, -0.98], [0.02, -0.82], [0.28, -1], [0.48, -0.78]].forEach(function (uv) {
+          s.push('<circle cx="' + (m.x + sll * uv[0]).toFixed(2) + '" cy="' + (m.y + slw * uv[1]).toFixed(2) + '" r="' + (maxD * 0.014).toFixed(2) + '" fill="#14532d" stroke="#4ade80" stroke-width="' + (lw * 0.9).toFixed(3) + '"/>');
+        });
+        /* small flow chevrons inside the swale */
+        s.push('<path d="M' + (m.x - sll * 0.12).toFixed(2) + ' ' + (m.y - slw * 0.2).toFixed(2) + ' l' + (sll * 0.07).toFixed(2) + ' ' + (slw * 0.2).toFixed(2) + ' l' + (-sll * 0.07).toFixed(2) + ' ' + (slw * 0.2).toFixed(2) + '" fill="none" stroke="#7dd3fc" stroke-width="' + (lw * 1.3).toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>');
       }
+      /* hit area enlargement for touch */
+      s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + m.y.toFixed(2) + '" rx="' + Math.max(ex, maxD * 0.03).toFixed(2) + '" ry="' + Math.max(ey, maxD * 0.03).toFixed(2) + '" fill="#000" fill-opacity="0" pointer-events="all" style="pointer-events:all"/>');
       if (sel) {
-        var sp = fs * 0.42;
-        o.push('<rect x="' + (bx - ex - sp).toFixed(2) + '" y="' + (by - ey - sp).toFixed(2) + '" width="' + (ex * 2 + sp * 2).toFixed(2) + '" height="' + (ey * 2 + sp * 2).toFixed(2) + '" rx="' + (sp * 0.6).toFixed(2) + '" fill="none" stroke="#f8fafc" stroke-width="' + (lw * 1.3).toFixed(3) + '" stroke-dasharray="' + (lw * 5).toFixed(2) + ' ' + (lw * 3.5).toFixed(2) + '" style="pointer-events:none"/>');
+        var sp = fs * 0.55, rx2 = ex + sp, ry2 = ey + sp;
+        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y - EXT * 0.25).toFixed(2) + '" rx="' + rx2.toFixed(2) + '" ry="' + ry2.toFixed(2) + '" fill="none" stroke="#f8fafc" stroke-width="' + (lw * 2).toFixed(3) + '" stroke-dasharray="' + (lw * 9).toFixed(2) + ' ' + (lw * 6).toFixed(2) + '" style="pointer-events:none"/>');
+        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y - EXT * 0.25).toFixed(2) + '" rx="' + (rx2 + lw * 4).toFixed(2) + '" ry="' + (ry2 + lw * 4).toFixed(2) + '" fill="none" stroke="#34d399" stroke-width="' + (lw * 1.2).toFixed(3) + '" stroke-opacity=".5" style="pointer-events:none"/>');
       }
-      var ly = by + ey + fsS * 0.95; ly = Math.min(H - fsS * 0.2, ly);
-      var lm = Math.min(fs * 4.6, W / 2);
-      var lx = clamp(bx, lm, W - lm);
-      o.push('<text x="' + lx.toFixed(2) + '" y="' + ly.toFixed(2) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="' + fsS.toFixed(2) + '" font-weight="600" fill="#f8fafc" stroke="#030712" stroke-width="' + (fsS * 0.28).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round" style="pointer-events:none">' + sbLabel(m) + '</text>');
-      o.push('</g>');
+      /* module tag below */
+      var tagW = Math.min(W - lw * 5, sbLabel(m).length * fsS * 0.64 + fsS * 1.15);
+      var tagX = clamp(m.x - tagW / 2, lw * 2.5, Math.max(lw * 2.5, W - lw * 2.5 - tagW));
+      var ly = Math.min(H - fsS * 0.18, m.y + ey + fsS * 1.12);
+      s.push('<rect x="' + tagX.toFixed(2) + '" y="' + (ly - fsS * 0.98).toFixed(2) + '" width="' + tagW.toFixed(2) + '" height="' + (fsS * 1.5).toFixed(2) + '" rx="' + (fsS * 0.48).toFixed(2) + '" fill="#06121c" fill-opacity=".86" stroke="' + (sel ? '#5eead4' : '#2b4a5c') + '" stroke-width="' + (lw * 0.9).toFixed(3) + '" style="pointer-events:none"/>');
+      s.push('<text x="' + (tagX + tagW / 2).toFixed(2) + '" y="' + (ly + fsS * 0.1).toFixed(2) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="' + (fsS * 0.9).toFixed(2) + '" font-weight="700" fill="#f8fafc" style="pointer-events:none">' + sbLabel(m) + '</text>');
+      s.push('</g>');
+      o.push(s.join(''));
     });
 
-    o.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="none" stroke="#cbd5e1" stroke-width="' + (lw * 1.8).toFixed(3) + '"/>');
+    /* plot frame highlight */
+    o.push('<rect x="0" y="0" width="' + W.toFixed(2) + '" height="' + H.toFixed(2) + '" rx="' + (maxD * 0.02).toFixed(2) + '" fill="none" stroke="#6ee7b7" stroke-width="' + (lw * 1.9).toFixed(3) + '" stroke-opacity=".9"/>');
+    o.push('<line x1="0" y1="0" x2="' + W.toFixed(2) + '" y2="0" stroke="#d1fae5" stroke-width="' + (lw * 1.3).toFixed(3) + '" stroke-opacity=".7"/>');
+
+    /* north indicator (top-right margin) */
+    var nx = W + padX * 0.72, ny = -padY * 0.34;
+    o.push('<g transform="translate(' + nx.toFixed(2) + ' ' + ny.toFixed(2) + ')" style="pointer-events:none"><circle r="' + (fsS * 1.15).toFixed(2) + '" fill="#081a26" stroke="#3f7f96" stroke-width="' + (lw * 1.2).toFixed(3) + '"/><polygon points="0,' + (-fsS * 0.86).toFixed(2) + ' ' + (fsS * 0.42).toFixed(2) + ',0 0,' + (-fsS * 0.2).toFixed(2) + ' ' + (-fsS * 0.42).toFixed(2) + ',0" fill="#5eead4"/><polygon points="0,' + (fsS * 0.86).toFixed(2) + ' ' + (fsS * 0.42).toFixed(2) + ',0 0,' + (fsS * 0.2).toFixed(2) + ' ' + (-fsS * 0.42).toFixed(2) + ',0" fill="#1e4a5e"/></g>');
+    o.push('<text x="' + (nx - fsS * 1.5).toFixed(2) + '" y="' + (ny + fsS * 0.3).toFixed(2) + '" text-anchor="end" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="' + (fsS * 0.95).toFixed(2) + '" font-weight="700" fill="#d6ecf7" style="pointer-events:none">ทิศเหนือ (N)</text>');
+
+    /* elevation legend (bottom margin) — only when there is room */
+    if (vb[2] > maxD * 0.92 && padY > 3) {
+      var ly2 = H + padY * 0.64, items = [['#86efac', 'ถมสูง +2.5m'], ['#f8fafc', 'ระดับเดิม 0m'], ['#7dd3fc', 'ขุดลึก −2.5m']];
+      var lx2 = 0;
+      items.forEach(function (it) {
+        o.push('<circle cx="' + (lx2 + fsS * 0.36).toFixed(2) + '" cy="' + (ly2 - fsS * 0.3).toFixed(2) + '" r="' + (fsS * 0.32).toFixed(2) + '" fill="' + it[0] + '" style="pointer-events:none"/>');
+        o.push('<text x="' + (lx2 + fsS * 0.92).toFixed(2) + '" y="' + ly2.toFixed(2) + '" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="' + (fsS * 0.86).toFixed(2) + '" font-weight="600" fill="#9fb9c9" style="pointer-events:none">' + it[1] + '</text>');
+        lx2 += it[1].length > 12 ? fsS * 8.2 : fsS * 7.2;
+      });
+    }
+
+    /* cyan tooltip for selected / moving module */
+    if (sb && sb.selected) {
+      var sm = null;
+      res.modules.forEach(function (mm) { if (mm.id === sb.selected) sm = mm; });
+      if (sm) {
+        var tT = SB_TYPES[sm.type], tTx = clamp(sm.x, fs * 4.4, W - fs * 4.4), tTy = clamp(sm.y - EXT * 2.1 - fs * 0.6, fs * 0.9, H - fsS);
+        var tStr = (sbDragActive ? 'กำลังย้าย: ' : 'เลือกอยู่: ') + tT.label + ' ' + tT.elev.toFixed(1) + 'm';
+        var tw = tStr.length * fsS * 0.66 + fsS * 1.6;
+        o.push('<g style="pointer-events:none"><rect x="' + (tTx - tw / 2).toFixed(2) + '" y="' + (tTy - fsS * 1.2).toFixed(2) + '" width="' + tw.toFixed(2) + '" height="' + (fsS * 1.75).toFixed(2) + '" rx="' + (fsS * 0.5).toFixed(2) + '" fill="#072f3f" stroke="#22d3ee" stroke-width="' + (lw * 1.5).toFixed(3) + '"/>' +
+          '<polygon points="' + (tTx - fsS * 0.45).toFixed(2) + ',' + (tTy + fsS * 0.55).toFixed(2) + ' ' + (tTx + fsS * 0.45).toFixed(2) + ',' + (tTy + fsS * 0.55).toFixed(2) + ' ' + tTx.toFixed(2) + ',' + (tTy + fsS * 1.1).toFixed(2) + '" fill="#072f3f" stroke="#22d3ee" stroke-width="' + (lw * 1.2).toFixed(3) + '"/>' +
+          '<text x="' + tTx.toFixed(2) + '" y="' + (tTy - fsS * 0.04).toFixed(2) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="' + (fsS * 0.88).toFixed(2) + '" font-weight="700" fill="#cffafe">' + tStr + '</text></g>');
+      }
+    }
     o.push('</svg>');
     return o.join('');
   }
@@ -1195,6 +1487,13 @@
     el('sbWrap').innerHTML = buildSandboxSvg(sb, res);
     el('sbW').value = sb.w; el('sbL').value = sb.h;
     if (el('sbPlotHint')) el('sbPlotHint').textContent = nf(sb.w * sb.h, 0) + ' ตร.ม. · ' + nf(sb.w * sb.h / RAI, 2) + ' ไร่';
+    if (el('sbMetaPlot')) el('sbMetaPlot').textContent = 'แปลง ' + nf(sb.w * sb.h / RAI, 1) + ' ไร่ (' + nf(sb.w * sb.h, 0) + ' ตร.ม.) · กว้าง ' + nf(sb.w, 0) + ' ม. × ยาว ' + nf(sb.h, 0) + ' ม.';
+    if (el('sbMetaDir')) {
+      var lp = state.last;
+      el('sbMetaDir').textContent = lp && lp.byId
+        ? 'ด้านติดถนน: ' + (lp.roadNone ? 'ไม่มีถนนติด' : DIR_TH[lp.road]) + ' · จุดต่ำสุด: ' + DIR_TH[lp.byId.se.dir]
+        : 'ด้านติดถนน: ทิศเหนือ · จุดต่ำสุด: ทิศใต้';
+    }
     Array.prototype.forEach.call(document.querySelectorAll('#sbSizeChips .chipbtn'), function (b) {
       b.classList.toggle('on', +b.getAttribute('data-w') === sb.w && +b.getAttribute('data-l') === sb.h);
     });
@@ -1206,6 +1505,7 @@
     sbCard('cardBalance', !res.toggles.balance || bal.status === 'blank' ? 'muted' : bal.status === 'balanced' ? 'good' : bal.status === 'fill' ? 'bad' : 'warn');
 
     el('mGravity').textContent = res.toggles.gravity ? res.gravity.pct + '%' : 'ปิดตรวจ';
+    if (el('mGravityBar')) el('mGravityBar').style.width = (res.toggles.gravity ? clamp(res.gravity.pct, 0, 100) : 0) + '%';
     el('mGravitySub').textContent = res.toggles.gravity
       ? 'น้ำไหลถึงแหล่งกักเอง ' + res.gravity.captured + '/' + res.gravity.seeds + ' เส้นทาง · เข้าหนองหลัก ' + res.gravity.pondPct + '%'
       : 'เปิด Auto-Gravity Flow Check เพื่อดูลูกศรและเส้นทางน้ำ';
@@ -1251,8 +1551,8 @@
   function sbDropAt(clientX, clientY, type) {
     var q = sbCanvasClientToWorld(clientX, clientY);
     if (!q || !SB_TYPES[type]) return false;
-    if (q.x < 0 || q.y < 0 || q.x > state.sb.w || q.y > state.sb.h) return false;
-    sbAddModule(type, q.x, q.y);
+    /* canvas keeps a dark margin around the plot: snap drops onto the nearest plot point */
+    sbAddModule(type, clamp(q.x, 0, state.sb.w), clamp(q.y, 0, state.sb.h));
     renderSandbox();
     el('sbMsg').textContent = 'วาง ' + SB_TYPES[type].label + ' แล้ว — ลากย้ายได้เลย';
     return true;
@@ -1276,7 +1576,7 @@
     currentScreen = name;
     Object.keys(SCREENS).forEach(function (k) { el(SCREENS[k]).hidden = k !== name; });
     document.body.setAttribute('data-screen', name);
-    Array.prototype.forEach.call(document.querySelectorAll('#flowNav [data-go]'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
       if (b.getAttribute('data-go') === name) b.setAttribute('aria-current', 'step');
       else b.removeAttribute('aria-current');
     });
@@ -1328,7 +1628,37 @@
   };
 
   /* ═══════════════ 13. ผูกอีเวนต์ทั้งหมด ═══════════════ */
-  var libDrag = null, libSuppressClick = false, sbDrag = null, suppressSbClick = false;
+  var libDrag = null, libSuppressClick = false, sbDrag = null, suppressSbClick = false, sbDragActive = false;
+
+  /* segmented pill controls mirror their hidden/expanded <select> (roadSel / lowSel) */
+  function syncSegs() {
+    Array.prototype.forEach.call(document.querySelectorAll('.seg[data-seg]'), function (seg) {
+      var sel = el(seg.getAttribute('data-seg'));
+      if (!sel) return;
+      Array.prototype.forEach.call(seg.querySelectorAll('button[data-val]'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-val') === sel.value);
+      });
+    });
+  }
+  function wireSegs() {
+    Array.prototype.forEach.call(document.querySelectorAll('.seg[data-seg]'), function (seg) {
+      var sel = el(seg.getAttribute('data-seg'));
+      if (!sel) return;
+      Array.prototype.forEach.call(seg.querySelectorAll('button[data-val]'), function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-val');
+          var opt = Array.prototype.some.call(sel.options, function (o) { return o.value === v; });
+          sel.value = opt ? v : (b.getAttribute('data-fallback') || sel.value);
+          syncSegs();
+          if (state.last) generate();
+        });
+      });
+    });
+    ['roadSel', 'lowSel'].forEach(function (id) {
+      if (el(id)) el(id).addEventListener('change', syncSegs);
+    });
+    syncSegs();
+  }
 
   function boot() {
     /* ---- หน้า 2: ฟอร์มโหมดอัตโนมัติ ---- */
@@ -1408,13 +1738,14 @@
       el('landW').value = 70; el('landL').value = 70;
       el('lowSel').value = 'SE'; el('roadSel').value = 'S'; el('regionSel').value = 'central'; el('soilSel').value = 'clay'; el('peopleIn').value = 4;
       el('edgeLen').value = 40; el('northSel').value = 'up';
-      setTab('size'); syncChips(); updateSizeHint(); generate();
+      setTab('size'); syncChips(); syncSegs(); updateSizeHint(); generate();
     });
     el('dlSvg').addEventListener('click', downloadSvg);
     el('printBtn').addEventListener('click', function () { window.print(); });
+    if (el('hdrPrintAuto')) el('hdrPrintAuto').addEventListener('click', function () { window.print(); });
 
     /* ---- แถบสลับ 3 หน้า + ปุ่มเชื่อมต่อ ---- */
-    Array.prototype.forEach.call(document.querySelectorAll('#flowNav [data-go]'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
       b.addEventListener('click', function () {
         var name = b.getAttribute('data-go');
         if (name === 'sandbox') goScreen('sandbox', { blank: !state.sb.initialized });
@@ -1424,7 +1755,23 @@
     el('goAuto').addEventListener('click', function () { goScreen('auto'); });
     el('goSandbox').addEventListener('click', function () { goScreen('sandbox', { blank: true }); });
     el('toSandbox').addEventListener('click', function () { goScreen('sandbox', { seed: true }); });
+    if (el('hdrToSandbox')) el('hdrToSandbox').addEventListener('click', function () { goScreen('sandbox', { seed: true }); });
     el('sbBack').addEventListener('click', function () { goScreen('auto'); });
+    if (el('sbConfirm')) el('sbConfirm').addEventListener('click', downloadSandboxSvg);
+    Array.prototype.forEach.call(document.querySelectorAll('.sbtab[data-sbtab]'), function (b) {
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.sbtab[data-sbtab]'), function (x) {
+          var on = x === b;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        var which = b.getAttribute('data-sbtab');
+        if (which === 'contour' || which === 'water') {
+          var card = el(which === 'contour' ? 'cardScore' : 'cardMonths');
+          if (card && card.scrollIntoView) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      });
+    });
     window.addEventListener('hashchange', applyScreenFromHash);
     window.addEventListener('popstate', applyScreenFromHash);
 
@@ -1487,6 +1834,7 @@
       sb.selected = id; sb.pending = null;
       var q = sbCanvasClientToWorld(ev.clientX, ev.clientY);
       sbDrag = { id: id, pid: ev.pointerId, ox: m.x - (q ? q.x : m.x), oy: m.y - (q ? q.y : m.y), moved: false };
+      sbDragActive = true;
       try { wrap.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
       suppressSbClick = true; setTimeout(function () { suppressSbClick = false; }, 140);
       renderSandbox();
@@ -1507,19 +1855,20 @@
     });
     function sbEndDrag(ev) {
       if (!sbDrag) return;
-      var d = sbDrag; sbDrag = null;
+      var d = sbDrag; sbDrag = null; sbDragActive = false;
       try { wrap.releasePointerCapture(d.pid); } catch (e) { /* ignore */ }
       if (d.moved) {
         suppressSbClick = true; setTimeout(function () { suppressSbClick = false; }, 140);
         var m = sbModuleById(d.id);
         el('sbMsg').textContent = m ? ('ย้าย ' + SB_TYPES[m.type].label + ' แล้ว — เส้นชั้นความสูงกับทางน้ำไหลคำนวณใหม่ทันที') : '';
+        renderSandbox();
       }
     }
     wrap.addEventListener('pointerup', sbEndDrag);
     wrap.addEventListener('pointercancel', function (ev) {
       if (!sbDrag) return;
       try { wrap.releasePointerCapture(sbDrag.pid); } catch (e) { /* ignore */ }
-      sbDrag = null;
+      sbDrag = null; sbDragActive = false; renderSandbox();
     });
     wrap.addEventListener('click', function (ev) {
       if (suppressSbClick) { suppressSbClick = false; return; }
@@ -1571,7 +1920,7 @@
     el('sbPrint').addEventListener('click', function () { window.print(); });
 
     /* ---- ค่าเริ่มต้น + หน้าเริ่มต้น ---- */
-    setTab('size'); syncChips(); updateSizeHint(); renderTrace(); generate();
+    setTab('size'); syncChips(); wireSegs(); updateSizeHint(); renderTrace(); generate();
     sbSyncToggles(); sbSyncSizeInputs();
     var h0 = (location.hash || '').replace('#', '');
     if (h0 === 'auto') goScreen('auto', { replace: true, noScroll: true });
