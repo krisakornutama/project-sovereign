@@ -1163,6 +1163,26 @@ async function main() {
     await rp.reload({ waitUntil: 'networkidle' });
     const prod2 = await rp.evaluate(() => ({ chips: document.querySelectorAll('#prodList .prod').length }));
     report(prod2.chips === 1, 'widget pos: remembered product survives reload', JSON.stringify(prod2));
+    // pos: edit price of a remembered product without re-typing it
+    await rp.click('#prodList .pedit');
+    await rp.fill('#prodList .pinput', '40');
+    await rp.click('#prodList .psave');
+    const edit1 = await rp.evaluate(() => ({
+      chip: document.querySelector('#prodList .padd') ? document.querySelector('#prodList .padd').textContent : '',
+      price: (JSON.parse(localStorage.getItem('sovereign_pos_products') || '[]')[0] || {}).price,
+      editing: document.querySelectorAll('#prodList .pinput').length,
+      msg: document.getElementById('posMsg').textContent,
+    }));
+    report(edit1.chip === 'ชาเย็น · ฿40.00' && edit1.price === 40 && edit1.editing === 0,
+      'widget pos: edit-price button updates remembered product price', JSON.stringify(edit1));
+    await rp.reload({ waitUntil: 'networkidle' });
+    await rp.click('#prodList .padd');
+    const edit2 = await rp.evaluate(() => ({
+      total: document.getElementById('cartTotal').textContent,
+      chip: document.querySelector('#prodList .padd').textContent,
+    }));
+    report(edit2.total === '40.00 บาท' && edit2.chip === 'ชาเย็น · ฿40.00',
+      'widget pos: edited price persists after reload and is used in the next bill', JSON.stringify(edit2));
 
     // land-design: autosave last plan, hub resume card, #mine restore, direct #sandbox stays blank and keeps autosave
     await rp.goto('http://127.0.0.1:4919/land-design.html#sandbox', { waitUntil: 'networkidle' });
