@@ -165,6 +165,10 @@ button{font-family:inherit}
 .hublist li::before{content:'';position:absolute;left:1px;top:.62em;width:5px;height:5px;border-radius:50%;background:#5eead4}
 .hubcard-auto .hublist li::before{background:#34d399}
 .hubcard .btn{width:100%;margin-top:auto;padding:11px 16px;font-size:.92rem}
+.lastplan{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 14px;padding:12px 16px;border:1px solid rgba(52,211,153,.4);border-radius:12px;background:rgba(52,211,153,.08);font-size:.84rem;color:#d1fae5}
+.lastplan[hidden]{display:none}
+.lastplan b{color:#6ee7b7;font-weight:600}
+.lastplan .btn{font-size:.78rem;padding:8px 14px}
 .hubfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;max-width:1080px;margin:0 auto;padding:12px 24px 6px;border-top:1px solid var(--line);
   font-size:.68rem;color:var(--faint);line-height:1.6}
 .hubfoot span{display:inline-flex;align-items:center;gap:6px}
@@ -349,6 +353,10 @@ td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
       <h1 id="hubTitle">คุณต้องการออกแบบที่ดินแบบไหน?</h1>
       <p class="lede">เลือกรูปแบบเพื่อเริ่มต้นวางแผนพื้นที่ที่ใช่สำหรับคุณ ด้วยหลักวิศวกรรมภูมิทัศน์และค่ายกล 8 ทิศ</p>
 
+            <div class="lastplan" id="sbLastBox" hidden>
+        <span>มีผังที่คุณทำค้างไว้ในเครื่องนี้: <b id="sbLastInfo"></b></span>
+        <button class="btn btn-cta" id="sbResume" type="button">เปิดผังล่าสุดต่อ →</button>
+      </div>
       <div class="hubgrid">
         <article class="hubcard hubcard-auto">
           <h2>1. ให้ระบบออกแบบให้ (อัตโนมัติ)</h2>
@@ -1282,7 +1290,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
   หน้านี้เป็นแบบแปลนแนวคิด ไม่ใช่แบบก่อสร้าง · ตัวเลขภูมิอากาศเป็นค่าประมาณ
 </footer>
 
-<script src="land-design.js?v=8"></script>
+<script src="land-design.js?v=9"></script>
 <script src="pwa.js" defer></script>
 </body>
 </html>

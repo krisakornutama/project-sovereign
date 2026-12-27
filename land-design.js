@@ -2293,6 +2293,7 @@
       b.classList.toggle('pending', b.getAttribute('data-type') === sb.pending);
     });
     el('sbHint').hidden = sb.modules.length > 0;
+    if (!sb._noAuto && (sb.modules.length > 0 || sb.terrain)) sbAutosaveSoon();
     if (el('sbSelInfo')) el('sbSelInfo').textContent = selM
       ? ('เลือก: ' + SB_TYPES[selM.type].label + (!SB_CIRC[selM.type] ? ' · หมุน ' + sbNormRot(selM.rot) + '°' : '') + ' — ลากย้าย · ลูกศรขยับ · R หมุน · Ctrl+D สำเนา · Delete ลบ')
       : 'คลิกโมดูลบนผังเพื่อเลือก (Ctrl+Z ย้อนกลับ · Ctrl+Shift+Z ทำซ้ำ · ลูกศรขยับโมดูลที่เลือก)';
@@ -2473,10 +2474,43 @@
       view: vw ? { yaw: clamp(sbOptNum(vw.yaw, SB_VIEW_DEF.yaw), -360, 360), pitch: sbOptNum(vw.pitch, SB_VIEW_DEF.pitch), zoom: sbOptNum(vw.zoom, SB_VIEW_DEF.zoom), panX: clamp(sbOptNum(vw.panX, 0), -400, 400), panY: clamp(sbOptNum(vw.panY, 0), -300, 300) } : null
     };
   }
-  function sbApplyPlan(data) {
+  /* ── จำผังล่าสุดในเครื่อง (autosave) — เปิดต่อได้จากหน้า Hub และหน้า "งานของฉัน" ── */
+  var SB_AUTOSAVE_KEY = 'sovereign_land_autosave';
+  var sbAutoTimer = 0;
+  function sbReadAutosave() {
+    try {
+      var raw = localStorage.getItem(SB_AUTOSAVE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || d.tool !== 'sovereign-land-design' || !Array.isArray(d.modules) || !d.plot) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function sbPersistNow() {
+    if (sbAutoTimer) { clearTimeout(sbAutoTimer); sbAutoTimer = 0; }
+    var sb = state.sb;
+    if (!sb.initialized) return;
+    try {
+      var data = sbPackState(sb);
+      data.savedAt = new Date().toISOString();
+      localStorage.setItem(SB_AUTOSAVE_KEY, JSON.stringify(data));
+    } catch (e) { /* localStorage เต็มหรือถูกปิด — ใช้เครื่องมือต่อได้ตามปกติ */ }
+  }
+  function sbAutosaveSoon() {
+    if (sbAutoTimer) clearTimeout(sbAutoTimer);
+    sbAutoTimer = setTimeout(sbPersistNow, 250);
+  }
+  function sbRestoreAutosave() {
+    var d = sbReadAutosave();
+    if (!d) return false;
+    var r = sbApplyPlan(d, { noAuto: true });
+    return !r.error;
+  }
+  function sbApplyPlan(data, opts) {
     var p = sbCleanPlan(data);
     if (p.error) return p;
     var sb = state.sb;
+    sb._noAuto = !!(opts && opts.noAuto);
     sb.w = p.w; sb.h = p.h; sb.modules = p.modules; sb.nextId = p.modules.length + 1;
     sb.selected = null; sb.pending = null; sb.toggles = p.toggles;
     sb.initialized = true; sb.seededFromAuto = false;
@@ -2484,6 +2518,7 @@
     sbResetHistory();
     if (p.view) sb.view = sbViewOf({ view: p.view });
     sbSyncToggles(); sbSyncSizeInputs(); renderSandbox();
+    sb._noAuto = false;
     return p;
   }
   function downloadSandboxJson() {
@@ -2574,10 +2609,21 @@
   }
   function applyScreenFromHash() {
     var h = (location.hash || '').replace('#', '');
+    if (h === 'mine') {
+      if (sbRestoreAutosave()) {
+        applyScreen('sandbox');
+        if (el('sbMsg')) el('sbMsg').textContent = 'เปิดผังล่าสุดจากเครื่องแล้ว — แก้ต่อได้เลย';
+      } else {
+        sbStartBlank();
+        applyScreen('sandbox');
+        if (el('sbIoMsg')) el('sbIoMsg').textContent = 'ยังไม่มีผังที่บันทึกไว้ในเครื่องนี้ — เริ่มผังว่างแทน';
+      }
+      return;
+    }
     var share = /^sandbox~(.+)$/.exec(h);
     if (share) {
       var data = sbDecodeToken(share[1]);
-      var r = data ? sbApplyPlan(data) : { error: true };
+      var r = data ? sbApplyPlan(data, { noAuto: true }) : { error: true };
       if (!r.error) {
         applyScreen('sandbox');
         if (el('sbMsg')) el('sbMsg').textContent = 'เปิดแบบแปลนจากลิงก์แล้ว — ' + r.modules.length + ' โมดูล (แก้ต่อได้เลย)';
@@ -2641,6 +2687,9 @@
       importFile: importSandboxFile,
       copyLink: copySandboxLink
     },
+    autosave: function () { var d = sbReadAutosave(); return d ? { modules: d.modules.length, savedAt: d.savedAt || '', w: d.plot && d.plot.width, length: d.plot && d.plot.length } : null; },
+    readAutosave: sbReadAutosave,
+    restoreAutosave: sbRestoreAutosave,
     goScreen: goScreen,
     currentScreen: function () { return currentScreen; }
   };
@@ -3112,6 +3161,7 @@
       sb.modules = []; sb.nextId = 1; sb.selected = null; sb.pending = null;
       sbCommitSnap(before);
       renderSandbox();
+      sbPersistNow();
       el('sbMsg').textContent = 'ล้างโมดูลทั้งหมดแล้ว — เริ่มลากวางใหม่ได้เลย (Ctrl+Z ย้อนกลับได้)';
     });
     el('tgGravity').addEventListener('change', function () {
@@ -3166,10 +3216,27 @@
     /* ---- ค่าเริ่มต้น + หน้าเริ่มต้น ---- */
     setTab('size'); syncChips(); wireSegs(); updateSizeHint(); renderTrace(); generate();
     sbSyncToggles(); sbSyncSizeInputs();
+    var lastAuto = sbReadAutosave();
+    if (lastAuto && el('sbLastBox')) {
+      el('sbLastBox').hidden = false;
+      if (el('sbLastInfo')) el('sbLastInfo').textContent = lastAuto.modules.length + ' โมดูล · แปลง ' + nf(lastAuto.plot.width, 0) + '×' + nf(lastAuto.plot.length, 0) + ' ม.';
+      if (el('sbResume')) el('sbResume').addEventListener('click', function () {
+        if (sbRestoreAutosave()) {
+          goScreen('sandbox', { noScroll: true });
+          if (el('sbMsg')) el('sbMsg').textContent = 'เปิดผังล่าสุดจากเครื่องแล้ว — แก้ต่อได้เลย';
+        } else goScreen('sandbox', { blank: true });
+      });
+    }
     var h0 = (location.hash || '').replace('#', '');
     if (h0 === 'auto') goScreen('auto', { replace: true, noScroll: true });
     else if (h0 === 'sandbox') goScreen('sandbox', { blank: true, replace: true, noScroll: true });
     else if (h0.indexOf('sandbox~') === 0) applyScreenFromHash();
+    else if (h0 === 'mine') {
+      if (sbRestoreAutosave()) {
+        goScreen('sandbox', { replace: true, noScroll: true });
+        if (el('sbMsg')) el('sbMsg').textContent = 'เปิดผังล่าสุดจากเครื่องแล้ว — แก้ต่อได้เลย';
+      } else goScreen('sandbox', { blank: true, replace: true, noScroll: true });
+    }
     else goScreen('mode', { replace: true, noScroll: true });
   }
 

@@ -84,6 +84,10 @@ h3{font-size:1rem;font-weight:600;margin:0 0 6px}
 .stat span{display:block;font-family:var(--mono);font-size:.68rem;color:var(--dim);letter-spacing:.04em}
 .stat b{display:block;font-size:1.7rem;font-weight:700;color:#ecfdf5;line-height:1.35;font-variant-numeric:tabular-nums}
 .stat small{display:block;font-size:.74rem;color:var(--faint)}
+.remind{margin:14px 0 0;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:.82rem;color:var(--dim);line-height:1.6}
+.remind.warn{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.07);color:#fde68a}
+.remind.ok{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.06);color:#a7f3d0}
+.demoh{margin:26px 0 0;font-size:.86rem;font-weight:600;color:var(--dim)}
 
 .worklist{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
 .work{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;
@@ -178,7 +182,7 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
 <section class="hero">
   <p class="eyebrow">SOVEREIGN · งานของฉัน</p>
   <h1>งานของคุณ <em>อยู่ที่เดียว</em></h1>
-  <p class="lede">หน้านี้รวมงานที่คุณทำในเครื่องมือของเว็บนี้ — บิลขายออฟไลน์ ออเดอร์เดโม และเช็กลิสต์สำรองข้อมูล — ไว้ในหน้าเดียว เปิดต่อจากจุดที่ค้างได้ทันที และสำรองทุกอย่างออกเป็นไฟล์เดียวได้</p>
+  <p class="lede">หน้านี้รวมงานที่คุณทำในเครื่องมือของเว็บนี้ — บิลขายออฟไลน์ ผังออกแบบที่ดิน และเช็กลิสต์สำรองข้อมูล — ไว้ในหน้าเดียว เปิดต่อจากจุดที่ค้างได้ทันที และสำรองทุกอย่างออกเป็นไฟล์เดียวได้</p>
   <p class="meta-line">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่มีการส่งออกไปเซิร์ฟเวอร์</p>
   <div class="cta">
     <a class="btn btn-primary" href="land-design.html">เริ่มออกแบบที่ดิน →</a>
@@ -191,10 +195,11 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
   <h2>ตอนนี้มีงานอยู่ในเครื่องเท่าไหร่</h2>
   <div class="stats">
     <div class="stat"><span>บิลขายออฟไลน์</span><b id="stBills">0</b><small id="stBillsSum">ยังไม่มีบิล</small></div>
-    <div class="stat"><span>ออเดอร์เดโม Sovereign OS</span><b id="stOrders">0</b><small id="stOrdersSum">ยังไม่มีออเดอร์</small></div>
+    <div class="stat"><span>ผังออกแบบที่บันทึกไว้</span><b id="stLand">—</b><small id="stLandSum">ยังไม่มีผังในเครื่อง</small></div>
     <div class="stat"><span>เช็กลิสต์สำรองข้อมูล</span><b id="stBk">0%</b><small id="stBkCount">ยังไม่เริ่ม</small></div>
     <div class="stat"><span>ข้อมูลในเครื่องรวม</span><b id="stSize">0 KB</b><small>สำรองได้จากปุ่มด้านล่าง</small></div>
   </div>
+  <p class="remind" id="backupRemind" role="status" aria-live="polite">กำลังตรวจสอบการสำรองข้อมูล…</p>
 </section>
 
 <section id="works">
@@ -207,6 +212,8 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
     <a class="btn btn-ghost btn-sm" href="demo-os.html">ไปเดโม Sovereign OS</a>
     <a class="btn btn-ghost btn-sm" href="backup.html#check">ไปเช็กลิสต์สำรอง</a>
   </div>
+  <h3 class="demoh">ข้อมูลตัวอย่าง (เดโม Sovereign OS — ไม่นับเป็นงานจริง)</h3>
+  <ul class="worklist" id="demoList"><li class="empty">ยังไม่มีข้อมูลตัวอย่าง</li></ul>
 </section>
 
 <section id="backup">
@@ -227,8 +234,8 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
   <p class="k-ch">// ทำงานต่อ · <b>เลือกเครื่องมือ</b></p>
   <h2>เครื่องมือที่ทำงานกับข้อมูลชุดนี้</h2>
   <div class="tools">
-    <article class="tool"><h3>ออกแบบที่ดิน 8 ทิศ</h3><p>วางผังแปลง ค่ายกล 8 ทิศ และภูมิประเทศ 3D บันทึกเป็นไฟล์แบบแปลนหรือลิงก์แชร์</p><a href="land-design.html">เปิดเครื่องมือ →</a></article>
-    <article class="tool"><h3>ขายออฟไลน์</h3><p>สมุดบิลเงินสดในเครื่อง เน็ตตัดก็ขายต่อได้ แล้วส่งออก CSV หรือ JSON ไปทำบัญชี</p><a href="pos.html">เปิดหน้าขาย →</a></article>
+    <article class="tool"><h3>ออกแบบที่ดิน 8 ทิศ</h3><p>วางผังแปลง ค่ายกล 8 ทิศ และภูมิประเทศ 3D บันทึกเป็นไฟล์แบบแปลนหรือลิงก์แชร์ ผังล่าสุดถูกจำไว้ในเครื่องอัตโนมัติ</p><a href="land-design.html">เปิดเครื่องมือ →</a></article>
+    <article class="tool"><h3>ขายออฟไลน์</h3><p>สมุดบิลเงินสดในเครื่อง จำรายการสินค้าประจำร้านไว้ใช้ซ้ำได้ เน็ตตัดก็ขายต่อได้ แล้วส่งออก CSV หรือ JSON ไปทำบัญชี</p><a href="pos.html">เปิดหน้าขาย →</a></article>
     <article class="tool"><h3>ทดลองใช้ Sovereign OS</h3><p>ลองขาย ตัดสต็อก ออกใบเสร็จ แยก VAT และดูรายงานภาษีด้วยข้อมูลตัวอย่าง</p><a href="demo-os.html">เปิดเดโม →</a></article>
     <article class="tool"><h3>ตรวจใบเสร็จ</h3><p>ตรวจความถูกต้องของยอดในใบเสร็จก่อนบันทึกบัญชี</p><a href="verify.html">เปิดหน้าตรวจ →</a></article>
     <article class="tool"><h3>สำรองข้อมูล</h3><p>คู่มือและเช็กลิสต์สำรองข้อมูลโพสต์ รูป และไฟล์สำคัญไม่ให้หาย</p><a href="backup.html">เปิดคู่มือสำรอง →</a></article>
@@ -256,8 +263,9 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
 <script>
 (function(){
   'use strict';
-  var K_POS = 'sovereign_pos_bills', K_ORD = 'demo_os_orders_v1', K_PROD = 'demo_os_products_v1', K_CART = 'demo_os_cart_v1', K_BK = 'sovereign_bk_check';
-  var ALL_KEYS = [K_POS, K_ORD, K_PROD, K_CART, K_BK];
+  var K_POS = 'sovereign_pos_bills', K_PPOS = 'sovereign_pos_products', K_ORD = 'demo_os_orders_v1', K_PROD = 'demo_os_products_v1', K_CART = 'demo_os_cart_v1', K_BK = 'sovereign_bk_check', K_LAND = 'sovereign_land_autosave', K_META = 'sovereign_my_backup_meta';
+  var ALL_KEYS = [K_POS, K_PPOS, K_ORD, K_PROD, K_CART, K_BK, K_LAND, K_META];
+  var DAY_MS = 86400000;
 
   function getRaw(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
   function putRaw(k, v){ try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -288,83 +296,9 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
     msgEl.className = 'status' + (ok ? ' ok' : '');
   }
 
-  function render(){
-    var bills = parse(getRaw(K_POS), []);
-    if (!Array.isArray(bills)) bills = [];
-    var orders = parse(getRaw(K_ORD), []);
-    if (!Array.isArray(orders)) orders = [];
-    var cart = parse(getRaw(K_CART), []);
-    if (!Array.isArray(cart)) cart = [];
-    var bk = parse(getRaw(K_BK), {});
-    if (!bk || typeof bk !== 'object') bk = {};
-
-    var billSum = 0;
-    bills.forEach(function(b){ billSum += (typeof b.total === 'number' ? b.total : parseFloat(b.total) || 0); });
-    var orderSum = 0;
-    orders.forEach(function(o){ orderSum += (typeof o.total === 'number' ? o.total : parseFloat(o.total) || 0); });
-    var bkDone = 0;
-    Object.keys(bk).forEach(function(k){ if (bk[k]) bkDone++; });
-
-    document.getElementById('stBills').textContent = String(bills.length);
-    document.getElementById('stBillsSum').textContent = bills.length ? 'รวม ' + fmt(billSum) + ' บาท' : 'ยังไม่มีบิล';
-    document.getElementById('stOrders').textContent = String(orders.length);
-    document.getElementById('stOrdersSum').textContent = orders.length ? 'รวม ' + fmt(orderSum) + ' บาท (ตัวอย่าง)' : 'ยังไม่มีออเดอร์';
-    document.getElementById('stBk').textContent = Math.round(bkDone * 100 / 8) + '%';
-    document.getElementById('stBkCount').textContent = bkDone ? 'ติ๊กแล้ว ' + bkDone + '/8 ข้อ' : 'ยังไม่เริ่ม';
-
-    var bytes = 0;
-    ALL_KEYS.forEach(function(k){ var v = getRaw(k); if (v != null) bytes += v.length * 2; });
-    document.getElementById('stSize').textContent = bytes >= 1024 ? (Math.round(bytes / 102.4) / 10) + ' KB' : bytes + ' B';
-
-    var rows = [];
-    bills.forEach(function(b){
-      var lines = Array.isArray(b.lines) ? b.lines : [];
-      rows.push({
-        kind: 'บิลขายออฟไลน์',
-        name: 'บิล ' + (b.id || '-'),
-        meta: [fmtDate(b.ts), lines.length + ' รายการ'].filter(Boolean).join(' · '),
-        amount: fmt(b.total) + ' บาท',
-        ts: b.ts || '', href: 'pos.html'
-      });
-    });
-    orders.forEach(function(o){
-      var lines = Array.isArray(o.lines) ? o.lines : [];
-      rows.push({
-        kind: 'ออเดอร์เดโม Sovereign OS',
-        name: (o.id || '-'),
-        meta: [fmtDate(o.ts), lines.length + ' รายการ', 'ข้อมูลตัวอย่าง'].filter(Boolean).join(' · '),
-        amount: fmt(o.total) + ' บาท',
-        ts: o.ts || '', href: 'demo-os.html'
-      });
-    });
-    if (cart.length){
-      rows.push({
-        kind: 'ตะกร้าเดโม Sovereign OS',
-        name: 'ตะกร้าค้างอยู่ ' + cart.length + ' รายการ',
-        meta: 'ยังไม่ได้ชำระ — กลับไปขายต่อได้',
-        amount: '', ts: '', href: 'demo-os.html#sell'
-      });
-    }
-    if (bkDone){
-      rows.push({
-        kind: 'เช็กลิสต์สำรองข้อมูล',
-        name: 'ติ๊กแล้ว ' + bkDone + '/8 ข้อ',
-        meta: 'สถานะเก็บในเครื่องนี้ — กลับไปทำต่อได้',
-        amount: '', ts: '', href: 'backup.html#check'
-      });
-    }
-    rows.sort(function(a, b){
-      var ta = Date.parse(a.ts) || 0, tb = Date.parse(b.ts) || 0;
-      return tb - ta;
-    });
-    rows = rows.slice(0, 12);
-
-    var list = document.getElementById('workList');
-    list.textContent = '';
-    if (!rows.length){
-      list.appendChild(el('li', 'empty', 'ยังไม่มีงานในเครื่องนี้ — เริ่มจากออกแบบที่ดินหรือขายออฟไลน์ แล้วงานจะมาโผล่ที่นี่'));
-      return;
-    }
+  function buildRows(listEl, rows, emptyText){
+    listEl.textContent = '';
+    if (!rows.length){ listEl.appendChild(el('li', 'empty', emptyText)); return; }
     rows.forEach(function(r){
       var li = el('li');
       var a = el('a', 'work');
@@ -376,8 +310,124 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
       a.appendChild(t);
       if (r.amount) a.appendChild(el('span', 'wa', r.amount));
       li.appendChild(a);
-      list.appendChild(li);
+      listEl.appendChild(li);
     });
+  }
+
+  function render(){
+    var bills = parse(getRaw(K_POS), []);
+    if (!Array.isArray(bills)) bills = [];
+    var products = parse(getRaw(K_PPOS), []);
+    if (!Array.isArray(products)) products = [];
+    var orders = parse(getRaw(K_ORD), []);
+    if (!Array.isArray(orders)) orders = [];
+    var cart = parse(getRaw(K_CART), []);
+    if (!Array.isArray(cart)) cart = [];
+    var bk = parse(getRaw(K_BK), {});
+    if (!bk || typeof bk !== 'object') bk = {};
+    var land = parse(getRaw(K_LAND), null);
+    if (!land || typeof land !== 'object' || !Array.isArray(land.modules)) land = null;
+    var meta = parse(getRaw(K_META), {});
+    if (!meta || typeof meta !== 'object') meta = {};
+
+    var billSum = 0;
+    bills.forEach(function(b){ billSum += (typeof b.total === 'number' ? b.total : parseFloat(b.total) || 0); });
+    var bkDone = 0;
+    Object.keys(bk).forEach(function(k){ if (bk[k]) bkDone++; });
+    var landMods = land ? land.modules.length : 0;
+
+    document.getElementById('stBills').textContent = String(bills.length);
+    document.getElementById('stBillsSum').textContent = bills.length ? 'รวม ' + fmt(billSum) + ' บาท' : 'ยังไม่มีบิล';
+    document.getElementById('stLand').textContent = landMods ? String(landMods) : '—';
+    document.getElementById('stLandSum').textContent = land ? ((landMods ? landMods + ' โมดูล' : 'ผังว่าง') + ' · บันทึกล่าสุด ' + fmtDate(land.savedAt)) : 'ยังไม่มีผังในเครื่อง';
+    document.getElementById('stBk').textContent = Math.round(bkDone * 100 / 8) + '%';
+    document.getElementById('stBkCount').textContent = bkDone ? 'ติ๊กแล้ว ' + bkDone + '/8 ข้อ' : 'ยังไม่เริ่ม';
+
+    var bytes = 0;
+    ALL_KEYS.forEach(function(k){ var v = getRaw(k); if (v != null) bytes += v.length * 2; });
+    document.getElementById('stSize').textContent = bytes >= 1024 ? (Math.round(bytes / 102.4) / 10) + ' KB' : bytes + ' B';
+
+    var remindEl = document.getElementById('backupRemind');
+    var lastAt = meta.lastAt ? Date.parse(meta.lastAt) : NaN;
+    var hasWork = bills.length > 0 || landMods > 0 || bkDone > 0;
+    if (!isFinite(lastAt)){
+      if (hasWork){
+        remindEl.textContent = 'ยังไม่ได้สำรองข้อมูลในเครื่องนี้ — กดปุ่ม "ดาวน์โหลดสำรองรวม (JSON)" ด้านล่างเพื่อเก็บสำเนาไว้';
+        remindEl.className = 'remind warn';
+      } else {
+        remindEl.textContent = 'ยังไม่มีงานที่ต้องสำรอง — เมื่อเริ่มใช้งานแล้ว หน้านี้จะเตือนให้สำรองทุก 7 วัน';
+        remindEl.className = 'remind';
+      }
+    } else {
+      var days = Math.floor((Date.now() - lastAt) / DAY_MS);
+      if (days >= 7){
+        remindEl.textContent = 'สำรองล่าสุด ' + fmtDate(meta.lastAt) + ' — ผ่านมา ' + days + ' วันแล้ว แนะนำสำรองอีกครั้ง';
+        remindEl.className = 'remind warn';
+      } else {
+        remindEl.textContent = 'สำรองล่าสุด ' + fmtDate(meta.lastAt) + ' — ปลอดภัย (' + (days <= 0 ? 'วันนี้' : days + ' วันก่อน') + ')';
+        remindEl.className = 'remind ok';
+      }
+    }
+
+    /* งานจริงในเครื่อง (ไม่รวมข้อมูลตัวอย่างของเดโม) */
+    var rows = [];
+    bills.forEach(function(b){
+      var lines = Array.isArray(b.lines) ? b.lines : [];
+      rows.push({
+        kind: 'บิลขายออฟไลน์',
+        name: 'บิล ' + (b.id || '-'),
+        meta: [fmtDate(b.ts), lines.length + ' รายการ'].filter(Boolean).join(' · '),
+        amount: fmt(b.total) + ' บาท',
+        ts: b.ts || '', href: 'pos.html'
+      });
+    });
+    if (landMods){
+      rows.push({
+        kind: 'ผังออกแบบที่ดิน (ในเครื่อง)',
+        name: 'ผังล่าสุด ' + landMods + ' โมดูล',
+        meta: [fmtDate(land.savedAt), land.plot ? 'แปลง ' + Math.round(land.plot.width) + '×' + Math.round(land.plot.length) + ' ม.' : ''].filter(Boolean).join(' · '),
+        amount: '', ts: land.savedAt || '', href: 'land-design.html#mine'
+      });
+    }
+    if (bkDone){
+      rows.push({
+        kind: 'เช็กลิสต์สำรองข้อมูล',
+        name: 'ติ๊กแล้ว ' + bkDone + '/8 ข้อ',
+        meta: 'สถานะเก็บในเครื่องนี้ — กลับไปทำต่อได้',
+        amount: '', ts: '', href: 'backup.html#check'
+      });
+    }
+    rows.sort(function(a, b){ return (Date.parse(b.ts) || 0) - (Date.parse(a.ts) || 0); });
+    buildRows(document.getElementById('workList'), rows.slice(0, 12),
+      'ยังไม่มีงานในเครื่องนี้ — เริ่มจากออกแบบที่ดินหรือขายออฟไลน์ แล้วงานจะมาโผล่ที่นี่');
+
+    /* ข้อมูลตัวอย่าง (เดโม) — แยกออกและไม่นับเป็นงานจริง */
+    var demoRows = [];
+    orders.forEach(function(o){
+      var lines = Array.isArray(o.lines) ? o.lines : [];
+      demoRows.push({
+        kind: 'ออเดอร์เดโม (ตัวอย่าง)',
+        name: (o.id || '-'),
+        meta: [fmtDate(o.ts), lines.length + ' รายการ', 'ข้อมูลตัวอย่าง'].filter(Boolean).join(' · '),
+        amount: fmt(o.total) + ' บาท',
+        ts: o.ts || '', href: 'demo-os.html'
+      });
+    });
+    if (cart.length){
+      demoRows.push({
+        kind: 'ตะกร้าเดโม (ตัวอย่าง)',
+        name: 'ตะกร้าค้างอยู่ ' + cart.length + ' รายการ',
+        meta: 'ยังไม่ได้ชำระ — กลับไปขายต่อได้',
+        amount: '', ts: '', href: 'demo-os.html#sell'
+      });
+    }
+    demoRows.sort(function(a, b){ return (Date.parse(b.ts) || 0) - (Date.parse(a.ts) || 0); });
+    buildRows(document.getElementById('demoList'), demoRows.slice(0, 6),
+      'ยังไม่มีข้อมูลตัวอย่าง — เปิดเดโม Sovereign OS แล้วลองขายดู');
+
+    /* หมายเหตุสินค้าประจำร้าน — แสดงในสรุปด้านบนเป็นข้อความสั้น ๆ */
+    var prodCard = document.getElementById('stBillsSum');
+    if (products.length && prodCard && bills.length === 0) prodCard.textContent = 'ยังไม่มีบิล · จำสินค้าไว้ ' + products.length + ' รายการ';
   }
 
   function buildBackup(){
@@ -388,12 +438,14 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
 
   document.getElementById('exportAll').addEventListener('click', function(){
     try {
+      putRaw(K_META, JSON.stringify({ lastAt: new Date().toISOString() }));
       var blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: 'application/json;charset=utf-8' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'sovereign-my-works.json';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      render();
       say('ดาวน์โหลดไฟล์สำรองรวมแล้ว — เก็บไฟล์ sovereign-my-works.json ไว้ในเครื่องหรือดิสก์นอก', true);
     } catch (e) {
       say('สร้างไฟล์สำรองไม่สำเร็จ — เบราว์เซอร์นี้อาจปิดการดาวน์โหลดไว้');

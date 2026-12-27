@@ -176,12 +176,22 @@ var PAGES = [
   { file: 'demo-os.html',   type: 'system',   label: 'ทดลองใช้ Sovereign OS' },
   { file: 'demo.html',      type: 'farm',     label: 'ทดลองใช้ Harvest Ledger' },
   { file: 'me.html',        type: 'author',   label: 'ผู้เขียน' },
+  { file: 'my.html',        type: 'tool',    label: 'งานของฉัน' },
+  { file: 'pos.html',       type: 'tool',    label: 'ขายออฟไลน์' },
+  { file: 'backup.html',    type: 'tool',    label: 'สำรองข้อมูล' },
+  { file: 'media.html',     type: 'tool',    label: 'คลังสื่อออฟไลน์' },
+  { file: 'verify.html',    type: 'tool',    label: 'ตรวจใบเสร็จ' },
+  { file: 'guardmini.html', type: 'system',  label: 'SovereignGuardMini' },
+  { file: 'shop.html',      type: 'shop',    label: 'ร้านค้า' },
+  { file: 'buy.html',       type: 'shop',    label: 'ราคาและสั่งซื้อ' },
+  { file: 'pay.html',       type: 'shop',    label: 'ช่องทางชำระเงิน' },
+  { file: 'order.html',     type: 'shop',    label: 'สั่งซื้อแบบโอนเงิน' },
   { file: 'en.html',        type: 'system',   label: 'English' }
 ];
 var PAGES_BOOKS = PAGES.filter(function (p) { return p.file === 'books.html'; })[0];
 var PAGES_WATER = PAGES.filter(function (p) { return p.file === 'water.html'; })[0];
-var TYPE_TH = { system: 'ระบบ', project: 'ผลงาน', farm: 'ฟาร์ม', concept: 'แนวคิด', edu: 'การศึกษา', books: 'หนังสือ', author: 'ผู้เขียน', en: 'English' };
-var TYPE_ORDER = ['system', 'project', 'farm', 'concept', 'edu', 'books', 'author', 'en'];
+var TYPE_TH = { tool: 'เครื่องมือ', shop: 'สั่งซื้อ', system: 'ระบบ', project: 'ผลงาน', farm: 'ฟาร์ม', concept: 'แนวคิด', edu: 'การศึกษา', books: 'หนังสือ', author: 'ผู้เขียน', en: 'English' };
+var TYPE_ORDER = ['tool', 'shop', 'system', 'project', 'farm', 'concept', 'edu', 'books', 'author', 'en'];
 
 function stripTags(s){ return s.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"').replace(/&nbsp;/g, ' '); }
 

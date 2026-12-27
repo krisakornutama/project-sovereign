@@ -152,7 +152,12 @@ async function main() {
 
   /* PLAYWRIGHT_CHROMIUM_PATH (local only — ไม่ใช้ใน CI): เครื่องที่ Playwright มาคนละรุ่นกับเบราว์เซอร์ที่ติดตั้ง
      สามารถชี้ไป chrome-headless-shell ที่มีอยู่ได้โดยไม่แก้โค้ดด่าน */
-  const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : undefined);
+  /* AUDIT_CHROMIUM_ARGS = ธงเสริมสำหรับเครื่องที่เน็ตช้า เช่น "--disable-http2" (ไม่ตั้ง = ค่าเดิมทุกอย่าง) */
+  const auditArgs = String(process.env.AUDIT_CHROMIUM_ARGS || '').split(/\s+/).filter(Boolean);
+  const browser = await chromium.launch({
+    ...(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {}),
+    ...(auditArgs.length ? { args: auditArgs } : {}),
+  });
 
   /* เก็บผลด่านที่ต้อง "วัด" ไม่ใช่แค่ "หน้าพังไหม" — ฟอนต์ต้องถูกใช้จริง, ข้อความห้ามถูกตัดเงียบ,
      ปุ่มห้ามมีแค่สัญลักษณ์เป็นชื่อ (ถ้าฟอนต์ emoji หายผู้ใช้ต้องยังใช้เว็บได้) */
@@ -1133,6 +1138,114 @@ async function main() {
   }
   report(downFails.length === 0, `resilience: all ${pages.length} pages usable with Google Fonts unreachable (no errors, no overflow, text + layout intact)`, downFails.slice(0, 4).join(' ; '));
   await downCtx.close();
+
+  // ── SITE-RETURN-001: pos product memory, land-design autosave, my.html split, search coverage ──
+  {
+    const rctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+    const rp = await rctx.newPage();
+    const rerrs = [];
+    rp.on('pageerror', (e) => rerrs.push('pageerror: ' + e.message));
+    rp.on('console', (m) => { if (m.type() === 'error') rerrs.push(m.text()); });
+
+    // pos: remember a product, reuse it in the next bill, survives reload
+    await rp.goto('http://127.0.0.1:4919/pos.html', { waitUntil: 'networkidle' });
+    await rp.fill('#pName', 'ชาเย็น'); await rp.fill('#pPrice', '35');
+    await rp.click('#posSaveProd');
+    await rp.click('#prodList .padd');
+    const prod1 = await rp.evaluate(() => ({
+      chips: document.querySelectorAll('#prodList .prod').length,
+      rows: document.querySelectorAll('#cartRows tr').length,
+      total: document.getElementById('cartTotal').textContent,
+      saved: JSON.parse(localStorage.getItem('sovereign_pos_products') || '[]').length,
+    }));
+    report(prod1.chips === 1 && prod1.rows === 1 && /35\.00/.test(prod1.total) && prod1.saved === 1,
+      'widget pos: saved product chip adds to cart and persists', JSON.stringify(prod1));
+    await rp.reload({ waitUntil: 'networkidle' });
+    const prod2 = await rp.evaluate(() => ({ chips: document.querySelectorAll('#prodList .prod').length }));
+    report(prod2.chips === 1, 'widget pos: remembered product survives reload', JSON.stringify(prod2));
+
+    // land-design: autosave last plan, hub resume card, #mine restore, direct #sandbox stays blank and keeps autosave
+    await rp.goto('http://127.0.0.1:4919/land-design.html#sandbox', { waitUntil: 'networkidle' });
+    await rp.evaluate(() => { const L = window.__land__; L.sb.add('pond', 20, 20); L.sb.add('house', 40, 40); });
+    await rp.waitForTimeout(500);
+    const auto1 = await rp.evaluate(() => window.__land__.autosave());
+    report(!!auto1 && auto1.modules === 2, 'widget land-design: sandbox edits autosave to localStorage', JSON.stringify(auto1));
+    await rp.goto('http://127.0.0.1:4919/land-design.html?fresh=1#sandbox', { waitUntil: 'networkidle' });
+    await rp.waitForTimeout(400);
+    const auto2 = await rp.evaluate(() => ({ n: window.__land__.sandbox.modules.length, saved: window.__land__.autosave() }));
+    report(auto2.n === 0 && !!auto2.saved && auto2.saved.modules === 2,
+      'widget land-design: direct #sandbox starts blank without wiping autosave', JSON.stringify(auto2));
+    await rp.goto('http://127.0.0.1:4919/land-design.html?fresh=2', { waitUntil: 'networkidle' });
+    const hubBox = await rp.evaluate(() => ({ hidden: document.getElementById('sbLastBox').hidden, info: document.getElementById('sbLastInfo').textContent }));
+    report(hubBox.hidden === false && /2 โมดูล/.test(hubBox.info),
+      'widget land-design: hub shows resume card for saved plan', JSON.stringify(hubBox));
+    await rp.click('#sbResume');
+    await rp.waitForTimeout(350);
+    const resumed = await rp.evaluate(() => ({ screen: window.__land__.currentScreen(), n: window.__land__.sandbox.modules.length }));
+    report(resumed.screen === 'sandbox' && resumed.n === 2, 'widget land-design: resume card reopens saved plan', JSON.stringify(resumed));
+    await rp.goto('http://127.0.0.1:4919/land-design.html?fresh=3#mine', { waitUntil: 'networkidle' });
+    await rp.waitForTimeout(350);
+    const mine = await rp.evaluate(() => ({ screen: window.__land__.currentScreen(), n: window.__land__.sandbox.modules.length }));
+    report(mine.screen === 'sandbox' && mine.n === 2, 'widget land-design: #mine opens saved plan directly', JSON.stringify(mine));
+
+    // my.html: real work vs demo data, backup reminder, combined export/import
+    await rp.evaluate(() => {
+      localStorage.setItem('sovereign_pos_bills', JSON.stringify([{ id: 'B1', ts: new Date().toISOString(), lines: [{ name: 'ชาเย็น', price: 35, qty: 2 }], total: 70 }]));
+      localStorage.setItem('demo_os_orders_v1', JSON.stringify([{ id: 'SO-DEMO-1', ts: new Date().toISOString(), lines: [{ id: 'SKU-1', name: 'ข้าว', price: 50, qty: 1 }], total: 53.5 }]));
+      localStorage.removeItem('sovereign_my_backup_meta');
+    });
+    await rp.goto('http://127.0.0.1:4919/my.html', { waitUntil: 'networkidle' });
+    const my1 = await rp.evaluate(() => ({
+      bills: document.getElementById('stBills').textContent,
+      land: document.getElementById('stLand').textContent,
+      real: [...document.querySelectorAll('#workList .work .wk')].map((e) => e.textContent),
+      demo: [...document.querySelectorAll('#demoList .work .wk')].map((e) => e.textContent),
+      realHref: [...document.querySelectorAll('#workList .work')].map((e) => e.getAttribute('href')),
+      remind: document.getElementById('backupRemind').className,
+    }));
+    report(my1.bills === '1' && my1.land === '2' && my1.real.length === 2 && my1.real.every((t) => !/เดโม|ตัวอย่าง/.test(t)) &&
+      my1.demo.length === 1 && /ตัวอย่าง/.test(my1.demo[0]) && my1.realHref.includes('land-design.html#mine') && /warn/.test(my1.remind),
+      'widget my: real work separated from demo data, land plan listed, backup reminder warns', JSON.stringify(my1));
+    const dlMy = rp.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+    await rp.click('#exportAll');
+    const fileMy = await dlMy;
+    await rp.waitForTimeout(250);
+    const my2 = await rp.evaluate(() => ({
+      meta: (JSON.parse(localStorage.getItem('sovereign_my_backup_meta') || '{}') || {}).lastAt || '',
+      cls: document.getElementById('backupRemind').className,
+    }));
+    report(!!my2.meta && /ok/.test(my2.cls), 'widget my: export writes backup timestamp and clears the reminder', JSON.stringify(my2));
+    let keys = [];
+    if (fileMy) {
+      try { keys = Object.keys(JSON.parse(fs.readFileSync(await fileMy.path(), 'utf8')).data).sort(); } catch (e) { keys = []; }
+    }
+    report(keys.includes('sovereign_land_autosave') && keys.includes('sovereign_pos_products') && keys.includes('sovereign_pos_bills'),
+      'widget my: combined backup file includes pos products, bills and land plan', keys.join(','));
+    await rp.evaluate(() => localStorage.clear());
+    await rp.reload({ waitUntil: 'networkidle' });
+    if (fileMy) await rp.setInputFiles('#importFile', await fileMy.path());
+    await rp.waitForTimeout(350);
+    const my3 = await rp.evaluate(() => ({
+      bills: document.getElementById('stBills').textContent,
+      land: document.getElementById('stLand').textContent,
+      msg: document.getElementById('backupMsg').textContent,
+    }));
+    report(my3.bills === '1' && my3.land === '2' && /กู้คืนแล้ว/.test(my3.msg),
+      'widget my: restore brings all works back from the backup file', JSON.stringify(my3));
+
+    // search: new pages indexed (tools + my)
+    await rp.goto('http://127.0.0.1:4919/search.html', { waitUntil: 'networkidle' });
+    const idx = await rp.evaluate(() => ({
+      total: window.__search__.ready(),
+      my: window.__search__.find('งานของฉัน'),
+      pos: window.__search__.find('ขายออฟไลน์'),
+      verify: window.__search__.find('ตรวจใบเสร็จ'),
+    }));
+    report(idx.my >= 1 && idx.pos >= 1 && idx.verify >= 1, 'widget search: tools and my.html are indexed', JSON.stringify(idx));
+
+    report(rerrs.length === 0, 'widget return: no console/page errors during return-use flows', rerrs.slice(0, 3).join(' | '));
+    await rctx.close();
+  }
 
   // projects: contact form validation without navigation
   await goto('projects.html');
