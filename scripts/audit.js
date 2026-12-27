@@ -728,6 +728,8 @@ async function main() {
       labels: document.querySelectorAll('#sbWrap .sb-labels text').length, compass: !!document.querySelector('#sbWrap .sb-compass'),
       cx: pr.x, cy: pr.y, cuts: document.querySelectorAll('#sbWrap .sb-terrain').length };
   });
+  await p.evaluate(() => document.getElementById('sbWrap').scrollIntoView({ block: 'center' }));
+  await p.waitForTimeout(150);
   const sbCv = await p.locator('#sbWrap').boundingBox();
   await p.mouse.move(sbCv.x + 20, sbCv.y + sbCv.height - 20);
   await p.mouse.wheel(0, -260);
@@ -750,6 +752,33 @@ async function main() {
     'widget land-design: true 3D scene — terrain mesh, extruded earth block, trees, labels, compass; wheel zooms, background drag orbits/tilts camera without moving modules',
     JSON.stringify({ init: ld3d0, zoom: ld3dZoom, orbit: ld3dOrbit }));
   await p.click('#sbViewReset'); await p.waitForTimeout(160);
+
+  // camera pan when zoomed: zoom +/- buttons, Shift+drag background slides view without moving modules, reset re-centers, token carries pan
+  await p.click('#sbViewBar [data-view="zoomIn"]'); await p.waitForTimeout(160);
+  const ldPan0 = await p.evaluate(() => {
+    const L = window.__land__;
+    return { v: L.sb.view(), p: L.sb.project(L.sandbox.w / 2, L.sandbox.h / 2, 0) };
+  });
+  const sbBox2 = await p.locator('#sbWrap').boundingBox();
+  await p.keyboard.down('Shift');
+  await p.mouse.move(sbBox2.x + 22, sbBox2.y + 92);
+  await p.mouse.down();
+  await p.mouse.move(sbBox2.x + 112, sbBox2.y + 137, { steps: 6 });
+  await p.mouse.up();
+  await p.keyboard.up('Shift');
+  await p.waitForTimeout(220);
+  const ldPan1 = await p.evaluate(() => {
+    const L = window.__land__;
+    return { v: L.sb.view(), p: L.sb.project(L.sandbox.w / 2, L.sandbox.h / 2, 0), mods: L.sandbox.modules.length, token: L.sb.decodeToken(L.sb.encodeToken()) };
+  });
+  await p.click('#sbViewReset'); await p.waitForTimeout(160);
+  const ldPan2 = await p.evaluate(() => { const L = window.__land__; return { v: L.sb.view(), pack: L.sb.pack(), token: L.sb.decodeToken(L.sb.encodeToken()) }; });
+  report(ldPan1.v.zoom > 1.1 && Math.abs(ldPan1.v.panX) > 20 && Math.abs(ldPan1.v.panY) > 8 &&
+    (ldPan1.p.x !== ldPan0.p.x || ldPan1.p.y !== ldPan0.p.y) && ldPan1.mods === 6 &&
+    !!ldPan1.token && !!ldPan1.token.view && ldPan1.token.view.zoom > 1.1 && Math.abs(ldPan1.token.view.panX) > 20 &&
+    ldPan2.v.panX === 0 && ldPan2.v.panY === 0 && ldPan2.v.zoom === 1 && ldPan2.pack.view.panX === 0 && ldPan2.token.view.panX === 0,
+    'widget land-design: 3D camera pan — zoom + button zooms, Shift+drag slides the view (center projection shifts, 6 modules stay put), token carries pan, reset re-centers',
+    JSON.stringify({ before: ldPan0, after: ldPan1, reset: ldPan2 }));
 
   // save/load JSON + share link keep plot, modules, toggles and 3D camera view
   const ldBefore = await p.evaluate(() => {
@@ -901,6 +930,63 @@ async function main() {
   report(ldBack.screen === 'auto' && ldBack.hash === '#auto' && ldReseed.n === 6 && ldReseed.seeded === true && ldReseed.screen === 'sandbox' &&
     ldMode2.screen === 'mode' && ldMode2.hash === '#mode' && ldFree.screen === 'sandbox' && ldFree.hash === '#sandbox' && ldFree.n === 0 && ldFree.visible,
     'widget land-design: navigation — sandbox back → auto, CTA re-seeds 6 modules, stepper → hub, hub free-form card → blank sandbox', JSON.stringify({ back: ldBack, reseed: ldReseed, mode: ldMode2, free: ldFree }));
+
+  // mobile 390px: no horizontal overflow, big zoom buttons, canvas fits, tap-to-place, pinch zoom + two-finger pan
+  const mobCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const mp = await mobCtx.newPage();
+  const mobErrs = [];
+  mp.on('pageerror', (e) => mobErrs.push('pageerror: ' + e.message));
+  mp.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) mobErrs.push('console: ' + m.text()); });
+  await mp.goto('http://127.0.0.1:4919/land-design.html', { waitUntil: 'networkidle' });
+  await mp.waitForTimeout(400);
+  const mobHub = await mp.evaluate(() => ({ overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, cards: document.querySelectorAll('.hubcard').length, btnW: Math.round(document.getElementById('goSandbox').getBoundingClientRect().width) }));
+  await mp.click('#goSandbox');
+  await mp.waitForTimeout(500);
+  const mobUi = await mp.evaluate(() => {
+    const box = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
+    return { screen: window.__land__.currentScreen(), overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, headPos: getComputedStyle(document.querySelector('.sitehead')).position,
+      zoomIn: box('[data-view="zoomIn"]'), zoomOut: box('[data-view="zoomOut"]'), reset: box('#sbViewReset'), slider: box('#sbZoom'), svg: box('#sbWrap svg'), bar: box('#sbViewBar') };
+  });
+  await mp.locator('#modLib .modlib[data-type="pond"]').scrollIntoViewIfNeeded();
+  await mp.locator('#modLib .modlib[data-type="pond"]').tap();
+  await mp.waitForTimeout(150);
+  await mp.evaluate(() => document.getElementById('sbWrap').scrollIntoView({ block: 'center' }));
+  await mp.waitForTimeout(220);
+  const mbox = await mp.locator('#sbWrap').boundingBox();
+  const mobHit = await mp.evaluate(({ x, y }) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest && e.closest('#sbWrap')); }, { x: mbox.x + mbox.width * 0.55, y: mbox.y + mbox.height * 0.45 });
+  await mp.touchscreen.tap(mbox.x + mbox.width * 0.55, mbox.y + mbox.height * 0.45);
+  await mp.waitForTimeout(380);
+  const mobTap = await mp.evaluate(() => ({ n: window.__land__.sandbox.modules.length, dom: document.querySelectorAll('#sbWrap g.sb-mod').length, type: window.__land__.sandbox.modules[0] && window.__land__.sandbox.modules[0].type }));
+  const pinchRes = await mp.evaluate(() => {
+    const L = window.__land__, wrap = document.getElementById('sbWrap'), r = wrap.getBoundingClientRect();
+    const svg = wrap.querySelector('svg');
+    const scale = 1000 / svg.getBoundingClientRect().width;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const pe = (type, id, x, y) => wrap.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true, button: 0 }));
+    const before = L.sb.view();
+    pe('pointerdown', 11, cx - 35, cy);
+    pe('pointerdown', 12, cx + 35, cy);
+    pe('pointermove', 11, cx - 80 + 26, cy + 16);
+    pe('pointermove', 12, cx + 80 + 26, cy + 16);
+    pe('pointerup', 11, cx - 80 + 26, cy + 16);
+    pe('pointerup', 12, cx + 80 + 26, cy + 16);
+    return { before, after: L.sb.view(), scale, mods: L.sandbox.modules.length };
+  });
+  await mp.waitForTimeout(320);
+  const mobAfter = await mp.evaluate(() => {
+    const v = window.__land__.sb.view();
+    return { zoom: v.zoom, panX: v.panX, panY: v.panY, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      quads: document.querySelectorAll('#sbWrap .sb-terrain polygon').length, labels: document.querySelectorAll('#sbWrap .sb-labels text').length, dom: document.querySelectorAll('#sbWrap g.sb-mod').length };
+  });
+  await mobCtx.close();
+  report(mobErrs.length === 0 && mobHub.overflow <= 0 && mobHub.cards === 2 && mobUi.screen === 'sandbox' && mobUi.overflow <= 0 && mobUi.headPos === 'static' && mobHit &&
+    mobUi.zoomIn && mobUi.zoomIn.h >= 36 && mobUi.zoomIn.w >= 36 && mobUi.zoomOut && mobUi.zoomOut.h >= 36 && mobUi.zoomOut.w >= 36 &&
+    mobUi.slider && mobUi.slider.h >= 24 && mobUi.svg && mobUi.svg.w <= 390 && mobUi.bar && mobUi.bar.w <= 390 &&
+    mobTap.n === 1 && mobTap.dom === 1 && mobTap.type === 'pond' &&
+    pinchRes.after.zoom > 1.9 && pinchRes.after.panX > 30 && pinchRes.after.panY > 10 && pinchRes.mods === 1 &&
+    mobAfter.zoom > 1.9 && mobAfter.panX > 30 && mobAfter.panY > 10 && mobAfter.labels === 1 && mobAfter.quads >= 150 && mobAfter.dom === 1 && mobAfter.overflow <= 0,
+    'widget land-design mobile 390px: header scrolls away in sandbox, no horizontal overflow (hub + sandbox), zoom −/+ buttons ≥36px and slider ≥24px, canvas fits 390px, touch tap-to-place works, pinch zooms >1.9× and two-finger drag pans while zoomed',
+    JSON.stringify({ hub: mobHub, ui: mobUi, hit: mobHit, tap: mobTap, pinch: { before: pinchRes.before, after: pinchRes.after, scale: +pinchRes.scale.toFixed(2) }, after: mobAfter, errs: mobErrs }));
 
   // search: runtime index builds, query returns hits, type filter works
   await goto('search.html');

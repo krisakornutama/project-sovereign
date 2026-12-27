@@ -545,6 +545,8 @@ td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 .sbviewbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 14px 10px}
 .sbvbtn{font-family:var(--thai);font-size:.68rem;font-weight:600;color:#cfe9f5;border:1px solid var(--line);background:rgba(11,22,34,.78);border-radius:8px;padding:5px 9px;line-height:1.4;cursor:pointer}
 .sbvbtn:hover,.sbvbtn:focus-visible{border-color:rgba(94,234,212,.55);color:#ecfeff}
+.sbvbtn.sbvz{min-width:30px;font-size:.86rem;font-weight:700;padding:3px 9px;line-height:1.4}
+.sbzoom input[type=range]{height:24px}
 .sbzoom{display:flex;align-items:center;gap:6px;font-size:.66rem;color:var(--dim);font-weight:600}
 .sbzoom input[type=range]{width:110px;accent-color:#22d3ee;cursor:pointer}
 .sbvhint{font-size:.62rem;color:var(--faint)}
@@ -646,6 +648,17 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
   .planhead .btn-cta{width:100%}
   .panel{padding:13px}
   .sbpanel,.sblib{padding:0}
+  .sbviewbar{gap:7px;padding:0 12px 11px}
+  .sbvbtn{min-height:40px;padding:8px 12px;font-size:.74rem;border-radius:10px}
+  .sbvbtn.sbvz{min-width:46px;min-height:42px;font-size:1.05rem;padding:4px 10px}
+  .sbzoom{flex:1 1 150px;gap:8px;font-size:.72rem}
+  .sbzoom input[type=range]{flex:1 1 auto;width:auto;min-width:96px;height:34px}
+  .sbvhint{font-size:.66rem;line-height:1.55}
+  #sbWrap svg{min-width:0;max-height:none}
+  .sbcanvasbox{overflow-x:hidden;overscroll-behavior:contain}
+  .sbio .sbtn{min-height:38px;flex:1 1 auto}
+  .sbactions .sbtn{min-height:38px}
+  body[data-screen="sandbox"] .sitehead{position:static}
 }
 @media print{
   body{background:#fff;color:#111}
@@ -1044,9 +1057,11 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
               <button class="sbvbtn" type="button" data-view="rotR" title="หมุนขวา">↻ หมุนขวา</button>
               <button class="sbvbtn" type="button" data-view="tiltUp" title="เงยมุมมอง">▲ เงย</button>
               <button class="sbvbtn" type="button" data-view="tiltDown" title="ก้มมุมมอง">▼ ก้ม</button>
+              <button class="sbvbtn sbvz" type="button" data-view="zoomOut" title="ซูมออก" aria-label="ซูมออก">−</button>
               <label class="sbzoom"><span>ซูม</span><input id="sbZoom" type="range" min="55" max="230" step="1" value="100" aria-label="ซูมเข้า-ออก"></label>
+              <button class="sbvbtn sbvz" type="button" data-view="zoomIn" title="ซูมเข้า" aria-label="ซูมเข้า">+</button>
               <button class="sbvbtn" type="button" data-view="reset" id="sbViewReset">รีเซ็ต</button>
-              <span class="sbvhint">ลากพื้นหลัง = หมุน/เอียง · ลูกกลิ้งเมาส์ = ซูมขึ้น-ลง</span>
+              <span class="sbvhint">ลากพื้นหลัง = หมุน/เอียง · ลูกกลิ้ง/ปุ่ม − + = ซูม · Shift+ลาก หรือสองนิ้ว = เลื่อนภาพ</span>
             </div>
             <div class="sbcanvasbox"><div id="sbWrap"></div></div>
           </div>
@@ -1144,6 +1159,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
   หน้านี้เป็นแบบแปลนแนวคิด ไม่ใช่แบบก่อสร้าง · ตัวเลขภูมิอากาศเป็นค่าประมาณ
 </footer>
 
-<script src="land-design.js?v=5"></script>
+<script src="land-design.js?v=6"></script>
 </body>
 </html>

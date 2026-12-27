@@ -903,14 +903,18 @@
 
   /* ═══════════════ 8c. มุมมอง 3D: กล้อง การฉายภาพ และฉากภูมิประเทศ (pure) ═══════════════ */
   var SB_VIEW_W = 1000, SB_VIEW_H = 620, SB_VZ = 2.4, SB_BASE_Z = -7.2;
-  var SB_VIEW_DEF = { yaw: -32, pitch: 52, zoom: 1 };
+  var SB_VIEW_DEF = { yaw: -32, pitch: 52, zoom: 1, panX: 0, panY: 0 };
   function sbNum(v, fb) { v = +v; return isFinite(v) ? v : fb; }
   function sbViewOf(sb) {
     var v = (sb && sb.view) || {};
+    var zoom = clamp(sbNum(v.zoom, SB_VIEW_DEF.zoom), 0.55, 2.3);
+    var maxX = Math.max(0, zoom - 1) * 260, maxY = Math.max(0, zoom - 1) * 160;
     return {
       yaw: sbNum(v.yaw, SB_VIEW_DEF.yaw),
       pitch: clamp(sbNum(v.pitch, SB_VIEW_DEF.pitch), 24, 86),
-      zoom: clamp(sbNum(v.zoom, SB_VIEW_DEF.zoom), 0.55, 2.3)
+      zoom: zoom,
+      panX: clamp(sbNum(v.panX, 0), -maxX, maxX),
+      panY: clamp(sbNum(v.panY, 0), -maxY, maxY)
     };
   }
   function sbSetViewOf(sb, patch) {
@@ -918,15 +922,17 @@
     if (patch.yaw != null) v.yaw = sbNum(patch.yaw, v.yaw);
     if (patch.pitch != null) v.pitch = clamp(sbNum(patch.pitch, v.pitch), 24, 86);
     if (patch.zoom != null) v.zoom = clamp(sbNum(patch.zoom, v.zoom), 0.55, 2.3);
-    sb.view = v;
-    return v;
+    if (patch.panX != null) v.panX = sbNum(patch.panX, v.panX);
+    if (patch.panY != null) v.panY = sbNum(patch.panY, v.panY);
+    sb.view = sbViewOf({ view: v });
+    return sb.view;
   }
   function sbCam(v, W, H) {
     var yr = v.yaw * Math.PI / 180, pr = clamp(v.pitch, 24, 86) * Math.PI / 180;
     var S = (SB_VIEW_H / (Math.max(W, H) * 1.63)) * v.zoom;
     return {
       cosY: Math.cos(yr), sinY: Math.sin(yr), cosP: Math.cos(pr), sinP: Math.sin(pr),
-      S: S, ox: SB_VIEW_W / 2, oy: SB_VIEW_H * 0.5 + 3.0 * S, W: W, H: H
+      S: S, ox: SB_VIEW_W / 2 + (v.panX || 0), oy: SB_VIEW_H * 0.5 + 3.0 * S + (v.panY || 0), W: W, H: H
     };
   }
   function sbProj(c, x, y, z) {
@@ -1306,7 +1312,7 @@
     o.push('<g class="sb-objs">' + objs.map(function (q) { return q.s; }).join('') + '</g>');
 
     /* ── floating labels (always on top) ── */
-    var lab = [], placed = [{ x: 182, y: 35, w: 332, h: 42 }, { x: 940, y: 58, w: 66, h: 66 }];
+    var lab = [], placed = [{ x: 216, y: 35, w: 400, h: 42 }, { x: 940, y: 58, w: 66, h: 66 }];
     labels.sort(function (a, b) { return a.anchor[2] - b.anchor[2]; });
     labels.forEach(function (L) {
       var m = L.m, T = L.T, ax = L.anchor[0], ay = L.anchor[1];
@@ -1353,9 +1359,9 @@
 
     /* ── info line, scale bar, elevation legend ── */
     o.push('<g class="sb-hud" pointer-events="none">');
-    o.push('<rect x="16" y="14" width="332" height="42" rx="10" fill="#06121c" fill-opacity=".62" stroke="#1d3b4d" stroke-width="1"/>');
+    o.push('<rect x="16" y="14" width="400" height="42" rx="10" fill="#06121c" fill-opacity=".62" stroke="#1d3b4d" stroke-width="1"/>');
     o.push('<text x="26" y="31" font-family="' + fontT + '" font-size="12.5" font-weight="700" fill="#b9e6f2">3D · มุมมอง ' + Math.round(((v.yaw % 360) + 360) % 360) + '° · เงย ' + Math.round(v.pitch) + '° · ซูม ' + Math.round(v.zoom * 100) + '%</text>');
-    o.push('<text x="26" y="47" font-family="' + fontT + '" font-size="10" fill="#6f93a8">ลากพื้นหลังเพื่อหมุน/เอียง · ลูกกลิ้งหรือช่องซูมเพื่อเลื่อนเข้า-ออก</text>');
+    o.push('<text x="26" y="47" font-family="' + fontT + '" font-size="10" fill="#6f93a8">ลากพื้นหลังหมุน/เอียง · ลูกกลิ้ง/ปุ่มซูมเข้า-ออก · Shift+ลาก หรือสองนิ้วเพื่อเลื่อนภาพ</text>');
     var sc0 = sbProj(c, W / 2, H / 2, 0), sc1 = sbProj(c, W / 2 + 10, H / 2, 0);
     var scL = Math.max(24, Math.hypot(sc1[0] - sc0[0], sc1[1] - sc0[1]));
     o.push('<line x1="28" y1="594" x2="' + sbTxt1(28 + scL) + '" y2="594" stroke="#9fd6e8" stroke-width="1.6"/>');
@@ -1492,7 +1498,7 @@
   /* ═══════════════ 10. ฟอร์มโหมดอัตโนมัติ + การวาดขอบเขตบนรูป ═══════════════ */
   var state = {
     tab: 'size', image: null, points: [], drag: -1, edgeIdx: 0, trace: null, last: null,
-    sb: { w: 50, h: 64, modules: [], nextId: 1, selected: null, initialized: false, seededFromAuto: false, toggles: { gravity: true, balance: true }, pending: null, last: null, view: { yaw: -32, pitch: 52, zoom: 1 } }
+    sb: { w: 50, h: 64, modules: [], nextId: 1, selected: null, initialized: false, seededFromAuto: false, toggles: { gravity: true, balance: true }, pending: null, last: null, view: { yaw: -32, pitch: 52, zoom: 1, panX: 0, panY: 0 } }
   };
   var suppressClick = false;
 
@@ -1834,7 +1840,7 @@
       modules: (sb.modules || []).map(function (m) {
         return { type: m.type, x: Math.round(m.x * 100) / 100, y: Math.round(m.y * 100) / 100 };
       }),
-      view: { yaw: Math.round(v.yaw * 10) / 10, pitch: Math.round(v.pitch * 10) / 10, zoom: Math.round(v.zoom * 100) / 100 },
+      view: { yaw: Math.round(v.yaw * 10) / 10, pitch: Math.round(v.pitch * 10) / 10, zoom: Math.round(v.zoom * 100) / 100, panX: Math.round(v.panX * 10) / 10, panY: Math.round(v.panY * 10) / 10 },
       toggles: { gravity: sb.toggles.gravity !== false, balance: sb.toggles.balance !== false }
     };
   }
@@ -1843,7 +1849,7 @@
     return sbB64Enc(JSON.stringify({
       v: 1, w: p.plot.width, h: p.plot.length,
       m: p.modules.map(function (m) { return [SB_CODE[m.type] || m.type, m.x, m.y]; }),
-      c: [p.view.yaw, p.view.pitch, p.view.zoom],
+      c: [p.view.yaw, p.view.pitch, p.view.zoom, p.view.panX, p.view.panY],
       t: [p.toggles.gravity ? 1 : 0, p.toggles.balance ? 1 : 0]
     }));
   }
@@ -1861,7 +1867,7 @@
     });
     return {
       version: 1, width: d.w, length: d.h, modules: mods,
-      view: Array.isArray(d.c) ? { yaw: d.c[0], pitch: d.c[1], zoom: d.c[2] } : null,
+      view: Array.isArray(d.c) ? { yaw: d.c[0], pitch: d.c[1], zoom: d.c[2], panX: d.c[3] || 0, panY: d.c[4] || 0 } : null,
       toggles: Array.isArray(d.t) ? { gravity: !!d.t[0], balance: !!d.t[1] } : { gravity: true, balance: true }
     };
   }
@@ -1885,7 +1891,7 @@
     return {
       w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10, modules: mods, skipped: skipped,
       toggles: { gravity: tg.gravity !== false, balance: tg.balance !== false },
-      view: vw ? { yaw: clamp(sbOptNum(vw.yaw, SB_VIEW_DEF.yaw), -360, 360), pitch: sbOptNum(vw.pitch, SB_VIEW_DEF.pitch), zoom: sbOptNum(vw.zoom, SB_VIEW_DEF.zoom) } : null
+      view: vw ? { yaw: clamp(sbOptNum(vw.yaw, SB_VIEW_DEF.yaw), -360, 360), pitch: sbOptNum(vw.pitch, SB_VIEW_DEF.pitch), zoom: sbOptNum(vw.zoom, SB_VIEW_DEF.zoom), panX: clamp(sbOptNum(vw.panX, 0), -400, 400), panY: clamp(sbOptNum(vw.panY, 0), -300, 300) } : null
     };
   }
   function sbApplyPlan(data) {
@@ -2032,7 +2038,7 @@
       },
       view: function () { return sbViewOf(state.sb); },
       setView: function (patch) { var v = sbSetViewOf(state.sb, patch || {}); renderSandbox(); return v; },
-      resetView: function () { state.sb.view = { yaw: SB_VIEW_DEF.yaw, pitch: SB_VIEW_DEF.pitch, zoom: SB_VIEW_DEF.zoom }; renderSandbox(); return sbViewOf(state.sb); },
+      resetView: function () { state.sb.view = { yaw: SB_VIEW_DEF.yaw, pitch: SB_VIEW_DEF.pitch, zoom: SB_VIEW_DEF.zoom, panX: 0, panY: 0 }; renderSandbox(); return sbViewOf(state.sb); },
       pack: function () { return sbPackState(state.sb); },
       encodeToken: function () { return sbEncodeToken(state.sb); },
       decodeToken: sbDecodeToken,
@@ -2241,8 +2247,20 @@
       libDrag = null; el('sbWrap').classList.remove('drop-hover');
     });
 
-    /* ---- หน้า 3: กล้อง 3D (หมุน/เอียง/ซูม) ---- */
+    /* ---- หน้า 3: กล้อง 3D (หมุน/เอียง/ซูม/เลื่อนภาพ) ---- */
     var wrap = el('sbWrap');
+    var sbRaf = 0;
+    function sbScheduleRender() {
+      if (sbRaf) return;
+      sbRaf = requestAnimationFrame(function () { sbRaf = 0; renderSandbox(); });
+    }
+    function sbFlushRender() {
+      if (sbRaf) { cancelAnimationFrame(sbRaf); sbRaf = 0; renderSandbox(); }
+    }
+    function sbViewScale() {
+      var svg = wrap && wrap.querySelector('svg'), w = svg && svg.getBoundingClientRect().width;
+      return w ? SB_VIEW_W / w : 1;
+    }
     function sbViewRender(msg) { renderSandbox(); if (msg && el('sbMsg')) el('sbMsg').textContent = msg; }
     function sbNudge(dyaw, dpitch, dzoom) {
       var v = sbViewOf(state.sb), patch = {};
@@ -2258,39 +2276,48 @@
         else if (a === 'rotR') sbNudge(-18, 0, 1);
         else if (a === 'tiltUp') sbNudge(0, -7, 1);
         else if (a === 'tiltDown') sbNudge(0, 7, 1);
-        else if (a === 'reset') { state.sb.view = { yaw: SB_VIEW_DEF.yaw, pitch: SB_VIEW_DEF.pitch, zoom: SB_VIEW_DEF.zoom }; sbViewRender('รีเซ็ตมุมมอง 3D แล้ว'); }
+        else if (a === 'zoomIn') sbNudge(0, 0, 1.16);
+        else if (a === 'zoomOut') sbNudge(0, 0, 1 / 1.16);
+        else if (a === 'reset') {
+          state.sb.view = { yaw: SB_VIEW_DEF.yaw, pitch: SB_VIEW_DEF.pitch, zoom: SB_VIEW_DEF.zoom, panX: 0, panY: 0 };
+          sbViewRender('รีเซ็ตมุมมอง 3D แล้ว');
+        }
       });
     });
     if (el('sbZoom')) {
       el('sbZoom').addEventListener('input', function () {
         sbSetViewOf(state.sb, { zoom: (+this.value || 100) / 100 });
-        renderSandbox();
+        sbScheduleRender();
       });
       el('sbZoom').addEventListener('change', function () {
-        el('sbMsg').textContent = 'ซูม ' + Math.round(sbViewOf(state.sb).zoom * 100) + '% — เลื่อนขึ้น-ลงเพื่อซูมเข้า-ออก';
+        el('sbMsg').textContent = 'ซูม ' + Math.round(sbViewOf(state.sb).zoom * 100) + '% — เลื่อนขึ้น-ลงเพื่อซูมเข้า-ออก · สองนิ้วหรือ Shift+ลากเพื่อเลื่อนภาพ';
       });
     }
     wrap.addEventListener('wheel', function (ev) {
       ev.preventDefault();
       var v = sbViewOf(state.sb);
       sbSetViewOf(state.sb, { zoom: v.zoom * Math.exp(-ev.deltaY * 0.0012) });
-      renderSandbox();
+      sbScheduleRender();
     }, { passive: false });
 
-    /* ลากพื้นหลัง = หมุน (ซ้าย-ขวา) / เอียง (ขึ้น-ลง) · สองนิ้ว = ซูม */
+    /* ลากพื้นหลัง = หมุน/เอียง · Shift+ลาก = เลื่อนภาพ · สองนิ้ว = ซูมพร้อมเลื่อนภาพ */
     var sbPointers = {}, sbOrbit = null, sbPinch = null;
     function sbPts2() { var a = []; for (var id in sbPointers) a.push(sbPointers[id]); return a; }
+    function sbCentroid() {
+      var a = sbPts2();
+      return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.max(12, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y)) };
+    }
     wrap.addEventListener('pointerdown', function (ev) {
       if (ev.button != null && ev.button !== 0) return;
       if (ev.target && ev.target.closest && ev.target.closest('[data-mid]')) return;
       sbPointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
       var n = sbPts2().length, v = sbViewOf(state.sb);
       if (n === 1) {
-        sbOrbit = { pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, yaw: v.yaw, pitch: v.pitch, moved: false };
+        sbOrbit = { pid: ev.pointerId, mode: ev.shiftKey ? 'pan' : 'orbit', sx: ev.clientX, sy: ev.clientY, yaw: v.yaw, pitch: v.pitch, panX: v.panX, panY: v.panY, moved: false };
         sbPinch = null;
       } else if (n === 2) {
-        var pp = sbPts2();
-        sbPinch = { d: Math.max(10, Math.hypot(pp[0].x - pp[1].x, pp[0].y - pp[1].y)), zoom: v.zoom };
+        var cc = sbCentroid();
+        sbPinch = { d: cc.d, zoom: v.zoom, panX: v.panX, panY: v.panY, cx: cc.x, cy: cc.y };
         sbOrbit = null;
       }
       try { wrap.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
@@ -2298,10 +2325,13 @@
     wrap.addEventListener('pointermove', function (ev) {
       if (sbPointers[ev.pointerId]) { sbPointers[ev.pointerId].x = ev.clientX; sbPointers[ev.pointerId].y = ev.clientY; }
       if (sbPinch && sbPts2().length >= 2) {
-        var pp = sbPts2();
-        var d = Math.max(10, Math.hypot(pp[0].x - pp[1].x, pp[0].y - pp[1].y));
-        sbSetViewOf(state.sb, { zoom: sbPinch.zoom * d / sbPinch.d });
-        renderSandbox();
+        var cc = sbCentroid(), k = sbViewScale();
+        sbSetViewOf(state.sb, {
+          zoom: sbPinch.zoom * cc.d / sbPinch.d,
+          panX: sbPinch.panX + (cc.x - sbPinch.cx) * k,
+          panY: sbPinch.panY + (cc.y - sbPinch.cy) * k
+        });
+        sbScheduleRender();
         if (ev.cancelable) ev.preventDefault();
         return;
       }
@@ -2309,8 +2339,13 @@
       var dx = ev.clientX - sbOrbit.sx, dy = ev.clientY - sbOrbit.sy;
       if (!sbOrbit.moved && Math.hypot(dx, dy) < 4) return;
       sbOrbit.moved = true;
-      sbSetViewOf(state.sb, { yaw: sbOrbit.yaw + dx * 0.42, pitch: sbOrbit.pitch + dy * 0.28 });
-      renderSandbox();
+      if (sbOrbit.mode === 'pan') {
+        var k2 = sbViewScale();
+        sbSetViewOf(state.sb, { panX: sbOrbit.panX + dx * k2, panY: sbOrbit.panY + dy * k2 });
+      } else {
+        sbSetViewOf(state.sb, { yaw: sbOrbit.yaw + dx * 0.42, pitch: sbOrbit.pitch + dy * 0.28 });
+      }
+      sbScheduleRender();
       if (ev.cancelable) ev.preventDefault();
     });
     function sbEndView(ev) {
@@ -2319,14 +2354,17 @@
       if (sbPinch) {
         if (sbPts2().length < 2) sbPinch = null;
         suppressSbClick = true; setTimeout(function () { suppressSbClick = false; }, 140);
+        sbFlushRender();
         return;
       }
       if (!sbOrbit) return;
       var o2 = sbOrbit; sbOrbit = null;
       if (o2.moved) {
         suppressSbClick = true; setTimeout(function () { suppressSbClick = false; }, 140);
-        el('sbMsg').textContent = 'หมุน/เอียงมุมมอง 3D แล้ว — ลากพื้นหลังหมุนต่อ หรือเลื่อนล้อเมาส์เพื่อซูม';
-      }
+        if (o2.mode === 'pan') el('sbMsg').textContent = 'เลื่อนภาพแล้ว — ลากต่อได้ หรือกดรีเซ็ตเพื่อจัดกึ่งกลางใหม่';
+        else el('sbMsg').textContent = 'หมุน/เอียงมุมมอง 3D แล้ว — ลากพื้นหลังหมุนต่อ หรือเลื่อนล้อเมาส์เพื่อซูม';
+        renderSandbox();
+      } else sbFlushRender();
     }
     wrap.addEventListener('pointerup', sbEndView);
     wrap.addEventListener('pointercancel', sbEndView);
