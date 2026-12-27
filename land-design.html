@@ -508,21 +508,32 @@ td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 .sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer}
 .tgl{position:absolute;inset:0;border-radius:999px;background:#1c2c3c;border:1px solid rgba(148,190,210,.28);transition:background .15s}
 .tgl::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#e8f0f7;transition:transform .15s}
-.sw input:checked + .tgl{background:var(--green);border-color:rgba(110,231,183,.7)}
-.sw input:checked + .tgl::after{transform:translateX(16px);background:#04211a}
-.sw input:focus-visible + .tgl{outline:2px solid var(--cyan);outline-offset:2px}
+.toggle input:checked ~ .sw .tgl{background:var(--green);border-color:rgba(110,231,183,.7)}
+.toggle input:checked ~ .sw .tgl::after{transform:translateX(16px);background:#04211a}
+.toggle input:focus-visible ~ .sw .tgl{outline:2px solid var(--cyan);outline-offset:2px}
 .sbmeta{display:flex;flex-direction:column;gap:3px;margin:5px 0 7px;font-size:.65rem;color:#b9cadb;line-height:1.5}
 .sbmeta span{display:flex;align-items:flex-start;gap:6px}
 .sbmeta svg{width:11px;height:11px;margin-top:4px;flex:0 0 auto;color:var(--faint)}
 .sizeblk{border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
 .sizeblk h4{font-size:.7rem;color:#d5e3f0;font-weight:700;margin:0 0 5px}
-.sblib .chips{gap:5px;margin-bottom:6px}
-.sblib .chipbtn{font-size:.62rem;padding:3px 8px}
-.sblib .row2{gap:6px}
-.sblib .fld{margin-bottom:6px}
-.sblib .fld>span{font-size:.63rem;margin-bottom:2px}
-.sblib input[type=number]{padding:5px 8px;font-size:.7rem}
-.sblib .arealine{padding-top:6px;margin-top:2px;font-size:.66rem}
+.sizeblk h4 small{font-weight:500;color:var(--faint);font-size:.62rem}
+.sbtools{padding:11px 14px 13px;margin-top:14px}
+.toolcols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr) minmax(0,1.06fr);gap:14px;align-items:start}
+.toolcol{min-width:0;border-left:1px solid var(--line);padding-left:14px}
+.toolcol:first-child{border-left:0;padding-left:0}
+.toolcol > .sizeblk:first-child{border-top:0;padding-top:0;margin-top:0}
+.sblib .chips,.sbtools .chips{gap:5px;margin-bottom:6px}
+.sblib .chipbtn,.sbtools .chipbtn{font-size:.62rem;padding:3px 8px}
+.sblib .row2,.sbtools .row2{gap:6px}
+.sblib .fld,.sbtools .fld{margin-bottom:6px}
+.sblib .fld>span,.sbtools .fld>span{font-size:.63rem;margin-bottom:2px}
+.sblib input[type=number],.sbtools input[type=number]{padding:5px 8px;font-size:.7rem}
+.sblib .arealine,.sbtools .arealine{padding-top:6px;margin-top:2px;font-size:.66rem}
+.sbtools .sbactions{margin-top:6px}
+.sbtools .sbio{margin-top:6px;padding-top:6px}
+.sbtools .warnbox{margin-top:0}
+.toolcol .sbsel{margin-top:6px}
+.toolcol .sbiomsg{margin-top:4px}
 .sbactions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sbio{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
 .sbio .sbtn{font-size:.68rem;padding:5px 9px}
@@ -630,7 +641,11 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
   .hdr-auto .lockpill{display:none}
   .hacts{width:100%;margin-left:0}
   .flownav-slot{order:5;width:100%}
-  .flowstep{font-size:.62rem;padding:5px 8px;gap:6px}
+  .flownav{flex-wrap:nowrap;gap:4px;min-width:0}
+  .flownav .fconn{display:none}
+  .flowstep{flex:0 0 auto;font-size:.62rem;padding:4px 7px;gap:4px;white-space:nowrap;line-height:1.25}
+  .flowstep .fnum{display:none}
+  .flowstep .ftxt b{font-size:.62rem;white-space:nowrap}
   .flowstep .ftxt small{display:none}
   .screenbody{padding:12px 14px 16px}
   .hubwrap{padding:14px 16px 6px}
@@ -642,6 +657,10 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
   .checklist{columns:1}
   .row2{grid-template-columns:1fr}
   .modlib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sbtools{padding:11px 12px 12px}
+  .toolcols{grid-template-columns:1fr;gap:12px}
+  .toolcol{border-left:0;padding-left:0;border-top:1px dashed var(--line);padding-top:11px}
+  .toolcol:first-child{border-top:0;padding-top:0}
   .engbar{grid-template-columns:1fr}
   .engcard{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}
   .engcard:first-child{border-top:0;padding-top:0}
@@ -702,7 +721,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
         </nav>
       </div>
       <div class="hacts">
-        <button class="btn btn-cta hdr-cta" id="hdrToSandbox" type="button">ปรับแต่งและย้ายโมดูลเอง →</button>
         <button class="hdrbtn" id="hdrPrintAuto" type="button">พิมพ์รายงาน PDF</button>
       </div>
     </header>
@@ -1001,39 +1019,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
               <span id="sbMetaDir">ด้านติดถนน: ทิศเหนือ · จุดต่ำสุด: ทิศใต้</span>
             </div>
 
-            <div class="sizeblk">
-              <h4>ขนาดแปลงทดลอง <small>เลือกแล้วคำนวณผังใหม่ทันที</small></h4>
-              <div class="chips" id="sbSizeChips" role="group" aria-label="ขนาดแปลงทดลอง">
-                <button class="chipbtn" type="button" data-w="40" data-l="40">1 ไร่ · 40×40</button>
-                <button class="chipbtn" type="button" data-w="50" data-l="64">2 ไร่ · 50×64</button>
-                <button class="chipbtn" type="button" data-w="70" data-l="70">3 ไร่ · 70×70</button>
-                <button class="chipbtn" type="button" data-w="80" data-l="100">5 ไร่ · 80×100</button>
-              </div>
-              <div class="row2">
-                <label class="fld"><span>กว้าง (ม.)</span><input id="sbW" type="number" min="8" max="500" step="0.1" value="50" inputmode="decimal"></label>
-                <label class="fld"><span>ยาว (ม.)</span><input id="sbL" type="number" min="8" max="500" step="0.1" value="64" inputmode="decimal"></label>
-              </div>
-              <div class="arealine"><span>พื้นที่ทดลอง</span><b id="sbPlotHint">3,200 ตร.ม. · 2.00 ไร่</b></div>
-            </div>
-
-            <div class="sbactions">
-              <button class="sbtn" id="sbDelete" type="button" disabled>ลบโมดูลที่เลือก</button>
-              <button class="sbtn" id="sbClear" type="button">ล้างผังทั้งหมด</button>
-            </div>
-            <div class="sbio" id="sbIo" role="group" aria-label="บันทึกและแชร์แบบแปลน">
-              <button class="sbtn" id="sbSaveJson" type="button">บันทึกแบบแปลน (.json)</button>
-              <button class="sbtn" id="sbOpenJson" type="button">เปิดไฟล์แบบแปลน</button>
-              <input id="sbImportFile" type="file" accept=".json,application/json" hidden>
-              <button class="sbtn" id="sbShareLink" type="button">คัดลอกลิงก์แชร์</button>
-            </div>
-            <p class="sbiomsg" id="sbIoMsg" role="status" aria-live="polite">บันทึก/แชร์ผังพร้อมมุมมอง 3D — ไฟล์และลิงก์เก็บในเครื่องคุณเท่านั้น</p>
-            <p class="sbsel" id="sbSelInfo">คลิกโมดูลบนผังเพื่อเลือก</p>
-            <p class="sbmsg" id="sbMsg" role="status" aria-live="polite"></p>
-
-            <div class="warnbox sbwarnbox">
-              <h4>จุดเสี่ยงจากผังที่คุณจัด</h4>
-              <ul id="sbWarnList"></ul>
-            </div>
           </div>
         </aside>
 
@@ -1090,6 +1075,52 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
                 <p class="elab">ความจุเก็บน้ำหลัก <span>(Water Storage)</span></p>
                 <p class="eval" id="mMonths">—</p>
                 <p class="esub" id="mMonthsSub"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel sbtools" aria-label="เครื่องมือทดลองและจุดเสี่ยง">
+            <p class="telem-h">เครื่องมือทดลอง &amp; จุดเสี่ยง <span>// Test Controls &amp; Warnings</span></p>
+            <div class="toolcols">
+              <div class="toolcol">
+                <div class="sizeblk">
+                  <h4>ขนาดแปลงทดลอง <small>เลือกแล้วคำนวณผังใหม่ทันที</small></h4>
+                  <div class="chips" id="sbSizeChips" role="group" aria-label="ขนาดแปลงทดลอง">
+                    <button class="chipbtn" type="button" data-w="40" data-l="40">1 ไร่ · 40×40</button>
+                    <button class="chipbtn" type="button" data-w="50" data-l="64">2 ไร่ · 50×64</button>
+                    <button class="chipbtn" type="button" data-w="70" data-l="70">3 ไร่ · 70×70</button>
+                    <button class="chipbtn" type="button" data-w="80" data-l="100">5 ไร่ · 80×100</button>
+                  </div>
+                  <div class="row2">
+                    <label class="fld"><span>กว้าง (ม.)</span><input id="sbW" type="number" min="8" max="500" step="0.1" value="50" inputmode="decimal"></label>
+                    <label class="fld"><span>ยาว (ม.)</span><input id="sbL" type="number" min="8" max="500" step="0.1" value="64" inputmode="decimal"></label>
+                  </div>
+                  <div class="arealine"><span>พื้นที่ทดลอง</span><b id="sbPlotHint">3,200 ตร.ม. · 2.00 ไร่</b></div>
+                </div>
+
+                <div class="sbactions">
+                  <button class="sbtn" id="sbDelete" type="button" disabled>ลบโมดูลที่เลือก</button>
+                  <button class="sbtn" id="sbClear" type="button">ล้างผังทั้งหมด</button>
+                </div>
+                <p class="sbsel" id="sbSelInfo">คลิกโมดูลบนผังเพื่อเลือก</p>
+                <p class="sbmsg" id="sbMsg" role="status" aria-live="polite"></p>
+              </div>
+
+              <div class="toolcol">
+                <div class="sbio" id="sbIo" role="group" aria-label="บันทึกและแชร์แบบแปลน">
+                  <button class="sbtn" id="sbSaveJson" type="button">บันทึกแบบแปลน (.json)</button>
+                  <button class="sbtn" id="sbOpenJson" type="button">เปิดไฟล์แบบแปลน</button>
+                  <input id="sbImportFile" type="file" accept=".json,application/json" hidden>
+                  <button class="sbtn" id="sbShareLink" type="button">คัดลอกลิงก์แชร์</button>
+                </div>
+                <p class="sbiomsg" id="sbIoMsg" role="status" aria-live="polite">บันทึก/แชร์ผังพร้อมมุมมอง 3D — ไฟล์และลิงก์เก็บในเครื่องคุณเท่านั้น</p>
+              </div>
+
+              <div class="toolcol">
+                <div class="warnbox sbwarnbox">
+                  <h4>จุดเสี่ยงจากผังที่คุณจัด</h4>
+                  <ul id="sbWarnList"></ul>
+                </div>
               </div>
             </div>
           </div>
@@ -1159,6 +1190,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
   หน้านี้เป็นแบบแปลนแนวคิด ไม่ใช่แบบก่อสร้าง · ตัวเลขภูมิอากาศเป็นค่าประมาณ
 </footer>
 
-<script src="land-design.js?v=6"></script>
+<script src="land-design.js?v=7"></script>
 </body>
 </html>

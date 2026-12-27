@@ -554,13 +554,8 @@
     o.push('<polygon points="' + (gt.x - 10).toFixed(1) + ',' + (gt.y + 3).toFixed(1) + ' ' + (gt.x + 10).toFixed(1) + ',' + (gt.y + 3).toFixed(1) + ' ' + gt.x.toFixed(1) + ',' + (gt.y - 10).toFixed(1) + '" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>');
     o.push('</g>'); /* end clip */
 
-    /* zone short labels */
-    plan.zones.forEach(function (z) {
-      var zp = P(z.cx, z.cy);
-      o.push('<text x="' + zp.x.toFixed(1) + '" y="' + (zp.y + 4).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="11.5" font-weight="600" fill="#d7f7ec" stroke="#04121a" stroke-width="3" paint-order="stroke" stroke-linejoin="round" opacity=".92">' + esc(z.short) + '</text>');
-    });
-    /* plot outline */
-    o.push('<polygon points="' + poly.map(function (q) { return PS(q.x, q.y); }).join(' ') + '" fill="none" stroke="#5eead4" stroke-width="2" stroke-linejoin="round" opacity=".9"/>');
+    /* plot outline (class is asserted by audit: gate anchors must sit on it) */
+    o.push('<polygon class="ld-plot" points="' + poly.map(function (q) { return PS(q.x, q.y); }).join(' ') + '" fill="none" stroke="#5eead4" stroke-width="2" stroke-linejoin="round" opacity=".9"/>');
 
     /* lowest point pill */
     var lowPillX = clamp(pc.x, 420, 660), lowPillY = Math.min(506, cMaxY + 46);
@@ -568,45 +563,80 @@
     o.push('<rect x="' + (lowPillX - 82).toFixed(1) + '" y="' + (lowPillY - 12).toFixed(1) + '" width="164" height="26" rx="13" fill="#082338" stroke="#38bdf8" stroke-width="1.2"/>');
     o.push('<text x="' + lowPillX.toFixed(1) + '" y="' + (lowPillY + 5).toFixed(1) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="12" font-weight="700" fill="#bae6fd">จุดต่ำสุด ' + nf(-plan.pond.depth, 1) + ' ม.</text>');
 
-    /* gate anchors + callout columns */
+    /* gate anchors + callout columns — each anchor is the point where the ray from the plot centre
+       toward that zone's real compass side meets the plot boundary (so the leader line always lands
+       on the correct edge after rotation/mirror/polygon tracing) */
+    var ctr = plan.centroid || polyCentroid(poly);
+    function gateTarget(z) {
+      if (z.id === 'n') return M(z.uc, 0);
+      if (z.id === 's') return M(z.uc, 1);
+      if (z.id === 'w') return M(0, z.vc);
+      if (z.id === 'e') return M(1, z.vc);
+      if (z.id === 'nw') return M(0, 0);
+      if (z.id === 'ne') return M(1, 0);
+      if (z.id === 'sw') return M(0, 1);
+      if (z.id === 'se') return M(1, 1);
+      return { x: z.cx, y: z.cy };
+    }
+    function rayEdge(tx, ty) {
+      var dx = tx - ctr.x, dy = ty - ctr.y, L = Math.sqrt(dx * dx + dy * dy);
+      if (L < 1e-9) return null;
+      dx /= L; dy /= L;
+      var bestT = Infinity, hit = null;
+      for (var i = 0; i < poly.length; i++) {
+        var a = poly[i], b = poly[(i + 1) % poly.length];
+        var ex = b.x - a.x, ey = b.y - a.y, den = dx * ey - dy * ex;
+        if (Math.abs(den) < 1e-12) continue;
+        var t = ((a.x - ctr.x) * ey - (a.y - ctr.y) * ex) / den;
+        var s = ((a.x - ctr.x) * dy - (a.y - ctr.y) * dx) / den;
+        if (t > 1e-6 && s >= -1e-6 && s <= 1 + 1e-6 && t < bestT) { bestT = t; hit = { x: ctr.x + dx * bestT, y: ctr.y + dy * bestT }; }
+      }
+      return hit;
+    }
     var gates = [];
     plan.zones.forEach(function (z) {
       if (z.id === 'c') return;
-      var dx = z.cx - plan.centroid.x, dy = z.cy - plan.centroid.y, dl = Math.hypot(dx, dy) || 1;
-      /* find boundary point along the ray */
-      var bestT = 1;
-      for (var k = 0; k < 40; k++) {
-        var t = 0.55 + k * 0.02, wx = plan.centroid.x + dx / dl * t * Math.max(Wb, Hb), wy = plan.centroid.y + dy / dl * t * Math.max(Wb, Hb);
-        if (!pointInPoly(wx, wy, poly)) break;
-        bestT = t;
-      }
-      var gx = plan.centroid.x + dx / dl * bestT * Math.max(Wb, Hb) * 0.93, gy = plan.centroid.y + dy / dl * bestT * Math.max(Wb, Hb) * 0.93;
-      var gp = P(gx, gy);
-      gates.push({ id: z.id, x: gp.x, y: gp.y });
+      var tg = gateTarget(z), bp = rayEdge(tg.x, tg.y);
+      if (!bp) { bp = rayEdge(z.cx, z.cy); }
+      if (!bp) return;
+      var gp = P(bp.x, bp.y);
+      gates.push({ id: z.id, dir: z.dir, x: gp.x, y: gp.y });
     });
-    gates.sort(function (a, b) { return a.x - b.x; });
-    var left = gates.slice(0, 4).sort(function (a, b) { return a.y - b.y; });
-    var right = gates.slice(4).sort(function (a, b) { return a.y - b.y; });
-    var y0 = 106, dy2 = 66;
-    function callout(g, i, side) {
-      var bx = side === 'L' ? 12 : 776, bw = 212, bh = 54, by = y0 + i * dy2;
+    gates.sort(function (a, b) { return (a.x - b.x) || (a.y - b.y); });
+    var mid = Math.ceil(gates.length / 2);
+    var left = gates.slice(0, mid), right = gates.slice(mid);
+    var CBH = 52, CGAP = 8, CTOP = 92, CBOT = 500;
+    function layoutCol(list) {
+      list.sort(function (a, b) { return a.y - b.y; });
+      var n = list.length;
+      var ys = list.map(function (g) { return clamp(g.y - CBH / 2, CTOP, CBOT - CBH); });
+      for (var i = 1; i < n; i++) ys[i] = Math.max(ys[i], ys[i - 1] + CBH + CGAP);
+      if (n && ys[n - 1] > CBOT - CBH) {
+        ys[n - 1] = CBOT - CBH;
+        for (var j = n - 2; j >= 0; j--) ys[j] = Math.min(ys[j], ys[j + 1] - CBH - CGAP);
+      }
+      return ys;
+    }
+    var leftY = layoutCol(left), rightY = layoutCol(right);
+    function callout(g, by, side) {
+      var bx = side === 'L' ? 12 : 776, bw = 212, bh = CBH;
       var call = gateCall(g.id), num = GATE_NO[g.id] || '';
       var ax = side === 'L' ? bx + bw : bx, ay = by + bh / 2;
-      var knee = side === 'L' ? ax + 14 : ax - 14;
+      var knee = side === 'L' ? ax + 16 : ax - 16;
       var s = [];
-      s.push('<path d="M' + ax + ' ' + ay + ' H' + knee + ' L' + g.x.toFixed(1) + ' ' + g.y.toFixed(1) + '" fill="none" stroke="#4fd1b5" stroke-width="1.2" stroke-opacity=".78"/>');
-      s.push('<circle cx="' + g.x.toFixed(1) + '" cy="' + g.y.toFixed(1) + '" r="5.5" fill="#04161c" stroke="#5eead4" stroke-width="1.8"/>');
-      s.push('<circle cx="' + g.x.toFixed(1) + '" cy="' + g.y.toFixed(1) + '" r="2" fill="#a7f3d0"/>');
-      s.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="9" fill="#0a1a27" stroke="#2c5566" stroke-width="1.2"/>');
-      s.push('<rect x="' + bx + '" y="' + by + '" width="3.5" height="' + bh + '" rx="1.7" fill="' + (side === 'L' ? '#34d399' : '#22d3ee') + '" opacity=".85"/>');
-      s.push('<circle cx="' + (bx + 25) + '" cy="' + (by + bh / 2) + '" r="12" fill="' + (side === 'L' ? '#0f3f36' : '#0f3547') + '" stroke="' + (side === 'L' ? '#34d399' : '#22d3ee') + '" stroke-width="1.3"/>');
-      s.push('<text x="' + (bx + 25) + '" y="' + (by + bh / 2 + 4.5) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#eafff5">' + num + '</text>');
-      s.push('<text x="' + (bx + 45) + '" y="' + (by + 24) + '" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="13.5" font-weight="700" fill="#f2fbf7">ประตู ' + num + ' ' + esc(call[0]) + '</text>');
-      s.push('<text x="' + (bx + 45) + '" y="' + (by + 42) + '" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="11" font-weight="500" fill="#93b3c2">' + esc(call[1]) + '</text>');
+      s.push('<path d="M' + ax + ' ' + ay.toFixed(1) + ' H' + knee + ' L' + g.x.toFixed(1) + ' ' + g.y.toFixed(1) + '" fill="none" stroke="#4fd1b5" stroke-width="1.2" stroke-opacity=".78"/>');
+      s.push('<circle class="ld-gate" data-gate="' + g.id + '" data-dir="' + (g.dir || '') + '" cx="' + g.x.toFixed(1) + '" cy="' + g.y.toFixed(1) + '" r="5.5" fill="#04161c" stroke="#5eead4" stroke-width="1.8"/>');
+      s.push('<circle cx="' + g.x.toFixed(1) + '" cy="' + g.y.toFixed(1) + '" r="2" fill="#a7f3d0" style="pointer-events:none"/>');
+      s.push('<rect x="' + bx + '" y="' + by.toFixed(1) + '" width="' + bw + '" height="' + bh + '" rx="9" fill="#0a1a27" stroke="#2c5566" stroke-width="1.2"/>');
+      s.push('<rect x="' + bx + '" y="' + by.toFixed(1) + '" width="3.5" height="' + bh + '" rx="1.7" fill="' + (side === 'L' ? '#34d399' : '#22d3ee') + '" opacity=".85"/>');
+      s.push('<circle cx="' + (bx + 25) + '" cy="' + (by + bh / 2).toFixed(1) + '" r="12" fill="' + (side === 'L' ? '#0f3f36' : '#0f3547') + '" stroke="' + (side === 'L' ? '#34d399' : '#22d3ee') + '" stroke-width="1.3"/>');
+      s.push('<text x="' + (bx + 25) + '" y="' + (by + bh / 2 + 4.5).toFixed(1) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#eafff5">' + num + '</text>');
+      s.push('<text x="' + (bx + 45) + '" y="' + (by + 22).toFixed(1) + '" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="13.5" font-weight="700" fill="#f2fbf7">ประตู ' + num + ' ' + esc(call[0]) + '</text>');
+      s.push('<text x="' + (bx + 45) + '" y="' + (by + 40).toFixed(1) + '" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="11" font-weight="500" fill="#93b3c2">' + esc(call[1]) + '</text>');
       return s.join('');
     }
-    left.forEach(function (g, i) { o.push(callout(g, i, 'L')); });
-    right.forEach(function (g, i) { o.push(callout(g, i, 'R')); });
+    left.forEach(function (g, i) { o.push(callout(g, leftY[i], 'L')); });
+    right.forEach(function (g, i) { o.push(callout(g, rightY[i], 'R')); });
 
     /* auto banner */
     o.push('<g><rect x="12" y="14" width="520" height="32" rx="16" fill="#0c2f2b" stroke="#34d399" stroke-width="1.2"/>' +
@@ -617,7 +647,7 @@
     var cpx = 946, cpy = 50;
     o.push('<g transform="translate(' + cpx + ' ' + cpy + ')">' +
       '<circle r="24" fill="#081a26" stroke="#3f7f96" stroke-width="1.4"/><circle r="18" fill="none" stroke="#3f7f96" stroke-opacity=".5" stroke-width="1"/>' +
-      '<g transform="rotate(-26)"><polygon points="0,-17 5.5,0 0,-3 -5.5,0" fill="#5eead4"/><polygon points="0,17 5.5,0 0,3 -5.5,0" fill="#1e4a5e"/></g>' +
+      '<g transform="rotate(' + (Math.atan2(C, SV) * 180 / Math.PI).toFixed(1) + ')"><polygon points="0,-17 5.5,0 0,-3 -5.5,0" fill="#5eead4"/><polygon points="0,17 5.5,0 0,3 -5.5,0" fill="#1e4a5e"/></g>' +
       '<circle r="2.4" fill="#e2e8f0"/></g>');
     o.push('<text x="' + (cpx - 36) + '" y="' + (cpy - 2) + '" text-anchor="end" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="13" font-weight="700" fill="#e6f4fb">ทิศเหนือ (N)</text>');
     o.push('<text x="' + (cpx - 36) + '" y="' + (cpy + 15) + '" text-anchor="end" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="10.5" fill="#7fa4b8">8 ประตูตามทิศจริงของแปลง</text>');
@@ -2180,7 +2210,6 @@
     el('goAuto').addEventListener('click', function () { goScreen('auto'); });
     el('goSandbox').addEventListener('click', function () { goScreen('sandbox', { blank: true }); });
     el('toSandbox').addEventListener('click', function () { goScreen('sandbox', { seed: true }); });
-    if (el('hdrToSandbox')) el('hdrToSandbox').addEventListener('click', function () { goScreen('sandbox', { seed: true }); });
     el('sbBack').addEventListener('click', function () { goScreen('auto'); });
     if (el('sbConfirm')) el('sbConfirm').addEventListener('click', downloadSandboxSvg);
     Array.prototype.forEach.call(document.querySelectorAll('.sbtab[data-sbtab]'), function (b) {

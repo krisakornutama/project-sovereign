@@ -541,6 +541,45 @@ async function main() {
     ldAuto0.formFields >= 10 && /ปรับแต่งและย้ายโมดูลเอง/.test(ldAuto0.ctaText) && ldAuto0.ctaRight && /rgb\(52,\s*211,\s*153\)/.test(ldAuto0.ctaBg) &&
     ldAuto0.bars === 12 && ldAuto0.fills.length >= 2 && ldAuto0.trafficLegend === 4 && ldAuto0.sliders[0] && ldAuto0.sliders[1] && ldAuto0.chartBelowPlan,
     'widget land-design: page 2 auto split — form + plan + green CTA top-right + 12-month traffic-light chart below', JSON.stringify(ldAuto0));
+  const ldCallouts = await p.evaluate(() => {
+    const svg = document.querySelector('#planWrap svg');
+    const outline = svg ? svg.querySelector('.ld-plot') : null;
+    const pts = outline ? outline.getAttribute('points').trim().split(/\s+/).map((s) => s.split(',').map(Number)) : [];
+    const cx = pts.reduce((s, q) => s + q[0], 0) / (pts.length || 1);
+    const cy = pts.reduce((s, q) => s + q[1], 0) / (pts.length || 1);
+    const distToOutline = (x, y) => {
+      let best = Infinity;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        const vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy;
+        const t = L2 > 0 ? Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / L2)) : 0;
+        const d = Math.hypot(x - (a[0] + t * vx), y - (a[1] + t * vy));
+        if (d < best) best = d;
+      }
+      return best;
+    };
+    const DIRV = { N: [0, -1], NE: [1, -1], E: [1, 0], SE: [1, 1], S: [0, 1], SW: [-1, 1], W: [-1, 0], NW: [-1, -1] };
+    const byId = window.__land__.last().byId;
+    const anchors = [...(svg ? svg.querySelectorAll('.ld-gate') : [])].map((g) => {
+      const x = +g.getAttribute('cx'), y = +g.getAttribute('cy');
+      const id = g.getAttribute('data-gate');
+      const dir = (byId[id] || {}).dir || '';
+      const dv = DIRV[dir] || [0, 0];
+      const ex = 0.86 * (dv[0] - dv[1]), ey = 0.42 * (dv[0] + dv[1]);
+      const vx = x - cx, vy = y - cy, vl = Math.hypot(vx, vy) || 1, el = Math.hypot(ex, ey) || 1;
+      return { id, dir, edge: Math.round(distToOutline(x, y)), align: +((vx * ex + vy * ey) / (vl * el)).toFixed(3) };
+    });
+    return {
+      anchors,
+      ids: new Set(anchors.map((a) => a.id)).size,
+      hdrCtas: document.querySelectorAll('#screenAuto header .btn-cta').length,
+      hdrToSandbox: !!document.getElementById('hdrToSandbox')
+    };
+  });
+  report(ldCallouts.anchors.length === 8 && ldCallouts.ids === 8 && ldCallouts.anchors.every((a) => a.edge <= 8 && a.align >= 0.9) &&
+    ldCallouts.hdrCtas === 0 && !ldCallouts.hdrToSandbox,
+    'widget land-design: auto blueprint gate callouts anchor on the plot edge in each gate real compass direction (8 distinct anchors) and the green CTA appears once (panel, not duplicated in header)',
+    JSON.stringify(ldCallouts));
   await p.evaluate(() => { const r = document.getElementById('landLRange'); r.value = '100'; r.dispatchEvent(new Event('input', { bubbles: true })); });
   await p.waitForTimeout(150);
   const ldSlide = await p.evaluate(() => ({
@@ -987,6 +1026,29 @@ async function main() {
     mobAfter.zoom > 1.9 && mobAfter.panX > 30 && mobAfter.panY > 10 && mobAfter.labels === 1 && mobAfter.quads >= 150 && mobAfter.dom === 1 && mobAfter.overflow <= 0,
     'widget land-design mobile 390px: header scrolls away in sandbox, no horizontal overflow (hub + sandbox), zoom −/+ buttons ≥36px and slider ≥24px, canvas fits 390px, touch tap-to-place works, pinch zooms >1.9× and two-finger drag pans while zoomed',
     JSON.stringify({ hub: mobHub, ui: mobUi, hit: mobHit, tap: mobTap, pinch: { before: pinchRes.before, after: pinchRes.after, scale: +pinchRes.scale.toFixed(2) }, after: mobAfter, errs: mobErrs }));
+
+  // mobile 390px auto page: 3-step header stepper must stay on one compact row (not 3 stacked rows)
+  const amCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const amp = await amCtx.newPage();
+  const amErrs = [];
+  amp.on('pageerror', (e) => amErrs.push('pageerror: ' + e.message));
+  amp.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) amErrs.push('console: ' + m.text()); });
+  await amp.goto('http://127.0.0.1:4919/land-design.html', { waitUntil: 'networkidle' });
+  await amp.waitForTimeout(350);
+  await amp.click('#goAuto');
+  await amp.waitForTimeout(450);
+  const amStep = await amp.evaluate(() => {
+    const steps = [...document.querySelectorAll('#screenAuto .flownav .flowstep')].map((b) => { const r = b.getBoundingClientRect(); return { top: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right) }; });
+    const head = document.querySelector('#screenAuto .sitehead').getBoundingClientRect();
+    return { steps, headerH: Math.round(head.height), overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      autoVisible: !document.getElementById('screenAuto').hidden };
+  });
+  await amCtx.close();
+  report(amErrs.length === 0 && amStep.autoVisible && amStep.overflow <= 0 && amStep.steps.length === 3 &&
+    amStep.steps.every((s) => s.right <= 390) && Math.max(...amStep.steps.map((s) => s.top)) - Math.min(...amStep.steps.map((s) => s.top)) <= 3 &&
+    amStep.headerH <= 176,
+    'widget land-design mobile 390px: auto header stepper stays on one compact row (3 steps aligned, header ≤176px, no overflow)',
+    JSON.stringify(amStep));
 
   // search: runtime index builds, query returns hits, type filter works
   await goto('search.html');
