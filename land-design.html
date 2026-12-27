@@ -539,6 +539,12 @@ td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 .sbtabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
 .sbtab{font-size:.63rem;font-weight:600;color:var(--dim);border:1px solid var(--line);background:rgba(11,22,34,.7);border-radius:8px;padding:4px 10px;line-height:1.5}
 .sbtab.on{color:#d1fae5;border-color:rgba(52,211,153,.5);background:rgba(16,72,58,.45)}
+.sbviewbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 14px 10px}
+.sbvbtn{font-family:var(--thai);font-size:.68rem;font-weight:600;color:#cfe9f5;border:1px solid var(--line);background:rgba(11,22,34,.78);border-radius:8px;padding:5px 9px;line-height:1.4;cursor:pointer}
+.sbvbtn:hover,.sbvbtn:focus-visible{border-color:rgba(94,234,212,.55);color:#ecfeff}
+.sbzoom{display:flex;align-items:center;gap:6px;font-size:.66rem;color:var(--dim);font-weight:600}
+.sbzoom input[type=range]{width:110px;accent-color:#22d3ee;cursor:pointer}
+.sbvhint{font-size:.62rem;color:var(--faint)}
 .sbcanvasbox{border-radius:0;border-left:0;border-right:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#07111b;overflow-x:auto;overflow-y:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #sbWrap{touch-action:none;user-select:none;-webkit-user-select:none}
 #sbWrap svg{display:block;width:100%;height:auto;max-height:620px;min-width:560px}
@@ -1012,15 +1018,25 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
           <div class="panel sbpanel">
             <div class="sbhead">
               <div>
-                <h3>แผนผังวิศวกรรม 2.5D <span class="en">// INTERACTIVE TOPOGRAPHIC CANVAS</span></h3>
-                <p class="sbsub">เครื่องมือจัดวางตำแหน่งและปรับระดับ (Interactive Topographic Grid)</p>
+                <h3>แผนผังวิศวกรรม 3D <span class="en">// INTERACTIVE 3D TOPOGRAPHIC CANVAS</span></h3>
+                <p class="sbsub">เครื่องมือจัดวางตำแหน่งและปรับระดับ — หมุน เอียง และซูมเข้า-ออกได้ (Interactive 3D Terrain Block)</p>
               </div>
               <span class="ptag" id="sbZoomTag">−2.5 ถึง +3 ม.</span>
             </div>
             <div class="sbtabs" role="tablist" aria-label="มุมมองผัง">
-              <button class="sbtab on" type="button" role="tab" aria-selected="true" data-sbtab="iso">คลิก 2.5D วิศวกรรม</button>
+              <button class="sbtab on" type="button" role="tab" aria-selected="true" data-sbtab="iso">คลิก 3D วิศวกรรม</button>
               <button class="sbtab" type="button" role="tab" aria-selected="false" data-sbtab="contour">คำนวณระดับความสูง (Contour)</button>
               <button class="sbtab" type="button" role="tab" aria-selected="false" data-sbtab="water">คำนวณสมดุลน้ำ</button>
+            </div>
+            <div class="sbviewbar" id="sbViewBar" role="group" aria-label="ควบคุมมุมมอง 3D">
+              <span class="sbvhint">มุมมอง 3D:</span>
+              <button class="sbvbtn" type="button" data-view="rotL" title="หมุนซ้าย">↺ หมุนซ้าย</button>
+              <button class="sbvbtn" type="button" data-view="rotR" title="หมุนขวา">↻ หมุนขวา</button>
+              <button class="sbvbtn" type="button" data-view="tiltUp" title="เงยมุมมอง">▲ เงย</button>
+              <button class="sbvbtn" type="button" data-view="tiltDown" title="ก้มมุมมอง">▼ ก้ม</button>
+              <label class="sbzoom"><span>ซูม</span><input id="sbZoom" type="range" min="55" max="230" step="1" value="100" aria-label="ซูมเข้า-ออก"></label>
+              <button class="sbvbtn" type="button" data-view="reset" id="sbViewReset">รีเซ็ต</button>
+              <span class="sbvhint">ลากพื้นหลัง = หมุน/เอียง · ลูกกลิ้งเมาส์ = ซูมขึ้น-ลง</span>
             </div>
             <div class="sbcanvasbox"><div id="sbWrap"></div></div>
           </div>
@@ -1118,6 +1134,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
   หน้านี้เป็นแบบแปลนแนวคิด ไม่ใช่แบบก่อสร้าง · ตัวเลขภูมิอากาศเป็นค่าประมาณ
 </footer>
 
-<script src="land-design.js?v=3"></script>
+<script src="land-design.js?v=4"></script>
 </body>
 </html>

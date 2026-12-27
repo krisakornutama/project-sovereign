@@ -901,10 +901,73 @@
     };
   }
 
-  function sbArrow(px, py, dx, dy, size) {
+  /* ═══════════════ 8c. มุมมอง 3D: กล้อง การฉายภาพ และฉากภูมิประเทศ (pure) ═══════════════ */
+  var SB_VIEW_W = 1000, SB_VIEW_H = 620, SB_VZ = 2.4, SB_BASE_Z = -7.2;
+  var SB_VIEW_DEF = { yaw: -32, pitch: 52, zoom: 1 };
+  function sbNum(v, fb) { v = +v; return isFinite(v) ? v : fb; }
+  function sbViewOf(sb) {
+    var v = (sb && sb.view) || {};
+    return {
+      yaw: sbNum(v.yaw, SB_VIEW_DEF.yaw),
+      pitch: clamp(sbNum(v.pitch, SB_VIEW_DEF.pitch), 24, 86),
+      zoom: clamp(sbNum(v.zoom, SB_VIEW_DEF.zoom), 0.55, 2.3)
+    };
+  }
+  function sbSetViewOf(sb, patch) {
+    var v = sbViewOf(sb);
+    if (patch.yaw != null) v.yaw = sbNum(patch.yaw, v.yaw);
+    if (patch.pitch != null) v.pitch = clamp(sbNum(patch.pitch, v.pitch), 24, 86);
+    if (patch.zoom != null) v.zoom = clamp(sbNum(patch.zoom, v.zoom), 0.55, 2.3);
+    sb.view = v;
+    return v;
+  }
+  function sbCam(v, W, H) {
+    var yr = v.yaw * Math.PI / 180, pr = clamp(v.pitch, 24, 86) * Math.PI / 180;
+    var S = (SB_VIEW_H / (Math.max(W, H) * 1.63)) * v.zoom;
+    return {
+      cosY: Math.cos(yr), sinY: Math.sin(yr), cosP: Math.cos(pr), sinP: Math.sin(pr),
+      S: S, ox: SB_VIEW_W / 2, oy: SB_VIEW_H * 0.5 + 3.0 * S, W: W, H: H
+    };
+  }
+  function sbProj(c, x, y, z) {
+    var dx = x - c.W / 2, dy = y - c.H / 2, zb = (z || 0) * SB_VZ;
+    var xr = dx * c.cosY + dy * c.sinY;
+    var yr = -dx * c.sinY + dy * c.cosY;
+    return [c.ox + xr * c.S, c.oy + (yr * c.sinP - zb * c.cosP) * c.S, yr * c.cosP + zb * c.sinP];
+  }
+  function sbUnproj(c, sx, sy, z) {
+    var zb = (z || 0) * SB_VZ;
+    var yr = ((sy - c.oy) / c.S + zb * c.cosP) / c.sinP;
+    var xr = (sx - c.ox) / c.S;
+    return { x: xr * c.cosY - yr * c.sinY + c.W / 2, y: xr * c.sinY + yr * c.cosY + c.H / 2 };
+  }
+  function sbRamp(z) {
+    var st = [[-3.2, [12, 58, 82]], [-1.8, [17, 76, 98]], [-0.9, [25, 96, 94]], [-0.1, [34, 106, 76]], [0.6, [48, 120, 66]], [1.4, [78, 142, 68]], [2.2, [116, 160, 74]], [3.4, [160, 184, 100]]];
+    var i = 0;
+    while (i < st.length - 2 && z > st[i + 1][0]) i++;
+    var a = st[i], b = st[i + 1], t = clamp((z - a[0]) / (b[0] - a[0]), 0, 1);
+    return [a[1][0] + (b[1][0] - a[1][0]) * t, a[1][1] + (b[1][1] - a[1][1]) * t, a[1][2] + (b[1][2] - a[1][2]) * t];
+  }
+  function sbShade(rgb, f) {
+    return 'rgb(' + Math.round(clamp(rgb[0] * f, 0, 255)) + ',' + Math.round(clamp(rgb[1] * f, 0, 255)) + ',' + Math.round(clamp(rgb[2] * f, 0, 255)) + ')';
+  }
+  function sbNorm(a, b, d) {
+    var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    var vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
+    var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    var L = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    return [nx / L, ny / L, nz / L];
+  }
+  function sbTxt1(v) { return (Math.round(v * 10) / 10).toString(); }
+  function sbPts(pts) {
+    var s = [];
+    for (var i = 0; i < pts.length; i++) s.push(sbTxt1(pts[i][0]) + ',' + sbTxt1(pts[i][1]));
+    return s.join(' ');
+  }
+  function sbArrowPoly(px, py, dx, dy, size) {
     var L = Math.sqrt(dx * dx + dy * dy) || 1; dx /= L; dy /= L;
-    var bx = px - dx * size, by = py - dy * size, wx = -dy * size * 0.52, wy = dx * size * 0.52;
-    return '<polygon points="' + px.toFixed(2) + ',' + py.toFixed(2) + ' ' + (bx + wx).toFixed(2) + ',' + (by + wy).toFixed(2) + ' ' + (bx - wx).toFixed(2) + ',' + (by - wy).toFixed(2) + '" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.6"/>';
+    var bx = px - dx * size, by = py - dy * size, wx = -dy * size * 0.55, wy = dx * size * 0.55;
+    return '<polygon points="' + sbTxt1(px) + ',' + sbTxt1(py) + ' ' + sbTxt1(bx + wx) + ',' + sbTxt1(by + wy) + ' ' + sbTxt1(bx - wx) + ',' + sbTxt1(by - wy) + '" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.6"/>';
   }
   function sbLabel(m) {
     var T = SB_TYPES[m.type];
@@ -913,237 +976,400 @@
   function sbBadge(t) {
     return (t.elev > 0 ? '+' : '−') + Math.abs(t.elev).toFixed(1) + 'm';
   }
+  function sbRingPts(c, cx, cy, rx, ry, z, n) {
+    var pts = [];
+    for (var k = 0; k < n; k++) {
+      var a = k / n * Math.PI * 2;
+      pts.push(sbProj(c, cx + rx * Math.cos(a), cy + ry * Math.sin(a), typeof z === 'function' ? z(cx + rx * Math.cos(a), cy + ry * Math.sin(a)) : z));
+    }
+    return pts;
+  }
   function buildSandboxSvg(sb, res) {
     var W = res.w, H = res.h, maxD = Math.max(W, H);
-    var padX = Math.max(maxD * 0.15, 4), padY = Math.max(maxD * 0.15, 4);
-    var vb = [-padX, -padY, W + padX * 2, H + padY * 2];
-    var lw = maxD * 0.0024, fs = maxD * 0.03, fsS = fs * 0.78, EXT = maxD * 0.07;
+    var v = sbViewOf(sb), c = sbCam(v, W, H);
+    var G = res.grid;
+    var mods = res.modules || [];
+    if (!G) G = sbGrid({ w: W, h: H, modules: mods }, 24, 24);
+    var selected = sb && sb.selected;
+    var k = G.nx + 1;
+    var zAt = function (x, y) { return sbGridAt(G, clamp(x, 0, W), clamp(y, 0, H)); };
+    var LX = -0.46, LY = -0.42, LZ = 0.78;
     var o = [];
-    o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.map(function (v) { return v.toFixed(2); }).join(' ') + '" width="1000" height="' + Math.max(140, Math.round(1000 * vb[3] / vb[2])) + '" role="img" aria-label="แผนผังวิศวกรรม 2.5D พร้อมเส้นชั้นความสูงและเส้นทางน้ำไหลตามแรงโน้มถ่วง" style="width:100%;height:auto;display:block;touch-action:none;user-select:none">');
+    var fontT = 'IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif';
+    var fontM = 'JetBrains Mono, Noto Sans Thai Looped, monospace';
+
+    o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + SB_VIEW_W + ' ' + SB_VIEW_H + '" width="1000" height="620" role="img" aria-label="แผนผังวิศวกรรม 3D หมุนและซูมได้ พร้อมเส้นชั้นความสูงและเส้นทางน้ำไหลตามแรงโน้มถ่วง" style="width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none">');
     o.push('<defs>' +
-      '<clipPath id="sbPlotClip"><rect x="0" y="0" width="' + W.toFixed(2) + '" height="' + H.toFixed(2) + '" rx="' + (maxD * 0.02).toFixed(2) + '"/></clipPath>' +
-      '<linearGradient id="sbBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a1a28"/><stop offset="55%" stop-color="#071320"/><stop offset="100%" stop-color="#050d17"/></linearGradient>' +
-      '<linearGradient id="sbSurf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#143a36"/><stop offset="48%" stop-color="#0f2c30"/><stop offset="100%" stop-color="#0b2233"/></linearGradient>' +
-      '<linearGradient id="sbEarth" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5b4130"/><stop offset="55%" stop-color="#3a281d"/><stop offset="100%" stop-color="#1a110c"/></linearGradient>' +
-      '<linearGradient id="sbEarth2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2b1c14"/><stop offset="100%" stop-color="#120b07"/></linearGradient>' +
-      '<linearGradient id="sbPond" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#0e7490"/><stop offset="100%" stop-color="#082f49"/></linearGradient>' +
-      '<linearGradient id="sbFish" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#0e7490"/></linearGradient>' +
-      '<linearGradient id="sbWet" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5eead4"/><stop offset="100%" stop-color="#115e59"/></linearGradient>' +
-      '<linearGradient id="sbRoof" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="45%" stop-color="#2563eb"/><stop offset="100%" stop-color="#0e7490"/></linearGradient>' +
-      '<linearGradient id="sbWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient>' +
-      '<radialGradient id="sbBerm" cx="42%" cy="36%" r="70%"><stop offset="0%" stop-color="#86efac"/><stop offset="45%" stop-color="#16a34a"/><stop offset="100%" stop-color="#14532d"/></radialGradient>' +
-      '<linearGradient id="sbSwale" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#115e59"/><stop offset="50%" stop-color="#0e7490"/><stop offset="100%" stop-color="#115e59"/></linearGradient>' +
-      '<linearGradient id="sbFlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient>' +
-      '<radialGradient id="sbHi" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#34d399" stop-opacity=".28"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/></radialGradient>' +
-      '<radialGradient id="sbLo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0ea5e9" stop-opacity=".26"/><stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/></radialGradient>' +
-      '<filter id="sbBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="' + (maxD * 0.02).toFixed(2) + '"/></filter>' +
+      '<linearGradient id="sb3dBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a1a28"/><stop offset="55%" stop-color="#071320"/><stop offset="100%" stop-color="#040c15"/></linearGradient>' +
+      '<radialGradient id="sb3dGlow" cx="50%" cy="48%" r="52%"><stop offset="0%" stop-color="#1b6a7a" stop-opacity=".28"/><stop offset="70%" stop-color="#0b2a3a" stop-opacity=".08"/><stop offset="100%" stop-color="#0b2a3a" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="sb3dShadow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#01060c" stop-opacity=".78"/><stop offset="62%" stop-color="#01060c" stop-opacity=".42"/><stop offset="100%" stop-color="#01060c" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="sb3dWater" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="38%" stop-color="#38bdf8"/><stop offset="72%" stop-color="#0e7490"/><stop offset="100%" stop-color="#082f49"/></linearGradient>' +
+      '<linearGradient id="sb3dFish" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#a5f3fc"/><stop offset="55%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0e7490"/></linearGradient>' +
+      '<linearGradient id="sb3dWet" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0%" stop-color="#99f6e4"/><stop offset="55%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#115e59"/></linearGradient>' +
+      '<linearGradient id="sb3dFlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient>' +
       '</defs>');
-    o.push('<rect x="' + vb[0].toFixed(2) + '" y="' + vb[1].toFixed(2) + '" width="' + vb[2].toFixed(2) + '" height="' + vb[3].toFixed(2) + '" rx="' + (maxD * 0.04).toFixed(2) + '" fill="url(#sbBg)"/>');
-    /* faint topo rings in the dark margin */
-    var topo = '<g fill="none" stroke="#2f7d86" stroke-opacity=".16" stroke-width="' + (lw * 0.8).toFixed(3) + '">';
-    for (var tr = 1; tr <= 4; tr++) {
-      topo += '<ellipse cx="' + (W * 0.5).toFixed(2) + '" cy="' + (H * 0.5).toFixed(2) + '" rx="' + (W * (0.62 + tr * 0.11)).toFixed(2) + '" ry="' + (H * (0.60 + tr * 0.10)).toFixed(2) + '"/>';
-    }
-    o.push(topo + '</g>');
+    o.push('<rect x="0" y="0" width="' + SB_VIEW_W + '" height="' + SB_VIEW_H + '" fill="url(#sb3dBg)"/>');
+    o.push('<ellipse cx="500" cy="318" rx="470" ry="292" fill="url(#sb3dGlow)"/>');
+    var bgRings = '<g fill="none" stroke="#2f7d86" stroke-opacity=".12" stroke-width="1">';
+    for (var br = 1; br <= 4; br++) bgRings += '<ellipse cx="500" cy="330" rx="' + (250 + br * 62) + '" ry="' + (150 + br * 38) + '"/>';
+    o.push(bgRings + '</g>');
 
-    /* extruded earth block: bottom & right faces + cast shadow */
-    var sx = EXT * 0.9, sy = EXT * 0.78;
-    o.push('<rect x="' + (sx * 0.9).toFixed(2) + '" y="' + (H - EXT * 0.4).toFixed(2) + '" width="' + (W + sx).toFixed(2) + '" height="' + (sy + EXT * 0.7).toFixed(2) + '" rx="' + (maxD * 0.03).toFixed(2) + '" fill="#020810" opacity=".7" filter="url(#sbBlur)"/>');
-    o.push('<path d="M0 ' + H.toFixed(2) + ' L' + W.toFixed(2) + ' ' + H.toFixed(2) + ' L' + (W + sx).toFixed(2) + ' ' + (H + sy).toFixed(2) + ' L' + sx.toFixed(2) + ' ' + (H + sy).toFixed(2) + ' Z" fill="url(#sbEarth)"/>');
-    o.push('<path d="M' + W.toFixed(2) + ' 0 L' + (W + sx).toFixed(2) + ' ' + sy.toFixed(2) + ' L' + (W + sx).toFixed(2) + ' ' + (H + sy).toFixed(2) + ' L' + W.toFixed(2) + ' ' + H.toFixed(2) + ' Z" fill="url(#sbEarth2)"/>');
-    /* strata lines on the earth faces */
-    for (var sl2 = 1; sl2 <= 3; sl2++) {
-      var fy = H + sy * sl2 / 4;
-      o.push('<line x1="' + (sx * sl2 / 4 + 0.3).toFixed(2) + '" y1="' + fy.toFixed(2) + '" x2="' + (W + sx * sl2 / 4).toFixed(2) + '" y2="' + fy.toFixed(2) + '" stroke="#0d0806" stroke-width="' + (lw * 0.9).toFixed(3) + '" stroke-opacity=".55"/>');
-    }
-    for (var sr = 1; sr <= 2; sr++) {
-      var fxx = W + sx * sr / 3;
-      o.push('<line x1="' + fxx.toFixed(2) + '" y1="' + (sy * (sr - 0.2)).toFixed(2) + '" x2="' + fxx.toFixed(2) + '" y2="' + (H + sy * (sr - 0.2)).toFixed(2) + '" stroke="#0d0806" stroke-width="' + (lw * 0.9).toFixed(3) + '" stroke-opacity=".5"/>');
-    }
+    /* ── block shadow ── */
+    var shC = sbProj(c, W / 2, H / 2, SB_BASE_Z - 0.5);
+    var shR = maxD * 0.72 * c.S;
+    o.push('<ellipse cx="' + sbTxt1(shC[0] + shR * 0.10) + '" cy="' + sbTxt1(shC[1] + shR * 0.20) + '" rx="' + sbTxt1(shR) + '" ry="' + sbTxt1(shR * 0.42) + '" fill="url(#sb3dShadow)"/>');
 
-    /* top surface */
-    o.push('<rect x="0" y="0" width="' + W.toFixed(2) + '" height="' + H.toFixed(2) + '" rx="' + (maxD * 0.02).toFixed(2) + '" fill="url(#sbSurf)"/>');
-    o.push('<g clip-path="url(#sbPlotClip)">');
-    /* soft terrain tint: high ground tint top, basin tint toward bottom-right */
-    o.push('<ellipse cx="' + (W * 0.3).toFixed(2) + '" cy="' + (H * 0.22).toFixed(2) + '" rx="' + (W * 0.42).toFixed(2) + '" ry="' + (H * 0.3).toFixed(2) + '" fill="url(#sbHi)"/>');
-    o.push('<ellipse cx="' + (W * 0.78).toFixed(2) + '" cy="' + (H * 0.82).toFixed(2) + '" rx="' + (W * 0.42).toFixed(2) + '" ry="' + (H * 0.3).toFixed(2) + '" fill="url(#sbLo)"/>');
-    var stepG = niceLen(Math.min(W, H) / 6), gx;
-    var grid = '<g stroke="#7fd8c8" stroke-opacity=".09" stroke-width="' + (lw * 0.55).toFixed(3) + '">';
-    for (gx = stepG; gx < W - 0.01; gx += stepG) grid += '<line x1="' + gx.toFixed(2) + '" y1="0" x2="' + gx.toFixed(2) + '" y2="' + H.toFixed(2) + '"/>';
-    for (gx = stepG; gx < H - 0.01; gx += stepG) grid += '<line x1="0" y1="' + gx.toFixed(2) + '" x2="' + W.toFixed(2) + '" y2="' + gx.toFixed(2) + '"/>';
-    o.push(grid + '</g>');
-
-    /* marching-squares contours: soft relief bands first, then crisp lines */
-    var levels = [-2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3];
-    var labelLv = { '-2': 1, '0': 1, '2': 1 };
-    var contourData = [];
-    levels.forEach(function (lv) {
-      var d = sbContour(res.grid, lv);
-      if (d) contourData.push({ lv: lv, d: d });
-    });
-    contourData.forEach(function (c) {
-      var bandCol = c.lv < 0 ? '#0ea5e9' : c.lv > 0 ? '#34d399' : '#e2e8f0';
-      o.push('<path d="' + c.d + '" fill="none" stroke="' + bandCol + '" stroke-width="' + (fs * 0.34).toFixed(3) + '" stroke-opacity=".055" stroke-linecap="round" stroke-linejoin="round"/>');
-    });
-    contourData.forEach(function (c) {
-      var lv = c.lv, d = c.d;
-      var col = lv < 0 ? '#7dd3fc' : lv > 0 ? '#86efac' : '#f8fafc';
-      o.push('<path class="sb-contour" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (lv === 0 ? lw * 1.5 : lw * 0.95).toFixed(3) + '" stroke-opacity="' + (lv === 0 ? 0.62 : 0.42) + '" stroke-linecap="round" stroke-linejoin="round"' + (lv === 0 ? ' stroke-dasharray="' + (lw * 6).toFixed(2) + ' ' + (lw * 4).toFixed(2) + '"' : '') + '/>');
-      var key = String(lv), mm = /^M([\d.\-]+) ([\d.\-]+)/.exec(d);
-      if (labelLv[key] && mm) {
-        var tx = clamp(+mm[1], fs * 1.6, W - fs * 1.6), ty = clamp(+mm[2], fs * 1.2, H - fs * 0.5);
-        o.push('<text x="' + tx.toFixed(2) + '" y="' + ty.toFixed(2) + '" font-family="JetBrains Mono, Noto Sans Thai Looped, monospace" font-size="' + (fsS * 0.82).toFixed(2) + '" font-weight="700" fill="' + col + '" stroke="#06121c" stroke-width="' + (fsS * 0.28).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round">' + (lv > 0 ? '+' : '') + lv + ' ม.</text>');
+    /* ── extruded earth block (visible sides only) ── */
+    var stepI = Math.max(1, Math.ceil(G.nx / 22)), stepJ = Math.max(1, Math.ceil(G.ny / 22));
+    var sI = Math.max(1, Math.ceil(G.nx / 14)), sJ = Math.max(1, Math.ceil(G.ny / 14));
+    function idxList(n, st) { var a = []; for (var i = 0; i < n; i += st) a.push(i); if (a[a.length - 1] !== n) a.push(n); return a; }
+    function edgeSouth() { return idxList(G.nx, sI).map(function (i) { return [i * G.dx, H, G.z[G.ny * k + i]]; }); }
+    function edgeNorth() { return idxList(G.nx, sI).map(function (i) { return [i * G.dx, 0, G.z[i]]; }); }
+    function edgeEast() { return idxList(G.ny, sJ).map(function (j) { return [W, j * G.dy, G.z[j * k + G.nx]]; }); }
+    function edgeWest() { return idxList(G.ny, sJ).map(function (j) { return [0, j * G.dy, G.z[j * k]]; }); }
+    function sideChunk(edge, light, dark) {
+      var s = [];
+      for (var i = 0; i < edge.length - 1; i++) {
+        var A = edge[i], B = edge[i + 1];
+        function quad(da, db, col) {
+          var aT = [A[0], A[1], Math.max(SB_BASE_Z, A[2] - da)], bT = [B[0], B[1], Math.max(SB_BASE_Z, B[2] - da)];
+          var aB = [A[0], A[1], Math.max(SB_BASE_Z, A[2] - db)], bB = [B[0], B[1], Math.max(SB_BASE_Z, B[2] - db)];
+          return '<polygon points="' + sbPts([sbProj(c, aT[0], aT[1], aT[2]), sbProj(c, bT[0], bT[1], bT[2]), sbProj(c, bB[0], bB[1], bB[2]), sbProj(c, aB[0], aB[1], aB[2])]) + '" fill="' + col + '" stroke="#120b07" stroke-width="0.45"/>';
+        }
+        s.push(quad(0, 99, dark));
+        s.push(quad(0, 1.15, light));
+        s.push(quad(1.15, 2.5, '#3d2a1c'));
+        s.push(quad(2.5, 4.0, '#2e2017'));
       }
-    });
+      return s.join('');
+    }
+    if (c.cosY > 0.001) o.push('<g class="sb-side">' + sideChunk(edgeSouth(), '#6a4a30', '#2a1c14') + '</g>');
+    if (-c.sinY > 0.001) o.push('<g class="sb-side">' + sideChunk(edgeEast(), '#573b26', '#1f140e') + '</g>');
+    if (c.cosY < -0.001) o.push('<g class="sb-side">' + sideChunk(edgeNorth(), '#4c3422', '#1b110c') + '</g>');
+    if (c.sinY > 0.001) o.push('<g class="sb-side">' + sideChunk(edgeWest(), '#5c4029', '#22160f') + '</g>');
 
-    /* gravity flows (paths) + arrows */
+    /* ── terrain mesh (far → near) ── */
+    var quads = [];
+    for (var j = 0; j < G.ny; j += stepJ) for (var i = 0; i < G.nx; i += stepI) {
+      var i2 = Math.min(G.nx, i + stepI), j2 = Math.min(G.ny, j + stepJ);
+      var x0 = i * G.dx, x1 = i2 * G.dx, y0 = j * G.dy, y1 = j2 * G.dy;
+      var z00 = G.z[j * k + i], z10 = G.z[j * k + i2], z11 = G.z[j2 * k + i2], z01 = G.z[j2 * k + i];
+      var sx = ((z10 - z00) + (z11 - z01)) / (2 * (x1 - x0)) * SB_VZ * 0.5;
+      var sy2 = ((z01 - z00) + (z11 - z10)) / (2 * (y1 - y0)) * SB_VZ * 0.5;
+      var nx = -sx, ny = -sy2, nz = 1, nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+      nx /= nl; ny /= nl; nz /= nl;
+      var lit = Math.max(0, nx * LX + ny * LY + nz * LZ);
+      var f = 0.68 + 0.52 * lit;
+      var zm = (z00 + z10 + z11 + z01) / 4;
+      var col = sbShade(sbRamp(zm), f);
+      var p00 = sbProj(c, x0, y0, z00), p10 = sbProj(c, x1, y0, z10), p11 = sbProj(c, x1, y1, z11), p01 = sbProj(c, x0, y1, z01);
+      quads.push({ d: (p00[2] + p10[2] + p11[2] + p01[2]) / 4, s: '<polygon points="' + sbPts([p00, p10, p11, p01]) + '" fill="' + col + '" stroke="' + col + '" stroke-width="0.5" stroke-linejoin="round"/>' });
+    }
+    quads.sort(function (a, b) { return a.d - b.d; });
+    o.push('<g class="sb-terrain">' + quads.map(function (q) { return q.s; }).join('') + '</g>');
+
+    /* ── contours (projected onto the 3D surface) ── */
+    var levels = [-2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3];
+    o.push('<g class="sb-contours" fill="none" stroke-linecap="round" stroke-linejoin="round">');
+    levels.forEach(function (lv) {
+      var d = sbContour(G, lv);
+      if (!d) return;
+      var re = /[ML]([\d.\-]+) ([\d.\-]+)/g, m;
+      /* rebuild projected path respecting each M/L command */
+      var out = '';
+      while ((m = re.exec(d))) {
+        var q = sbProj(c, +m[1], +m[2], lv);
+        out += m[0].charAt(0) + sbTxt1(q[0]) + ' ' + sbTxt1(q[1]);
+      }
+      if (!out) return;
+      var col = lv < 0 ? '#7dd3fc' : lv > 0 ? '#86efac' : '#f8fafc';
+      var op = lv === 0 ? 0.66 : (Math.abs(lv) === 2.5 || lv === 3 ? 0.34 : 0.44);
+      o.push('<path class="sb-contour" d="' + out + '" stroke="' + col + '" stroke-width="' + (lv === 0 ? 1.6 : 1.05) + '" stroke-opacity="' + op + '"' + (lv === 0 ? ' stroke-dasharray="7 5"' : '') + '/>');
+    });
+    o.push('</g>');
+
+    /* ── gravity flows + arrows ── */
     if (res.toggles.gravity && res.gravity.seeds > 0) {
-      o.push('<g class="sb-flows" fill="none" stroke="url(#sbFlow)" stroke-width="' + (lw * 1.5).toFixed(3) + '" stroke-opacity="0.62" stroke-linecap="round" stroke-linejoin="round">');
+      var fl = [], ar = [];
       res.gravity.flows.forEach(function (f) {
         if (f.pts.length < 2) return;
-        o.push('<path d="M' + f.pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + '"/>');
-      });
-      o.push('</g><g class="sb-arrows">');
-      res.gravity.flows.forEach(function (f) {
-        if (f.pts.length < 4) return;
-        var marks = f.basin === 'out' ? [Math.floor(f.pts.length * 0.55)] : [Math.floor(f.pts.length * 0.45), f.pts.length - 1];
-        marks.forEach(function (idx) {
-          var a = f.pts[Math.max(0, idx - 1)], b = f.pts[idx];
-          if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.05) return;
-          o.push(sbArrow(b[0], b[1], b[0] - a[0], b[1] - a[1], fs * 0.62));
-        });
-      });
-      o.push('</g>');
-    }
-    o.push('</g>'); /* end clip */
-
-    /* modules, drawn low (larger y) last so lower modules overlap upper ones */
-    var ordered = res.modules.slice().sort(function (a, b) { return a.y - b.y; });
-    ordered.forEach(function (m) {
-      var T = SB_TYPES[m.type], g = m.geom, sel = sb && sb.selected === m.id;
-      var bad = m.type === 'house' && res.toggles.gravity && res.gravity.hitHouse > 0;
-      var ex, ey, s = [];
-      var cid = 'data-mid="' + m.id + '"';
-      if (m.type === 'pond' || m.type === 'fish' || m.type === 'wetland') {
-        var r = g.r; ex = r * 1.1; ey = r * 1.02;
-        s.push('<g class="sb-mod" ' + cid + ' style="cursor:grab">');
-        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y + r * 0.16).toFixed(2) + '" rx="' + (r * 1.16).toFixed(2) + '" ry="' + (r * 0.94).toFixed(2) + '" fill="#020a12" opacity=".55"/>');
-        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + m.y.toFixed(2) + '" rx="' + (r * 1.12).toFixed(2) + '" ry="' + (r * 0.96).toFixed(2) + '" fill="#0b2a26" stroke="' + (m.type === 'pond' ? '#34d399' : T.edge) + '" stroke-width="' + (lw * 1.6).toFixed(3) + '" stroke-opacity=".85"/>');
-        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y + r * 0.05).toFixed(2) + '" rx="' + (r * 0.94).toFixed(2) + '" ry="' + (r * 0.8).toFixed(2) + '" fill="' + (m.type === 'pond' ? 'url(#sbPond)' : m.type === 'fish' ? 'url(#sbFish)' : 'url(#sbWet)') + '" stroke="' + T.edge + '" stroke-width="' + (lw * 1.2).toFixed(3) + '"/>');
-        s.push('<ellipse cx="' + (m.x - r * 0.28).toFixed(2) + '" cy="' + (m.y - r * 0.22).toFixed(2) + '" rx="' + (r * 0.42).toFixed(2) + '" ry="' + (r * 0.24).toFixed(2) + '" fill="#e0f2fe" opacity=".34"/>');
-        if (m.type === 'pond') {
-          s.push('<path d="M' + (m.x - r * 0.5).toFixed(2) + ' ' + (m.y + r * 0.28).toFixed(2) + ' q' + (r * 0.5).toFixed(2) + ' ' + (r * 0.26).toFixed(2) + ' ' + r.toFixed(2) + ' 0" fill="none" stroke="#bae6fd" stroke-width="' + (lw * 1.1).toFixed(3) + '" opacity=".7" stroke-linecap="round"/>');
-          s.push('<path d="M' + (m.x - r * 0.32).toFixed(2) + ' ' + (m.y + r * 0.5).toFixed(2) + ' q' + (r * 0.32).toFixed(2) + ' ' + (r * 0.16).toFixed(2) + ' ' + (r * 0.64).toFixed(2) + ' 0" fill="none" stroke="#bae6fd" stroke-width="' + (lw * 1).toFixed(3) + '" opacity=".45" stroke-linecap="round"/>');
-        } else if (m.type === 'fish') {
-          s.push('<path d="M' + (m.x - r * 0.38).toFixed(2) + ' ' + (m.y + r * 0.08).toFixed(2) + ' q' + (r * 0.38).toFixed(2) + ' ' + (-r * 0.3).toFixed(2) + ' ' + (r * 0.76).toFixed(2) + ' 0 q' + (-r * 0.38).toFixed(2) + ' ' + (r * 0.3).toFixed(2) + ' ' + (-r * 0.76).toFixed(2) + ' 0 z" fill="#a5f3fc" opacity=".8"/>');
-        } else {
-          [[-0.5, 0.1], [-0.2, -0.06], [0.1, -0.1], [0.42, 0.06]].forEach(function (uv) {
-            s.push('<line x1="' + (m.x + r * uv[0]).toFixed(2) + '" y1="' + (m.y + r * 0.18).toFixed(2) + '" x2="' + (m.x + r * uv[0]).toFixed(2) + '" y2="' + (m.y + r * uv[1] - r * 0.55).toFixed(2) + '" stroke="#99f6e4" stroke-width="' + (lw * 1.1).toFixed(3) + '" stroke-linecap="round"/>');
-            s.push('<ellipse cx="' + (m.x + r * uv[0]).toFixed(2) + '" cy="' + (m.y + r * uv[1] - r * 0.62).toFixed(2) + '" rx="' + (r * 0.05).toFixed(2) + '" ry="' + (r * 0.13).toFixed(2) + '" fill="#a7f3d0"/>');
+        var d = '';
+        for (var q = 0; q < f.pts.length; q++) {
+          var zp = sbGridAt(G, f.pts[q][0], f.pts[q][1]) + 0.07;
+          var pp = sbProj(c, f.pts[q][0], f.pts[q][1], zp);
+          d += (q === 0 ? 'M' : 'L') + sbTxt1(pp[0]) + ' ' + sbTxt1(pp[1]);
+        }
+        fl.push('<path d="' + d + '"/>');
+        if (f.pts.length >= 4) {
+          var marks = f.basin === 'out' ? [Math.floor(f.pts.length * 0.55)] : [Math.floor(f.pts.length * 0.45), f.pts.length - 1];
+          marks.forEach(function (idx) {
+            var a = f.pts[Math.max(0, idx - 1)], b = f.pts[idx];
+            if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.05) return;
+            var za = sbGridAt(G, a[0], a[1]) + 0.07, zb = sbGridAt(G, b[0], b[1]) + 0.07;
+            var pa = sbProj(c, a[0], a[1], za), pb = sbProj(c, b[0], b[1], zb);
+            ar.push(sbArrowPoly(pb[0], pb[1], pb[0] - pa[0], pb[1] - pa[1], 6.2));
           });
         }
-      } else if (m.type === 'house') {
-        var w = g.w, d = g.d, lift = EXT * 1.05;
-        ex = w * 0.66; ey = d * 0.66 + lift * 0.5;
-        var badCol = bad ? '#fb7185' : '#fbbf24';
-        s.push('<g class="sb-mod" ' + cid + ' style="cursor:grab">');
-        s.push('<ellipse cx="' + (m.x + w * 0.08).toFixed(2) + '" cy="' + (m.y + d * 0.12).toFixed(2) + '" rx="' + (w * 0.72).toFixed(2) + '" ry="' + (d * 0.6).toFixed(2) + '" fill="#020a12" opacity=".6"/>');
-        /* raised stone plinth (sides then top) */
-        var pw = w * 1.26, pd = d * 1.26, px0 = m.x - pw / 2, py0 = m.y - pd / 2 - lift * 0.36;
-        s.push('<rect x="' + px0.toFixed(2) + '" y="' + (py0 + lift * 0.36).toFixed(2) + '" width="' + pw.toFixed(2) + '" height="' + (pd + lift * 0.2).toFixed(2) + '" rx="' + (maxD * 0.012).toFixed(2) + '" fill="#334155"/>');
-        s.push('<rect x="' + px0.toFixed(2) + '" y="' + py0.toFixed(2) + '" width="' + pw.toFixed(2) + '" height="' + pd.toFixed(2) + '" rx="' + (maxD * 0.012).toFixed(2) + '" fill="#475569" stroke="#94a3b8" stroke-width="' + (lw * 1.1).toFixed(3) + '"/>');
-        /* body + solar roof */
-        var bx0 = m.x - w / 2, by0 = m.y - d / 2 - lift * 0.72;
-        s.push('<rect x="' + bx0.toFixed(2) + '" y="' + by0.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + d.toFixed(2) + '" rx="' + (w * 0.05).toFixed(2) + '" fill="url(#sbWall)" stroke="' + badCol + '" stroke-width="' + (lw * (bad ? 2.6 : 1.5)).toFixed(3) + '"/>');
-        s.push('<rect x="' + (bx0 - w * 0.08).toFixed(2) + '" y="' + (by0 - d * 0.12).toFixed(2) + '" width="' + (w * 1.16).toFixed(2) + '" height="' + (d * 0.82).toFixed(2) + '" rx="' + (w * 0.06).toFixed(2) + '" fill="url(#sbRoof)" stroke="#bfdbfe" stroke-width="' + (lw * 1.4).toFixed(3) + '"/>');
-        for (var q = 1; q < 4; q++) {
-          s.push('<line x1="' + ((bx0 - w * 0.08) + w * 1.16 * q / 4).toFixed(2) + '" y1="' + (by0 - d * 0.12).toFixed(2) + '" x2="' + ((bx0 - w * 0.08) + w * 1.16 * q / 4).toFixed(2) + '" y2="' + (by0 + d * 0.7).toFixed(2) + '" stroke="#dbeafe" stroke-width="' + (lw * 0.7).toFixed(3) + '" opacity=".7"/>');
+      });
+      o.push('<g class="sb-flows" fill="none" stroke="url(#sb3dFlow)" stroke-width="1.5" stroke-opacity="0.66" stroke-linecap="round" stroke-linejoin="round">' + fl.join('') + '</g>');
+      o.push('<g class="sb-arrows">' + ar.join('') + '</g>');
+    }
+
+    /* ── 3D objects: modules + trees (painter's order far → near) ── */
+    var objs = [], labels = [];
+    function faceItem(pts3, rgb, stroke, sw) {
+      var n = sbNorm(pts3[0], pts3[1], pts3[2]);
+      var lit = Math.max(0, n[0] * LX + n[1] * LY + n[2] * LZ);
+      var f = 0.62 + 0.58 * lit;
+      var pr = pts3.map(function (q) { return sbProj(c, q[0], q[1], q[2]); });
+      var dd = 0;
+      pr.forEach(function (q) { dd += q[2]; });
+      return { d: dd / pr.length, s: '<polygon points="' + sbPts(pr) + '" fill="' + sbShade(rgb, f) + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"/>' };
+    }
+    function rectFoot(x0, y0, x1, y1, z) {
+      return [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+    }
+    function boxFaces(x0, y0, x1, y1, zA, zB, rgb, stroke) {
+      var out = [];
+      out.push(faceItem([[x0, y0, zA], [x1, y0, zA], [x1, y0, zB], [x0, y0, zB]], rgb, stroke, 0.5));
+      out.push(faceItem([[x1, y0, zA], [x1, y1, zA], [x1, y1, zB], [x1, y0, zB]], rgb, stroke, 0.5));
+      out.push(faceItem([[x1, y1, zA], [x0, y1, zA], [x0, y1, zB], [x1, y1, zB]], rgb, stroke, 0.5));
+      out.push(faceItem([[x0, y1, zA], [x0, y0, zA], [x0, y0, zB], [x0, y1, zB]], rgb, stroke, 0.5));
+      return out;
+    }
+    function selRing(cx, cy, rx, ry, z) {
+      var p = sbRingPts(c, cx, cy, rx, ry, z, 40);
+      return '<polygon points="' + sbPts(p) + '" fill="none" stroke="#f8fafc" stroke-width="1.9" stroke-dasharray="9 6" opacity=".95"/>' +
+        '<polygon points="' + sbPts(p) + '" fill="none" stroke="#34d399" stroke-width="4.2" stroke-opacity=".32"/>';
+    }
+    function hitRing(cx, cy, rx, ry, z) {
+      var p = sbRingPts(c, cx, cy, rx, ry, z, 20);
+      return '<polygon points="' + sbPts(p) + '" fill="#000" fill-opacity="0" pointer-events="all"/>';
+    }
+    function rectPath(x0, y0, x1, y1, z) {
+      return sbPts([sbProj(c, x0, y0, z), sbProj(c, x1, y0, z), sbProj(c, x1, y1, z), sbProj(c, x0, y1, z)]);
+    }
+
+    mods.forEach(function (m) {
+      var T = SB_TYPES[m.type], g = m.geom, sel = selected === m.id;
+      var bad = m.type === 'house' && res.toggles.gravity && res.gravity.hitHouse > 0;
+      var s = [], zAnchor = 0;
+      var cid = 'data-mid="' + m.id + '"';
+      if (m.type === 'pond' || m.type === 'fish' || m.type === 'wetland') {
+        var r = g.r;
+        var wl = m.type === 'pond' ? -0.95 : m.type === 'fish' ? -0.6 : -0.5;
+        var grad = m.type === 'pond' ? 'sb3dWater' : m.type === 'fish' ? 'sb3dFish' : 'sb3dWet';
+        var ringOut = sbRingPts(c, m.x, m.y, r * 1.24, r * 1.24, wl - 0.3, 30);
+        var ringW = sbRingPts(c, m.x, m.y, r, r, wl, 30);
+        s.push('<polygon points="' + sbPts(ringOut) + '" fill="#143a2f" opacity=".92"/>');
+        s.push('<polygon points="' + sbPts(ringW) + '" fill="url(#' + grad + ')" stroke="' + T.edge + '" stroke-width="1.3"/>');
+        s.push('<polygon points="' + sbPts(sbRingPts(c, m.x - r * 0.12, m.y - r * 0.1, r * 0.6, r * 0.56, wl + 0.02, 26)) + '" fill="#e0f2fe" opacity=".13"/>');
+        s.push('<polygon points="' + sbPts(sbRingPts(c, m.x, m.y, r * 0.72, r * 0.72, wl + 0.03, 28)) + '" fill="none" stroke="#e0f2fe" stroke-width="0.9" opacity=".3" stroke-dasharray="5 5"/>');
+        s.push('<polygon points="' + sbPts(sbRingPts(c, m.x, m.y, r * 0.46, r * 0.46, wl + 0.03, 24)) + '" fill="none" stroke="#bae6fd" stroke-width="0.9" opacity=".28"/>');
+        if (m.type === 'pond') {
+          [[-0.34, 0.2, 0.16], [0.28, -0.26, 0.13], [0.12, 0.4, 0.11]].forEach(function (uv) {
+            var lp = sbRingPts(c, m.x + r * uv[0], m.y + r * uv[1], r * uv[2], r * uv[2], wl + 0.05, 10);
+            s.push('<polygon points="' + sbPts(lp) + '" fill="#34d399" opacity=".82" stroke="#bbf7d0" stroke-width="0.5"/>');
+          });
+        } else if (m.type === 'fish') {
+          var fc = sbProj(c, m.x, m.y, wl + 0.05), fpx = r * c.S;
+          s.push('<polygon points="' + sbTxt1(fc[0] - fpx * 0.1) + ',' + sbTxt1(fc[1]) + ' ' + sbTxt1(fc[0] - fpx * 0.42) + ',' + sbTxt1(fc[1] - fpx * 0.2) + ' ' + sbTxt1(fc[0] - fpx * 0.42) + ',' + sbTxt1(fc[1] + fpx * 0.2) + '" fill="#bae6fd" opacity=".85"/>');
+          s.push('<ellipse cx="' + sbTxt1(fc[0] + fpx * 0.06) + '" cy="' + sbTxt1(fc[1]) + '" rx="' + sbTxt1(fpx * 0.3) + '" ry="' + sbTxt1(fpx * 0.17) + '" fill="#e0f2fe" opacity=".88"/>');
+        } else {
+          for (var ri = 0; ri < 6; ri++) {
+            var ra = (ri / 6) * Math.PI * 2 + 0.4, rxp = m.x + r * 0.82 * Math.cos(ra), ryp = m.y + r * 0.82 * Math.sin(ra);
+            var rb = sbProj(c, rxp, ryp, wl), rt = sbProj(c, rxp, ryp, wl + 1.9 + (ri % 2) * 0.5);
+            s.push('<path d="M' + sbTxt1(rb[0]) + ' ' + sbTxt1(rb[1]) + ' Q' + sbTxt1((rb[0] + rt[0]) / 2 + 4) + ' ' + sbTxt1((rb[1] + rt[1]) / 2) + ' ' + sbTxt1(rt[0]) + ' ' + sbTxt1(rt[1]) + '" fill="none" stroke="#99f6e4" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>');
+            s.push('<ellipse cx="' + sbTxt1(rt[0]) + '" cy="' + sbTxt1(rt[1] - 2) + '" rx="2.4" ry="4" fill="#a7f3d0"/>');
+          }
         }
-        s.push('<line x1="' + (bx0 - w * 0.08).toFixed(2) + '" y1="' + (by0 + d * 0.29).toFixed(2) + '" x2="' + (bx0 + w * 1.08).toFixed(2) + '" y2="' + (by0 + d * 0.29).toFixed(2) + '" stroke="#dbeafe" stroke-width="' + (lw * 0.7).toFixed(3) + '" opacity=".7"/>');
-        /* door + window on the front wall */
-        s.push('<rect x="' + (m.x - w * 0.08).toFixed(2) + '" y="' + (by0 + d * 0.66).toFixed(2) + '" width="' + (w * 0.16).toFixed(2) + '" height="' + (d * 0.3).toFixed(2) + '" fill="#3b1d0a" stroke="#fde68a" stroke-width="' + (lw * 0.7).toFixed(3) + '"/>');
-        s.push('<rect x="' + (m.x + w * 0.16).toFixed(2) + '" y="' + (by0 + d * 0.68).toFixed(2) + '" width="' + (w * 0.16).toFixed(2) + '" height="' + (d * 0.16).toFixed(2) + '" fill="#7dd3fc" opacity=".85"/>');
-        /* small sun-bolt badge */
-        s.push('<circle cx="' + (bx0 + w * 1.04).toFixed(2) + '" cy="' + (by0 - d * 0.02).toFixed(2) + '" r="' + (w * 0.14).toFixed(2) + '" fill="#0b1a27" stroke="#6ee7b7" stroke-width="' + (lw * 1.1).toFixed(3) + '"/>');
-        s.push('<path d="M' + (bx0 + w * 1.0).toFixed(2) + ' ' + (by0 - d * 0.07).toFixed(2) + ' l' + (w * 0.09).toFixed(2) + ' 0 l' + (-w * 0.05).toFixed(2) + ' ' + (d * 0.1).toFixed(2) + ' l' + (w * 0.07).toFixed(2) + ' 0 l' + (-w * 0.1).toFixed(2) + ' ' + (d * 0.12).toFixed(2) + ' z" fill="#6ee7b7"/>');
+        var hit = sbRingPts(c, m.x, m.y, Math.max(r * 1.15, 3), Math.max(r * 1.15, 3), 0.1, 20);
+        if (sel) s.push(selRing(m.x, m.y, r * 1.24, r * 1.24, 0.35));
+        s.push('<polygon points="' + sbPts(hit) + '" fill="#000" fill-opacity="0" pointer-events="all"/>');
+        zAnchor = wl;
+      } else if (m.type === 'house') {
+        var w = g.w, d = g.d;
+        var x0 = m.x - w / 2, x1 = m.x + w / 2, y0 = m.y - d / 2, y1 = m.y + d / 2;
+        var zp = T.elev, zw = zp + 2.7, zr = zw + 0.42, za = zw + 1.6;
+        var e = w * 0.2;
+        var faces = [];
+        faces = faces.concat(boxFaces(x0 - e, y0 - e, x1 + e, y1 + e, 0, zp, [100, 116, 139], '#1e293b'));
+        faces = faces.concat(boxFaces(x0, y0, x1, y1, zp, zw, bad ? [190, 60, 80] : [180, 83, 9], bad ? '#fecdd3' : '#7c2d12'));
+        var e2 = w * 0.17;
+        var apex = [m.x, m.y, za];
+        var rc = [[x0 - e2, y0 - e2, zr], [x1 + e2, y0 - e2, zr], [x1 + e2, y1 + e2, zr], [x0 - e2, y1 + e2, zr]];
+        var roofCols = [[30, 64, 175], [29, 78, 216], [37, 99, 235], [23, 55, 150]];
+        for (var rf = 0; rf < 4; rf++) {
+          faces.push(faceItem([rc[rf], rc[(rf + 1) % 4], apex], roofCols[rf], '#bfdbfe', 0.7));
+        }
+        faces.sort(function (a, b) { return a.d - b.d; });
+        s.push(faces.map(function (f) { return f.s; }).join(''));
+        /* sun-bolt badge on the roof */
+        var ap = sbProj(c, apex[0], apex[1], apex[2]);
+        s.push('<circle cx="' + sbTxt1(ap[0] + 13) + '" cy="' + sbTxt1(ap[1] - 8) + '" r="8" fill="#0b1a27" stroke="#6ee7b7" stroke-width="1.5" pointer-events="none"/>');
+        s.push('<polygon points="' + sbTxt1(ap[0] + 14) + ',' + sbTxt1(ap[1] - 13) + ' ' + sbTxt1(ap[0] + 8) + ',' + sbTxt1(ap[1] - 8) + ' ' + sbTxt1(ap[0] + 12) + ',' + sbTxt1(ap[1] - 8) + ' ' + sbTxt1(ap[0] + 10) + ',' + sbTxt1(ap[1] - 3) + ' ' + sbTxt1(ap[0] + 18) + ',' + sbTxt1(ap[1] - 9) + ' ' + sbTxt1(ap[0] + 14) + ',' + sbTxt1(ap[1] - 9) + '" fill="#6ee7b7" pointer-events="none"/>');
+        if (sel) {
+          var hp = rectPath(x0 - e - w * 0.12, y0 - e - w * 0.12, x1 + e + w * 0.12, y1 + e + w * 0.12, 0.3);
+          s.push('<polygon points="' + hp + '" fill="none" stroke="#f8fafc" stroke-width="1.9" stroke-dasharray="9 6" opacity=".95"/>');
+          s.push('<polygon points="' + hp + '" fill="none" stroke="#34d399" stroke-width="4.2" stroke-opacity=".3"/>');
+        }
+        if (bad) {
+          s.push('<polygon points="' + sbPts(sbRingPts(c, m.x, m.y, w * 0.65, d * 0.65, 0.2, 24)) + '" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="4 4"/>');
+        }
+        s.push('<polygon points="' + rectPath(x0 - e, y0 - e, x1 + e, y1 + e, 0.2) + '" fill="#000" fill-opacity="0" pointer-events="all"/>');
+        zAnchor = za;
       } else if (m.type === 'berm') {
-        var bl = g.len, bw = g.wid, brx = bl / 2 * 1.06, bry = bw / 2 * 1.55;
-        ex = brx; ey = bry + EXT * 0.4;
-        s.push('<g class="sb-mod" ' + cid + ' style="cursor:grab">');
-        s.push('<ellipse cx="' + (m.x + brx * 0.06).toFixed(2) + '" cy="' + (m.y + bry * 0.24).toFixed(2) + '" rx="' + brx.toFixed(2) + '" ry="' + bry.toFixed(2) + '" fill="#020a12" opacity=".55"/>');
-        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y + EXT * 0.16).toFixed(2) + '" rx="' + brx.toFixed(2) + '" ry="' + bry.toFixed(2) + '" fill="#14532d" stroke="#4ade80" stroke-width="' + (lw * 1.5).toFixed(3) + '"/>');
-        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y - EXT * 0.28).toFixed(2) + '" rx="' + (brx * 0.9).toFixed(2) + '" ry="' + (bry * 0.84).toFixed(2) + '" fill="url(#sbBerm)" stroke="#a7f3a0" stroke-width="' + (lw * 1.2).toFixed(3) + '"/>');
-        s.push('<ellipse cx="' + (m.x - brx * 0.08).toFixed(2) + '" cy="' + (m.y - EXT * 0.5).toFixed(2) + '" rx="' + (brx * 0.62).toFixed(2) + '" ry="' + (bry * 0.5).toFixed(2) + '" fill="#bbf7d0" opacity=".22"/>');
-        s.push('<path d="M' + (m.x - brx * 0.78).toFixed(2) + ' ' + (m.y - EXT * 0.34).toFixed(2) + ' Q' + m.x.toFixed(2) + ' ' + (m.y - bry * 0.95 - EXT * 0.3).toFixed(2) + ' ' + (m.x + brx * 0.78).toFixed(2) + ' ' + (m.y - EXT * 0.34).toFixed(2) + '" fill="none" stroke="#dcfce7" stroke-width="' + (lw * 1.1).toFixed(3) + '" stroke-dasharray="' + (lw * 5).toFixed(2) + ' ' + (lw * 4).toFixed(2) + '" opacity=".75"/>');
-        [[-0.62, -0.5], [-0.3, -0.64], [0.08, -0.6], [0.44, -0.5], [0.72, -0.3]].forEach(function (uv) {
-          s.push('<circle cx="' + (m.x + brx * uv[0]).toFixed(2) + '" cy="' + (m.y + bry * uv[1] - EXT * 0.28).toFixed(2) + '" r="' + (maxD * 0.013).toFixed(2) + '" fill="#166534" stroke="#86efac" stroke-width="' + (lw * 0.9).toFixed(3) + '"/>');
-        });
-        s.push('<text x="' + m.x.toFixed(2) + '" y="' + (m.y - EXT * 1.02).toFixed(2) + '" text-anchor="middle" font-family="JetBrains Mono, Noto Sans Thai Looped, monospace" font-size="' + (fsS * 0.92).toFixed(2) + '" font-weight="700" fill="#86efac" stroke="#06121c" stroke-width="' + (fsS * 0.28).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round" style="pointer-events:none">+' + T.elev.toFixed(1) + 'm</text>');
+        var bl = g.len, bw = g.wid;
+        /* crest highlight follows terrain */
+        var crest = [];
+        for (var ci = 0; ci < 20; ci++) {
+          var ca = ci / 20 * Math.PI * 2, cxp = m.x + bl * 0.44 * Math.cos(ca), cyp = m.y + bw * 0.42 * Math.sin(ca);
+          crest.push(sbProj(c, cxp, cyp, zAt(cxp, cyp) + 0.08));
+        }
+        s.push('<polygon points="' + sbPts(crest) + '" fill="none" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="6 5" opacity=".45"/>');
+        if (sel) s.push(selRing(m.x, m.y, bl * 0.56, bw * 1.3, 0.6));
+        s.push('<polygon points="' + sbPts(sbRingPts(c, m.x, m.y, bl * 0.56, bw * 1.35, 0.2, 24)) + '" fill="#000" fill-opacity="0" pointer-events="all"/>');
+        zAnchor = zAt(m.x, m.y) + 0.4;
       } else {
         /* swale */
         var sll = g.len, slw = g.wid;
-        ex = sll * 0.54; ey = slw * 1.05;
-        s.push('<g class="sb-mod" ' + cid + ' style="cursor:grab">');
-        s.push('<rect x="' + (m.x - sll * 0.53).toFixed(2) + '" y="' + (m.y - slw * 0.9 + EXT * 0.2).toFixed(2) + '" width="' + (sll * 1.06).toFixed(2) + '" height="' + (slw * 1.8).toFixed(2) + '" rx="' + (slw * 0.9).toFixed(2) + '" fill="#020a12" opacity=".5"/>');
-        s.push('<rect x="' + (m.x - sll * 0.52).toFixed(2) + '" y="' + (m.y - slw * 0.92).toFixed(2) + '" width="' + (sll * 1.04).toFixed(2) + '" height="' + (slw * 1.84).toFixed(2) + '" rx="' + (slw * 0.9).toFixed(2) + '" fill="#134e4a" stroke="#4ade80" stroke-width="' + (lw * 1.4).toFixed(3) + '"/>');
-        s.push('<rect x="' + (m.x - sll * 0.46).toFixed(2) + '" y="' + (m.y - slw * 0.5).toFixed(2) + '" width="' + (sll * 0.92).toFixed(2) + '" height="' + (slw * 1).toFixed(2) + '" rx="' + (slw * 0.5).toFixed(2) + '" fill="url(#sbSwale)" stroke="#38bdf8" stroke-width="' + (lw * 1.2).toFixed(3) + '" stroke-dasharray="' + (lw * 5).toFixed(2) + ' ' + (lw * 3).toFixed(2) + '"/>');
-        s.push('<path d="M' + (m.x - sll * 0.4).toFixed(2) + ' ' + m.y.toFixed(2) + ' q' + (sll * 0.2).toFixed(2) + ' ' + (-slw * 0.28).toFixed(2) + ' ' + (sll * 0.4).toFixed(2) + ' 0 q' + (sll * 0.2).toFixed(2) + ' ' + (slw * 0.28).toFixed(2) + ' ' + (sll * 0.4).toFixed(2) + ' 0" fill="none" stroke="#e0f2fe" stroke-width="' + (lw * 1.1).toFixed(3) + '" opacity=".75" stroke-linecap="round"/>');
-        [[-0.46, -0.78], [-0.24, -0.98], [0.02, -0.82], [0.28, -1], [0.48, -0.78]].forEach(function (uv) {
-          s.push('<circle cx="' + (m.x + sll * uv[0]).toFixed(2) + '" cy="' + (m.y + slw * uv[1]).toFixed(2) + '" r="' + (maxD * 0.014).toFixed(2) + '" fill="#14532d" stroke="#4ade80" stroke-width="' + (lw * 0.9).toFixed(3) + '"/>');
-        });
-        /* small flow chevrons inside the swale */
-        s.push('<path d="M' + (m.x - sll * 0.12).toFixed(2) + ' ' + (m.y - slw * 0.2).toFixed(2) + ' l' + (sll * 0.07).toFixed(2) + ' ' + (slw * 0.2).toFixed(2) + ' l' + (-sll * 0.07).toFixed(2) + ' ' + (slw * 0.2).toFixed(2) + '" fill="none" stroke="#7dd3fc" stroke-width="' + (lw * 1.3).toFixed(3) + '" stroke-linecap="round" stroke-linejoin="round"/>');
+        var up = [], dn = [];
+        for (var si = 0; si <= 10; si++) {
+          var sxp = m.x - sll / 2 + sll * si / 10;
+          up.push(sbProj(c, sxp, m.y - slw * 0.38, zAt(sxp, m.y - slw * 0.38) + 0.07));
+          dn.push(sbProj(c, sxp, m.y + slw * 0.38, zAt(sxp, m.y + slw * 0.38) + 0.07));
+        }
+        s.push('<polygon points="' + sbPts(up.concat(dn.slice().reverse())) + '" fill="#0e7490" fill-opacity=".9" stroke="#67e8f9" stroke-width="1" stroke-dasharray="6 3"/>');
+        var wave = '';
+        for (var wi = 0; wi <= 12; wi++) {
+          var wxp = m.x - sll * 0.45 + sll * 0.9 * wi / 12, wyp = m.y + Math.sin(wi * 1.5) * slw * 0.16;
+          var wp = sbProj(c, wxp, wyp, zAt(wxp, wyp) + 0.09);
+          wave += (wi === 0 ? 'M' : 'L') + sbTxt1(wp[0]) + ' ' + sbTxt1(wp[1]);
+        }
+        s.push('<path d="' + wave + '" fill="none" stroke="#e0f2fe" stroke-width="1.3" opacity=".7" stroke-linecap="round"/>');
+        if (sel) s.push(selRing(m.x, m.y, sll * 0.56, slw * 1.35, 0.4));
+        s.push('<polygon points="' + sbPts(sbRingPts(c, m.x, m.y, sll * 0.56, slw * 1.4, 0.15, 20)) + '" fill="#000" fill-opacity="0" pointer-events="all"/>');
+        zAnchor = zAt(m.x, m.y) + 0.2;
       }
-      /* hit area enlargement for touch */
-      s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + m.y.toFixed(2) + '" rx="' + Math.max(ex, maxD * 0.03).toFixed(2) + '" ry="' + Math.max(ey, maxD * 0.03).toFixed(2) + '" fill="#000" fill-opacity="0" pointer-events="all" style="pointer-events:all"/>');
-      if (sel) {
-        var sp = fs * 0.55, rx2 = ex + sp, ry2 = ey + sp;
-        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y - EXT * 0.25).toFixed(2) + '" rx="' + rx2.toFixed(2) + '" ry="' + ry2.toFixed(2) + '" fill="none" stroke="#f8fafc" stroke-width="' + (lw * 2).toFixed(3) + '" stroke-dasharray="' + (lw * 9).toFixed(2) + ' ' + (lw * 6).toFixed(2) + '" style="pointer-events:none"/>');
-        s.push('<ellipse cx="' + m.x.toFixed(2) + '" cy="' + (m.y - EXT * 0.25).toFixed(2) + '" rx="' + (rx2 + lw * 4).toFixed(2) + '" ry="' + (ry2 + lw * 4).toFixed(2) + '" fill="none" stroke="#34d399" stroke-width="' + (lw * 1.2).toFixed(3) + '" stroke-opacity=".5" style="pointer-events:none"/>');
-      }
-      /* module tag below */
-      var tagW = Math.min(W - lw * 5, sbLabel(m).length * fsS * 0.64 + fsS * 1.15);
-      var tagX = clamp(m.x - tagW / 2, lw * 2.5, Math.max(lw * 2.5, W - lw * 2.5 - tagW));
-      var ly = Math.min(H - fsS * 0.18, m.y + ey + fsS * 1.12);
-      s.push('<rect x="' + tagX.toFixed(2) + '" y="' + (ly - fsS * 0.98).toFixed(2) + '" width="' + tagW.toFixed(2) + '" height="' + (fsS * 1.5).toFixed(2) + '" rx="' + (fsS * 0.48).toFixed(2) + '" fill="#06121c" fill-opacity=".86" stroke="' + (sel ? '#5eead4' : '#2b4a5c') + '" stroke-width="' + (lw * 0.9).toFixed(3) + '" style="pointer-events:none"/>');
-      s.push('<text x="' + (tagX + tagW / 2).toFixed(2) + '" y="' + (ly + fsS * 0.1).toFixed(2) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="' + (fsS * 0.9).toFixed(2) + '" font-weight="700" fill="#f8fafc" style="pointer-events:none">' + sbLabel(m) + '</text>');
-      s.push('</g>');
-      o.push(s.join(''));
+      var anc = sbProj(c, m.x, m.y, zAnchor);
+      objs.push({ d: anc[2], s: '<g class="sb-mod" ' + cid + ' style="cursor:grab">' + s.join('') + '</g>' });
+      labels.push({ m: m, T: T, sel: sel, bad: bad, anchor: anc });
     });
 
-    /* plot frame highlight */
-    o.push('<rect x="0" y="0" width="' + W.toFixed(2) + '" height="' + H.toFixed(2) + '" rx="' + (maxD * 0.02).toFixed(2) + '" fill="none" stroke="#6ee7b7" stroke-width="' + (lw * 1.9).toFixed(3) + '" stroke-opacity=".9"/>');
-    o.push('<line x1="0" y1="0" x2="' + W.toFixed(2) + '" y2="0" stroke="#d1fae5" stroke-width="' + (lw * 1.3).toFixed(3) + '" stroke-opacity=".7"/>');
-
-    /* north indicator (top-right margin) */
-    var nx = W + padX * 0.72, ny = -padY * 0.34;
-    o.push('<g transform="translate(' + nx.toFixed(2) + ' ' + ny.toFixed(2) + ')" style="pointer-events:none"><circle r="' + (fsS * 1.15).toFixed(2) + '" fill="#081a26" stroke="#3f7f96" stroke-width="' + (lw * 1.2).toFixed(3) + '"/><polygon points="0,' + (-fsS * 0.86).toFixed(2) + ' ' + (fsS * 0.42).toFixed(2) + ',0 0,' + (-fsS * 0.2).toFixed(2) + ' ' + (-fsS * 0.42).toFixed(2) + ',0" fill="#5eead4"/><polygon points="0,' + (fsS * 0.86).toFixed(2) + ' ' + (fsS * 0.42).toFixed(2) + ',0 0,' + (fsS * 0.2).toFixed(2) + ' ' + (-fsS * 0.42).toFixed(2) + ',0" fill="#1e4a5e"/></g>');
-    o.push('<text x="' + (nx - fsS * 1.5).toFixed(2) + '" y="' + (ny + fsS * 0.3).toFixed(2) + '" text-anchor="end" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="' + (fsS * 0.95).toFixed(2) + '" font-weight="700" fill="#d6ecf7" style="pointer-events:none">ทิศเหนือ (N)</text>');
-
-    /* elevation legend (bottom margin) — only when there is room */
-    if (vb[2] > maxD * 0.92 && padY > 3) {
-      var ly2 = H + padY * 0.64, items = [['#86efac', 'ถมสูง +2.5m'], ['#f8fafc', 'ระดับเดิม 0m'], ['#7dd3fc', 'ขุดลึก −2.5m']];
-      var lx2 = 0;
-      items.forEach(function (it) {
-        o.push('<circle cx="' + (lx2 + fsS * 0.36).toFixed(2) + '" cy="' + (ly2 - fsS * 0.3).toFixed(2) + '" r="' + (fsS * 0.32).toFixed(2) + '" fill="' + it[0] + '" style="pointer-events:none"/>');
-        o.push('<text x="' + (lx2 + fsS * 0.92).toFixed(2) + '" y="' + ly2.toFixed(2) + '" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="' + (fsS * 0.86).toFixed(2) + '" font-weight="600" fill="#9fb9c9" style="pointer-events:none">' + it[1] + '</text>');
-        lx2 += it[1].length > 12 ? fsS * 8.2 : fsS * 7.2;
-      });
+    /* ── procedural trees on high green ground + berm ── */
+    var trees = [];
+    function addTree(x, y, h) {
+      if (x < 1 || y < 1 || x > W - 1 || y > H - 1) return;
+      var z = zAt(x, y);
+      var base = sbProj(c, x, y, z), top = sbProj(c, x, y, z + h);
+      var rpx = Math.max(3.5, (0.9 + h * 0.26) * c.S);
+      var td = base[2];
+      var g = '<g pointer-events="none">';
+      g += '<ellipse cx="' + sbTxt1(base[0] + rpx * 0.35) + '" cy="' + sbTxt1(base[1] + rpx * 0.18) + '" rx="' + sbTxt1(rpx * 0.95) + '" ry="' + sbTxt1(rpx * 0.4) + '" fill="#020a12" opacity=".38"/>';
+      g += '<line x1="' + sbTxt1(base[0]) + '" y1="' + sbTxt1(base[1]) + '" x2="' + sbTxt1((base[0] + top[0]) / 2) + '" y2="' + sbTxt1((base[1] + top[1]) / 2) + '" stroke="#4a2f1d" stroke-width="' + sbTxt1(Math.max(1.6, 0.3 * c.S)) + '" stroke-linecap="round"/>';
+      g += '<circle cx="' + sbTxt1(base[0] * 0.45 + top[0] * 0.55) + '" cy="' + sbTxt1(base[1] * 0.45 + top[1] * 0.55) + '" r="' + sbTxt1(rpx) + '" fill="#14532d"/>';
+      g += '<circle cx="' + sbTxt1(base[0] * 0.3 + top[0] * 0.7 - rpx * 0.2) + '" cy="' + sbTxt1(base[1] * 0.3 + top[1] * 0.7 - rpx * 0.15) + '" r="' + sbTxt1(rpx * 0.82) + '" fill="#1f7a3d"/>';
+      g += '<circle cx="' + sbTxt1(top[0] - rpx * 0.22) + '" cy="' + sbTxt1(top[1] - rpx * 0.05) + '" r="' + sbTxt1(rpx * 0.62) + '" fill="#2f9a4a"/>';
+      g += '<circle cx="' + sbTxt1(top[0] - rpx * 0.34) + '" cy="' + sbTxt1(top[1] - rpx * 0.24) + '" r="' + sbTxt1(rpx * 0.28) + '" fill="#86efac" opacity=".38"/>';
+      g += '</g>';
+      trees.push({ d: td, s: g });
     }
-
-    /* cyan tooltip for selected / moving module */
-    if (sb && sb.selected) {
-      var sm = null;
-      res.modules.forEach(function (mm) { if (mm.id === sb.selected) sm = mm; });
-      if (sm) {
-        var tT = SB_TYPES[sm.type], tTx = clamp(sm.x, fs * 4.4, W - fs * 4.4), tTy = clamp(sm.y - EXT * 2.1 - fs * 0.6, fs * 0.9, H - fsS);
-        var tStr = (sbDragActive ? 'กำลังย้าย: ' : 'เลือกอยู่: ') + tT.label + ' ' + tT.elev.toFixed(1) + 'm';
-        var tw = tStr.length * fsS * 0.66 + fsS * 1.6;
-        o.push('<g style="pointer-events:none"><rect x="' + (tTx - tw / 2).toFixed(2) + '" y="' + (tTy - fsS * 1.2).toFixed(2) + '" width="' + tw.toFixed(2) + '" height="' + (fsS * 1.75).toFixed(2) + '" rx="' + (fsS * 0.5).toFixed(2) + '" fill="#072f3f" stroke="#22d3ee" stroke-width="' + (lw * 1.5).toFixed(3) + '"/>' +
-          '<polygon points="' + (tTx - fsS * 0.45).toFixed(2) + ',' + (tTy + fsS * 0.55).toFixed(2) + ' ' + (tTx + fsS * 0.45).toFixed(2) + ',' + (tTy + fsS * 0.55).toFixed(2) + ' ' + tTx.toFixed(2) + ',' + (tTy + fsS * 1.1).toFixed(2) + '" fill="#072f3f" stroke="#22d3ee" stroke-width="' + (lw * 1.2).toFixed(3) + '"/>' +
-          '<text x="' + tTx.toFixed(2) + '" y="' + (tTy - fsS * 0.04).toFixed(2) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="' + (fsS * 0.88).toFixed(2) + '" font-weight="700" fill="#cffafe">' + tStr + '</text></g>');
+    mods.forEach(function (m) {
+      if (m.type !== 'berm') return;
+      var g = m.geom;
+      for (var ti = 0; ti < 6; ti++) {
+        var ox = (ti - 2.5) / 3 * g.len * 0.74, oy = (ti % 2 ? 1 : -1) * g.wid * 0.22;
+        addTree(m.x + ox, m.y + oy, 3.4 + (ti % 3) * 0.5);
       }
+    });
+    var tg = Math.max(W, H) / 9, nTree = 0;
+    for (var ty = tg * 0.55; ty < H; ty += tg) for (var tx = tg * 0.55; tx < W; tx += tg) {
+      if (nTree >= 10) break;
+      var hs = Math.sin(tx * 12.9898 + ty * 78.233) * 43758.5453; hs -= Math.floor(hs);
+      if (hs < 0.58) continue;
+      var ptx = clamp(tx + (hs - 0.5) * tg * 0.55, 1, W - 1), pty = clamp(ty + ((hs * 7) % 1 - 0.5) * tg * 0.55, 1, H - 1);
+      if (sbGridAt(G, ptx, pty) < 1.02) continue;
+      var blocked = false;
+      for (var mi = 0; mi < mods.length; mi++) {
+        var mm = mods[mi];
+        if (mm.type === 'berm') continue;
+        if (mm.type === 'house' && sbInsideHouse(mm, ptx, pty, W, H, 1.5)) { blocked = true; break; }
+        if (mm.type === 'swale' && sbInsideWater(mm, ptx, pty, W, H)) { blocked = true; break; }
+        if ((mm.type === 'pond' || mm.type === 'fish' || mm.type === 'wetland') && sbInsideWater(mm, ptx, pty, W, H)) { blocked = true; break; }
+      }
+      if (blocked) continue;
+      addTree(ptx, pty, 3.1 + hs * 1.6);
+      nTree++;
     }
+    trees.forEach(function (t) { objs.push(t); });
+    objs.sort(function (a, b) { return a.d - b.d; });
+    o.push('<g class="sb-objs">' + objs.map(function (q) { return q.s; }).join('') + '</g>');
+
+    /* ── floating labels (always on top) ── */
+    var lab = [], placed = [{ x: 182, y: 35, w: 332, h: 42 }, { x: 940, y: 58, w: 66, h: 66 }];
+    labels.sort(function (a, b) { return a.anchor[2] - b.anchor[2]; });
+    labels.forEach(function (L) {
+      var m = L.m, T = L.T, ax = L.anchor[0], ay = L.anchor[1];
+      var txt = sbLabel(m);
+      if (L.bad) txt += ' · น้ำผ่าน!';
+      if (L.sel) txt = (sbDragActive ? 'กำลังย้าย: ' : 'เลือกอยู่: ') + txt;
+      var bw = Math.max(72, txt.length * 7.3 + 24), bh = 24;
+      var sgn = m.x < W / 2 ? -1 : 1;
+      var cands = [[sgn * 46, -44], [sgn * 46, -78], [sgn * 46, -12], [-sgn * 66, -46], [-sgn * 66, -80], [0, -100], [sgn * 98, -58], [-sgn * 104, -30]];
+      var lx = 0, ly = 0, best = null;
+      for (var ci2 = 0; ci2 < cands.length; ci2++) {
+        var tx = clamp(ax + cands[ci2][0], bw / 2 + 8, SB_VIEW_W - bw / 2 - 8);
+        var ty = clamp(ay + cands[ci2][1], 22, SB_VIEW_H - 78);
+        var hitBox = false;
+        for (var pi = 0; pi < placed.length; pi++) {
+          var pb2 = placed[pi];
+          if (Math.abs(tx - pb2.x) < (bw + pb2.w) / 2 + 4 && Math.abs(ty - pb2.y) < (bh + pb2.h) / 2 + 3) { hitBox = true; break; }
+        }
+        if (!hitBox) { lx = tx; ly = ty; break; }
+        if (!best) best = [tx, ty];
+      }
+      if (!lx && !ly) { lx = best[0]; ly = best[1]; }
+      placed.push({ x: lx, y: ly, w: bw, h: bh });
+      var stroke = L.sel ? '#5eead4' : (L.bad ? '#fb7185' : T.edge);
+      lab.push('<line x1="' + sbTxt1(ax) + '" y1="' + sbTxt1(ay) + '" x2="' + sbTxt1(lx) + '" y2="' + sbTxt1(ly + bh / 2 - 2) + '" stroke="' + stroke + '" stroke-width="1" stroke-opacity=".6"/>');
+      lab.push('<circle cx="' + sbTxt1(ax) + '" cy="' + sbTxt1(ay) + '" r="2.6" fill="' + stroke + '"/>');
+      lab.push('<rect x="' + sbTxt1(lx - bw / 2) + '" y="' + sbTxt1(ly - bh / 2) + '" width="' + sbTxt1(bw) + '" height="' + bh + '" rx="12" fill="#07141f" fill-opacity=".93" stroke="' + stroke + '" stroke-width="' + (L.sel ? 1.8 : 1.1) + '"/>');
+      lab.push('<text x="' + sbTxt1(lx) + '" y="' + sbTxt1(ly + 4.2) + '" text-anchor="middle" font-family="' + fontT + '" font-size="12.4" font-weight="700" fill="' + (L.sel ? '#ccfbf1' : '#f1f5f9') + '">' + txt + '</text>');
+    });
+    o.push('<g class="sb-labels" pointer-events="none">' + lab.join('') + '</g>');
+
+    /* ── compass (rotates with yaw) ── */
+    var cp0 = sbProj(c, W / 2, H / 2, 0), cpn = sbProj(c, W / 2, H / 2 - 1, 0);
+    var ndx = cpn[0] - cp0[0], ndy = cpn[1] - cp0[1], nL = Math.hypot(ndx, ndy) || 1;
+    ndx /= nL; ndy /= nL;
+    var ccx = 940, ccy = 58, cr = 24;
+    o.push('<g class="sb-compass" pointer-events="none">');
+    o.push('<circle cx="' + ccx + '" cy="' + ccy + '" r="' + cr + '" fill="#081a26" fill-opacity=".88" stroke="#3f7f96" stroke-width="1.4"/>');
+    o.push('<line x1="' + sbTxt1(ccx - ndx * 15) + '" y1="' + sbTxt1(ccy - ndy * 15) + '" x2="' + sbTxt1(ccx + ndx * 15) + '" y2="' + sbTxt1(ccy + ndy * 15) + '" stroke="#1e4a5e" stroke-width="1.2"/>');
+    o.push('<polygon points="' + sbTxt1(ccx + ndx * 18) + ',' + sbTxt1(ccy + ndy * 18) + ' ' + sbTxt1(ccx - ndx * 2 - ndy * 6) + ',' + sbTxt1(ccy - ndy * 2 + ndx * 6) + ' ' + sbTxt1(ccx + ndx * 3) + ',' + sbTxt1(ccy + ndy * 3) + '" fill="#5eead4"/>');
+    o.push('<polygon points="' + sbTxt1(ccx - ndx * 16) + ',' + sbTxt1(ccy - ndy * 16) + ' ' + sbTxt1(ccx - ndx * 2 + ndy * 6) + ',' + sbTxt1(ccy - ndy * 2 - ndx * 6) + ' ' + sbTxt1(ccx + ndx * 3) + ',' + sbTxt1(ccy + ndy * 3) + '" fill="#1e4a5e"/>');
+    o.push('<text x="' + sbTxt1(ccx + ndx * (cr + 12)) + '" y="' + sbTxt1(ccy + ndy * (cr + 12) + 4) + '" text-anchor="middle" font-family="' + fontM + '" font-size="12" font-weight="700" fill="#d6ecf7">N</text>');
+    o.push('</g>');
+
+    /* ── info line, scale bar, elevation legend ── */
+    o.push('<g class="sb-hud" pointer-events="none">');
+    o.push('<rect x="16" y="14" width="332" height="42" rx="10" fill="#06121c" fill-opacity=".62" stroke="#1d3b4d" stroke-width="1"/>');
+    o.push('<text x="26" y="31" font-family="' + fontT + '" font-size="12.5" font-weight="700" fill="#b9e6f2">3D · มุมมอง ' + Math.round(((v.yaw % 360) + 360) % 360) + '° · เงย ' + Math.round(v.pitch) + '° · ซูม ' + Math.round(v.zoom * 100) + '%</text>');
+    o.push('<text x="26" y="47" font-family="' + fontT + '" font-size="10" fill="#6f93a8">ลากพื้นหลังเพื่อหมุน/เอียง · ลูกกลิ้งหรือช่องซูมเพื่อเลื่อนเข้า-ออก</text>');
+    var sc0 = sbProj(c, W / 2, H / 2, 0), sc1 = sbProj(c, W / 2 + 10, H / 2, 0);
+    var scL = Math.max(24, Math.hypot(sc1[0] - sc0[0], sc1[1] - sc0[1]));
+    o.push('<line x1="28" y1="594" x2="' + sbTxt1(28 + scL) + '" y2="594" stroke="#9fd6e8" stroke-width="1.6"/>');
+    o.push('<line x1="28" y1="588" x2="28" y2="600" stroke="#9fd6e8" stroke-width="1.6"/><line x1="' + sbTxt1(28 + scL) + '" y1="588" x2="' + sbTxt1(28 + scL) + '" y2="600" stroke="#9fd6e8" stroke-width="1.6"/>');
+    o.push('<text x="' + sbTxt1(28 + scL + 8) + '" y="598" font-family="' + fontM + '" font-size="11" fill="#9fb9c9">10 ม.</text>');
+    var leg = [['#86efac', 'ถม +2.5m'], ['#f8fafc', 'เดิม 0m'], ['#7dd3fc', 'ขุด −2.5m']];
+    var lxLeg = 706;
+    leg.forEach(function (it) {
+      o.push('<circle cx="' + (lxLeg + 5) + '" cy="594" r="4.2" fill="' + it[0] + '"/>');
+      o.push('<text x="' + (lxLeg + 14) + '" y="598" font-family="' + fontT + '" font-size="10.5" font-weight="600" fill="#9fb9c9">' + it[1] + '</text>');
+      lxLeg += it[1].length > 8 ? 96 : 86;
+    });
+    o.push('</g>');
+
     o.push('</svg>');
     return o.join('');
   }
@@ -1266,7 +1492,7 @@
   /* ═══════════════ 10. ฟอร์มโหมดอัตโนมัติ + การวาดขอบเขตบนรูป ═══════════════ */
   var state = {
     tab: 'size', image: null, points: [], drag: -1, edgeIdx: 0, trace: null, last: null,
-    sb: { w: 50, h: 64, modules: [], nextId: 1, selected: null, initialized: false, seededFromAuto: false, toggles: { gravity: true, balance: true }, pending: null, last: null }
+    sb: { w: 50, h: 64, modules: [], nextId: 1, selected: null, initialized: false, seededFromAuto: false, toggles: { gravity: true, balance: true }, pending: null, last: null, view: { yaw: -32, pitch: 52, zoom: 1 } }
   };
   var suppressClick = false;
 
@@ -1415,7 +1641,7 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
 
-  /* ═══════════════ 11. โหมดออกแบบเอง: คลังโมดูล + ผัง 2.5D + แผงวิศวกรรมเรียลไทม์ ═══════════════ */
+  /* ═══════════════ 11. โหมดออกแบบเอง: คลังโมดูล + ผัง 3D + แผงวิศวกรรมเรียลไทม์ ═══════════════ */
   function sbModuleById(id) {
     var ms = state.sb.modules;
     for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i];
@@ -1486,6 +1712,7 @@
     var sb = state.sb, res = sbCompute();
     el('sbWrap').innerHTML = buildSandboxSvg(sb, res);
     el('sbW').value = sb.w; el('sbL').value = sb.h;
+    if (el('sbZoom')) el('sbZoom').value = Math.round(sbViewOf(sb).zoom * 100);
     if (el('sbPlotHint')) el('sbPlotHint').textContent = nf(sb.w * sb.h, 0) + ' ตร.ม. · ' + nf(sb.w * sb.h / RAI, 2) + ' ไร่';
     if (el('sbMetaPlot')) el('sbMetaPlot').textContent = 'แปลง ' + nf(sb.w * sb.h / RAI, 1) + ' ไร่ (' + nf(sb.w * sb.h, 0) + ' ตร.ม.) · กว้าง ' + nf(sb.w, 0) + ' ม. × ยาว ' + nf(sb.h, 0) + ' ม.';
     if (el('sbMetaDir')) {
@@ -1540,7 +1767,16 @@
     var ctm = svg.getScreenCTM();
     if (!ctm) return null;
     var q = pt.matrixTransform(ctm.inverse());
-    return { x: q.x, y: q.y };
+    var sb = state.sb, cam = sbCam(sbViewOf(sb), sb.w, sb.h);
+    var p = sbUnproj(cam, q.x, q.y, 0);
+    var G = sb.last && sb.last.grid;
+    if (G) {
+      for (var i = 0; i < 2; i++) {
+        var z = sbGridAt(G, clamp(p.x, 0, sb.w), clamp(p.y, 0, sb.h));
+        p = sbUnproj(cam, q.x, q.y, clamp(z, -3, 3));
+      }
+    }
+    return { x: p.x, y: p.y };
   }
   function sbInCanvas(clientX, clientY) {
     var wrap = el('sbWrap');
@@ -1621,7 +1857,18 @@
       removeSelected: function () { var ok = sbRemoveSelected(); renderSandbox(); return ok; },
       seedFromPlan: sbSeedFromPlan, startBlank: sbStartBlank, render: renderSandbox,
       setSize: function (w, h) { sbSetSize(w, h); renderSandbox(); },
-      dropAt: sbDropAt, download: downloadSandboxSvg
+      dropAt: sbDropAt, download: downloadSandboxSvg,
+      project: function (x, y, z) {
+        var sb = state.sb, cam = sbCam(sbViewOf(sb), sb.w, sb.h), p = sbProj(cam, x, y, z || 0);
+        return { x: p[0], y: p[1], depth: p[2] };
+      },
+      unproject: function (sx, sy, z) {
+        var sb = state.sb, cam = sbCam(sbViewOf(sb), sb.w, sb.h), p = sbUnproj(cam, sx, sy, z || 0);
+        return { x: p.x, y: p.y };
+      },
+      view: function () { return sbViewOf(state.sb); },
+      setView: function (patch) { var v = sbSetViewOf(state.sb, patch || {}); renderSandbox(); return v; },
+      resetView: function () { state.sb.view = { yaw: SB_VIEW_DEF.yaw, pitch: SB_VIEW_DEF.pitch, zoom: SB_VIEW_DEF.zoom }; renderSandbox(); return sbViewOf(state.sb); }
     },
     goScreen: goScreen,
     currentScreen: function () { return currentScreen; }
@@ -1822,8 +2069,97 @@
       libDrag = null; el('sbWrap').classList.remove('drop-hover');
     });
 
-    /* ---- หน้า 3: ลากย้ายโมดูลบนผัง + คลิกวาง ---- */
+    /* ---- หน้า 3: กล้อง 3D (หมุน/เอียง/ซูม) ---- */
     var wrap = el('sbWrap');
+    function sbViewRender(msg) { renderSandbox(); if (msg && el('sbMsg')) el('sbMsg').textContent = msg; }
+    function sbNudge(dyaw, dpitch, dzoom) {
+      var v = sbViewOf(state.sb), patch = {};
+      if (dyaw) patch.yaw = v.yaw + dyaw;
+      if (dpitch) patch.pitch = v.pitch + dpitch;
+      if (dzoom) patch.zoom = v.zoom * dzoom;
+      sbSetViewOf(state.sb, patch); sbViewRender();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#sbViewBar [data-view]'), function (b) {
+      b.addEventListener('click', function () {
+        var a = b.getAttribute('data-view');
+        if (a === 'rotL') sbNudge(18, 0, 1);
+        else if (a === 'rotR') sbNudge(-18, 0, 1);
+        else if (a === 'tiltUp') sbNudge(0, -7, 1);
+        else if (a === 'tiltDown') sbNudge(0, 7, 1);
+        else if (a === 'reset') { state.sb.view = { yaw: SB_VIEW_DEF.yaw, pitch: SB_VIEW_DEF.pitch, zoom: SB_VIEW_DEF.zoom }; sbViewRender('รีเซ็ตมุมมอง 3D แล้ว'); }
+      });
+    });
+    if (el('sbZoom')) {
+      el('sbZoom').addEventListener('input', function () {
+        sbSetViewOf(state.sb, { zoom: (+this.value || 100) / 100 });
+        renderSandbox();
+      });
+      el('sbZoom').addEventListener('change', function () {
+        el('sbMsg').textContent = 'ซูม ' + Math.round(sbViewOf(state.sb).zoom * 100) + '% — เลื่อนขึ้น-ลงเพื่อซูมเข้า-ออก';
+      });
+    }
+    wrap.addEventListener('wheel', function (ev) {
+      ev.preventDefault();
+      var v = sbViewOf(state.sb);
+      sbSetViewOf(state.sb, { zoom: v.zoom * Math.exp(-ev.deltaY * 0.0012) });
+      renderSandbox();
+    }, { passive: false });
+
+    /* ลากพื้นหลัง = หมุน (ซ้าย-ขวา) / เอียง (ขึ้น-ลง) · สองนิ้ว = ซูม */
+    var sbPointers = {}, sbOrbit = null, sbPinch = null;
+    function sbPts2() { var a = []; for (var id in sbPointers) a.push(sbPointers[id]); return a; }
+    wrap.addEventListener('pointerdown', function (ev) {
+      if (ev.button != null && ev.button !== 0) return;
+      if (ev.target && ev.target.closest && ev.target.closest('[data-mid]')) return;
+      sbPointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      var n = sbPts2().length, v = sbViewOf(state.sb);
+      if (n === 1) {
+        sbOrbit = { pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, yaw: v.yaw, pitch: v.pitch, moved: false };
+        sbPinch = null;
+      } else if (n === 2) {
+        var pp = sbPts2();
+        sbPinch = { d: Math.max(10, Math.hypot(pp[0].x - pp[1].x, pp[0].y - pp[1].y)), zoom: v.zoom };
+        sbOrbit = null;
+      }
+      try { wrap.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+    });
+    wrap.addEventListener('pointermove', function (ev) {
+      if (sbPointers[ev.pointerId]) { sbPointers[ev.pointerId].x = ev.clientX; sbPointers[ev.pointerId].y = ev.clientY; }
+      if (sbPinch && sbPts2().length >= 2) {
+        var pp = sbPts2();
+        var d = Math.max(10, Math.hypot(pp[0].x - pp[1].x, pp[0].y - pp[1].y));
+        sbSetViewOf(state.sb, { zoom: sbPinch.zoom * d / sbPinch.d });
+        renderSandbox();
+        if (ev.cancelable) ev.preventDefault();
+        return;
+      }
+      if (!sbOrbit) return;
+      var dx = ev.clientX - sbOrbit.sx, dy = ev.clientY - sbOrbit.sy;
+      if (!sbOrbit.moved && Math.hypot(dx, dy) < 4) return;
+      sbOrbit.moved = true;
+      sbSetViewOf(state.sb, { yaw: sbOrbit.yaw + dx * 0.42, pitch: sbOrbit.pitch + dy * 0.28 });
+      renderSandbox();
+      if (ev.cancelable) ev.preventDefault();
+    });
+    function sbEndView(ev) {
+      delete sbPointers[ev.pointerId];
+      try { wrap.releasePointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+      if (sbPinch) {
+        if (sbPts2().length < 2) sbPinch = null;
+        suppressSbClick = true; setTimeout(function () { suppressSbClick = false; }, 140);
+        return;
+      }
+      if (!sbOrbit) return;
+      var o2 = sbOrbit; sbOrbit = null;
+      if (o2.moved) {
+        suppressSbClick = true; setTimeout(function () { suppressSbClick = false; }, 140);
+        el('sbMsg').textContent = 'หมุน/เอียงมุมมอง 3D แล้ว — ลากพื้นหลังหมุนต่อ หรือเลื่อนล้อเมาส์เพื่อซูม';
+      }
+    }
+    wrap.addEventListener('pointerup', sbEndView);
+    wrap.addEventListener('pointercancel', sbEndView);
+
+    /* ---- หน้า 3: ลากย้ายโมดูลบนผัง + คลิกวาง ---- */
     wrap.addEventListener('pointerdown', function (ev) {
       if (ev.button != null && ev.button !== 0) return;
       var sb = state.sb;

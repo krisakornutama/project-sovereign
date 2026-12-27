@@ -698,7 +698,8 @@ async function main() {
     await p.waitForTimeout(120);
     return p.evaluate(() => {
       const L = window.__land__, m = L.sandbox.modules.find((x) => x.type === 'pond'), svg = document.querySelector('#sbWrap svg');
-      const pt = svg.createSVGPoint(); pt.x = m.x; pt.y = m.y;
+      const pr = L.sb.project(m.x, m.y, 0);
+      const pt = svg.createSVGPoint(); pt.x = pr.x; pt.y = pr.y;
       const q = pt.matrixTransform(svg.getScreenCTM());
       const r = L.sb.last();
       return { cx: q.x, cy: q.y, x: m.x, y: m.y, g: r.gravity.pct, pondPct: r.gravity.pondPct, flows: r.gravity.flows.length, p0: r.gravity.flows[0] && r.gravity.flows[0].pts[0] && r.gravity.flows[0].pts[0].join(',') };
@@ -707,7 +708,7 @@ async function main() {
   const ldMove0 = await moveGeo();
   await p.mouse.move(ldMove0.cx, ldMove0.cy);
   await p.mouse.down();
-  await p.mouse.move(ldMove0.cx - 70, ldMove0.cy - 35, { steps: 8 });
+  await p.mouse.move(ldMove0.cx + 85, ldMove0.cy - 35, { steps: 8 });
   await p.mouse.up();
   await p.waitForTimeout(180);
   const ldMove1 = await p.evaluate(() => {
@@ -717,7 +718,38 @@ async function main() {
   const ldMoved = Math.hypot(ldMove1.x - ldMove0.x, ldMove1.y - ldMove0.y) > 3;
   report(ldMoved && ldMove1.contour >= 3 && ldMove1.flows >= 10 &&
     (ldMove1.g !== ldMove0.g || ldMove1.pondPct !== ldMove0.pondPct) && ldMove1.mGrav === ldMove1.g + '%',
-    'widget land-design: dragging a placed module on the 2.5D canvas moves it and recomputes gravity-flow % + contours immediately', JSON.stringify({ from: ldMove0, to: ldMove1 }));
+    'widget land-design: dragging a placed module on the 3D canvas moves it and recomputes gravity-flow % + contours immediately', JSON.stringify({ from: ldMove0, to: ldMove1 }));
+
+  // true 3D scene: terrain mesh + extruded block + labels + compass; mouse wheel zooms, background drag orbits/tilts
+  const ld3d0 = await p.evaluate(() => {
+    const L = window.__land__, v = L.sb.view(), pr = L.sb.project(L.sandbox.w / 2, L.sandbox.h / 2, 0);
+    return { yaw: v.yaw, pitch: v.pitch, zoom: v.zoom, quads: document.querySelectorAll('#sbWrap .sb-terrain polygon').length,
+      sides: document.querySelectorAll('#sbWrap .sb-side polygon').length, trees: document.querySelectorAll('#sbWrap .sb-objs circle').length,
+      labels: document.querySelectorAll('#sbWrap .sb-labels text').length, compass: !!document.querySelector('#sbWrap .sb-compass'),
+      cx: pr.x, cy: pr.y, cuts: document.querySelectorAll('#sbWrap .sb-terrain').length };
+  });
+  const sbCv = await p.locator('#sbWrap').boundingBox();
+  await p.mouse.move(sbCv.x + 20, sbCv.y + sbCv.height - 20);
+  await p.mouse.wheel(0, -260);
+  await p.waitForTimeout(160);
+  const ld3dZoom = await p.evaluate(() => ({ zoom: window.__land__.sb.view().zoom, meter: document.getElementById('sbZoom').value, info: document.querySelector('#sbWrap .sb-hud text').textContent }));
+  await p.mouse.move(sbCv.x + 24, sbCv.y + 80);
+  await p.mouse.down();
+  await p.mouse.move(sbCv.x + 150, sbCv.y + 118, { steps: 6 });
+  await p.mouse.up();
+  await p.waitForTimeout(180);
+  const ld3dOrbit = await p.evaluate(() => {
+    const L = window.__land__, v = L.sb.view(), pr = L.sb.project(L.sandbox.w / 2, L.sandbox.h / 2, 0);
+    return { yaw: v.yaw, pitch: v.pitch, zoom: v.zoom, cx: pr.x, cy: pr.y, mods: L.sandbox.modules.length, sel: !!document.getElementById('sbWrap').querySelector('g.sb-mod') };
+  });
+  report(ld3d0.quads >= 200 && ld3d0.cuts === 1 && ld3d0.sides >= 14 && ld3d0.trees >= 6 && ld3d0.labels === 6 && ld3d0.compass &&
+    Math.abs(ld3d0.yaw + 32) < 0.01 && Math.abs(ld3d0.pitch - 52) < 0.01 &&
+    ld3dZoom.zoom > ld3d0.zoom && +ld3dZoom.meter > 100 && /3D/.test(ld3dZoom.info) &&
+    Math.abs(ld3dOrbit.yaw - ld3d0.yaw) > 5 && Math.abs(ld3dOrbit.pitch - ld3d0.pitch) > 2 && ld3dOrbit.pitch >= 24 && ld3dOrbit.pitch <= 86 &&
+    ld3dOrbit.mods === 6 && ld3dOrbit.sel && (ld3dOrbit.cx !== ld3d0.cx || ld3dOrbit.cy !== ld3d0.cy),
+    'widget land-design: true 3D scene — terrain mesh, extruded earth block, trees, labels, compass; wheel zooms, background drag orbits/tilts camera without moving modules',
+    JSON.stringify({ init: ld3d0, zoom: ld3dZoom, orbit: ld3dOrbit }));
+  await p.click('#sbViewReset'); await p.waitForTimeout(160);
 
   // toggles hide arrows / mute balance card and recompute warnings
   await p.locator('#tgGravity').uncheck(); await p.waitForTimeout(120);
