@@ -524,6 +524,9 @@ td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 .sblib input[type=number]{padding:5px 8px;font-size:.7rem}
 .sblib .arealine{padding-top:6px;margin-top:2px;font-size:.66rem}
 .sbactions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sbio{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.sbio .sbtn{font-size:.68rem;padding:5px 9px}
+.sbiomsg{font-size:.64rem;color:var(--dim);margin:5px 0 0;line-height:1.55;min-height:1.1em}
 .sbsel{font-size:.66rem;color:var(--dim);margin:7px 0 0;line-height:1.5}
 .sbmsg{font-size:.67rem;color:var(--amber);margin:4px 0 0;min-height:1.1em;line-height:1.5}
 .sbwarnbox{margin-top:9px;padding:9px 10px}
@@ -1004,6 +1007,13 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
               <button class="sbtn" id="sbDelete" type="button" disabled>ลบโมดูลที่เลือก</button>
               <button class="sbtn" id="sbClear" type="button">ล้างผังทั้งหมด</button>
             </div>
+            <div class="sbio" id="sbIo" role="group" aria-label="บันทึกและแชร์แบบแปลน">
+              <button class="sbtn" id="sbSaveJson" type="button">บันทึกแบบแปลน (.json)</button>
+              <button class="sbtn" id="sbOpenJson" type="button">เปิดไฟล์แบบแปลน</button>
+              <input id="sbImportFile" type="file" accept=".json,application/json" hidden>
+              <button class="sbtn" id="sbShareLink" type="button">คัดลอกลิงก์แชร์</button>
+            </div>
+            <p class="sbiomsg" id="sbIoMsg" role="status" aria-live="polite">บันทึก/แชร์ผังพร้อมมุมมอง 3D — ไฟล์และลิงก์เก็บในเครื่องคุณเท่านั้น</p>
             <p class="sbsel" id="sbSelInfo">คลิกโมดูลบนผังเพื่อเลือก</p>
             <p class="sbmsg" id="sbMsg" role="status" aria-live="polite"></p>
 
@@ -1134,6 +1144,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:22px 24px 30px
   หน้านี้เป็นแบบแปลนแนวคิด ไม่ใช่แบบก่อสร้าง · ตัวเลขภูมิอากาศเป็นค่าประมาณ
 </footer>
 
-<script src="land-design.js?v=4"></script>
+<script src="land-design.js?v=5"></script>
 </body>
 </html>

@@ -751,6 +751,64 @@ async function main() {
     JSON.stringify({ init: ld3d0, zoom: ld3dZoom, orbit: ld3dOrbit }));
   await p.click('#sbViewReset'); await p.waitForTimeout(160);
 
+  // save/load JSON + share link keep plot, modules, toggles and 3D camera view
+  const ldBefore = await p.evaluate(() => {
+    const L = window.__land__, r = L.sb.last();
+    return { pack: L.sb.pack(), cut: Math.round(r.cut), fill: Math.round(r.fill), score: r.score.total, types: L.sandbox.modules.map((m) => m.type).sort().join(',') };
+  });
+  const ldDec = await p.evaluate((tok) => {
+    const L = window.__land__, d = L.sb.decodeToken(tok);
+    return { d, bad: L.sb.decodeToken('not-a-real-token!!') };
+  }, await p.evaluate(() => window.__land__.sb.encodeToken()));
+  const [ldJsonDl] = await Promise.all([p.waitForEvent('download'), p.click('#sbSaveJson')]);
+  const ldJsonText = fs.readFileSync(await ldJsonDl.path(), 'utf8');
+  let ldSaved = null; try { ldSaved = JSON.parse(ldJsonText); } catch (e) { /* asserted below */ }
+  await p.click('#sbClear'); await p.waitForTimeout(120);
+  await p.setInputFiles('#sbImportFile', { name: 'sovereign-land-plan.json', mimeType: 'application/json', buffer: Buffer.from(ldJsonText, 'utf8') });
+  await p.waitForTimeout(300);
+  const ldImport = await p.evaluate(() => {
+    const L = window.__land__, r = L.sb.last(), v = L.sb.view();
+    return { n: L.sandbox.modules.length, dom: document.querySelectorAll('#sbWrap g.sb-mod').length, w: L.sandbox.w, h: L.sandbox.h,
+      types: L.sandbox.modules.map((m) => m.type).sort().join(','), cut: Math.round(r.cut), fill: Math.round(r.fill), score: r.score.total,
+      view: { yaw: v.yaw, pitch: v.pitch, zoom: v.zoom }, io: document.getElementById('sbIoMsg').textContent };
+  });
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await p.click('#sbShareLink'); await p.waitForTimeout(260);
+  const ldShare = await p.evaluate(async () => {
+    let clip = ''; try { clip = await navigator.clipboard.readText(); } catch (e) { clip = 'ERR:' + e.message; }
+    return { href: location.href, hash: location.hash, token: window.__land__.sb.encodeToken(), clip, msg: document.getElementById('sbIoMsg').textContent };
+  });
+  const ldSharePage = await ctx.newPage();
+  await ldSharePage.goto(ldShare.href, { waitUntil: 'networkidle' });
+  await ldSharePage.waitForTimeout(300);
+  const ldRestored = await ldSharePage.evaluate(() => {
+    const L = window.__land__, v = L.sb.view();
+    return { screen: L.currentScreen(), n: L.sandbox.modules.length, dom: document.querySelectorAll('#sbWrap g.sb-mod').length, w: L.sandbox.w, h: L.sandbox.h,
+      types: L.sandbox.modules.map((m) => m.type).sort().join(','), view: { yaw: v.yaw, pitch: v.pitch, zoom: v.zoom }, msg: document.getElementById('sbMsg').textContent };
+  });
+  await ldSharePage.close();
+  // sanitizer: clamps size/view, drops unknown modules, then restores state for next checks
+  const ldSan = await p.evaluate(() => {
+    const L = window.__land__, keep = L.sb.pack();
+    const res = L.sb.applyData({ plot: { width: 9999, length: 2 }, modules: [{ type: 'pond', x: 999, y: -5 }, { type: 'unknown', x: 1, y: 1 }], view: { yaw: 999, pitch: 5, zoom: 99 } });
+    const dirty = L.sb.pack(), dv = L.sb.view();
+    L.sb.applyData(keep);
+    L.sandbox.selected = (L.sandbox.modules[0] || {}).id || null; L.sb.render();
+    return { skipped: res.skipped, n: dirty.modules.length, w: dirty.plot.width, h: dirty.plot.length, type: dirty.modules[0] && dirty.modules[0].type,
+      yaw: dv.yaw, pitch: dv.pitch, zoom: dv.zoom, back: L.sb.pack().modules.length, sel: L.sandbox.selected };
+  });
+  report(ldDec.d && ldDec.d.modules.length === 6 && ldDec.d.width === ldBefore.pack.plot.width && ldDec.d.view && ldDec.bad === null &&
+    !!ldSaved && ldSaved.tool === 'sovereign-land-design' && ldSaved.modules.length === 6 && !!ldSaved.view && !!ldSaved.plot &&
+    /\.json$/.test(ldJsonDl.suggestedFilename()) &&
+    ldImport.n === 6 && ldImport.dom === 6 && ldImport.w === ldBefore.pack.plot.width && ldImport.h === ldBefore.pack.plot.length && ldImport.types === ldBefore.types &&
+    ldImport.cut === ldBefore.cut && ldImport.fill === ldBefore.fill && ldImport.score === ldBefore.score && ldImport.view.yaw === -32 && ldImport.view.pitch === 52 && ldImport.view.zoom === 1 && /เปิดแบบแปลนแล้ว/.test(ldImport.io) &&
+    ldShare.hash === '#sandbox~' + ldShare.token && ldShare.clip === ldShare.href && /คัดลอกลิงก์แชร์แล้ว/.test(ldShare.msg) &&
+    ldRestored.screen === 'sandbox' && ldRestored.n === 6 && ldRestored.dom === 6 && ldRestored.types === ldBefore.types && ldRestored.w === ldBefore.pack.plot.width &&
+    ldRestored.view.yaw === -32 && ldRestored.view.pitch === 52 && ldRestored.view.zoom === 1 && /เปิดแบบแปลนจากลิงก์แล้ว/.test(ldRestored.msg) &&
+    ldSan.skipped === 1 && ldSan.n === 1 && ldSan.w === 500 && ldSan.h === 8 && ldSan.type === 'pond' && ldSan.yaw === 360 && ldSan.pitch === 24 && ldSan.zoom === 2.3 && ldSan.back === 6 && !!ldSan.sel,
+    'widget land-design: save/load JSON + share link — roundtrip keeps 6 modules, plot size, cut/fill/score, toggles and 3D camera; bad data is clamped/dropped; share URL restores the design in a fresh tab',
+    JSON.stringify({ saved: !!ldSaved, import: ldImport, share: { hash: ldShare.hash.slice(0, 44) + '…', clipOk: ldShare.clip === ldShare.href, msg: ldShare.msg }, restored: ldRestored, san: ldSan }));
+
   // toggles hide arrows / mute balance card and recompute warnings
   await p.locator('#tgGravity').uncheck(); await p.waitForTimeout(120);
   const ldTgOff = await p.evaluate(() => ({ g: document.getElementById('mGravity').textContent, arrows: document.querySelectorAll('#sbWrap .sb-arrows polygon').length, flows: document.querySelectorAll('#sbWrap .sb-flows path').length, resG: window.__land__.sb.last().toggles.gravity }));

@@ -1804,6 +1804,156 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
 
+  /* ═══════════════ 11c. บันทึก/เปิดไฟล์แบบแปลน + ลิงก์แชร์ (pure + DOM) ═══════════════ */
+  var SB_CODE = { house: 'h', berm: 'b', pond: 'p', fish: 'f', swale: 's', wetland: 'w' };
+  var SB_TYPE_BY_CODE = { h: 'house', b: 'berm', p: 'pond', f: 'fish', s: 'swale', w: 'wetland' };
+  function sbB64Enc(s) {
+    var bytes = new TextEncoder().encode(s), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function sbB64Dec(t) {
+    try {
+      t = String(t || '').replace(/-/g, '+').replace(/_/g, '/');
+      while (t.length % 4) t += '=';
+      var bin = atob(t), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    } catch (e) { return null; }
+  }
+  function sbOptNum(v, fb) {
+    if (v === null || v === undefined || v === '') return fb;
+    var n = +v;
+    return isFinite(n) ? n : fb;
+  }
+  function sbPackState(sb) {
+    var v = sbViewOf(sb);
+    return {
+      tool: 'sovereign-land-design', version: 1,
+      plot: { width: Math.round(sb.w * 10) / 10, length: Math.round(sb.h * 10) / 10 },
+      modules: (sb.modules || []).map(function (m) {
+        return { type: m.type, x: Math.round(m.x * 100) / 100, y: Math.round(m.y * 100) / 100 };
+      }),
+      view: { yaw: Math.round(v.yaw * 10) / 10, pitch: Math.round(v.pitch * 10) / 10, zoom: Math.round(v.zoom * 100) / 100 },
+      toggles: { gravity: sb.toggles.gravity !== false, balance: sb.toggles.balance !== false }
+    };
+  }
+  function sbEncodeToken(sb) {
+    var p = sbPackState(sb);
+    return sbB64Enc(JSON.stringify({
+      v: 1, w: p.plot.width, h: p.plot.length,
+      m: p.modules.map(function (m) { return [SB_CODE[m.type] || m.type, m.x, m.y]; }),
+      c: [p.view.yaw, p.view.pitch, p.view.zoom],
+      t: [p.toggles.gravity ? 1 : 0, p.toggles.balance ? 1 : 0]
+    }));
+  }
+  function sbDecodeToken(token) {
+    if (!token || typeof token !== 'string' || token.length > 6000) return null;
+    var json = sbB64Dec(token);
+    if (!json) return null;
+    var d;
+    try { d = JSON.parse(json); } catch (e) { return null; }
+    if (!d || typeof d !== 'object' || !Array.isArray(d.m) || d.v !== 1) return null;
+    var mods = [];
+    d.m.forEach(function (a) {
+      if (!Array.isArray(a)) return;
+      mods.push({ type: SB_TYPE_BY_CODE[a[0]] || a[0], x: a[1], y: a[2] });
+    });
+    return {
+      version: 1, width: d.w, length: d.h, modules: mods,
+      view: Array.isArray(d.c) ? { yaw: d.c[0], pitch: d.c[1], zoom: d.c[2] } : null,
+      toggles: Array.isArray(d.t) ? { gravity: !!d.t[0], balance: !!d.t[1] } : { gravity: true, balance: true }
+    };
+  }
+  function sbCleanPlan(data) {
+    if (!data || typeof data !== 'object') return { error: 'ข้อมูลแบบแปลนไม่ถูกต้อง' };
+    var plot = data.plot && typeof data.plot === 'object' ? data.plot : {};
+    var w = clamp(sbOptNum(data.width != null ? data.width : (data.w != null ? data.w : plot.width), 50), 8, 500);
+    var h = clamp(sbOptNum(data.length != null ? data.length : (data.h != null ? data.h : plot.length), 64), 8, 500);
+    var raw = Array.isArray(data.modules) ? data.modules : null;
+    if (!raw) return { error: 'ไม่พบรายการโมดูลในไฟล์แบบแปลน' };
+    var mods = [], skipped = 0;
+    raw.slice(0, 80).forEach(function (rm) {
+      var type = rm && (SB_TYPES[rm.type] ? rm.type : SB_TYPE_BY_CODE[rm.type]);
+      if (!type) { skipped++; return; }
+      var p = sbClampPos(type, sbOptNum(rm.x, w / 2), sbOptNum(rm.y, h / 2), w, h);
+      mods.push({ id: 'm' + (mods.length + 1), type: type, x: p.x, y: p.y });
+    });
+    if (raw.length > 80) skipped += raw.length - 80;
+    var tg = data.toggles && typeof data.toggles === 'object' ? data.toggles : {};
+    var vw = data.view && typeof data.view === 'object' ? data.view : null;
+    return {
+      w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10, modules: mods, skipped: skipped,
+      toggles: { gravity: tg.gravity !== false, balance: tg.balance !== false },
+      view: vw ? { yaw: clamp(sbOptNum(vw.yaw, SB_VIEW_DEF.yaw), -360, 360), pitch: sbOptNum(vw.pitch, SB_VIEW_DEF.pitch), zoom: sbOptNum(vw.zoom, SB_VIEW_DEF.zoom) } : null
+    };
+  }
+  function sbApplyPlan(data) {
+    var p = sbCleanPlan(data);
+    if (p.error) return p;
+    var sb = state.sb;
+    sb.w = p.w; sb.h = p.h; sb.modules = p.modules; sb.nextId = p.modules.length + 1;
+    sb.selected = null; sb.pending = null; sb.toggles = p.toggles;
+    sb.initialized = true; sb.seededFromAuto = false;
+    if (p.view) sb.view = sbViewOf({ view: p.view });
+    sbSyncToggles(); sbSyncSizeInputs(); renderSandbox();
+    return p;
+  }
+  function downloadSandboxJson() {
+    if (!state.sb.initialized) sbStartBlank();
+    var data = sbPackState(state.sb);
+    data.exportedAt = new Date().toISOString();
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'sovereign-land-plan.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    return data;
+  }
+  function importSandboxFile(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var data;
+      try { data = JSON.parse(String(fr.result)); } catch (e) {
+        if (el('sbIoMsg')) el('sbIoMsg').textContent = 'เปิดไฟล์ไม่ได้ — ต้องเป็นไฟล์ JSON ที่บันทึกจากหน้านี้';
+        return;
+      }
+      var p = sbApplyPlan(data);
+      if (p.error) { if (el('sbIoMsg')) el('sbIoMsg').textContent = p.error; return; }
+      if (el('sbIoMsg')) el('sbIoMsg').textContent = 'เปิดแบบแปลนแล้ว: ' + p.modules.length + ' โมดูล · แปลง ' + nf(p.w, 0) + '×' + nf(p.h, 0) + ' ม.' + (p.skipped ? ' · ข้ามรายการที่ไม่รู้จัก ' + p.skipped : '');
+      if (el('sbMsg')) el('sbMsg').textContent = 'โหลดแบบแปลนจากไฟล์แล้ว — แก้ต่อได้เลย';
+    };
+    fr.onerror = function () { if (el('sbIoMsg')) el('sbIoMsg').textContent = 'อ่านไฟล์ไม่สำเร็จ'; };
+    fr.readAsText(file);
+  }
+  function sbShareUrl() {
+    var base = (location.origin && location.origin !== 'null') ? location.origin + location.pathname : location.href.split('#')[0];
+    return base + '#sandbox~' + sbEncodeToken(state.sb);
+  }
+  function sbLegacyCopy(txt) {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copySandboxLink() {
+    if (!state.sb.initialized) sbStartBlank();
+    var tok = sbEncodeToken(state.sb), url = sbShareUrl(), msg = el('sbIoMsg');
+    try { history.replaceState(null, '', '#sandbox~' + tok); } catch (e) { /* file:// or sandboxed */ }
+    function report(ok) {
+      if (msg) msg.textContent = ok ? 'คัดลอกลิงก์แชร์แล้ว — เปิดลิงก์นี้จะได้ผัง ขนาดแปลง และมุมมอง 3D เดิมครบ' : 'ลิงก์แชร์พร้อมแล้ว (คัดลอกอัตโนมัติไม่ได้): ' + url;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { report(true); }, function () { report(sbLegacyCopy(url)); });
+    } else report(sbLegacyCopy(url));
+    return url;
+  }
+
   /* ═══════════════ 12. สลับ 3 หน้า (Mode Hub → Auto → Sandbox) ═══════════════ */
   var SCREENS = { mode: 'screenMode', auto: 'screenAuto', sandbox: 'screenSandbox' };
   var currentScreen = 'mode';
@@ -1837,6 +1987,20 @@
   }
   function applyScreenFromHash() {
     var h = (location.hash || '').replace('#', '');
+    var share = /^sandbox~(.+)$/.exec(h);
+    if (share) {
+      var data = sbDecodeToken(share[1]);
+      var r = data ? sbApplyPlan(data) : { error: true };
+      if (!r.error) {
+        applyScreen('sandbox');
+        if (el('sbMsg')) el('sbMsg').textContent = 'เปิดแบบแปลนจากลิงก์แล้ว — ' + r.modules.length + ' โมดูล (แก้ต่อได้เลย)';
+        return;
+      }
+      if (!state.sb.initialized) sbStartBlank();
+      applyScreen('sandbox');
+      if (el('sbIoMsg')) el('sbIoMsg').textContent = 'ลิงก์แชร์ไม่ถูกต้องหรือเสียหาย — เริ่มผังว่างแทน';
+      return;
+    }
     if (SCREENS[h]) {
       if (h === 'sandbox' && !state.sb.initialized) sbStartBlank();
       applyScreen(h);
@@ -1868,7 +2032,15 @@
       },
       view: function () { return sbViewOf(state.sb); },
       setView: function (patch) { var v = sbSetViewOf(state.sb, patch || {}); renderSandbox(); return v; },
-      resetView: function () { state.sb.view = { yaw: SB_VIEW_DEF.yaw, pitch: SB_VIEW_DEF.pitch, zoom: SB_VIEW_DEF.zoom }; renderSandbox(); return sbViewOf(state.sb); }
+      resetView: function () { state.sb.view = { yaw: SB_VIEW_DEF.yaw, pitch: SB_VIEW_DEF.pitch, zoom: SB_VIEW_DEF.zoom }; renderSandbox(); return sbViewOf(state.sb); },
+      pack: function () { return sbPackState(state.sb); },
+      encodeToken: function () { return sbEncodeToken(state.sb); },
+      decodeToken: sbDecodeToken,
+      applyData: function (data) { return sbApplyPlan(data); },
+      shareUrl: sbShareUrl,
+      downloadJson: downloadSandboxJson,
+      importFile: importSandboxFile,
+      copyLink: copySandboxLink
     },
     goScreen: goScreen,
     currentScreen: function () { return currentScreen; }
@@ -2255,12 +2427,25 @@
     el('sbDlSvg').addEventListener('click', downloadSandboxSvg);
     el('sbPrint').addEventListener('click', function () { window.print(); });
 
+    /* ---- หน้า 3: บันทึก/เปิดไฟล์แบบแปลน + ลิงก์แชร์ ---- */
+    if (el('sbSaveJson')) el('sbSaveJson').addEventListener('click', function () {
+      downloadSandboxJson();
+      if (el('sbIoMsg')) el('sbIoMsg').textContent = 'บันทึกไฟล์แบบแปลนแล้ว (sovereign-land-plan.json) — เปิดกลับมาแก้ต่อได้';
+    });
+    if (el('sbOpenJson')) el('sbOpenJson').addEventListener('click', function () { if (el('sbImportFile')) el('sbImportFile').click(); });
+    if (el('sbImportFile')) el('sbImportFile').addEventListener('change', function () {
+      importSandboxFile(this.files && this.files[0]);
+      this.value = '';
+    });
+    if (el('sbShareLink')) el('sbShareLink').addEventListener('click', copySandboxLink);
+
     /* ---- ค่าเริ่มต้น + หน้าเริ่มต้น ---- */
     setTab('size'); syncChips(); wireSegs(); updateSizeHint(); renderTrace(); generate();
     sbSyncToggles(); sbSyncSizeInputs();
     var h0 = (location.hash || '').replace('#', '');
     if (h0 === 'auto') goScreen('auto', { replace: true, noScroll: true });
     else if (h0 === 'sandbox') goScreen('sandbox', { blank: true, replace: true, noScroll: true });
+    else if (h0.indexOf('sandbox~') === 0) applyScreenFromHash();
     else goScreen('mode', { replace: true, noScroll: true });
   }
 
