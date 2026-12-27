@@ -459,14 +459,16 @@ async function main() {
     };
   });
 
-  // land-design: 8-direction land planner — size + image modes, pure engine, water balance, warnings
+  // land-design: 3-screen flow — mode hub → auto 8-direction structure → free-form sandbox
   await goto('land-design.html');
   const ldApi = await p.evaluate(() => {
     const L = window.__land__ || {};
-    return typeof L.computePlan === 'function' && typeof L.buildPlanSvg === 'function' && typeof L.generate === 'function' && typeof L.last === 'function' && !!L.last();
+    return typeof L.computePlan === 'function' && typeof L.buildPlanSvg === 'function' && typeof L.generate === 'function' && typeof L.last === 'function' &&
+      typeof L.computeSandbox === 'function' && typeof L.buildSandboxSvg === 'function' && typeof L.goScreen === 'function' && !!L.last();
   });
-  report(ldApi, 'widget land-design: __land__ API (computePlan, buildPlanSvg, generate, last)');
-  const ldInit = await p.evaluate(() => {
+  report(ldApi, 'widget land-design: __land__ API (computePlan, buildPlanSvg, generate, computeSandbox, goScreen, last)');
+
+  const ldPlan0 = await p.evaluate(() => {
     const lp = window.__land__.last();
     return {
       mode: lp.mode, area: Math.round(lp.area), zones: lp.zones.length,
@@ -481,10 +483,66 @@ async function main() {
       zoneSum: lp.zones.reduce((s, z) => s + z.area, 0), total: lp.area
     };
   });
-  report(ldInit.mode === 'rect' && ldInit.area === 4900 && ldInit.cards === 4 && ldInit.rows === 9 && ldInit.zones === 9 &&
-    ldInit.sys === 6 && ldInit.wrows === 12 && ldInit.svg === 1 && ldInit.chart === 1 && ldInit.warns >= 1 && ldInit.checks === 9 &&
-    Math.abs(ldInit.zoneSum - ldInit.total) < 1e-6,
-    'widget land-design: initial 70×70 plan renders 9 zones summing to plot area + cards/table/chart/warnings', JSON.stringify(ldInit));
+  const ldHub = await p.evaluate(() => {
+    const cur = document.querySelector('#flowNav [aria-current="step"]');
+    const badge = document.querySelector('#screenMode .sovbadge');
+    return {
+      screen: window.__land__.currentScreen(),
+      hash: location.hash,
+      modeVisible: !document.getElementById('screenMode').hidden && !!document.getElementById('screenMode').offsetParent,
+      autoHidden: document.getElementById('screenAuto').hidden,
+      sbHidden: document.getElementById('screenSandbox').hidden,
+      goAuto: document.getElementById('goAuto').textContent.trim(),
+      goSandbox: document.getElementById('goSandbox').textContent.trim(),
+      badge: badge ? badge.textContent.replace(/\s+/g, ' ').trim() : '',
+      cards: document.querySelectorAll('#screenMode .hubcard').length,
+      cur: cur ? cur.getAttribute('data-go') : null
+    };
+  });
+  report(ldHub.screen === 'mode' && ldHub.modeVisible && ldHub.autoHidden && ldHub.sbHidden && ldHub.cards === 2 && ldHub.cur === 'mode' &&
+    /ประมวลผลในเครื่อง 100%/.test(ldHub.badge) && /อัตโนมัติ/.test(ldHub.goAuto) && /ลากวาง/.test(ldHub.goSandbox),
+    'widget land-design: page 1 mode hub — local-processing badge, 2 mode cards (auto / free-form), stepper on step 1', JSON.stringify(ldHub));
+  report(ldPlan0.mode === 'rect' && ldPlan0.area === 4900 && ldPlan0.cards === 4 && ldPlan0.rows === 9 && ldPlan0.zones === 9 &&
+    ldPlan0.sys === 6 && ldPlan0.wrows === 12 && ldPlan0.svg === 1 && ldPlan0.chart === 1 && ldPlan0.warns >= 1 && ldPlan0.checks === 9 &&
+    Math.abs(ldPlan0.zoneSum - ldPlan0.total) < 1e-6,
+    'widget land-design: initial 70×70 auto plan renders 9 zones summing to plot area + cards/table/chart/warnings', JSON.stringify(ldPlan0));
+
+  // page 2: hub → auto split view (form + plan + green CTA + traffic-light chart below)
+  await p.click('#goAuto');
+  await p.waitForTimeout(200);
+  const ldAuto0 = await p.evaluate(() => {
+    const rects = [...document.querySelectorAll('#waterChart svg rect')];
+    const fills = [...new Set(rects.map((r) => r.getAttribute('fill')))].sort();
+    const cta = document.getElementById('toSandbox');
+    const ctaBox = cta.getBoundingClientRect();
+    const panel = cta.closest('.panel').getBoundingClientRect();
+    const cur = document.querySelector('#flowNav [aria-current="step"]');
+    return {
+      screen: window.__land__.currentScreen(), hash: location.hash,
+      autoVisible: !document.getElementById('screenAuto').hidden && !!document.getElementById('screenAuto').offsetParent,
+      modeHidden: document.getElementById('screenMode').hidden,
+      cur: cur ? cur.getAttribute('data-go') : null,
+      formFields: document.querySelectorAll('#screenAuto .dform input, #screenAuto .dform select').length,
+      ctaText: cta.textContent.trim(), ctaRight: ctaBox.right > panel.left + panel.width * 0.6, ctaBg: getComputedStyle(cta).backgroundColor,
+      bars: rects.length, fills,
+      trafficLegend: document.querySelectorAll('#screenAuto .traflegend span').length,
+      sliders: [!!document.getElementById('landWRange'), !!document.getElementById('landLRange')],
+      chartBelowPlan: document.getElementById('waterChart').getBoundingClientRect().top > document.getElementById('planWrap').getBoundingClientRect().bottom
+    };
+  });
+  report(ldAuto0.screen === 'auto' && ldAuto0.hash === '#auto' && ldAuto0.autoVisible && ldAuto0.modeHidden && ldAuto0.cur === 'auto' &&
+    ldAuto0.formFields >= 10 && /ปรับแต่งและย้ายโมดูลเอง/.test(ldAuto0.ctaText) && ldAuto0.ctaRight && /rgb\(52,\s*211,\s*153\)/.test(ldAuto0.ctaBg) &&
+    ldAuto0.bars === 12 && ldAuto0.fills.length >= 2 && ldAuto0.trafficLegend === 4 && ldAuto0.sliders[0] && ldAuto0.sliders[1] && ldAuto0.chartBelowPlan,
+    'widget land-design: page 2 auto split — form + plan + green CTA top-right + 12-month traffic-light chart below', JSON.stringify(ldAuto0));
+  await p.evaluate(() => { const r = document.getElementById('landLRange'); r.value = '100'; r.dispatchEvent(new Event('input', { bubbles: true })); });
+  await p.waitForTimeout(150);
+  const ldSlide = await p.evaluate(() => ({
+    l: +document.getElementById('landL').value, label: document.getElementById('landLVal').textContent,
+    area: Math.round(window.__land__.last().area), hint: document.getElementById('areaHint').textContent
+  }));
+  report(ldSlide.l === 100 && ldSlide.area === 7000 && /7,000/.test(ldSlide.hint) && /100/.test(ldSlide.label),
+    'widget land-design: page 2 size slider syncs to number input, label and recomputes the plan', JSON.stringify(ldSlide));
+
   const ldPure = await p.evaluate(() => {
     const L = window.__land__;
     const out = {};
@@ -511,6 +569,7 @@ async function main() {
     'widget land-design: low=W + road=N rotates layout (pond snaps to west corner, gate N, sandy pond 4 m)', JSON.stringify(ldPure.west));
   report(ldPure.noRoad.roadNone === true && ldPure.noRoad.warn > 0 && typeof ldPure.noRoad.low === 'string' && !!ldPure.bad.error,
     'widget land-design: road=none + 40×40 + 12 people handled with warnings; invalid size returns error', JSON.stringify({ noRoad: ldPure.noRoad, bad: ldPure.bad }));
+
   // resize via the UI: 40×40 + generate → new plan + new DOM
   const ldSum0 = await p.locator('#summaryCards').innerText();
   await p.fill('#landW', '40'); await p.fill('#landL', '40');
@@ -522,6 +581,7 @@ async function main() {
   });
   report(ldSum0 !== ldSum1 && ldResize.area === 1600 && ldResize.bbox[0] === 40 && ldResize.bbox[1] === 40 && /1,600/.test(ldResize.hint),
     'widget land-design: 40×40 inputs + generate recompute plan and redraw outputs', JSON.stringify(ldResize));
+
   // image mode: upload → trace vertices → drag → calibrate edge → generate embeds image in the plan
   await p.click('#tabImage');
   const probeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="400" height="240" fill="#35502a"/><rect x="60" y="30" width="280" height="180" fill="#6b8e23"/></svg>';
@@ -556,6 +616,194 @@ async function main() {
   });
   report(ldImg.mode === 'image' && ldImg.img === true && ldImg.poly === 4 && ldImg.rows === 9 && ldImg.planImg === 1 && ldImg.area > 1600,
     'widget land-design: image-mode generate draws 9 zones over the uploaded photo (image embedded, clipped, rescaled by edge 60 m)', JSON.stringify(ldImg));
+
+  // page 3: green CTA seeds sandbox from auto plan (6 modules, contours, gravity arrows, live metrics)
+  await p.click('#toSandbox');
+  await p.waitForTimeout(300);
+  const ldSbSeed = await p.evaluate(() => {
+    const L = window.__land__, sb = L.sandbox, r = L.sb.last();
+    const cur = document.querySelector('#flowNav [aria-current="step"]');
+    return {
+      screen: L.currentScreen(), hash: location.hash,
+      visible: !document.getElementById('screenSandbox').hidden && !!document.getElementById('screenSandbox').offsetParent,
+      autoHidden: document.getElementById('screenAuto').hidden,
+      cur: cur ? cur.getAttribute('data-go') : null,
+      mods: sb.modules.length, domMods: document.querySelectorAll('#sbWrap g.sb-mod').length, seeded: sb.seededFromAuto,
+      types: sb.modules.map((m) => m.type).sort().join(','),
+      contours: document.querySelectorAll('#sbWrap .sb-contour').length,
+      flows: document.querySelectorAll('#sbWrap .sb-flows path').length,
+      arrows: document.querySelectorAll('#sbWrap .sb-arrows polygon').length,
+      lib: document.querySelectorAll('#modLib .modlib').length,
+      toggles: [document.getElementById('tgGravity').checked, document.getElementById('tgBalance').checked],
+      mCut: document.getElementById('mCut').textContent, mFill: document.getElementById('mFill').textContent,
+      mGrav: document.getElementById('mGravity').textContent, mScore: document.getElementById('mScore').textContent,
+      mMonths: document.getElementById('mMonths').textContent, warnDom: document.querySelectorAll('#sbWarnList li').length,
+      calc: { cut: r.cut, fill: r.fill, g: r.gravity.pct, score: r.score.total, survive: r.months.survive, warns: r.warnings.length }
+    };
+  });
+  report(ldSbSeed.screen === 'sandbox' && ldSbSeed.hash === '#sandbox' && ldSbSeed.visible && ldSbSeed.autoHidden && ldSbSeed.cur === 'sandbox' &&
+    ldSbSeed.mods === 6 && ldSbSeed.domMods === 6 && ldSbSeed.seeded && ldSbSeed.types === 'berm,fish,house,pond,swale,wetland' && ldSbSeed.lib === 6 &&
+    ldSbSeed.contours >= 3 && ldSbSeed.flows >= 10 && ldSbSeed.arrows >= 1 && ldSbSeed.toggles[0] && ldSbSeed.toggles[1] &&
+    ldSbSeed.calc.cut > 0 && ldSbSeed.calc.fill > 0 && ldSbSeed.mCut.includes('ลบ.ม.') && ldSbSeed.mFill.includes('ลบ.ม.') &&
+    ldSbSeed.mGrav === ldSbSeed.calc.g + '%' && ldSbSeed.mScore === ldSbSeed.calc.score + '%' && /เดือน/.test(ldSbSeed.mMonths) &&
+    ldSbSeed.warnDom === Math.max(1, ldSbSeed.calc.warns),
+    'widget land-design: page 3 sandbox seeded from auto plan — 6 modules, contours, gravity flows, live cut/fill/score/months bar', JSON.stringify(ldSbSeed));
+
+  // pure sandbox engine: elevation field → gravity capture, cut/fill balance, score, months, toggles
+  const ldSbPure = await p.evaluate(() => {
+    const L = window.__land__;
+    const blank = L.computeSandbox({ w: 50, h: 64, modules: [], toggles: { gravity: true, balance: true } });
+    const pondBR = L.computeSandbox({ w: 50, h: 64, modules: [{ id: 'p', type: 'pond', x: 45, y: 58 }], toggles: { gravity: true, balance: true } });
+    const pondTL = L.computeSandbox({ w: 50, h: 64, modules: [{ id: 'p', type: 'pond', x: 5, y: 5 }], toggles: { gravity: true, balance: true } });
+    const houseOnly = { w: 50, h: 64, modules: [{ id: 'h', type: 'house', x: 10, y: 10 }] };
+    const balOn = L.computeSandbox(Object.assign({ toggles: { gravity: true, balance: true } }, houseOnly));
+    const balOff = L.computeSandbox(Object.assign({ toggles: { gravity: false, balance: false } }, houseOnly));
+    const full = L.computeSandbox({ w: 70, h: 70, modules: [
+      { id: '1', type: 'house', x: 10, y: 48 }, { id: '2', type: 'berm', x: 35, y: 7 },
+      { id: '3', type: 'pond', x: 55, y: 55 }, { id: '4', type: 'fish', x: 7, y: 62 },
+      { id: '5', type: 'swale', x: 60, y: 20 }, { id: '6', type: 'wetland', x: 55, y: 30 }
+    ], toggles: { gravity: true, balance: true } });
+    return {
+      blank: { cut: blank.cut, fill: blank.fill, g: blank.gravity.pct, score: blank.score.total, mon: blank.months.survive, warn: blank.warnings.length },
+      br: { cut: Math.round(pondBR.cut), store: Math.round(pondBR.storage), g: pondBR.gravity.pct, score: pondBR.score.total, mon: pondBR.months.survive },
+      tl: { g: pondTL.gravity.pct, score: pondTL.score.total },
+      full: { cut: Math.round(full.cut), fill: Math.round(full.fill), g: full.gravity.pct, pondPct: full.gravity.pondPct, score: full.score, mon: full.months.survive, bal: full.balance.status, warn: full.warnings.length },
+      balOn: { side: balOn.balance.status, warn: balOn.warnings.join(' ') },
+      balOff: { side: balOff.balance.status, warn: balOff.warnings.length, toggles: balOff.toggles },
+      svgOk: /^<svg /.test(L.buildSandboxSvg({ w: 50, h: 64, modules: [{ id: 'p', type: 'pond', x: 40, y: 50 }], toggles: { gravity: true, balance: true } }, pondBR))
+    };
+  });
+  report(ldSbPure.blank.cut === 0 && ldSbPure.blank.fill === 0 && ldSbPure.blank.g === 0 && ldSbPure.blank.score === 0 && ldSbPure.blank.mon === 0 && ldSbPure.blank.warn >= 1,
+    'widget land-design: pure sandbox(blank) — no volumes, gravity 0%, score 0%, months 0, warning prompts to add modules', JSON.stringify(ldSbPure.blank));
+  report(ldSbPure.br.cut > 500 && ldSbPure.br.store > 300 && ldSbPure.br.g >= 50 && ldSbPure.br.score > 0 && ldSbPure.br.mon >= 9 &&
+    ldSbPure.br.g > ldSbPure.tl.g && ldSbPure.br.score > ldSbPure.tl.score,
+    'widget land-design: pure sandbox gravity — pond at low SE captures runoff (≥50%) while pond on high ground does not', JSON.stringify({ br: ldSbPure.br, tl: ldSbPure.tl }));
+  report(ldSbPure.full.cut > 1000 && ldSbPure.full.fill > 300 && ldSbPure.full.g >= 60 && ldSbPure.full.pondPct > 20 && ldSbPure.full.mon >= 10 && ldSbPure.full.bal === 'cut' && ldSbPure.full.warn >= 1 &&
+    ldSbPure.full.score.total === ldSbPure.full.score.water + ldSbPure.full.score.energy + ldSbPure.full.score.food && ldSbPure.full.score.total >= 80,
+    'widget land-design: pure sandbox full 6-module layout — cut/fill m³, gravity ≥60%, score = water+energy+food, dry-season months, warnings', JSON.stringify(ldSbPure.full));
+  report(ldSbPure.balOn.side === 'fill' && /สมดุล/.test(ldSbPure.balOn.warn) && ldSbPure.balOff.side === 'fill' && ldSbPure.balOff.warn === 0 &&
+    ldSbPure.balOff.toggles.gravity === false && ldSbPure.balOff.toggles.balance === false && ldSbPure.svgOk,
+    'widget land-design: pure sandbox toggles gate balance warnings / gravity check; buildSandboxSvg returns SVG', JSON.stringify({ on: ldSbPure.balOn, off: ldSbPure.balOff }));
+
+  // sandbox drag: move seeded pond module → recompute + blue flow paths change
+  const moveGeo = async () => {
+    await p.evaluate(() => { const r = document.getElementById('sbWrap').getBoundingClientRect(); window.scrollBy(0, r.top - 330); });
+    await p.waitForTimeout(120);
+    return p.evaluate(() => {
+      const L = window.__land__, m = L.sandbox.modules.find((x) => x.type === 'pond'), svg = document.querySelector('#sbWrap svg');
+      const pt = svg.createSVGPoint(); pt.x = m.x; pt.y = m.y;
+      const q = pt.matrixTransform(svg.getScreenCTM());
+      const r = L.sb.last();
+      return { cx: q.x, cy: q.y, x: m.x, y: m.y, g: r.gravity.pct, pondPct: r.gravity.pondPct, flows: r.gravity.flows.length, p0: r.gravity.flows[0] && r.gravity.flows[0].pts[0] && r.gravity.flows[0].pts[0].join(',') };
+    });
+  };
+  const ldMove0 = await moveGeo();
+  await p.mouse.move(ldMove0.cx, ldMove0.cy);
+  await p.mouse.down();
+  await p.mouse.move(ldMove0.cx - 70, ldMove0.cy - 35, { steps: 8 });
+  await p.mouse.up();
+  await p.waitForTimeout(180);
+  const ldMove1 = await p.evaluate(() => {
+    const L = window.__land__, m = L.sandbox.modules.find((x) => x.type === 'pond'), r = L.sb.last();
+    return { x: m.x, y: m.y, g: r.gravity.pct, pondPct: r.gravity.pondPct, flows: r.gravity.flows.length, changed: r.gravity.flows.filter((f) => f.pts.length > 2).length, mGrav: document.getElementById('mGravity').textContent, contour: document.querySelectorAll('#sbWrap .sb-contour').length };
+  });
+  const ldMoved = Math.hypot(ldMove1.x - ldMove0.x, ldMove1.y - ldMove0.y) > 3;
+  report(ldMoved && ldMove1.contour >= 3 && ldMove1.flows >= 10 &&
+    (ldMove1.g !== ldMove0.g || ldMove1.pondPct !== ldMove0.pondPct) && ldMove1.mGrav === ldMove1.g + '%',
+    'widget land-design: dragging a placed module on the 2.5D canvas moves it and recomputes gravity-flow % + contours immediately', JSON.stringify({ from: ldMove0, to: ldMove1 }));
+
+  // toggles hide arrows / mute balance card and recompute warnings
+  await p.locator('#tgGravity').uncheck(); await p.waitForTimeout(120);
+  const ldTgOff = await p.evaluate(() => ({ g: document.getElementById('mGravity').textContent, arrows: document.querySelectorAll('#sbWrap .sb-arrows polygon').length, flows: document.querySelectorAll('#sbWrap .sb-flows path').length, resG: window.__land__.sb.last().toggles.gravity }));
+  await p.locator('#tgGravity').check(); await p.waitForTimeout(120);
+  const ldTgOn = await p.evaluate(() => ({ arrows: document.querySelectorAll('#sbWrap .sb-arrows polygon').length, flows: document.querySelectorAll('#sbWrap .sb-flows path').length }));
+  const ldBalOnTxt = await p.locator('#sbWarnList').innerText();
+  await p.locator('#tgBalance').uncheck(); await p.waitForTimeout(120);
+  const ldBalOff = await p.evaluate(() => ({ mBal: document.getElementById('mBalance').textContent, cls: document.getElementById('cardBalance').className, warns: document.querySelectorAll('#sbWarnList li').length, warnTxt: document.getElementById('sbWarnList').textContent }));
+  await p.locator('#tgBalance').check(); await p.waitForTimeout(120);
+  report(ldTgOff.g === 'ปิดตรวจ' && ldTgOff.arrows === 0 && ldTgOff.flows === 0 && ldTgOff.resG === false && ldTgOn.arrows > 0 && ldTgOn.flows > 0 &&
+    /สมดุลดิน/.test(ldBalOnTxt) && ldBalOff.mBal === 'ปิดตรวจ' && /\bmuted\b/.test(ldBalOff.cls) && ldBalOff.warns >= 1 && !/สมดุลดิน/.test(ldBalOff.warnTxt),
+    'widget land-design: sandbox toggles — gravity off hides arrows/flows, balance off mutes card and drops cut/fill balance warnings only',
+    JSON.stringify({ off: ldTgOff, on: ldTgOn, bal: ldBalOff }));
+
+  // delete selected + size chips + clear
+  await p.click('#sbDelete'); await p.waitForTimeout(120);
+  const ldDel = await p.evaluate(() => ({ n: window.__land__.sandbox.modules.length, dom: document.querySelectorAll('#sbWrap g.sb-mod').length }));
+  await p.click('#sbSizeChips .chipbtn[data-w="40"]'); await p.waitForTimeout(150);
+  const ldChip = await p.evaluate(() => ({ w: window.__land__.sandbox.w, h: window.__land__.sandbox.h, hint: document.getElementById('sbPlotHint').textContent, svg: document.querySelectorAll('#sbWrap svg').length }));
+  await p.click('#sbClear'); await p.waitForTimeout(120);
+  const ldClear = await p.evaluate(() => ({ n: window.__land__.sandbox.modules.length, dom: document.querySelectorAll('#sbWrap g.sb-mod').length, cut: document.getElementById('mCut').textContent, mon: document.getElementById('mMonths').textContent, hintShown: !document.getElementById('sbHint').hidden }));
+  report(ldDel.n === 5 && ldDel.dom === 5 && ldChip.w === 40 && ldChip.h === 40 && /1,600/.test(ldChip.hint) && ldChip.svg === 1 &&
+    ldClear.n === 0 && ldClear.dom === 0 && ldClear.cut === '0 ลบ.ม.' && ldClear.mon === '—' && ldClear.hintShown,
+    'widget land-design: sandbox delete selected module, resize chips (40×40 → 1,600 m²), clear resets canvas + metrics', JSON.stringify({ del: ldDel, chip: ldChip, clear: ldClear }));
+
+  // direct entry #sandbox = blank; tap-to-place + drag-from-library + metrics react
+  await p.goto('http://127.0.0.1:4919/land-design.html#sandbox', { waitUntil: 'networkidle' });
+  await p.waitForTimeout(200);
+  const ldBlank = await p.evaluate(() => {
+    const L = window.__land__, r = L.sb.last();
+    return { screen: L.currentScreen(), hash: location.hash, mods: L.sandbox.modules.length, visible: !document.getElementById('screenSandbox').hidden,
+      hint: !document.getElementById('sbHint').hidden, cut: document.getElementById('mCut').textContent, score: document.getElementById('mScore').textContent, grav: document.getElementById('mGravity').textContent, warns: document.querySelectorAll('#sbWarnList li').length };
+  });
+  report(ldBlank.screen === 'sandbox' && ldBlank.hash === '#sandbox' && ldBlank.mods === 0 && ldBlank.visible && ldBlank.hint && ldBlank.cut === '0 ลบ.ม.' && ldBlank.score === '0%' && ldBlank.grav === '0%' && ldBlank.warns >= 1,
+    'widget land-design: direct #sandbox entry opens blank free-form sandbox (0 modules, 0 m³, 0%, prompt + warning)', JSON.stringify(ldBlank));
+
+  // tap library card → tap canvas (touch-friendly fallback)
+  await p.click('#modLib .modlib[data-type="pond"]');
+  const pendOn = await p.evaluate(() => window.__land__.sandbox.pending);
+  await p.evaluate(() => { const r = document.getElementById('sbWrap').getBoundingClientRect(); window.scrollBy(0, r.top - 150); });
+  await p.waitForTimeout(120);
+  const sbBox = await p.locator('#sbWrap').boundingBox();
+  await p.mouse.click(sbBox.x + sbBox.width * 0.55, sbBox.y + sbBox.height * 0.3);
+  await p.waitForTimeout(150);
+  const ldTap = await p.evaluate(() => {
+    const L = window.__land__, r = L.sb.last();
+    return { n: L.sandbox.modules.length, dom: document.querySelectorAll('#sbWrap g.sb-mod').length, pend: L.sandbox.pending, type: L.sandbox.modules[0] && L.sandbox.modules[0].type,
+      cut: document.getElementById('mCut').textContent, cutCalc: Math.round(r.cut), g: r.gravity.pct, mGrav: document.getElementById('mGravity').textContent, arrows: document.querySelectorAll('#sbWrap .sb-arrows polygon').length };
+  });
+  report(pendOn === 'pond' && ldTap.n === 1 && ldTap.dom === 1 && ldTap.pend === null && ldTap.type === 'pond' && ldTap.cutCalc > 100 && ldTap.cut !== '0 ลบ.ม.' && ldTap.g > 0 && ldTap.mGrav === ldTap.g + '%' && ldTap.arrows > 0,
+    'widget land-design: sandbox tap-to-place — tapping library card then canvas places pond, clears pending, updates cut + gravity arrows', JSON.stringify({ pendOn, tap: ldTap }));
+
+  // drag a library module (house) onto the canvas
+  await p.evaluate(() => { const r = document.getElementById('sbWrap').getBoundingClientRect(); window.scrollBy(0, r.top - 330); });
+  await p.waitForTimeout(150);
+  const libBox = await p.locator('#modLib .modlib[data-type="house"]').boundingBox();
+  const cvBox = await p.locator('#sbWrap').boundingBox();
+  await p.mouse.move(libBox.x + libBox.width / 2, libBox.y + libBox.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(libBox.x + libBox.width / 2 + 50, libBox.y + libBox.height / 2 + 18, { steps: 4 });
+  await p.mouse.move(cvBox.x + cvBox.width * 0.28, cvBox.y + Math.min(cvBox.height * 0.3, 220), { steps: 8 });
+  await p.mouse.up();
+  await p.waitForTimeout(180);
+  const ldDrag = await p.evaluate(() => {
+    const L = window.__land__, r = L.sb.last();
+    return { n: L.sandbox.modules.length, dom: document.querySelectorAll('#sbWrap g.sb-mod').length, types: L.sandbox.modules.map((m) => m.type).sort().join(','),
+      sel: (L.sandbox.modules.find((m) => m.id === L.sandbox.selected) || {}).type || null, fill: Math.round(r.fill), mFill: document.getElementById('mFill').textContent, mBal: document.getElementById('mBalance').textContent, score: r.score.total };
+  });
+  report(ldDrag.n === 2 && ldDrag.dom === 2 && ldDrag.types === 'house,pond' && ldDrag.fill > 100 && ldDrag.mFill.includes('ลบ.ม.') &&
+    ldDrag.mBal !== '—' && /ดินขุดเหลือ/.test(ldDrag.mBal) && ldDrag.score > 0,
+    'widget land-design: sandbox drag-drop from library — house lands on canvas, selected, fill m³ + cut/fill balance + score update', JSON.stringify(ldDrag));
+
+  // download SVG + print report hooks
+  const [ldDl] = await Promise.all([p.waitForEvent('download'), p.click('#sbDlSvg')]);
+  await p.evaluate(() => { window.__auditPrint = 0; window.print = () => { window.__auditPrint++; }; });
+  await p.click('#sbPrint');
+  const ldPrint = await p.evaluate(() => window.__auditPrint);
+  report(/\.svg$/.test(ldDl.suggestedFilename()) && ldPrint === 1,
+    'widget land-design: sandbox download SVG fires file download and print report calls window.print', JSON.stringify({ file: ldDl.suggestedFilename(), prints: ldPrint }));
+
+  // back → auto, CTA re-seeds; hub free-form card → blank sandbox
+  await p.click('#sbBack'); await p.waitForTimeout(150);
+  const ldBack = await p.evaluate(() => ({ screen: window.__land__.currentScreen(), hash: location.hash }));
+  await p.click('#toSandbox'); await p.waitForTimeout(200);
+  const ldReseed = await p.evaluate(() => ({ n: window.__land__.sandbox.modules.length, screen: window.__land__.currentScreen(), seeded: window.__land__.sandbox.seededFromAuto }));
+  await p.click('#flowNav [data-go="mode"]'); await p.waitForTimeout(120);
+  const ldMode2 = await p.evaluate(() => ({ screen: window.__land__.currentScreen(), hash: location.hash }));
+  await p.click('#goSandbox'); await p.waitForTimeout(200);
+  const ldFree = await p.evaluate(() => ({ n: window.__land__.sandbox.modules.length, screen: window.__land__.currentScreen(), hash: location.hash, visible: !!document.getElementById('screenSandbox').offsetParent }));
+  report(ldBack.screen === 'auto' && ldBack.hash === '#auto' && ldReseed.n === 6 && ldReseed.seeded === true && ldReseed.screen === 'sandbox' &&
+    ldMode2.screen === 'mode' && ldMode2.hash === '#mode' && ldFree.screen === 'sandbox' && ldFree.hash === '#sandbox' && ldFree.n === 0 && ldFree.visible,
+    'widget land-design: navigation — sandbox back → auto, CTA re-seeds 6 modules, stepper → hub, hub free-form card → blank sandbox', JSON.stringify({ back: ldBack, reseed: ldReseed, mode: ldMode2, free: ldFree }));
 
   // search: runtime index builds, query returns hits, type filter works
   await goto('search.html');

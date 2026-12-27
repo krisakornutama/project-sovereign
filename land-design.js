@@ -509,41 +509,354 @@
     return o.join('');
   }
 
-  /* ═══════════════ 8. กราฟสมดุลน้ำรายเดือน ═══════════════ */
+
+  /* ═══════════════ 8. กราฟสมดุลน้ำรายเดือน (Traffic Light Bar 12 เดือน) ═══════════════ */
   function buildWaterChart(plan) {
-    var ms = plan.water.months, W = 520, H = 210, x0 = 36, x1 = 512, y0 = 22, y1 = 166;
-    var maxV = 1;
-    ms.forEach(function (m) { maxV = Math.max(maxV, m.inflow, m.outflow); });
-    var maxVn = maxV * 1.08;
-    function yV(v) { return y1 - (v / maxVn) * (y1 - y0); }
+    var ms = plan.water.months, W = 520, H = 214, x0 = 38, x1 = 512, y0 = 26, y1 = 170;
     function yP(p) { return y1 - clamp(p, 0, 1) * (y1 - y0); }
-    var step = (x1 - x0) / 12, bw = Math.min(7, step * 0.27);
     var s = [];
-    s.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="กราฟสมดุลน้ำรายเดือน" style="width:100%;height:auto;display:block">');
-    [0, 0.5, 1].forEach(function (p) {
+    s.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="กราฟแท่งสมดุลน้ำรายเดือนแบบไฟจราจร: ส้มน้ำน้อยต้องสำรอง เขียวสมดุล ฟ้าน้ำหลากเต็มหนอง" style="width:100%;height:auto;display:block">');
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (p) {
       var gy = yP(p);
       s.push('<line x1="' + x0 + '" y1="' + gy.toFixed(1) + '" x2="' + x1 + '" y2="' + gy.toFixed(1) + '" stroke="#1e293b" stroke-width="1"/>');
-      s.push('<text x="' + (x0 - 5) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + Math.round(p * 100) + '%</text>');
+      s.push('<text x="' + (x0 - 6) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + Math.round(p * 100) + '%</text>');
     });
     s.push('<line x1="' + x0 + '" y1="' + yP(0.3).toFixed(1) + '" x2="' + x1 + '" y2="' + yP(0.3).toFixed(1) + '" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 4" opacity="0.7"/>');
+    s.push('<text x="' + (x1 - 2) + '" y="' + (yP(0.3) - 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="#fbbf24">เส้นเตือน 30%</text>');
+    var step = (x1 - x0) / 12, bw = Math.min(16, step * 0.56);
     ms.forEach(function (m, i) {
       var cx = x0 + step * (i + 0.5);
-      s.push('<rect x="' + (cx - bw - 1).toFixed(1) + '" y="' + yV(m.inflow).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, y1 - yV(m.inflow)).toFixed(1) + '" fill="#34d399" fill-opacity="0.82" rx="1"/>');
-      s.push('<rect x="' + (cx + 1).toFixed(1) + '" y="' + yV(m.outflow).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, y1 - yV(m.outflow)).toFixed(1) + '" fill="#fb7185" fill-opacity="0.82" rx="1"/>');
-      s.push('<text x="' + cx.toFixed(1) + '" y="' + (y1 + 19) + '" text-anchor="middle" font-size="12" fill="#cbd5e1">' + m.name + '</text>');
+      var col = m.short > 0.5 ? '#fb923c' : m.spill > 0.5 ? '#38bdf8' : m.status === 'เฝ้าระวัง' ? '#fbbf24' : '#34d399';
+      var yy = yP(m.pct), hh = Math.max(2, y1 - yy);
+      s.push('<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="' + col + '" fill-opacity="0.9"><title>' + m.name + ': เหลือ ' + nf(m.pct * 100, 0) + '% · ' + m.status + '</title></rect>');
+      s.push('<text x="' + cx.toFixed(1) + '" y="' + (y1 + 18) + '" text-anchor="middle" font-size="12" fill="#cbd5e1">' + m.name + '</text>');
+      if (m.short > 0.5) s.push('<text x="' + cx.toFixed(1) + '" y="' + (y1 + 31) + '" text-anchor="middle" font-size="10" fill="#fb923c">ขาด ' + nf(m.short, 0) + '</text>');
+      else if (m.spill > 0.5) s.push('<text x="' + cx.toFixed(1) + '" y="' + (y1 + 31) + '" text-anchor="middle" font-size="10" fill="#38bdf8">ล้น ' + nf(m.spill, 0) + '</text>');
     });
-    s.push('<polyline points="' + ms.map(function (m, i) { return (x0 + step * (i + 0.5)).toFixed(1) + ',' + yP(m.pct).toFixed(1); }).join(' ') + '" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>');
-    ms.forEach(function (m, i) {
-      var cx = x0 + step * (i + 0.5);
-      s.push('<circle cx="' + cx.toFixed(1) + '" cy="' + yP(m.pct).toFixed(1) + '" r="2.7" fill="' + (m.status === 'ขาดน้ำ' ? '#fb7185' : m.status === 'ล้น' ? '#fbbf24' : '#22d3ee') + '"/>');
-    });
-    s.push('<text x="' + x1 + '" y="14" text-anchor="end" font-size="11" fill="#94a3b8">แท่ง: ลบ.ม./เดือน (สูงสุด ~' + nf(maxV, 0) + ') · เส้นฟ้า: % น้ำคงเหลือในหนอง</text>');
     s.push('</svg>');
     return s.join('');
   }
 
+  /* ═══════════════ 8b. เอนจินสนามความสูง + ผัง 2.5D ของโหมดออกแบบเอง (pure) ═══════════════ */
+  var SB_TYPES = {
+    house:   { label: 'บ้านพัก', short: 'บ้านพัก', elev: 1.8, kind: 'fill', color: '#f59e0b', edge: '#fde68a', note: 'ฐานยก +1.8 ม. · หลังคาโซลาร์' },
+    berm:    { label: 'เนินดินกันลม', short: 'เนินกันลม', elev: 2.5, kind: 'fill', color: '#84cc16', edge: '#d9f99d', note: 'สันเนิน +2.5 ม. ยาว 30 ม.' },
+    pond:    { label: 'หนองน้ำหลัก', short: 'หนองหลัก', elev: -2.5, kind: 'cut', color: '#38bdf8', edge: '#bae6fd', note: 'ขุดลึก −2.5 ม. รัศมี 11 ม.' },
+    fish:    { label: 'บ่อปลาแยก', short: 'บ่อปลา', elev: -1.5, kind: 'cut', color: '#0891b2', edge: '#67e8f9', note: 'ลึก −1.5 ม. รัศมี 4 ม.' },
+    swale:   { label: 'ป่าซับน้ำ / คลองไส้ไก่', short: 'คลองไส้ไก่', elev: -0.5, kind: 'cut', color: '#0d9488', edge: '#5eead4', note: 'ร่องซับน้ำ −0.5 ม. ยาว 22 ม.' },
+    wetland: { label: 'บ่อบำบัดธรรมชาติ', short: 'บ่อบำบัด', elev: -1.2, kind: 'cut', color: '#14b8a6', edge: '#99f6e4', note: 'บ่อรากพืช −1.2 ม. รัศมี 3.5 ม.' }
+  };
+  var SB_ORDER = ['house', 'berm', 'pond', 'fish', 'swale', 'wetland'];
+  function sbScale(W, H) { return clamp(Math.min(W, H) / 50, 0.4, 1.5); }
+  function sbGeom(type, W, H) {
+    var s = sbScale(W, H);
+    if (type === 'pond') return { r: 11 * s };
+    if (type === 'fish') return { r: 4 * s };
+    if (type === 'wetland') return { r: 3.5 * s };
+    if (type === 'swale') return { len: 22 * s, wid: 3 * s };
+    if (type === 'berm') return { len: 30 * s, wid: 6 * s };
+    return { w: 10 * s, d: 10 * s };
+  }
+  function sbClampPos(type, x, y, W, H) {
+    var g = sbGeom(type, W, H), hx, hy;
+    if (type === 'pond' || type === 'fish' || type === 'wetland') { hx = hy = g.r; }
+    else if (type === 'house') { hx = g.w / 2; hy = g.d / 2; }
+    else { hx = g.len / 2; hy = g.wid / 2; }
+    hx = Math.min(hx, W / 2); hy = Math.min(hy, H / 2);
+    return { x: clamp(x, hx, W - hx), y: clamp(y, hy, H - hy) };
+  }
+  function sbAreas(type, g) {
+    if (type === 'pond' || type === 'fish' || type === 'wetland') return Math.PI * g.r * g.r;
+    if (type === 'house') return g.w * g.d;
+    return g.len * g.wid;
+  }
+  function sbVolumes(type, g) {
+    var a = sbAreas(type, g);
+    if (type === 'pond') return { area: a, cut: a * 2.5 * 1.15, fill: 0, store: a * 2.5 * 0.86 };
+    if (type === 'fish') return { area: a, cut: a * 1.5 * 1.15, fill: 0, store: a * 1.5 * 0.8 };
+    if (type === 'wetland') return { area: a, cut: a * 1.2 * 1.1, fill: 0, store: a * 1.2 * 0.48 };
+    if (type === 'swale') return { area: a, cut: a * 0.5 * 0.6, fill: 0, store: a * 0.5 * 0.2 };
+    if (type === 'house') return { area: a, cut: 0, fill: a * 1.8 * 1.1, store: 0 };
+    if (type === 'berm') return { area: a, cut: 0, fill: a * 2.5 * 0.5, store: 0 };
+    return { area: a, cut: 0, fill: 0, store: 0 };
+  }
+  function sbSegDist(px, py, cx, cy, len) {
+    var dx = Math.abs(px - cx) - len / 2;
+    if (dx < 0) dx = 0;
+    return Math.sqrt(dx * dx + (py - cy) * (py - cy));
+  }
+  function sbBase(x, y, W, H) { return 0.35 - 0.85 * (0.55 * (y / H) + 0.45 * (x / W)); }
+  function sbContrib(m, x, y, W, H) {
+    var t = m.type, T = SB_TYPES[t], g = sbGeom(t, W, H), dx, dy, q, d;
+    if (t === 'pond' || t === 'fish' || t === 'wetland') {
+      dx = x - m.x; dy = y - m.y; q = Math.sqrt(dx * dx + dy * dy) / (g.r * 1.7);
+      return q >= 1 ? 0 : T.elev * (1 - q * q) * (1 - q * q);
+    }
+    if (t === 'swale') {
+      d = sbSegDist(x, y, m.x, m.y, g.len); q = d / (g.wid * 0.9);
+      return T.elev * Math.exp(-0.5 * q * q);
+    }
+    if (t === 'berm') {
+      d = sbSegDist(x, y, m.x, m.y, g.len); q = d / (g.wid * 0.55);
+      return T.elev * Math.exp(-0.5 * q * q);
+    }
+    dx = Math.abs(x - m.x) / (g.w / 2); dy = Math.abs(y - m.y) / (g.d / 2);
+    q = Math.pow(Math.pow(dx, 4) + Math.pow(dy, 4), 0.25);
+    return T.elev / (1 + Math.exp((q - 1.04) * 12));
+  }
+  function sbElevAt(sb, x, y) {
+    var z = sbBase(x, y, sb.w, sb.h);
+    for (var i = 0; i < sb.modules.length; i++) z += sbContrib(sb.modules[i], x, y, sb.w, sb.h);
+    return z;
+  }
+  function sbGrid(sb, nx, ny) {
+    var arr = new Float64Array((nx + 1) * (ny + 1)), dx = sb.w / nx, dy = sb.h / ny;
+    for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) arr[j * (nx + 1) + i] = sbElevAt(sb, i * dx, j * dy);
+    return { nx: nx, ny: ny, dx: dx, dy: dy, z: arr };
+  }
+  function sbGridAt(G, x, y) {
+    var fx = clamp(x / G.dx, 0, G.nx), fy = clamp(y / G.dy, 0, G.ny);
+    var i = Math.min(G.nx - 1, Math.floor(fx)), j = Math.min(G.ny - 1, Math.floor(fy));
+    var tx = fx - i, ty = fy - j, k = G.nx + 1;
+    var a = G.z[j * k + i], b = G.z[j * k + i + 1], c = G.z[(j + 1) * k + i], d = G.z[(j + 1) * k + i + 1];
+    return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty;
+  }
+  function sbContour(G, level) {
+    var seg = [], nx = G.nx, ny = G.ny, k = nx + 1;
+    function ip(x0, y0, v0, x1, y1, v1) {
+      var t = (level - v0) / (v1 - v0);
+      return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+    }
+    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+      var v0 = G.z[j * k + i], v1 = G.z[j * k + i + 1], v2 = G.z[(j + 1) * k + i + 1], v3 = G.z[(j + 1) * k + i];
+      var m = (v0 >= level ? 1 : 0) | (v1 >= level ? 2 : 0) | (v2 >= level ? 4 : 0) | (v3 >= level ? 8 : 0);
+      if (m === 0 || m === 15) continue;
+      var x0 = i * G.dx, x1 = (i + 1) * G.dx, y0 = j * G.dy, y1 = (j + 1) * G.dy, pts = [];
+      if ((v0 >= level) !== (v1 >= level)) pts.push(ip(x0, y0, v0, x1, y0, v1));
+      if ((v1 >= level) !== (v2 >= level)) pts.push(ip(x1, y0, v1, x1, y1, v2));
+      if ((v3 >= level) !== (v2 >= level)) pts.push(ip(x0, y1, v3, x1, y1, v2));
+      if ((v0 >= level) !== (v3 >= level)) pts.push(ip(x0, y0, v0, x0, y1, v3));
+      if (pts.length === 2) { seg.push(pts[0], pts[1]); }
+      else if (pts.length === 4) { seg.push(pts[0], pts[1], pts[2], pts[3]); }
+    }
+    if (!seg.length) return '';
+    var d = '';
+    for (var q = 0; q < seg.length; q += 2) {
+      d += 'M' + seg[q][0].toFixed(2) + ' ' + seg[q][1].toFixed(2) + 'L' + seg[q + 1][0].toFixed(2) + ' ' + seg[q + 1][1].toFixed(2);
+    }
+    return d;
+  }
+  function sbInsideWater(m, x, y, W, H) {
+    var g = sbGeom(m.type, W, H), dx = x - m.x, dy = y - m.y;
+    if (m.type === 'pond' || m.type === 'fish' || m.type === 'wetland') return dx * dx + dy * dy <= g.r * g.r;
+    if (m.type === 'swale') return Math.abs(dx) <= g.len / 2 && Math.abs(dy) <= g.wid / 2;
+    return false;
+  }
+  function sbInsideHouse(m, x, y, W, H, pad) {
+    var g = sbGeom('house', W, H);
+    return Math.abs(x - m.x) <= g.w / 2 + (pad || 0) && Math.abs(y - m.y) <= g.d / 2 + (pad || 0);
+  }
+  function sbTraceFlow(G, W, H, mods, house, sx, sy) {
+    var step = Math.max(W, H) / 140, e = Math.min(G.dx, G.dy) * 0.5;
+    var x = sx, y = sy, pts = [[x, y]], basin = null, hitH = false, steps = 0;
+    while (steps++ < 170) {
+      var w = null;
+      for (var k = 0; k < mods.length; k++) {
+        var m = mods[k];
+        if ((m.type === 'shore' || m.type === 'house' || m.type === 'berm')) continue;
+        if (sbInsideWater(m, x, y, W, H)) { w = m.type; break; }
+      }
+      if (w) { basin = w; break; }
+      if (house && sbInsideHouse(house, x, y, W, H, 0.25)) hitH = true;
+      var gx = sbGridAt(G, x + e, y) - sbGridAt(G, x - e, y);
+      var gy = sbGridAt(G, x, y + e) - sbGridAt(G, x, y - e);
+      var gn = Math.sqrt(gx * gx + gy * gy);
+      if (gn < 1e-8) break;
+      x -= step * gx / gn; y -= step * gy / gn;
+      if (x < 0 || y < 0 || x > W || y > H) { basin = 'out'; break; }
+      if (steps % 2 === 0) pts.push([x, y]);
+    }
+    return { pts: pts, basin: basin, house: hitH };
+  }
 
-  /* ═══════════════ 9. วาดผลลัพธ์ลง DOM ═══════════════ */
+  function computeSandbox(sb) {
+    sb = sb || {};
+    var W = clamp(+sb.w || 50, 8, 500), H = clamp(+sb.h || 64, 8, 500);
+    var tg = sb.toggles || {};
+    var toggles = { gravity: tg.gravity !== false, balance: tg.balance !== false };
+    var mods = (sb.modules || []).filter(function (m) { return m && SB_TYPES[m.type]; }).map(function (m) {
+      var g = sbGeom(m.type, W, H), p = sbClampPos(m.type, +m.x, +m.y, W, H), vol = sbVolumes(m.type, g);
+      return { id: m.id, type: m.type, x: p.x, y: p.y, geom: g, area: vol.area, cut: vol.cut, fill: vol.fill, store: vol.store, elev: SB_TYPES[m.type].elev, label: SB_TYPES[m.type].label };
+    });
+    var cut = 0, fill = 0, store = 0, has = {}, mainPond = null, house = null;
+    mods.forEach(function (m) {
+      cut += m.cut; fill += m.fill; store += m.store; has[m.type] = true;
+      if (m.type === 'pond' && !mainPond) mainPond = m;
+      if (m.type === 'house' && !house) house = m;
+    });
+    var diff = fill - cut, bal, tol = Math.max(15, 0.08 * Math.max(cut, fill));
+    if (cut + fill < 1) bal = { status: 'blank', diff: 0, note: 'ยังไม่มีโมดูลที่ขุดหรือถม' };
+    else if (Math.abs(diff) <= tol) bal = { status: 'balanced', diff: diff, note: 'ดินขุดกับดินถมใกล้เคียงกัน (ต่าง ~' + nf(Math.abs(diff), 0) + ' ลบ.ม.)' };
+    else if (diff > 0) bal = { status: 'fill', diff: diff, note: 'ขาดดินถม ~' + nf(diff, 0) + ' ลบ.ม. — หาดินเพิ่มหรือลดฐานบ้าน/เนินดิน' };
+    else bal = { status: 'cut', diff: diff, note: 'ดินขุดเหลือ ~' + nf(-diff, 0) + ' ลบ.ม. — ใช้ยกแปลงผักหรือทำคันดินกันน้ำ' };
+
+    var nx = 48, ny = clamp(Math.round(48 * H / W), 24, 72);
+    var fieldState = { w: W, h: H, modules: mods };
+    var G = sbGrid(fieldState, nx, ny);
+
+    var flows = [], captured = 0, totalSeeds = 0, hitHouse = 0, pondHits = 0, fishHits = 0;
+    var sxs = 9, sys = clamp(Math.round(9 * H / W), 6, 14);
+    for (var j = 0; j < sys; j++) for (var i = 0; i < sxs; i++) {
+      var sx = (i + 0.5) / sxs * W, sy = (j + 0.5) / sys * H, skip = false;
+      for (var mi = 0; mi < mods.length; mi++) {
+        var mm = mods[mi];
+        if (mm.type === 'house' || mm.type === 'berm') continue;
+        if (sbInsideWater(mm, sx, sy, W, H)) { skip = true; break; }
+      }
+      if (skip) continue;
+      if (house && sbInsideHouse(house, sx, sy, W, H, -0.5)) continue;
+      totalSeeds++;
+      var tr = sbTraceFlow(G, W, H, mods, house, sx, sy);
+      var okB = tr.basin === 'pond' || tr.basin === 'fish' || tr.basin === 'wetland' || tr.basin === 'swale';
+      flows.push({ pts: tr.pts, basin: tr.basin, house: tr.house });
+      if (okB) captured++;
+      if (tr.basin === 'pond') pondHits++;
+      if (tr.basin === 'fish') fishHits++;
+      if (tr.house) hitHouse++;
+    }
+    var pct = totalSeeds ? Math.round(captured / totalSeeds * 100) : 0;
+    var pondPct = totalSeeds ? Math.round(pondHits / totalSeeds * 100) : 0;
+
+    var waterMonths = null;
+    if (store > 20) {
+      var fishA = mods.filter(function (m) { return m.type === 'fish'; }).reduce(function (a, m) { return a + m.area; }, 0);
+      waterMonths = waterBalance({
+        region: 'central', soil: 'clay', area: W * H,
+        pondArea: mainPond ? mainPond.area : 0, fishArea: fishA,
+        roofArea: house ? house.area * 1.15 : 0, people: 4, pondVol: store, tankL: house ? 4000 : 2000
+      });
+    }
+    var survive = waterMonths ? 12 - waterMonths.cntShort : 0;
+    var energy = house ? (hitHouse > 0 ? 18 : 30) : 0;
+    var food = (has.fish ? 10 : 0) + (has.swale ? 10 : 0) + (has.wetland ? 6 : 0) + (house ? 4 : 0);
+    var waterScore = store > 20 ? Math.min(1, store / 1100) * 40 * (0.6 + 0.4 * pct / 100) : 0;
+    var scoreTotal = Math.round(clamp(waterScore + energy + food, 0, 100));
+
+    var Wn = [];
+    if (toggles.gravity) {
+      if (!has.pond && !has.fish && !has.wetland && !has.swale) Wn.push('ยังไม่มีแหล่งกักหรือบ่อบำบัด — ลากโมดูลจากคลังมาวางก่อนตรวจเส้นทางน้ำ');
+      else {
+        if (pct < 65) Wn.push('น้ำไหลถึงแหล่งกักตามแรงโน้มถ่วงเพียง ' + pct + '% — วางหนองน้ำหลักไว้จุดต่ำหรือปรับเนินดิน');
+        if (has.pond && pondPct < Math.max(35, pct - 30)) Wn.push('มีน้ำไปถึงหนองหลักเพียง ' + pondPct + '% — ตรวจว่ามีบ่อหรือเนินขวางทางไหลหรือไม่');
+        if (hitHouse > 0) Wn.push('น้ำไหลผ่านฐานบ้าน ' + hitHouse + ' เส้นทาง — ย้ายบ้านขึ้นที่สูงหรือทำคันดินล้อม');
+      }
+    }
+    if (toggles.balance && (bal.status === 'fill' || bal.status === 'cut')) Wn.push('สมดุลดิน: ' + bal.note);
+
+    return {
+      ok: true, w: W, h: H, modules: mods, cut: cut, fill: fill, diff: diff, balance: bal, storage: store, has: has,
+      gravity: { pct: pct, pondPct: pondPct, seeds: totalSeeds, captured: captured, hitHouse: hitHouse, fishHits: fishHits, flows: flows },
+      score: { total: scoreTotal, water: Math.round(waterScore), energy: energy, food: food },
+      months: { survive: survive, short: waterMonths ? waterMonths.cntShort : 0, spill: waterMonths ? waterMonths.cntSpill : 0, water: waterMonths },
+      toggles: toggles, grid: G, warnings: Wn
+    };
+  }
+
+  function sbArrow(px, py, dx, dy, size) {
+    var L = Math.sqrt(dx * dx + dy * dy) || 1; dx /= L; dy /= L;
+    var bx = px - dx * size, by = py - dy * size, wx = -dy * size * 0.5, wy = dx * size * 0.5;
+    return '<polygon points="' + px.toFixed(2) + ',' + py.toFixed(2) + ' ' + (bx + wx).toFixed(2) + ',' + (by + wy).toFixed(2) + ' ' + (bx - wx).toFixed(2) + ',' + (by - wy).toFixed(2) + '" fill="#38bdf8"/>';
+  }
+  function sbLabel(m) {
+    var T = SB_TYPES[m.type];
+    return T.short + ' ' + (T.elev > 0 ? '+' : '') + T.elev.toFixed(1) + ' ม.';
+  }
+  function buildSandboxSvg(sb, res) {
+    var W = res.w, H = res.h, pad = Math.max(W, H) * 0.05, vb = [-pad, -pad, W + pad * 2, H + pad * 2];
+    var maxD = Math.max(W, H), lw = maxD * 0.0022, fs = maxD * 0.026, fsS = fs * 0.8;
+    var o = [];
+    o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.map(function (v) { return v.toFixed(2); }).join(' ') + '" width="1000" height="' + Math.max(140, Math.round(1000 * vb[3] / vb[2])) + '" role="img" aria-label="ผังความสูงต่ำ 2.5D และเส้นทางน้ำไหลตามแรงโน้มถ่วง" style="width:100%;height:auto;display:block;touch-action:none;user-select:none">');
+    o.push('<defs><linearGradient id="sbPond" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#075985"/></linearGradient></defs>');
+    o.push('<rect x="' + vb[0].toFixed(2) + '" y="' + vb[1].toFixed(2) + '" width="' + vb[2].toFixed(2) + '" height="' + vb[3].toFixed(2) + '" rx="' + (pad * 0.55).toFixed(2) + '" fill="#0b1522"/>');
+    o.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#0e1a2b"/>');
+    var stepG = niceLen(Math.min(W, H) / 5), gx;
+    var grid = '<g stroke="#1e293b" stroke-width="' + (lw * 0.6).toFixed(3) + '">';
+    for (gx = stepG; gx < W - 0.01; gx += stepG) grid += '<line x1="' + gx.toFixed(2) + '" y1="0" x2="' + gx.toFixed(2) + '" y2="' + H + '"/>';
+    for (gx = stepG; gx < H - 0.01; gx += stepG) grid += '<line x1="0" y1="' + gx.toFixed(2) + '" x2="' + W + '" y2="' + gx.toFixed(2) + '"/>';
+    o.push(grid + '</g>');
+
+    /* เส้นชั้นความสูง +3 ถึง −2.5 ม. (marching squares บนกริดความสูงจริง) */
+    var levels = [-2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3];
+    var labelLv = { '-2.5': 1, '0': 1, '2.5': 1 };
+    levels.forEach(function (lv) {
+      var d = sbContour(res.grid, lv);
+      if (!d) return;
+      var col = lv < 0 ? '#38bdf8' : lv > 0 ? '#f59e0b' : '#e2e8f0';
+      o.push('<path class="sb-contour" d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (lv === 0 ? lw * 1.3 : lw * 0.8).toFixed(3) + '" stroke-opacity="' + (lv === 0 ? 0.6 : 0.34) + '" stroke-linecap="round"/>');
+      var key = String(lv), mm = /^M([\d.\-]+) ([\d.\-]+)/.exec(d);
+      if (labelLv[key] && mm) {
+        o.push('<text x="' + mm[1] + '" y="' + mm[2] + '" dx="' + (fsS * 0.3).toFixed(2) + '" dy="' + (-fsS * 0.18).toFixed(2) + '" font-family="JetBrains Mono, monospace" font-size="' + (fsS * 0.82).toFixed(2) + '" fill="' + col + '" stroke="#0e1a2b" stroke-width="' + (fsS * 0.24).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round">' + (lv > 0 ? '+' : '') + lv + ' ม.</text>');
+      }
+    });
+
+    /* ลูกศรน้ำไหลตามแรงโน้มถ่วง (แสดงเมื่อเปิด Auto-Gravity Flow Check) */
+    if (res.toggles.gravity && res.gravity.seeds > 0) {
+      o.push('<g class="sb-flows" fill="none" stroke="#38bdf8" stroke-width="' + (lw * 0.7).toFixed(3) + '" stroke-opacity="0.34" stroke-linecap="round" stroke-linejoin="round">');
+      res.gravity.flows.forEach(function (f) {
+        if (f.pts.length < 2) return;
+        o.push('<path d="M' + f.pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + '"/>');
+      });
+      o.push('</g><g class="sb-arrows">');
+      res.gravity.flows.forEach(function (f) {
+        if (f.pts.length < 4) return;
+        var marks = f.basin === 'out' ? [Math.floor(f.pts.length * 0.55)] : [Math.floor(f.pts.length * 0.45), f.pts.length - 1];
+        marks.forEach(function (idx) {
+          var a = f.pts[Math.max(0, idx - 1)], b = f.pts[idx];
+          if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.05) return;
+          o.push(sbArrow(b[0], b[1], b[0] - a[0], b[1] - a[1], fs * 0.44));
+        });
+      });
+      o.push('</g>');
+    }
+
+    /* โมดูลที่วางอยู่ */
+    res.modules.forEach(function (m) {
+      var T = SB_TYPES[m.type], g = m.geom, sel = sb && sb.selected === m.id;
+      var bx = m.x, by = m.y, ex, ey;
+      if (m.type === 'pond' || m.type === 'fish' || m.type === 'wetland') { ex = ey = g.r; }
+      else if (m.type === 'house') { ex = g.w / 2; ey = g.d / 2; }
+      else { ex = g.len / 2; ey = g.wid / 2; }
+      o.push('<g class="sb-mod" data-mid="' + m.id + '" style="cursor:grab">');
+      if (m.type === 'pond' || m.type === 'fish' || m.type === 'wetland') {
+        var fill = m.type === 'pond' ? 'url(#sbPond)' : T.color;
+        o.push('<circle cx="' + m.x.toFixed(2) + '" cy="' + m.y.toFixed(2) + '" r="' + g.r.toFixed(2) + '" fill="' + fill + '" fill-opacity="0.92" stroke="' + T.edge + '" stroke-width="' + (lw * 1.4).toFixed(3) + '"/>');
+        if (m.type === 'pond') o.push('<ellipse cx="' + (m.x - g.r * 0.24).toFixed(2) + '" cy="' + (m.y - g.r * 0.26).toFixed(2) + '" rx="' + (g.r * 0.4).toFixed(2) + '" ry="' + (g.r * 0.16).toFixed(2) + '" fill="#bae6fd" fill-opacity="0.32"/>');
+      } else if (m.type === 'house') {
+        var hx = m.x - g.w / 2, hy = m.y - g.d / 2, bad = res.toggles.gravity && res.gravity.hitHouse > 0;
+        o.push('<rect x="' + hx.toFixed(2) + '" y="' + hy.toFixed(2) + '" width="' + g.w.toFixed(2) + '" height="' + g.d.toFixed(2) + '" rx="' + (g.w * 0.05).toFixed(2) + '" fill="' + T.color + '" stroke="' + (bad ? '#fb7185' : T.edge) + '" stroke-width="' + (lw * (bad ? 2.4 : 1.6)).toFixed(3) + '"/>');
+        o.push('<rect x="' + (hx + g.w * 0.14).toFixed(2) + '" y="' + (hy + g.d * 0.14).toFixed(2) + '" width="' + (g.w * 0.72).toFixed(2) + '" height="' + (g.d * 0.34).toFixed(2) + '" fill="#1d4ed8" stroke="#93c5fd" stroke-width="' + (lw * 0.8).toFixed(3) + '"/>');
+        for (var q = 1; q < 4; q++) o.push('<line x1="' + (hx + g.w * (0.14 + 0.72 * q / 4)).toFixed(2) + '" y1="' + (hy + g.d * 0.14).toFixed(2) + '" x2="' + (hx + g.w * (0.14 + 0.72 * q / 4)).toFixed(2) + '" y2="' + (hy + g.d * 0.48).toFixed(2) + '" stroke="#93c5fd" stroke-width="' + (lw * 0.5).toFixed(3) + '"/>');
+      } else {
+        o.push('<rect x="' + (m.x - g.len / 2).toFixed(2) + '" y="' + (m.y - g.wid / 2).toFixed(2) + '" width="' + g.len.toFixed(2) + '" height="' + g.wid.toFixed(2) + '" rx="' + (g.wid * 0.45).toFixed(2) + '" fill="' + T.color + '" fill-opacity="' + (m.type === 'berm' ? 0.88 : 0.55) + '" stroke="' + T.edge + '" stroke-width="' + (lw * 1.3).toFixed(3) + '"' + (m.type === 'swale' ? ' stroke-dasharray="' + (lw * 4).toFixed(2) + ' ' + (lw * 2.5).toFixed(2) + '"' : '') + '/>');
+        if (m.type === 'berm') o.push('<line x1="' + (m.x - g.len * 0.36).toFixed(2) + '" y1="' + m.y.toFixed(2) + '" x2="' + (m.x + g.len * 0.36).toFixed(2) + '" y2="' + m.y.toFixed(2) + '" stroke="' + T.edge + '" stroke-width="' + (lw * 0.8).toFixed(3) + '" stroke-opacity="0.65"/>');
+      }
+      if (sel) {
+        var sp = fs * 0.42;
+        o.push('<rect x="' + (bx - ex - sp).toFixed(2) + '" y="' + (by - ey - sp).toFixed(2) + '" width="' + (ex * 2 + sp * 2).toFixed(2) + '" height="' + (ey * 2 + sp * 2).toFixed(2) + '" rx="' + (sp * 0.6).toFixed(2) + '" fill="none" stroke="#f8fafc" stroke-width="' + (lw * 1.3).toFixed(3) + '" stroke-dasharray="' + (lw * 5).toFixed(2) + ' ' + (lw * 3.5).toFixed(2) + '" style="pointer-events:none"/>');
+      }
+      var ly = by + ey + fsS * 0.95; ly = Math.min(H - fsS * 0.2, ly);
+      var lm = Math.min(fs * 4.6, W / 2);
+      var lx = clamp(bx, lm, W - lm);
+      o.push('<text x="' + lx.toFixed(2) + '" y="' + ly.toFixed(2) + '" text-anchor="middle" font-family="IBM Plex Sans Thai Looped, Noto Sans Thai Looped, sans-serif" font-size="' + fsS.toFixed(2) + '" font-weight="600" fill="#f8fafc" stroke="#030712" stroke-width="' + (fsS * 0.28).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round" style="pointer-events:none">' + sbLabel(m) + '</text>');
+      o.push('</g>');
+    });
+
+    o.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="none" stroke="#cbd5e1" stroke-width="' + (lw * 1.8).toFixed(3) + '"/>');
+    o.push('</svg>');
+    return o.join('');
+  }
+
+  /* ═══════════════ 9. วาดผลลัพธ์โหมดอัตโนมัติลง DOM ═══════════════ */
   function el(id) { return document.getElementById(id); }
 
   function zoneNote(z, plan) {
@@ -617,6 +930,17 @@
         (m.short > 0.5 ? '<span class="zone-note">ขาด ' + nf(m.short, 1) + ' ลบ.ม.</span>' : '') + '</td></tr>';
     }).join('');
     el('waterChart').innerHTML = buildWaterChart(plan);
+    if (el('waterStats')) {
+      var st = [
+        ['น้ำเข้า/ปี (หนอง+หลังคา)', nf(w.months.reduce(function (a, m) { return a + m.inflow; }, 0), 0) + ' <small>ลบ.ม.</small>'],
+        ['ใช้น้ำ/ปี (อุปโภค)', nf(w.useYear, 0) + ' <small>ลบ.ม.</small>'],
+        ['น้ำขาดรวม/ปี', nf(w.shortYear, 0) + ' <small>ลบ.ม.</small>', w.cntShort ? 'warn' : ''],
+        ['น้ำล้นรวม/ปี', nf(w.overflowYear, 0) + ' <small>ลบ.ม.</small>', w.cntSpill ? 'info' : '']
+      ];
+      el('waterStats').innerHTML = st.map(function (c) {
+        return '<div class="wstat ' + (c[2] || '') + '"><span>' + c[0] + '</span><b>' + c[1] + '</b></div>';
+      }).join('');
+    }
   }
 
   function renderWarnings(plan) {
@@ -644,12 +968,13 @@
     el('layoutTag').textContent = 'แบบแปลนแนวคิด · หมุน ' + plan.rot + '°' + (plan.mirror ? ' + พลิกซ้าย-ขวา' : '');
     el('planCaption').textContent = 'จุดต่ำสุด/หนองหลัก: ' + DIR_TH[plan.byId.se.dir] + ' · ทางเข้า: ' + DIR_TH[plan.byId.s.dir] + ' · บ้าน: ' + DIR_TH[plan.byId.sw.dir] + ' · ป่าซับน้ำ: ' + DIR_TH[plan.byId.ne.dir] + ' · ' + plan.regionName + ' · ' + plan.soilName + ' · ' + plan.people + ' คน' + (plan.roadNone ? ' · (ไม่ได้ระบุด้านถนน)' : '');
     renderSummary(plan); renderZones(plan); renderSystems(plan); renderWater(plan); renderWarnings(plan); renderChecklist(plan);
+    if (el('waterFlowBadge')) el('waterFlowBadge').textContent = plan.water.cntShort ? 'มีเดือนขาดน้ำ ' + plan.water.cntShort + ' เดือน' : 'ไม่ขาดน้ำรายเดือน (ตามค่าประมาณ)';
   }
 
-
-  /* ═══════════════ 10. ส่วนเชื่อมต่อหน้าเว็บ (แท็บ / วาดขอบเขตบนรูป / ปุ่ม) ═══════════════ */
+  /* ═══════════════ 10. ฟอร์มโหมดอัตโนมัติ + การวาดขอบเขตบนรูป ═══════════════ */
   var state = {
-    tab: 'size', image: null, points: [], drag: -1, edgeIdx: 0, trace: null, last: null
+    tab: 'size', image: null, points: [], drag: -1, edgeIdx: 0, trace: null, last: null,
+    sb: { w: 50, h: 64, modules: [], nextId: 1, selected: null, initialized: false, seededFromAuto: false, toggles: { gravity: true, balance: true }, pending: null, last: null }
   };
   var suppressClick = false;
 
@@ -665,6 +990,10 @@
   function updateSizeHint() {
     var w = +el('landW').value, l = +el('landL').value;
     el('areaHint').textContent = (w > 0 && l > 0) ? nf(w * l, 0) + ' ตร.ม. · ' + nf(w * l / RAI, 2) + ' ไร่' : '—';
+    if (el('landWRange')) el('landWRange').value = clamp(w || 8, 8, 160);
+    if (el('landLRange')) el('landLRange').value = clamp(l || 8, 8, 200);
+    if (el('landWVal')) el('landWVal').textContent = w > 0 ? nf(w, w % 1 ? 1 : 0) + ' ม.' : '—';
+    if (el('landLVal')) el('landLVal').textContent = l > 0 ? nf(l, l % 1 ? 1 : 0) + ' ม.' : '—';
   }
 
   function syncChips() {
@@ -794,25 +1123,231 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
 
+  /* ═══════════════ 11. โหมดออกแบบเอง: คลังโมดูล + ผัง 2.5D + แผงวิศวกรรมเรียลไทม์ ═══════════════ */
+  function sbModuleById(id) {
+    var ms = state.sb.modules;
+    for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i];
+    return null;
+  }
+  function sbCompute() { state.sb.last = computeSandbox(state.sb); return state.sb.last; }
+
+  function sbAddModule(type, x, y) {
+    if (!SB_TYPES[type]) return null;
+    var sb = state.sb, p = sbClampPos(type, x, y, sb.w, sb.h);
+    var m = { id: 'm' + (sb.nextId++), type: type, x: p.x, y: p.y };
+    sb.modules.push(m); sb.selected = m.id; sb.pending = null;
+    return m;
+  }
+  function sbRemoveSelected() {
+    var sb = state.sb;
+    if (!sb.selected) return false;
+    sb.modules = sb.modules.filter(function (m) { return m.id !== sb.selected; });
+    sb.selected = null;
+    return true;
+  }
+  function sbSetSize(w, h) {
+    var sb = state.sb;
+    sb.w = clamp(+w || 50, 8, 500); sb.h = clamp(+h || 64, 8, 500);
+    sb.modules.forEach(function (m) { var p = sbClampPos(m.type, m.x, m.y, sb.w, sb.h); m.x = p.x; m.y = p.y; });
+  }
+  function sbSyncSizeInputs() {
+    if (!el('sbW')) return;
+    el('sbW').value = state.sb.w; el('sbL').value = state.sb.h;
+    if (el('sbPlotHint')) el('sbPlotHint').textContent = nf(state.sb.w * state.sb.h, 0) + ' ตร.ม. · ' + nf(state.sb.w * state.sb.h / RAI, 2) + ' ไร่';
+  }
+  function sbSyncToggles() {
+    var t = state.sb.toggles;
+    if (el('tgGravity')) el('tgGravity').checked = t.gravity;
+    if (el('tgBalance')) el('tgBalance').checked = t.balance;
+  }
+  function sbStartBlank() {
+    var sb = state.sb;
+    sb.w = 50; sb.h = 64; sb.modules = []; sb.nextId = 1; sb.selected = null; sb.pending = null;
+    sb.toggles = { gravity: true, balance: true }; sb.initialized = true; sb.seededFromAuto = false;
+    sbSyncToggles(); sbSyncSizeInputs(); renderSandbox();
+  }
+  function sbSeedFromPlan(plan) {
+    var sb = state.sb;
+    sb.nextId = 1; sb.modules = []; sb.selected = null; sb.pending = null; sb.toggles = { gravity: true, balance: true };
+    if (!plan || plan.error) { sbStartBlank(); return; }
+    var bb = plan.bbox;
+    sb.w = Math.max(8, Math.round(bb.w * 10) / 10); sb.h = Math.max(8, Math.round(bb.h * 10) / 10);
+    function add(type, x, y) {
+      var p = sbClampPos(type, x - bb.x, y - bb.y, sb.w, sb.h);
+      sb.modules.push({ id: 'm' + (sb.nextId++), type: type, x: p.x, y: p.y });
+    }
+    add('house', plan.house.center.x, plan.house.center.y);
+    add('berm', plan.byId.n.cx, plan.byId.n.cy);
+    add('pond', plan.pond.center.x, plan.pond.center.y);
+    add('fish', plan.fish.center.x, plan.fish.center.y);
+    add('swale', plan.byId.ne.cx, plan.byId.ne.cy + bb.h * 0.1);
+    add('wetland', plan.waste.reedC.x, plan.waste.reedC.y - bb.h * 0.05);
+    sb.initialized = true; sb.seededFromAuto = true;
+    sbSyncToggles(); sbSyncSizeInputs(); renderSandbox();
+  }
+  function sbCard(id, cls) {
+    var c = el(id);
+    if (c) c.className = 'engcard' + (cls ? ' ' + cls : '');
+  }
+  function renderSandbox() {
+    if (!el('sbWrap')) return;
+    var sb = state.sb, res = sbCompute();
+    el('sbWrap').innerHTML = buildSandboxSvg(sb, res);
+    el('sbW').value = sb.w; el('sbL').value = sb.h;
+    if (el('sbPlotHint')) el('sbPlotHint').textContent = nf(sb.w * sb.h, 0) + ' ตร.ม. · ' + nf(sb.w * sb.h / RAI, 2) + ' ไร่';
+    Array.prototype.forEach.call(document.querySelectorAll('#sbSizeChips .chipbtn'), function (b) {
+      b.classList.toggle('on', +b.getAttribute('data-w') === sb.w && +b.getAttribute('data-l') === sb.h);
+    });
+    var bal = res.balance;
+    el('mCut').textContent = nf(res.cut, 0) + ' ลบ.ม.';
+    el('mFill').textContent = nf(res.fill, 0) + ' ลบ.ม.';
+    el('mBalance').textContent = !res.toggles.balance ? 'ปิดตรวจ' : bal.status === 'blank' ? '—' : bal.status === 'balanced' ? 'สมดุล' : bal.status === 'fill' ? 'ขาดดินถม' : 'ดินขุดเหลือ';
+    el('mBalanceSub').textContent = res.toggles.balance ? bal.note : 'เปิด Cut & Fill Balance เพื่อตรวจดินขุด–ถม';
+    sbCard('cardBalance', !res.toggles.balance || bal.status === 'blank' ? 'muted' : bal.status === 'balanced' ? 'good' : bal.status === 'fill' ? 'bad' : 'warn');
+
+    el('mGravity').textContent = res.toggles.gravity ? res.gravity.pct + '%' : 'ปิดตรวจ';
+    el('mGravitySub').textContent = res.toggles.gravity
+      ? 'น้ำไหลถึงแหล่งกักเอง ' + res.gravity.captured + '/' + res.gravity.seeds + ' เส้นทาง · เข้าหนองหลัก ' + res.gravity.pondPct + '%'
+      : 'เปิด Auto-Gravity Flow Check เพื่อดูลูกศรและเส้นทางน้ำ';
+    sbCard('cardGravity', !res.toggles.gravity ? 'muted' : res.gravity.pct >= 75 ? 'good' : res.gravity.pct >= 45 ? 'warn' : 'bad');
+
+    el('mScore').textContent = res.score.total + '%';
+    el('mScoreSub').textContent = 'น้ำ ' + res.score.water + '/40 · พลังงาน ' + res.score.energy + '/30 · อาหาร ' + res.score.food + '/30';
+    sbCard('cardScore', res.score.total >= 75 ? 'good' : res.score.total >= 45 ? 'warn' : res.score.total > 0 ? 'bad' : 'muted');
+
+    el('mMonths').textContent = res.storage > 20 ? res.months.survive + ' เดือน' : '—';
+    el('mMonthsSub').textContent = res.storage > 20
+      ? 'สำรองน้ำ ' + nf(res.storage, 0) + ' ลบ.ม. · ขาดน้ำ ' + res.months.short + ' เดือน/ปี (ประมาณ)'
+      : 'ยังไม่มีแหล่งกักน้ำ';
+    sbCard('cardMonths', res.storage > 20 ? (res.months.survive >= 10 ? 'good' : res.months.survive >= 7 ? 'warn' : 'bad') : 'muted');
+
+    el('sbWarnList').innerHTML = res.warnings.length
+      ? res.warnings.map(function (t) { return '<li>' + t + '</li>'; }).join('')
+      : '<li>ไม่พบจุดเสี่ยงจากเงื่อนไขที่เปิดตรวจ</li>';
+    el('sbDelete').disabled = !sb.selected;
+    Array.prototype.forEach.call(document.querySelectorAll('#modLib .modlib'), function (b) {
+      b.classList.toggle('pending', b.getAttribute('data-type') === sb.pending);
+    });
+    el('sbHint').hidden = sb.modules.length > 0;
+    var selM = sb.selected ? sbModuleById(sb.selected) : null;
+    if (el('sbSelInfo')) el('sbSelInfo').textContent = selM ? ('เลือก: ' + SB_TYPES[selM.type].label + ' — ลากเพื่อย้าย หรือกดลบโมดูล') : 'คลิกโมดูลบนผังเพื่อเลือก';
+  }
+
+  function sbCanvasClientToWorld(clientX, clientY) {
+    var wrap = el('sbWrap'), svg = wrap && wrap.querySelector('svg');
+    if (!svg) return null;
+    var pt = svg.createSVGPoint(); pt.x = clientX; pt.y = clientY;
+    var ctm = svg.getScreenCTM();
+    if (!ctm) return null;
+    var q = pt.matrixTransform(ctm.inverse());
+    return { x: q.x, y: q.y };
+  }
+  function sbInCanvas(clientX, clientY) {
+    var wrap = el('sbWrap');
+    if (!wrap) return false;
+    var r = wrap.getBoundingClientRect();
+    return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
+  }
+  function sbDropAt(clientX, clientY, type) {
+    var q = sbCanvasClientToWorld(clientX, clientY);
+    if (!q || !SB_TYPES[type]) return false;
+    if (q.x < 0 || q.y < 0 || q.x > state.sb.w || q.y > state.sb.h) return false;
+    sbAddModule(type, q.x, q.y);
+    renderSandbox();
+    el('sbMsg').textContent = 'วาง ' + SB_TYPES[type].label + ' แล้ว — ลากย้ายได้เลย';
+    return true;
+  }
+  function downloadSandboxSvg() {
+    var res = state.sb.last || sbCompute();
+    var svg = buildSandboxSvg(state.sb, res);
+    var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svg], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'sovereign-land-sandbox.svg';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  /* ═══════════════ 12. สลับ 3 หน้า (Mode Hub → Auto → Sandbox) ═══════════════ */
+  var SCREENS = { mode: 'screenMode', auto: 'screenAuto', sandbox: 'screenSandbox' };
+  var currentScreen = 'mode';
+  function applyScreen(name) {
+    if (!SCREENS[name]) name = 'mode';
+    currentScreen = name;
+    Object.keys(SCREENS).forEach(function (k) { el(SCREENS[k]).hidden = k !== name; });
+    document.body.setAttribute('data-screen', name);
+    Array.prototype.forEach.call(document.querySelectorAll('#flowNav [data-go]'), function (b) {
+      if (b.getAttribute('data-go') === name) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    });
+    if (name === 'sandbox') {
+      if (!state.sb.initialized) sbStartBlank(); else renderSandbox();
+    }
+  }
+  function goScreen(name, opts) {
+    opts = opts || {};
+    if (!SCREENS[name]) name = 'mode';
+    if (name === 'sandbox') {
+      if (opts.seed) sbSeedFromPlan(state.last);
+      else if (opts.blank || !state.sb.initialized) sbStartBlank();
+    }
+    applyScreen(name);
+    var h = '#' + name;
+    try {
+      if (opts.replace) history.replaceState(null, '', h);
+      else if (location.hash !== h) history.pushState(null, '', h);
+    } catch (e) { /* file:// or sandboxed */ }
+    if (!opts.noScroll) window.scrollTo(0, 0);
+  }
+  function applyScreenFromHash() {
+    var h = (location.hash || '').replace('#', '');
+    if (SCREENS[h]) {
+      if (h === 'sandbox' && !state.sb.initialized) sbStartBlank();
+      applyScreen(h);
+    } else applyScreen('mode');
+  }
+
   window.__land__ = {
     computePlan: computePlan, traceWorld: traceWorld, buildPlanSvg: buildPlanSvg, buildWaterChart: buildWaterChart,
     generate: generate, setTab: setTab, state: state,
     last: function () { return state.last; },
-    svg: function () { return state.last ? buildPlanSvg(state.last) : ''; }
+    svg: function () { return state.last ? buildPlanSvg(state.last) : ''; },
+    SB_TYPES: SB_TYPES, SB_ORDER: SB_ORDER, computeSandbox: computeSandbox, buildSandboxSvg: buildSandboxSvg,
+    sandbox: state.sb,
+    sb: {
+      compute: function () { return computeSandbox(state.sb); },
+      last: function () { return state.sb.last; },
+      add: function (type, x, y) { var m = sbAddModule(type, x, y); renderSandbox(); return m; },
+      removeSelected: function () { var ok = sbRemoveSelected(); renderSandbox(); return ok; },
+      seedFromPlan: sbSeedFromPlan, startBlank: sbStartBlank, render: renderSandbox,
+      setSize: function (w, h) { sbSetSize(w, h); renderSandbox(); },
+      dropAt: sbDropAt, download: downloadSandboxSvg
+    },
+    goScreen: goScreen,
+    currentScreen: function () { return currentScreen; }
   };
 
+  /* ═══════════════ 13. ผูกอีเวนต์ทั้งหมด ═══════════════ */
+  var libDrag = null, libSuppressClick = false, sbDrag = null, suppressSbClick = false;
+
   function boot() {
+    /* ---- หน้า 2: ฟอร์มโหมดอัตโนมัติ ---- */
     el('tabSize').addEventListener('click', function () { setTab('size'); });
     el('tabImage').addEventListener('click', function () { setTab('image'); });
-
     Array.prototype.forEach.call(document.querySelectorAll('#presetChips .chipbtn'), function (b) {
       b.addEventListener('click', function () {
         el('landW').value = b.getAttribute('data-w'); el('landL').value = b.getAttribute('data-l');
         syncChips(); updateSizeHint(); setTab('size'); generate();
       });
     });
+    function onRangeW() { el('landW').value = el('landWRange').value; syncChips(); updateSizeHint(); generate(); }
+    function onRangeL() { el('landL').value = el('landLRange').value; syncChips(); updateSizeHint(); generate(); }
+    if (el('landWRange')) el('landWRange').addEventListener('input', onRangeW);
+    if (el('landLRange')) el('landLRange').addEventListener('input', onRangeL);
     el('landW').addEventListener('input', function () { syncChips(); updateSizeHint(); });
     el('landL').addEventListener('input', function () { syncChips(); updateSizeHint(); });
+    el('landW').addEventListener('change', function () { syncChips(); updateSizeHint(); generate(); });
+    el('landL').addEventListener('change', function () { syncChips(); updateSizeHint(); generate(); });
     el('mapFile').addEventListener('change', function (evt) { loadImageFile(evt.target.files && evt.target.files[0]); });
 
     var svg = el('traceSvg');
@@ -845,7 +1380,6 @@
       state.points.push(svgPoint(evt));
       renderTrace();
     });
-
     el('edgeSel').addEventListener('change', function () { state.edgeIdx = +el('edgeSel').value || 0; computeTrace(); });
     el('edgeLen').addEventListener('input', function () { computeTrace(); });
     el('northSel').addEventListener('change', function () { computeTrace(); });
@@ -866,11 +1400,9 @@
       state.points = [{ x: m, y: m }, { x: w - m, y: m }, { x: w - m, y: h - m }, { x: m, y: h - m }];
       state.edgeIdx = 0; renderTrace();
     });
-
     ['lowSel', 'roadSel', 'regionSel', 'soilSel', 'peopleIn'].forEach(function (id) {
       el(id).addEventListener('change', function () { if (state.last) generate(); });
     });
-
     el('genBtn').addEventListener('click', generate);
     el('resetBtn').addEventListener('click', function () {
       el('landW').value = 70; el('landL').value = 70;
@@ -881,8 +1413,170 @@
     el('dlSvg').addEventListener('click', downloadSvg);
     el('printBtn').addEventListener('click', function () { window.print(); });
 
-    setTab('size'); syncChips(); updateSizeHint(); renderTrace();
-    generate();
+    /* ---- แถบสลับ 3 หน้า + ปุ่มเชื่อมต่อ ---- */
+    Array.prototype.forEach.call(document.querySelectorAll('#flowNav [data-go]'), function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-go');
+        if (name === 'sandbox') goScreen('sandbox', { blank: !state.sb.initialized });
+        else goScreen(name);
+      });
+    });
+    el('goAuto').addEventListener('click', function () { goScreen('auto'); });
+    el('goSandbox').addEventListener('click', function () { goScreen('sandbox', { blank: true }); });
+    el('toSandbox').addEventListener('click', function () { goScreen('sandbox', { seed: true }); });
+    el('sbBack').addEventListener('click', function () { goScreen('auto'); });
+    window.addEventListener('hashchange', applyScreenFromHash);
+    window.addEventListener('popstate', applyScreenFromHash);
+
+    /* ---- หน้า 3: คลังโมดูล (ลากมาวาง / คลิกเลือกแล้วคลิกวาง) ---- */
+    Array.prototype.forEach.call(document.querySelectorAll('#modLib .modlib'), function (btn) {
+      var type = btn.getAttribute('data-type');
+      btn.addEventListener('pointerdown', function (ev) {
+        if (ev.button != null && ev.button !== 0) return;
+        libDrag = { type: type, pid: ev.pointerId, sx: ev.clientX, sy: ev.clientY, moved: false, ghost: null };
+      });
+      btn.addEventListener('click', function () {
+        if (libSuppressClick) { libSuppressClick = false; return; }
+        var sb = state.sb;
+        sb.pending = sb.pending === type ? null : type;
+        sb.selected = null;
+        renderSandbox();
+        el('sbMsg').textContent = sb.pending ? ('เลือก ' + SB_TYPES[type].label + ' แล้ว — คลิกในผังเพื่อวาง (หรือลากมาวาง)') : 'ยกเลิกการเลือกโมดูล';
+      });
+    });
+    window.addEventListener('pointermove', function (ev) {
+      if (!libDrag) return;
+      if (!libDrag.moved) {
+        if (Math.hypot(ev.clientX - libDrag.sx, ev.clientY - libDrag.sy) < 7) return;
+        libDrag.moved = true;
+        var gh = document.createElement('div'); gh.className = 'drag-ghost';
+        gh.textContent = SB_TYPES[libDrag.type].label + ' · ปล่อยในผัง';
+        document.body.appendChild(gh); libDrag.ghost = gh;
+      }
+      libDrag.ghost.style.left = (ev.clientX + 12) + 'px'; libDrag.ghost.style.top = (ev.clientY + 12) + 'px';
+      el('sbWrap').classList.toggle('drop-hover', sbInCanvas(ev.clientX, ev.clientY));
+      if (ev.cancelable) ev.preventDefault();
+    });
+    window.addEventListener('pointerup', function (ev) {
+      if (!libDrag) return;
+      var d = libDrag; libDrag = null;
+      if (d.moved) {
+        libSuppressClick = true; setTimeout(function () { libSuppressClick = false; }, 140);
+        if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+        el('sbWrap').classList.remove('drop-hover');
+        if (!sbInCanvas(ev.clientX, ev.clientY) || !sbDropAt(ev.clientX, ev.clientY, d.type)) {
+          el('sbMsg').textContent = 'ปล่อยนอกผัง — ยังไม่ได้วางโมดูล';
+        }
+      }
+    });
+    window.addEventListener('pointercancel', function () {
+      if (!libDrag) return;
+      if (libDrag.ghost && libDrag.ghost.parentNode) libDrag.ghost.parentNode.removeChild(libDrag.ghost);
+      libDrag = null; el('sbWrap').classList.remove('drop-hover');
+    });
+
+    /* ---- หน้า 3: ลากย้ายโมดูลบนผัง + คลิกวาง ---- */
+    var wrap = el('sbWrap');
+    wrap.addEventListener('pointerdown', function (ev) {
+      if (ev.button != null && ev.button !== 0) return;
+      var sb = state.sb;
+      var g = ev.target && ev.target.closest ? ev.target.closest('[data-mid]') : null;
+      if (!g) return;
+      var id = g.getAttribute('data-mid'), m = sbModuleById(id);
+      if (!m) return;
+      sb.selected = id; sb.pending = null;
+      var q = sbCanvasClientToWorld(ev.clientX, ev.clientY);
+      sbDrag = { id: id, pid: ev.pointerId, ox: m.x - (q ? q.x : m.x), oy: m.y - (q ? q.y : m.y), moved: false };
+      try { wrap.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+      suppressSbClick = true; setTimeout(function () { suppressSbClick = false; }, 140);
+      renderSandbox();
+      if (ev.cancelable) ev.preventDefault();
+    });
+    wrap.addEventListener('pointermove', function (ev) {
+      if (!sbDrag) return;
+      var m = sbModuleById(sbDrag.id);
+      if (!m) return;
+      var q = sbCanvasClientToWorld(ev.clientX, ev.clientY);
+      if (!q) return;
+      var sb = state.sb, p = sbClampPos(m.type, q.x + sbDrag.ox, q.y + sbDrag.oy, sb.w, sb.h);
+      if (!sbDrag.moved && Math.hypot(p.x - m.x, p.y - m.y) < 0.12) return;
+      sbDrag.moved = true;
+      m.x = p.x; m.y = p.y;
+      renderSandbox();
+      if (ev.cancelable) ev.preventDefault();
+    });
+    function sbEndDrag(ev) {
+      if (!sbDrag) return;
+      var d = sbDrag; sbDrag = null;
+      try { wrap.releasePointerCapture(d.pid); } catch (e) { /* ignore */ }
+      if (d.moved) {
+        suppressSbClick = true; setTimeout(function () { suppressSbClick = false; }, 140);
+        var m = sbModuleById(d.id);
+        el('sbMsg').textContent = m ? ('ย้าย ' + SB_TYPES[m.type].label + ' แล้ว — เส้นชั้นความสูงกับทางน้ำไหลคำนวณใหม่ทันที') : '';
+      }
+    }
+    wrap.addEventListener('pointerup', sbEndDrag);
+    wrap.addEventListener('pointercancel', function (ev) {
+      if (!sbDrag) return;
+      try { wrap.releasePointerCapture(sbDrag.pid); } catch (e) { /* ignore */ }
+      sbDrag = null;
+    });
+    wrap.addEventListener('click', function (ev) {
+      if (suppressSbClick) { suppressSbClick = false; return; }
+      var sb = state.sb;
+      var g = ev.target && ev.target.closest ? ev.target.closest('[data-mid]') : null;
+      if (g) { sb.selected = g.getAttribute('data-mid'); renderSandbox(); return; }
+      if (sb.pending) {
+        var type = sb.pending, q = sbCanvasClientToWorld(ev.clientX, ev.clientY);
+        if (q) {
+          sbAddModule(type, q.x, q.y); renderSandbox();
+          el('sbMsg').textContent = 'วาง ' + SB_TYPES[type].label + ' แล้ว — ลากย้ายได้เลย';
+        }
+        return;
+      }
+      if (sb.selected) { sb.selected = null; renderSandbox(); }
+    });
+
+    el('sbDelete').addEventListener('click', function () {
+      if (sbRemoveSelected()) { renderSandbox(); el('sbMsg').textContent = 'ลบโมดูลที่เลือกแล้ว'; }
+    });
+    el('sbClear').addEventListener('click', function () {
+      var sb = state.sb;
+      sb.modules = []; sb.nextId = 1; sb.selected = null; sb.pending = null;
+      renderSandbox();
+      el('sbMsg').textContent = 'ล้างโมดูลทั้งหมดแล้ว — เริ่มลากวางใหม่ได้เลย';
+    });
+    el('tgGravity').addEventListener('change', function () {
+      state.sb.toggles.gravity = this.checked; renderSandbox();
+      el('sbMsg').textContent = this.checked ? 'เปิด Auto-Gravity Flow Check — คำนวณเส้นทางน้ำตามแรงโน้มถ่วงใหม่' : 'ปิด Auto-Gravity Flow Check — ซ่อนลูกศรและตรวจน้ำไหล';
+    });
+    el('tgBalance').addEventListener('change', function () {
+      state.sb.toggles.balance = this.checked; renderSandbox();
+      el('sbMsg').textContent = this.checked ? 'เปิด Cut & Fill Balance — ตรวจสมดุลดินขุด–ถมอีกครั้ง' : 'ปิด Cut & Fill Balance — หยุดแจ้งเตือนสมดุลดิน';
+    });
+    function sbSizeChanged() {
+      var w = clamp(+el('sbW').value || 50, 8, 500), h = clamp(+el('sbL').value || 64, 8, 500);
+      sbSetSize(w, h); renderSandbox();
+      el('sbMsg').textContent = 'ปรับขนาดแปลงเป็น ' + nf(state.sb.w, 0) + '×' + nf(state.sb.h, 0) + ' ม. — คำนวณผังใหม่แล้ว';
+    }
+    el('sbW').addEventListener('change', sbSizeChanged);
+    el('sbL').addEventListener('change', sbSizeChanged);
+    Array.prototype.forEach.call(document.querySelectorAll('#sbSizeChips .chipbtn'), function (b) {
+      b.addEventListener('click', function () {
+        el('sbW').value = b.getAttribute('data-w'); el('sbL').value = b.getAttribute('data-l');
+        sbSizeChanged();
+      });
+    });
+    el('sbDlSvg').addEventListener('click', downloadSandboxSvg);
+    el('sbPrint').addEventListener('click', function () { window.print(); });
+
+    /* ---- ค่าเริ่มต้น + หน้าเริ่มต้น ---- */
+    setTab('size'); syncChips(); updateSizeHint(); renderTrace(); generate();
+    sbSyncToggles(); sbSyncSizeInputs();
+    var h0 = (location.hash || '').replace('#', '');
+    if (h0 === 'auto') goScreen('auto', { replace: true, noScroll: true });
+    else if (h0 === 'sandbox') goScreen('sandbox', { blank: true, replace: true, noScroll: true });
+    else goScreen('mode', { replace: true, noScroll: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

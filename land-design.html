@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ออกแบบที่ดินค่ายกล 8 ทิศ — Project Sovereign</title>
 <meta name="description" content="เครื่องมือออกแบบที่ดินฟรี: อัปโหลดรูปโฉนดหรือภาพถ่ายทางอากาศ หรือกรอกขนาดที่ดิน แล้วระบบแบ่งพื้นที่ตามค่ายกล 8 ทิศ — ที่ตั้งบ้าน โซลาร์ หนองน้ำหลัก บ่อปลา แปลงผัก ระบบกรองน้ำ และสมดุลน้ำรายเดือน ทำงานในเบราว์เซอร์ 100% รูปไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์">
-<meta name="theme-color" content="#030712">
+<meta name="theme-color" content="#0A0D12">
 <link rel="canonical" href="https://sovereignoriginshop.dpdns.org/land-design.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ออกแบบที่ดินค่ายกล 8 ทิศ — Project Sovereign">
@@ -13,15 +13,15 @@
 <meta property="og:url" content="https://sovereignoriginshop.dpdns.org/land-design.html">
 <meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Cpath d='M3 10c2-3 8-3 10 0-2 3-8 3-10 0z' fill='%2322d3ee'/%3E%3Cpath d='M8 4c1.2 1.4 1.2 2.6 0 4-1.2-1.4-1.2-2.6 0-4z' fill='%2334d399'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230A0D12'/%3E%3Cpath d='M3 10c2-3 8-3 10 0-2 3-8 3-10 0z' fill='%2322d3ee'/%3E%3Cpath d='M8 4c1.2 1.4 1.2 2.6 0 4-1.2-1.4-1.2-2.6 0-4z' fill='%2334d399'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#030712; --panel:rgba(17,24,39,.58); --line:rgba(52,211,153,.16);
-  --green:#34d399; --cyan:#22d3ee; --amber:#fbbf24; --rose:#fb7185;
-  --txt:#e5e7eb; --dim:#9ca3af; --faint:#6b7280;
+  --bg:#0A0D12; --panel:#131A24; --panel2:#0e141c; --line:rgba(148,163,184,.16);
+  --green:#34d399; --cyan:#22d3ee; --amber:#fbbf24; --rose:#fb7185; --orange:#fb923c;
+  --txt:#e5e7eb; --dim:#9aa7b8; --faint:#6b7a8d;
   --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
   --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
 }
@@ -30,60 +30,99 @@
 html{scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--thai);line-height:1.65;-webkit-font-smoothing:antialiased}
 body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
-  radial-gradient(1100px 620px at 12% -12%,rgba(34,211,238,.12),transparent 62%),
-  radial-gradient(980px 620px at 88% -8%,rgba(52,211,153,.09),transparent 64%),
-  radial-gradient(1200px 700px at 50% 115%,rgba(34,211,238,.06),transparent 62%)}
+   radial-gradient(1100px 620px at 12% -12%,rgba(34,211,238,.11),transparent 62%),
+   radial-gradient(980px 620px at 88% -8%,rgba(52,211,153,.08),transparent 64%),
+   radial-gradient(1200px 700px at 50% 115%,rgba(34,211,238,.05),transparent 62%)}
 body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:
-  linear-gradient(rgba(34,211,238,.02) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(52,211,153,.015) 1px,transparent 1px);background-size:36px 36px;
-  -webkit-mask-image:radial-gradient(1200px 700px at 50% 40%,#000 30%,transparent 100%);
-  mask-image:radial-gradient(1200px 700px at 50% 40%,#000 30%,transparent 100%)}
+   linear-gradient(rgba(34,211,238,.022) 1px,transparent 1px),
+   linear-gradient(90deg,rgba(52,211,153,.016) 1px,transparent 1px);background-size:36px 36px;
+   -webkit-mask-image:radial-gradient(1200px 700px at 50% 40%,#000 30%,transparent 100%);
+   mask-image:radial-gradient(1200px 700px at 50% 40%,#000 30%,transparent 100%)}
 ::selection{background:rgba(34,211,238,.35);color:#ecfdf5}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
 a{color:var(--cyan)}
 
 .topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:13px 24px;border-bottom:1px solid var(--line);background:rgba(3,7,18,.86);backdrop-filter:blur(8px)}
+  padding:13px 24px;border-bottom:1px solid var(--line);background:rgba(10,13,18,.88);backdrop-filter:blur(8px)}
 .topnav{display:flex;gap:15px;font-family:var(--mono);font-size:.72rem;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .topnav::-webkit-scrollbar{display:none}
 .topnav a{color:var(--dim);text-decoration:none}
 .topnav a:hover{color:var(--cyan)}
 .topnav a[aria-current="page"]{color:var(--cyan);border-bottom:1px solid var(--cyan)}
 
-.hero{max-width:1120px;margin:0 auto;padding:64px 24px 44px}
-.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;color:var(--cyan);margin:0 0 14px}
-h1{font-size:clamp(1.9rem,5vw,3.2rem);font-weight:700;line-height:1.2;margin:0 0 18px;max-width:860px}
-h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 24px rgba(34,211,238,.35)}
-.lede{color:var(--dim);font-size:1.02rem;max-width:760px;margin:0 0 22px}
+/* ── flow bar: 3-step stepper ── */
+.flowbar-wrap{border-bottom:1px solid var(--line);background:rgba(13,18,25,.82)}
+.flowbar{max-width:1180px;margin:0 auto;padding:9px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.flowbrand{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;color:var(--faint);margin:0;text-transform:uppercase}
+.flowbrand b{color:var(--cyan);font-weight:500}
+.flownav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.flowstep{display:inline-flex;align-items:center;gap:7px;font-family:var(--thai);font-size:.76rem;font-weight:600;color:var(--dim);background:transparent;border:1px solid transparent;border-radius:999px;padding:5px 12px 5px 6px;cursor:pointer;line-height:1.4}
+.flowstep .fnum{font-family:var(--mono);font-size:.62rem;font-weight:700;width:21px;height:21px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(148,163,184,.35);flex:0 0 auto}
+.flowstep:hover{color:#ecfdf5;border-color:rgba(34,211,238,.4)}
+.flowstep[aria-current="step"]{color:#ecfdf5;background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.55)}
+.flowstep[aria-current="step"] .fnum{background:var(--cyan);border-color:var(--cyan);color:#031018}
+.fsep{color:var(--faint);font-family:var(--mono);font-size:.68rem}
+
+/* ── screens ── */
+.screen{max-width:1180px;margin:0 auto;padding:34px 24px 10px}
+.eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;color:var(--cyan);margin:0 0 12px}
+h1{font-size:clamp(1.75rem,4.2vw,2.9rem);font-weight:700;line-height:1.24;margin:0 0 14px;max-width:880px}
+h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 24px rgba(34,211,238,.3)}
+h2{font-size:1.45rem;font-weight:600;margin:0 0 8px}
+h3{font-size:.98rem;font-weight:600;margin:0 0 8px}
+.lede{color:var(--dim);font-size:.96rem;max-width:820px;margin:0 0 16px}
 .lede b{color:#ecfdf5}
-.meta-line{font-family:var(--mono);font-size:.72rem;color:var(--faint);margin:0;max-width:820px;line-height:1.8}
-.hl{color:#ecfdf5}
-
-section{max-width:1120px;margin:0 auto;padding:48px 24px}
-.k-ch{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;color:var(--cyan);margin:0 0 10px}
+.meta-line{font-family:var(--mono);font-size:.68rem;color:var(--faint);margin:14px 0 0;max-width:900px;line-height:1.85}
+.screenhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 18px}
+.screenhead > div{min-width:0}
+.screenhead .sub{margin-bottom:0}
+.k-ch{font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;color:var(--cyan);margin:0 0 8px}
 .k-ch b{color:var(--green)}
-h2{font-size:1.55rem;font-weight:600;margin:0 0 8px}
-h3{font-size:1rem;font-weight:600;margin:0 0 8px}
-.sub{color:var(--dim);font-size:.9rem;margin:0 0 24px;max-width:760px}
-.bullet{color:var(--dim);font-size:.86rem;padding-left:20px;margin:0;line-height:2}
-.bullet b{color:#ecfdf5}
+.sub{color:var(--dim);font-size:.86rem;margin:0 0 22px;max-width:820px;line-height:1.75}
 
-.btn{display:inline-flex;align-items:center;gap:7px;font-family:var(--thai);font-weight:600;font-size:.86rem;text-decoration:none;padding:10px 18px;border-radius:9px;cursor:pointer;border:1px solid transparent;transition:box-shadow .15s ease,background .15s ease,border-color .15s ease,color .15s ease}
-.btn-primary{background:var(--cyan);color:#030712}
+/* ── hub (page 1) ── */
+.sovbadge{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.7rem;color:#a7f3d0;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:7px 14px;margin:0 0 18px;line-height:1.5}
+.sovbadge .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(52,211,153,.8);flex:0 0 auto}
+.hubgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0 6px}
+.hubcard{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:16px;padding:22px 24px 24px;background:linear-gradient(180deg,#141c27,#10161f)}
+.hubcard-auto{border-color:rgba(34,211,238,.34);background:radial-gradient(560px 240px at 100% 0%,rgba(34,211,238,.12),transparent 70%),linear-gradient(180deg,#141c27,#10161f)}
+.hubcard-sandbox{border-color:rgba(52,211,153,.3);background:radial-gradient(560px 240px at 100% 0%,rgba(52,211,153,.1),transparent 70%),linear-gradient(180deg,#141c27,#10161f)}
+.hubart{position:absolute;top:16px;right:18px;width:78px;height:78px;pointer-events:none}
+.hubnum{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;color:var(--cyan);margin:0 0 6px}
+.hubcard-sandbox .hubnum{color:var(--green)}
+.hubcard h2{font-size:1.26rem;margin:0 0 2px;padding-right:84px;line-height:1.35}
+.hubtag{font-family:var(--mono);font-size:.7rem;color:var(--green);margin:0 0 12px}
+.hubcard-auto .hubtag{color:var(--cyan)}
+.hubcopy{font-size:.84rem;color:var(--dim);line-height:1.8;margin:0 0 12px}
+.hublist{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:6px}
+.hublist li{position:relative;font-size:.78rem;color:var(--dim);line-height:1.6;padding-left:16px}
+.hublist li::before{content:'';position:absolute;left:0;top:.58em;width:6px;height:6px;border-radius:2px;background:var(--cyan)}
+.hubcard-sandbox .hublist li::before{background:var(--green)}
+.hubcard .btn{align-self:flex-start;margin-top:auto}
+
+/* ── buttons & shared panel ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--thai);font-weight:600;font-size:.86rem;text-decoration:none;padding:10px 18px;border-radius:9px;cursor:pointer;border:1px solid transparent;line-height:1.45;transition:box-shadow .15s ease,background .15s ease,border-color .15s ease,color .15s ease}
+.btn-primary{background:var(--cyan);color:#031018}
 .btn-primary:hover{box-shadow:0 0 24px rgba(34,211,238,.35)}
 .btn-ghost{border-color:rgba(52,211,153,.4);color:var(--green);background:transparent}
 .btn-ghost:hover{border-color:var(--green);background:rgba(52,211,153,.08)}
+.btn-cta{background:var(--green);color:#04211a;border-color:rgba(52,211,153,.7);font-size:.84rem;padding:9px 16px;box-shadow:0 6px 18px rgba(52,211,153,.16)}
+.btn-cta:hover{box-shadow:0 0 22px rgba(52,211,153,.45);background:#4ade80}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
+.sbtn{font-family:var(--thai);font-size:.74rem;font-weight:600;color:var(--dim);background:rgba(10,13,18,.5);border:1px solid rgba(148,163,184,.28);border-radius:8px;padding:6px 10px;cursor:pointer;line-height:1.5}
+.sbtn:hover{color:#ecfdf5;border-color:rgba(34,211,238,.5)}
+.sbtn[disabled]{opacity:.4;cursor:not-allowed}
 
-.toolgrid{display:grid;grid-template-columns:minmax(0,372px) minmax(0,1fr);gap:20px;align-items:start}
 .panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px;min-width:0}
 .panel h3{display:flex;align-items:center;gap:8px;justify-content:space-between}
-.ptag{font-family:var(--mono);font-size:.58rem;letter-spacing:.12em;color:var(--green);border:1px solid rgba(52,211,153,.3);border-radius:999px;padding:2px 8px;font-weight:400}
+.ptag{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;color:var(--green);border:1px solid rgba(52,211,153,.3);border-radius:999px;padding:2px 8px;font-weight:400;white-space:nowrap}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(3,7,18,.6);border:1px solid var(--line);border-radius:11px;padding:4px;margin:0 0 14px}
+/* ── page 2: auto split ── */
+.toolgrid{display:grid;grid-template-columns:minmax(0,366px) minmax(0,1fr);gap:18px;align-items:start}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(10,13,18,.6);border:1px solid var(--line);border-radius:11px;padding:4px;margin:0 0 14px}
 .tab{font-family:var(--thai);font-size:.8rem;font-weight:600;color:var(--dim);background:transparent;border:0;border-radius:8px;padding:8px 6px;cursor:pointer}
 .tab[aria-selected="true"]{background:rgba(34,211,238,.14);color:#ecfdf5;box-shadow:inset 0 0 0 1px rgba(34,211,238,.45)}
-
 .fld{display:block;margin:0 0 12px}
 .fld>span{display:block;font-size:.74rem;color:var(--dim);margin:0 0 5px}
 .fld small{display:block;font-size:.68rem;color:var(--faint);margin-top:4px;line-height:1.55}
@@ -91,48 +130,47 @@ input[type="number"],input[type="text"],select{width:100%;background:#0a1220;col
 select{font-family:var(--thai)}
 input[type="number"]:focus,select:focus{border-color:var(--cyan)}
 input[type="file"]{width:100%;font-size:.76rem;color:var(--dim)}
-input[type="file"]::file-selector-button{font-family:var(--thai);font-size:.76rem;font-weight:600;color:#030712;background:var(--cyan);border:0;border-radius:7px;padding:7px 12px;margin-right:10px;cursor:pointer}
+input[type="file"]::file-selector-button{font-family:var(--thai);font-size:.76rem;font-weight:600;color:#031018;background:var(--cyan);border:0;border-radius:7px;padding:7px 12px;margin-right:10px;cursor:pointer}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.chipbtn{font-family:var(--mono);font-size:.68rem;color:var(--dim);background:transparent;border:1px solid rgba(148,163,184,.3);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chipbtn{font-family:var(--mono);font-size:.68rem;color:var(--dim);background:transparent;border:1px solid rgba(148,163,184,.3);border-radius:999px;padding:5px 11px;cursor:pointer;line-height:1.5}
 .chipbtn:hover{color:#ecfdf5;border-color:rgba(34,211,238,.55)}
 .chipbtn.on{background:rgba(34,211,238,.16);color:#ecfdf5;border-color:var(--cyan)}
-
+.rangerow{margin:0 0 10px}
+.rnglab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.72rem;color:var(--dim);margin:0 0 3px}
+.rnglab output{font-family:var(--mono);font-size:.7rem;color:var(--cyan)}
+input[type="range"]{display:block;width:100%;height:24px;margin:0;accent-color:var(--cyan);background:transparent;cursor:pointer}
 .arealine{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:.74rem;color:var(--dim);border-top:1px dashed rgba(148,163,184,.22);padding-top:10px;margin-top:4px}
 .arealine b{color:var(--cyan)}
-
 .tracetools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.sbtn{font-family:var(--thai);font-size:.74rem;font-weight:600;color:var(--dim);background:rgba(3,7,18,.5);border:1px solid rgba(148,163,184,.28);border-radius:8px;padding:6px 10px;cursor:pointer}
-.sbtn:hover{color:#ecfdf5;border-color:rgba(34,211,238,.5)}
-.sbtn[disabled]{opacity:.4;cursor:not-allowed}
 .tracebox{position:relative;border:1px dashed rgba(34,211,238,.35);border-radius:12px;background:#07101f;overflow:hidden;min-height:190px}
 .tracebox svg{display:block;width:100%;height:auto;max-height:460px;touch-action:none;cursor:crosshair}
-.traceempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--faint);font-size:.8rem;pointer-events:none}
+.traceempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--faint);font-size:.8rem;pointer-events:none;line-height:1.7}
 .tracehint{font-size:.72rem;color:var(--faint);margin:8px 0 0;line-height:1.7}
 .imgmeta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;font-family:var(--mono);font-size:.68rem;color:var(--dim)}
 .imgmeta span{border:1px solid var(--line);border-radius:999px;padding:3px 9px}
-
 .genrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
 .genrow .sbtn{font-size:.78rem;padding:10px 14px}
-.genmsg{font-size:.78rem;color:var(--amber);margin:8px 0 0;min-height:1.2em}
+.genmsg{font-size:.78rem;color:var(--amber);margin:8px 0 0;min-height:1.2em;line-height:1.6}
 
 .resultwrap{display:grid;gap:14px;min-width:0}
 .planhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .planhead h3{margin:0}
-.toolbar{display:flex;flex-wrap:wrap;gap:7px}
+.toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.planactions{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px;margin:8px 0 0}
+.planactions .plancap{margin:0;flex:1 1 260px}
 .planbox{border:1px solid var(--line);border-radius:12px;background:#07101f;overflow:hidden;position:relative}
 .planbox svg{display:block;width:100%;height:auto}
 .plancap{font-size:.72rem;color:var(--faint);margin:8px 0 0;line-height:1.7}
 
-.sumcards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.scard{border:1px solid var(--line);border-radius:12px;background:rgba(3,7,18,.5);padding:12px}
-.scard .lab{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;color:var(--faint);margin:0 0 4px}
+.sumcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.scard{border:1px solid var(--line);border-radius:12px;background:rgba(10,13,18,.5);padding:12px;min-width:0}
+.scard .lab{font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;color:var(--faint);margin:0 0 4px;line-height:1.5}
 .scard .val{font-family:var(--mono);font-size:1.05rem;font-weight:700;color:var(--cyan);margin:0}
 .scard .val small{font-family:var(--thai);font-weight:400;font-size:.68rem;color:var(--dim);margin-left:3px}
 .scard .sub2{font-size:.7rem;color:var(--dim);margin:4px 0 0;line-height:1.55}
 
-.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tbl-zone{min-width:600px;table-layout:fixed}
 .tbl-water{min-width:540px;table-layout:fixed}
 .tbl-zone th,.tbl-water th{white-space:normal}
@@ -140,24 +178,33 @@ table{border-collapse:collapse;width:100%;font-size:.78rem}
 th,td{text-align:left;padding:7px 9px;border-bottom:1px solid rgba(148,163,184,.14);vertical-align:top}
 th{font-family:var(--mono);font-weight:500;font-size:.64rem;letter-spacing:.05em;color:var(--faint);white-space:nowrap}
 td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
-.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:7px;border:1px solid rgba(255,255,255,.2)}
 .zone-name{color:#ecfdf5;font-weight:600}
 .zone-note{color:var(--faint);font-size:.7rem;display:block;line-height:1.55;margin-top:1px}
 .gatetag{font-family:var(--mono);font-size:.62rem;color:var(--cyan)}
 
-.syscards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.syscard{border:1px solid var(--line);border-radius:12px;background:rgba(3,7,18,.4);padding:13px 14px}
+.syscards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.syscard{border:1px solid var(--line);border-radius:12px;background:rgba(10,13,18,.4);padding:13px 14px;min-width:0}
 .syscard h4{margin:0 0 6px;font-size:.82rem;font-weight:600;color:#ecfdf5}
 .syscard p{margin:0;font-size:.76rem;color:var(--dim);line-height:1.75}
 .syscard p b{color:#a5f3fc}
 
 .watergrid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
-.chartbox{border:1px solid var(--line);border-radius:12px;background:#07101f;padding:10px}
+.chartbox{border:1px solid var(--line);border-radius:12px;background:#0b1119;padding:10px}
 .chartbox svg{display:block;width:100%;height:auto}
 .chartlegend{display:flex;flex-wrap:wrap;gap:12px;font-size:.68rem;color:var(--dim);margin:6px 0 0}
 .chartlegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .watch{color:var(--amber)}
 .okline{color:var(--green)}
+.traflegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.72rem;color:var(--dim);margin:10px 0 0;line-height:1.6}
+.traflegend span{display:inline-flex;align-items:center;gap:6px}
+.traflegend i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 auto}
+.wstatgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.wstat{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:9px 11px;min-width:0}
+.wstat span{display:block;font-size:.66rem;color:var(--faint);line-height:1.5}
+.wstat b{font-family:var(--mono);font-size:.92rem;color:var(--cyan);display:block;margin-top:2px}
+.wstat b small{font-family:var(--thai);font-size:.64rem;font-weight:400;color:var(--dim)}
+.wstat.warn b{color:var(--amber)}
+.wstat.info b{color:#38bdf8}
 
 .warnbox{border:1px dashed rgba(245,158,11,.42);background:rgba(245,158,11,.05);border-radius:12px;padding:14px 16px}
 .warnbox h4{margin:0 0 8px;font-size:.84rem;color:var(--amber)}
@@ -168,13 +215,75 @@ td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 .checklist li{font-size:.78rem;color:var(--dim);margin:5px 0;line-height:1.7;break-inside:avoid}
 .checklist li b{color:#ecfdf5}
 
-.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.gate{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 13px}
+/* ── page 3: sandbox ── */
+.sblayout{display:grid;grid-template-columns:minmax(0,322px) minmax(0,1fr);gap:18px;align-items:start}
+.sblib h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.modlib-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.modlib{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font-family:var(--thai);background:var(--panel2);border:1px solid rgba(148,163,184,.22);border-radius:11px;padding:9px 10px;cursor:grab;color:var(--txt);touch-action:none;user-select:none;-webkit-user-select:none;min-width:0;transition:border-color .12s ease,background .12s ease}
+.modlib:hover{border-color:rgba(34,211,238,.55);background:#111a25}
+.modlib.pending{border-color:var(--green);background:rgba(52,211,153,.1);box-shadow:0 0 0 1px rgba(52,211,153,.45)}
+.modlib .ml-swatch{width:24px;height:8px;border-radius:4px;display:block;margin-bottom:5px;background:#64748b}
+.modlib[data-type="house"] .ml-swatch{background:#f59e0b}
+.modlib[data-type="berm"] .ml-swatch{background:#84cc16}
+.modlib[data-type="pond"] .ml-swatch{background:#38bdf8}
+.modlib[data-type="fish"] .ml-swatch{background:#0891b2}
+.modlib[data-type="swale"] .ml-swatch{background:#0d9488}
+.modlib[data-type="wetland"] .ml-swatch{background:#14b8a6}
+.modlib .ml-t{font-size:.79rem;font-weight:600;color:#f1f5f9;line-height:1.35}
+.modlib .ml-e{font-family:var(--mono);font-size:.66rem;color:#7dd3fc}
+.modlib[data-type="house"] .ml-e,.modlib[data-type="berm"] .ml-e{color:#fcd34d}
+.modlib small{font-size:.63rem;color:var(--faint);line-height:1.45;margin-top:2px}
+.sbhint{font-size:.72rem;color:var(--dim);border:1px dashed rgba(34,211,238,.3);border-radius:9px;padding:8px 10px;margin:0 0 10px;line-height:1.65;background:rgba(34,211,238,.04)}
+.sbtoggles{display:grid;gap:8px;margin:10px 0 0}
+.toggle{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:9px 10px;cursor:pointer}
+.toggle input{margin:3px 0 0;accent-color:var(--green);width:15px;height:15px;flex:0 0 auto}
+.toggle span{display:block;min-width:0}
+.toggle b{display:block;font-size:.76rem;color:#f1f5f9;font-weight:600;line-height:1.5}
+.toggle small{display:block;font-size:.66rem;color:var(--faint);line-height:1.55}
+.sblib .arealine{margin-top:8px}
+.sbactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sbsel{font-size:.7rem;color:var(--dim);margin:10px 0 0;line-height:1.6}
+.sbmsg{font-size:.74rem;color:var(--amber);margin:6px 0 0;min-height:1.2em;line-height:1.6}
+.sbwarnbox{margin-top:14px;padding:11px 12px}
+.sbwarnbox h4{font-size:.78rem;margin:0 0 6px}
+.sbwarnbox li{font-size:.72rem;margin:4px 0;line-height:1.65}
+.sbmain{display:grid;gap:14px;min-width:0}
+.sbstage{min-width:0}
+.sbcanvasbox{background:#0b1522}
+#sbWrap{touch-action:none;user-select:none;-webkit-user-select:none}
+#sbWrap svg{display:block;width:100%;height:auto}
+#sbWrap.drop-hover{outline:2px dashed var(--green);outline-offset:-4px;border-radius:8px}
+.drag-ghost{position:fixed;z-index:9999;pointer-events:none;font-family:var(--thai);font-size:.72rem;font-weight:600;color:#04211a;background:rgba(52,211,153,.94);border-radius:8px;padding:5px 10px;box-shadow:0 8px 22px rgba(0,0,0,.45);white-space:nowrap}
+.engbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.engcard{border:1px solid var(--line);border-top:2px solid rgba(148,163,184,.3);border-radius:12px;background:var(--panel);padding:11px 12px;min-width:0}
+.elab{font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;color:var(--faint);margin:0 0 4px;line-height:1.5}
+.eval{font-family:var(--mono);font-size:.92rem;font-weight:700;color:var(--cyan);margin:0;line-height:1.45;display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px}
+.eop{font-family:var(--thai);font-size:.66rem;font-weight:400;color:var(--faint)}
+.estat{font-size:.74rem;font-weight:600;color:var(--dim);margin:4px 0 0;line-height:1.5}
+.esub{font-size:.66rem;color:var(--faint);margin:3px 0 0;line-height:1.55}
+.engcard.good{border-top-color:var(--green)}
+.engcard.good .eval{color:#6ee7b7}
+.engcard.good .estat{color:var(--green)}
+.engcard.warn{border-top-color:var(--amber)}
+.engcard.warn .eval{color:#fcd34d}
+.engcard.warn .estat{color:var(--amber)}
+.engcard.bad{border-top-color:var(--rose)}
+.engcard.bad .eval{color:#fda4af}
+.engcard.bad .estat{color:var(--rose)}
+.engcard.muted{opacity:.74}
+.engcard.muted .eval{color:var(--dim)}
+
+/* ── below-fold info sections ── */
+section{max-width:1120px;margin:0 auto;padding:48px 24px}
+.bullet{color:var(--dim);font-size:.86rem;padding-left:20px;margin:0;line-height:2}
+.bullet b{color:#ecfdf5}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gate{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 13px;min-width:0}
 .gate .gdir{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;color:var(--cyan);margin:0 0 2px}
 .gate h3{margin:0 0 4px;font-size:.86rem;color:#ecfdf5}
 .gate p{margin:0;font-size:.72rem;color:var(--dim);line-height:1.65}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}
-.step{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.step{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px;min-width:0}
 .step .n{font-family:var(--mono);font-size:.6rem;color:var(--cyan);letter-spacing:.14em;margin:0 0 5px}
 .step h3{font-size:.9rem;margin:0 0 5px}
 .step p{font-size:.78rem;color:var(--dim);margin:0;line-height:1.7}
@@ -186,39 +295,67 @@ td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px 38px;font-family:var(--mono);font-size:.68rem;color:var(--faint);line-height:2}
 
 @media (max-width:980px){
-  .toolgrid{grid-template-columns:1fr}
-  .sumcards{grid-template-columns:repeat(2,1fr)}
+  .toolgrid,.sblayout{grid-template-columns:1fr}
+  .sumcards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .watergrid{grid-template-columns:1fr}
-  .gates{grid-template-columns:repeat(2,1fr)}
-  .steps{grid-template-columns:repeat(2,1fr)}
+  .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hubgrid{grid-template-columns:1fr}
+  .wstatgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .engbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modlib-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:560px){
-  .hero{padding:44px 18px 30px}
+  .screen{padding:26px 18px 8px}
   section{padding:36px 18px}
+  .flowbar{padding:9px 18px}
+  .flowbrand{display:none}
+  .flownav{gap:4px;width:100%}
+  .flowstep{font-size:.68rem;padding:5px 9px 5px 5px;gap:5px}
+  .fsep{display:none}
   .row3{grid-template-columns:1fr 1fr}
   .syscards{grid-template-columns:1fr}
   .gates,.steps{grid-template-columns:1fr}
   .checklist{columns:1}
-  .sumcards{grid-template-columns:1fr 1fr}
+  .sumcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wstatgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .engbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .engcard{padding:10px}
+  .eval{font-size:.84rem}
+  .modlib-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .topnav{gap:10px;font-size:.64rem}
   .planhead{flex-direction:column;align-items:flex-start}
+  .planhead .toolbar{width:100%}
+  .planhead .btn-cta{width:100%}
+  .planactions .toolbar{width:100%}
+  .hubcard{padding:18px 18px 20px}
+  .hubart{display:none}
+  .hubcard h2{padding-right:0}
+  .hubcard .btn{width:100%}
+  .screenhead .btn{width:100%}
+  .sovbadge{font-size:.64rem;padding:6px 11px;align-items:flex-start}
+  .sovbadge .dot{margin-top:5px}
 }
 @media print{
   body{background:#fff;color:#111}
   body::before,body::after{display:none}
-  .topbar,.rail,.rail-toggle,.skip-link,.hero,.dform,.toolbar,#how,#gates,#honest,footer,.rails-scrim,.rail-scrim{display:none!important}
+  .topbar,.rail,.rail-toggle,.skip-link,.flowbar-wrap,.hero,.dform,.toolbar,.planhead .btn,#how,#gates,#honest,footer,.rails-scrim,.rail-scrim,.sblib,.sbmsg,.sbhint{display:none!important}
   body.shell .topbar,body.shell main,body.shell footer{margin-left:0}
+  .screen{padding:0;max-width:none}
   section{padding:8px 0;max-width:none}
-  #designer{padding-top:0}
-  .panel,.scard,.syscard,.chartbox,.warnbox,.planbox{border-color:#cbd5e1;background:#fff;color:#111}
-  .planbox,.chartbox{background:#07101f}
+  .panel,.scard,.syscard,.chartbox,.warnbox,.planbox,.engcard{border-color:#cbd5e1;background:#fff;color:#111}
+  .planbox,.chartbox{background:#0b1522}
   .scard .val{color:#0e7490}
-  .zone-name,.syscard h4,.checklist li b,.bullet b{color:#111}
-  .sub,.scard .sub2,.syscard p,.checklist li,.warnbox li,td{color:#334155}
+  .zone-name,.syscard h4,.checklist li b,.bullet b,.syscard p b,.honest h3{color:#111}
+  .sub,.scard .sub2,.syscard p,.checklist li,.warnbox li,td,.engcard .esub,.engcard .estat,.elab,.traflegend,th.zone-note{color:#334155}
   th{color:#475569}
-  h1,h2,h3,.lede,.k-ch{color:#111}
+  h1,h2,h3,.lede,.k-ch,.eval{color:#111}
   a{color:#0e7490}
   .resultwrap > *{break-inside:avoid}
+  .sbmain{display:block}
+  .sbstage{margin-bottom:12px}
+  .engbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .engcard{break-inside:avoid}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media (prefers-reduced-motion:reduce){
@@ -267,19 +404,84 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px 38px
 </header>
 
 <main id="main">
-  <!-- ═══ HERO ═══ -->
-  <section class="hero">
+
+  <!-- ═══ stepper ═══ -->
+  <div class="flowbar-wrap">
+    <div class="flowbar">
+      <p class="flowbrand">Sovereign Land Design · <b>ค่ายกล 8 ทิศ</b></p>
+      <nav class="flownav" id="flowNav" aria-label="ขั้นตอนออกแบบ 3 หน้า">
+        <button class="flowstep" type="button" data-go="mode"><span class="fnum">1</span> เลือกโหมด</button>
+        <span class="fsep" aria-hidden="true">→</span>
+        <button class="flowstep" type="button" data-go="auto"><span class="fnum">2</span> โครงสร้าง 8 ทิศ</button>
+        <span class="fsep" aria-hidden="true">→</span>
+        <button class="flowstep" type="button" data-go="sandbox"><span class="fnum">3</span> ปรับแต่งเอง</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ═══════════ PAGE 1 · MODE HUB ═══════════ -->
+  <section class="screen hub" id="screenMode" aria-labelledby="hubTitle">
     <p class="eyebrow">PROJECT SOVEREIGN · LAND DESIGN TOOL (ค่ายกล 8 ทิศ)</p>
-    <h1>ส่งรูปที่ดินของคุณ<br><em>ได้ผังค่ายกล 8 ทิศ</em> พร้อมระบบน้ำ</h1>
-    <p class="lede"><b>อัปโหลดรูปโฉนดหรือภาพถ่ายทางอากาศ</b> แล้วลากกรอบหรือวาดขอบเขตที่ดินของจริง — หรือจะกรอกแค่กว้าง×ยาวก็ได้ ระบบจะแบ่งพื้นที่เป็นโซนตาม<b>ค่ายกล 8 ทิศ</b>: ที่ตั้งบ้านกับโซลาร์ หนองน้ำหลัก บ่อปลาแยกขาด แปลงผัก ป่าซับน้ำ คลองชะลอน้ำ แนวพืชบังตา และคำนวณสมดุลน้ำรายเดือนให้ดูว่าแล้งแค่ไหนยังเหลือน้ำ</p>
-    <p class="meta-line">ที่ดินกี่ไร่ก็ใช้ได้ · ทำงานในเบราว์เซอร์ 100% รูปของคุณไม่ถูกอัปโหลดไปเซิร์ฟเวอร์ · ผลลัพธ์เป็นแบบแปลนแนวคิด + ประมาณการ ต้องวัดระดับและสำรวจจริงก่อนขุด</p>
+    <div class="sovbadge" role="note"><span class="dot" aria-hidden="true"></span><span>ประมวลผลในเครื่อง 100% · ไม่ส่งรูปออกนอกเครื่อง</span></div>
+    <h1 id="hubTitle">ออกแบบที่ดินด้วย<em>ค่ายกล 8 ทิศ</em><br>เลือกวิธีที่คุณต้องการ</h1>
+    <p class="lede"><b>ส่งรูปโฉนดหรือภาพถ่ายทางอากาศ</b> หรือกรอกแค่กว้าง×ยาว แล้วให้ระบบจัดค่ายกลให้ — หรือจะ<b>ลากวางโมดูลเอง</b>บนผัง 2.5D พร้อมคำนวณเส้นทางน้ำและสมดุลดินสด ๆ ก็ได้ ที่ดินกี่ไร่ก็ใช้ได้ และทุกอย่างทำงานในเบราว์เซอร์ของคุณเท่านั้น</p>
+
+    <div class="hubgrid">
+      <article class="hubcard hubcard-auto">
+        <svg class="hubart" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+          <g stroke="#22d3ee" stroke-opacity=".45" stroke-width="1.2">
+            <line x1="48" y1="8" x2="48" y2="88"/><line x1="8" y1="48" x2="88" y2="48"/>
+            <line x1="20" y1="20" x2="76" y2="76"/><line x1="76" y1="20" x2="20" y2="76"/>
+          </g>
+          <circle cx="48" cy="48" r="29" fill="rgba(19,26,36,.6)" stroke="#22d3ee" stroke-width="1.4" stroke-dasharray="4 5"/>
+          <circle cx="61" cy="61" r="9" fill="#38bdf8" fill-opacity=".85"/>
+          <rect x="33" y="39" width="13" height="12" rx="2" fill="#f59e0b"/>
+          <circle cx="48" cy="48" r="2" fill="#34d399"/>
+        </svg>
+        <p class="hubnum">โหมดที่ 1</p>
+        <h2>ให้ระบบออกแบบให้</h2>
+        <p class="hubtag">อัตโนมัติ · Auto 8-Direction Structure</p>
+        <p class="hubcopy">กรอกขนาดที่ดินหรืออัปโหลดรูปโฉนด ระบบจะจัดประตูทั้ง 8 ทิศให้เอง: หนองน้ำหลักอยู่จุดต่ำสุด ทางเข้าตรงถนน บ้านพักกับโซลาร์อยู่โซนพัก แปลงปลูก ป่าซับน้ำ และบ่อบำบัดครบในผังเดียว</p>
+        <ul class="hublist">
+          <li>ได้ผัง 8 โซน + ระบบน้ำ ไฟ และชีวิตในแปลงทันที</li>
+          <li>กราฟสมดุลน้ำรายเดือนแบบไฟจราจร 12 เดือน</li>
+          <li>ต่อยอดไปปรับแต่งและย้ายโมดูลเองได้ทุกเมื่อ</li>
+        </ul>
+        <button class="btn btn-primary" id="goAuto" type="button">เริ่มออกแบบอัตโนมัติ →</button>
+      </article>
+
+      <article class="hubcard hubcard-sandbox">
+        <svg class="hubart" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+          <rect x="10" y="10" width="76" height="76" rx="12" fill="rgba(52,211,153,.06)" stroke="#34d399" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <rect x="22" y="24" width="22" height="18" rx="4" fill="#f59e0b"/>
+          <circle cx="60" cy="58" r="14" fill="#38bdf8" fill-opacity=".85"/>
+          <path d="M30 64 C 39 55, 47 68, 55 58" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="30" cy="64" r="3" fill="#34d399"/>
+        </svg>
+        <p class="hubnum">โหมดที่ 2</p>
+        <h2>ออกแบบเองอิสระ</h2>
+        <p class="hubtag">Free-form Sandbox · ลากวางโมดูล</p>
+        <p class="hubcopy">เข้าสนามทดลองลากวางเปล่า ๆ หรือเริ่มจากผังอัตโนมัติก็ได้: เลือกบ้านพัก เนินกันลม หนองน้ำหลัก บ่อปลา ป่าซับน้ำ และบ่อบำบัดธรรมชาติ มาวางบนผัง 2.5D ตามใจ</p>
+        <ul class="hublist">
+          <li>คลังโมดูล 6 แบบ ลากมาวางหรือแตะเลือกแล้วแตะวาง</li>
+          <li>เส้นชั้นความสูงและลูกศรทางน้ำไหลตามแรงโน้มถ่วงอัปเดตทันที</li>
+          <li>แถบวิศวกรรมสด: ดินขุด–ถม, Gravity Flow, คะแนนพึ่งพาตัวเอง</li>
+        </ul>
+        <button class="btn btn-ghost" id="goSandbox" type="button">เข้าสนามทดลองลากวาง →</button>
+      </article>
+    </div>
+    <p class="meta-line">ผลลัพธ์เป็นแบบแปลนแนวคิด + ประมาณการจากค่าภูมิอากาศรายภาค ไม่ใช่แบบก่อสร้าง · รูปและตัวเลขไม่ถูกส่งออกจากเครื่อง · ต้องวัดระดับดินจริงและสำรวจหน้างานก่อนขุด</p>
   </section>
 
-  <!-- ═══ DESIGNER ═══ -->
-  <section id="designer">
-    <p class="k-ch">// เครื่องมือออกแบบ · <b>ได้ผังทันที</b></p>
-    <h2>แปลงที่ดิน → ผังค่ายกล 8 ทิศ</h2>
-    <p class="sub">เลือกวิธีส่งข้อมูลที่ดินด้านซ้าย แล้วกดปุ่มออกแบบ — ระบบจะหมุน/พลิกค่ายกลให้หนองน้ำหลักไปอยู่จุดต่ำสุด ทางเข้าตรงด้านถนน และบ้านหันรับแดดให้มากที่สุด</p>
+  <!-- ═══════════ PAGE 2 · AUTO 8-DIRECTION STRUCTURE ═══════════ -->
+  <section class="screen scr-auto" id="screenAuto" hidden aria-labelledby="autoTitle">
+    <div class="screenhead">
+      <div>
+        <p class="k-ch">// ขั้นที่ 2 · <b>อัตโนมัติ</b> · โครงสร้างค่ายกล 8 ทิศ</p>
+        <h2 id="autoTitle">ข้อมูลที่ดิน → ผังค่ายกล 8 ทิศ</h2>
+        <p class="sub">เลือกวิธีส่งข้อมูลที่ดินด้านซ้าย (กรอกขนาดหรืออัปโหลดรูป) แล้วระบบจะหมุน/พลิกค่ายกลให้หนองน้ำหลักไปอยู่จุดต่ำสุด ทางเข้าตรงด้านถนน และบ้านหันรับแดดให้มากที่สุด</p>
+      </div>
+    </div>
 
     <div class="toolgrid">
       <div class="panel dform">
@@ -299,6 +501,14 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px 38px
           <div class="row2">
             <label class="fld"><span>กว้าง (ตะวันออก–ตก) เมตร</span><input id="landW" type="number" min="8" max="2000" step="0.1" value="70" inputmode="decimal"></label>
             <label class="fld"><span>ยาว (เหนือ–ใต้) เมตร</span><input id="landL" type="number" min="8" max="2000" step="0.1" value="70" inputmode="decimal"></label>
+          </div>
+          <div class="rangerow">
+            <label class="rnglab" for="landWRange"><span>ลากปรับความกว้าง</span><output id="landWVal">70 ม.</output></label>
+            <input id="landWRange" type="range" min="8" max="160" step="1" value="70" aria-label="ความกว้างที่ดิน (เมตร)">
+          </div>
+          <div class="rangerow">
+            <label class="rnglab" for="landLRange"><span>ลากปรับความยาว</span><output id="landLVal">70 ม.</output></label>
+            <input id="landLRange" type="range" min="8" max="200" step="1" value="70" aria-label="ความยาวที่ดิน (เมตร)">
           </div>
           <div class="arealine"><span>พื้นที่รวม</span><b id="areaHint">4,900 ตร.ม. · 3.06 ไร่</b></div>
         </div>
@@ -396,15 +606,33 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px 38px
         <div class="panel">
           <div class="planhead">
             <h3>แผนผังที่ดิน <span class="ptag" id="layoutTag">แบบแปลนแนวคิด</span></h3>
+            <button class="btn btn-cta" id="toSandbox" type="button">ปรับแต่งและย้ายโมดูลเอง →</button>
+          </div>
+          <div class="planbox">
+            <div id="planWrap"></div>
+          </div>
+          <div class="planactions">
+            <p class="plancap" id="planCaption"></p>
             <div class="toolbar">
               <button class="sbtn" id="dlSvg" type="button">ดาวน์โหลด SVG</button>
               <button class="sbtn" id="printBtn" type="button">พิมพ์ / บันทึก PDF</button>
             </div>
           </div>
-          <div class="planbox">
-            <div id="planWrap"></div>
+        </div>
+
+        <div class="panel">
+          <h3>สมดุลน้ำรายเดือน — ไฟจราจร 12 เดือน <span class="ptag" id="waterFlowBadge"></span></h3>
+          <p class="sub" style="margin-bottom:12px">กราฟแท่งด้านล่างคือระดับน้ำในหนองหลักเทียบความจุ (เริ่มปีที่ระดับกักเก็บเต็ม): ฝนตกลงพื้นที่รับน้ำ + ฝนจากหลังคาบ้าน − ระเหยผิวน้ำ − น้ำซึม − น้ำอุปโภค ส่วนที่ขาดจะดึงจากหนองหลัก ค่าภูมิอากาศเป็นค่าประมาณรายภาคเพื่อดูแนวโน้ม ต้องตรวจสถานีใกล้แปลงอีกครั้ง</p>
+          <div class="chartbox">
+            <div id="waterChart"></div>
+            <p class="traflegend">
+              <span><i style="background:#fb923c"></i>น้ำน้อย / ต้องสำรองน้ำ</span>
+              <span><i style="background:#34d399"></i>สมดุล</span>
+              <span><i style="background:#38bdf8"></i>น้ำหลาก / หนองเต็ม</span>
+              <span><i style="background:#fbbf24"></i>เฝ้าระวัง ต่ำกว่า 30%</span>
+            </p>
           </div>
-          <p class="plancap" id="planCaption"></p>
+          <div class="wstatgrid" id="waterStats"></div>
         </div>
 
         <div class="sumcards" id="summaryCards"></div>
@@ -426,8 +654,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px 38px
         </div>
 
         <div class="panel">
-          <h3>สมดุลน้ำรายเดือน</h3>
-          <p class="sub" style="margin-bottom:14px">เริ่มต้นปีที่ระดับกักเก็บเต็ม แล้วคิดรายเดือน: ฝนตกลงพื้นที่รับน้ำ + ฝนจากหลังคาบ้าน − ระเหยผิวน้ำ − น้ำซึม − น้ำอุปโภค ส่วนที่ขาดดึงจากหนองหลัก (ค่าภูมิอากาศเป็นค่าประมาณเพื่อเทียบแนวโน้ม ต้องดูข้อมูลสถานีใกล้แปลงอีกครั้ง)</p>
+          <h3>สมดุลน้ำรายเดือน — ตารางตัวเลข</h3>
           <div class="watergrid">
             <div class="tblwrap">
               <table class="tbl-water" aria-label="ตารางสมดุลน้ำรายเดือน">
@@ -435,10 +662,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px 38px
                 <thead><tr><th>เดือน</th><th class="num">น้ำเข้า (ลบ.ม.)</th><th class="num">จ่ายออก (ลบ.ม.)</th><th class="num">คงเหลือ (ลบ.ม.)</th><th>สถานะ</th></tr></thead>
                 <tbody id="waterRows"></tbody>
               </table>
-            </div>
-            <div class="chartbox">
-              <div id="waterChart"></div>
-              <p class="chartlegend"><span><i style="background:#22d3ee"></i>น้ำคงเหลือในหนอง</span><span><i style="background:#34d399"></i>น้ำเข้า (ฝน+หลังคา)</span><span><i style="background:#fb7185"></i>จ่ายออก</span></p>
             </div>
           </div>
           <div class="warnbox" id="warnBox" style="margin-top:14px">
@@ -450,6 +673,100 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px 38px
         <div class="panel">
           <h3>ลำดับลงมือและข้อตรวจหน้างาน</h3>
           <ul class="checklist" id="checkList"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ PAGE 3 · FREE-FORM SANDBOX ═══════════ -->
+  <section class="screen scr-sb" id="screenSandbox" hidden aria-labelledby="sbTitle">
+    <div class="screenhead">
+      <div>
+        <p class="k-ch">// ขั้นที่ 3 · <b>ปรับแต่งเอง</b> · Free-form Sandbox</p>
+        <h2 id="sbTitle">ลากวางโมดูลเอง — ดูน้ำไหลและสมดุลดินสด ๆ</h2>
+        <p class="sub">ลากการ์ดโมดูลจากคลังซ้ายมาวางบนผัง (หรือแตะเลือกแล้วแตะตำแหน่งในผัง) ทุกครั้งที่เพิ่ม ย้าย หรือลบโมดูล ระบบจะคำนวณเส้นชั้นความสูง เส้นทางน้ำไหลตามแรงโน้มถ่วง ดินขุด–ถม และคะแนนพึ่งพาตัวเองใหม่ทันที</p>
+      </div>
+      <button class="btn btn-ghost" id="sbBack" type="button">← ย้อนกลับไปโครงสร้าง 8 ทิศ</button>
+    </div>
+
+    <div class="sblayout">
+      <aside class="panel sblib" aria-label="คลังโมดูลและตัวควบคุม">
+        <h3>คลังโมดูล <span class="ptag">ลากมาวาง</span></h3>
+        <div class="modlib-grid" id="modLib">
+          <button class="modlib" type="button" data-type="house"><span class="ml-swatch" aria-hidden="true"></span><span class="ml-t">บ้านพัก</span><span class="ml-e">+1.8 ม.</span><small>ฐานยก · หลังคาโซลาร์</small></button>
+          <button class="modlib" type="button" data-type="berm"><span class="ml-swatch" aria-hidden="true"></span><span class="ml-t">เนินดินกันลม</span><span class="ml-e">+2.5 ม.</span><small>สันเนินกันลมบังแดด</small></button>
+          <button class="modlib" type="button" data-type="pond"><span class="ml-swatch" aria-hidden="true"></span><span class="ml-t">หนองน้ำหลัก</span><span class="ml-e">−2.5 ม.</span><small>ขุดลึก · จุดรับน้ำรวม</small></button>
+          <button class="modlib" type="button" data-type="fish"><span class="ml-swatch" aria-hidden="true"></span><span class="ml-t">บ่อปลาแยก</span><span class="ml-e">−1.5 ม.</span><small>ต่างหากจากหนองหลัก</small></button>
+          <button class="modlib" type="button" data-type="swale"><span class="ml-swatch" aria-hidden="true"></span><span class="ml-t">ป่าซับน้ำ / คลองไส้ไก่</span><span class="ml-e">−0.5 ม.</span><small>ร่องซับน้ำชะลอหลาก</small></button>
+          <button class="modlib" type="button" data-type="wetland"><span class="ml-swatch" aria-hidden="true"></span><span class="ml-t">บ่อบำบัดธรรมชาติ</span><span class="ml-e">−1.2 ม.</span><small>บ่อรากพืชบำบัดน้ำเทา</small></button>
+        </div>
+        <p class="sbhint" id="sbHint">ยังไม่มีโมดูลบนผัง — ลากการ์ดด้านบนมาวางในผัง หรือแตะการ์ดแล้วแตะตำแหน่งในผัง</p>
+
+        <div class="sbtoggles">
+          <label class="toggle"><input id="tgGravity" type="checkbox" checked><span><b>Auto-Gravity Flow Check</b><small>คำนวณเส้นทางน้ำไหลตามแรงโน้มถ่วง + แสดงลูกศรน้ำสีฟ้า</small></span></label>
+          <label class="toggle"><input id="tgBalance" type="checkbox" checked><span><b>Cut &amp; Fill Balance</b><small>ตรวจสมดุลดินขุด–ถม และเตือนเมื่อขาดหรือเกิน</small></span></label>
+        </div>
+
+        <h3 style="margin-top:16px">ขนาดแปลงทดลอง <span class="ptag">เมตร</span></h3>
+        <div class="chips" id="sbSizeChips" role="group" aria-label="ขนาดแปลงทดลอง">
+          <button class="chipbtn" type="button" data-w="40" data-l="40">1 ไร่ · 40×40</button>
+          <button class="chipbtn" type="button" data-w="50" data-l="64">2 ไร่ · 50×64</button>
+          <button class="chipbtn" type="button" data-w="70" data-l="70">3 ไร่ · 70×70</button>
+          <button class="chipbtn" type="button" data-w="80" data-l="100">5 ไร่ · 80×100</button>
+        </div>
+        <div class="row2">
+          <label class="fld"><span>กว้าง (ม.)</span><input id="sbW" type="number" min="8" max="500" step="0.1" value="50" inputmode="decimal"></label>
+          <label class="fld"><span>ยาว (ม.)</span><input id="sbL" type="number" min="8" max="500" step="0.1" value="64" inputmode="decimal"></label>
+        </div>
+        <div class="arealine"><span>พื้นที่ทดลอง</span><b id="sbPlotHint">3,200 ตร.ม. · 2.00 ไร่</b></div>
+        <div class="sbactions">
+          <button class="sbtn" id="sbDelete" type="button" disabled>ลบโมดูลที่เลือก</button>
+          <button class="sbtn" id="sbClear" type="button">ล้างผังทั้งหมด</button>
+        </div>
+        <p class="sbsel" id="sbSelInfo">คลิกโมดูลบนผังเพื่อเลือก</p>
+        <p class="sbmsg" id="sbMsg" role="status" aria-live="polite"></p>
+
+        <div class="warnbox sbwarnbox">
+          <h4>จุดเสี่ยงจากผังที่คุณจัด</h4>
+          <ul id="sbWarnList"></ul>
+        </div>
+      </aside>
+
+      <div class="sbmain">
+        <div class="panel sbstage">
+          <div class="planhead">
+            <h3>ผัง 2.5D + เส้นชั้นความสูง <span class="ptag">−2.5 ถึง +3 ม.</span></h3>
+            <div class="toolbar">
+              <button class="sbtn" id="sbDlSvg" type="button">ดาวน์โหลด CAD / SVG</button>
+              <button class="sbtn" id="sbPrint" type="button">พิมพ์รายงาน PDF</button>
+            </div>
+          </div>
+          <div class="planbox sbcanvasbox"><div id="sbWrap"></div></div>
+          <p class="plancap">เส้นชั้นความสูงคำนวณสดจากสนามความสูงจริง (marching squares): สีส้ม = ระดับสูง · สีฟ้า = ระดับต่ำและแหล่งน้ำ · ลูกศรสีฟ้า = ทางน้ำไหลตามแรงโน้มถ่วง · ลากโมดูลบนผังเพื่อย้าย ระบบคำนวณใหม่ทุกครั้ง</p>
+        </div>
+
+        <div class="engbar" aria-label="แถบวิศวกรรมเรียลไทม์">
+          <div class="engcard" id="cardBalance">
+            <p class="elab">Cut &amp; Fill Balance</p>
+            <p class="eval"><span id="mCut">0 ลบ.ม.</span> <span class="eop">ขุด</span> <span class="eop">/</span> <span id="mFill">0 ลบ.ม.</span> <span class="eop">ถม</span></p>
+            <p class="estat" id="mBalance">—</p>
+            <p class="esub" id="mBalanceSub"></p>
+          </div>
+          <div class="engcard" id="cardGravity">
+            <p class="elab">Gravity Flow</p>
+            <p class="eval" id="mGravity">0%</p>
+            <p class="esub" id="mGravitySub"></p>
+          </div>
+          <div class="engcard" id="cardScore">
+            <p class="elab">Self-Sufficiency Score</p>
+            <p class="eval" id="mScore">0%</p>
+            <p class="esub" id="mScoreSub"></p>
+          </div>
+          <div class="engcard" id="cardMonths">
+            <p class="elab">น้ำสำรองหน้าแล้ง</p>
+            <p class="eval" id="mMonths">—</p>
+            <p class="esub" id="mMonthsSub"></p>
+          </div>
         </div>
       </div>
     </div>
@@ -485,6 +802,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px 38px
     <ul class="bullet">
       <li><b>ไม่มีการเก็บข้อมูลบนเซิร์ฟเวอร์</b> — รูปและตัวเลขอยู่ในหน้าเว็บนี้เท่านั้น ปิดหน้าแล้วหาย อยากเก็บให้ดาวน์โหลด SVG หรือพิมพ์เป็น PDF</li>
       <li><b>ที่ดินกี่ไร่ก็ได้</b> — ระบบย่อ/ขยายทุกโซนตามสัดส่วนพื้นที่ มีขีดจำกัดขั้นต่ำของบ่อปลาและบ้านกันที่ดินเล็กเกินไป</li>
+      <li><b>สนามทดลองลากวางคำนวณในเบราว์เซอร์</b> — สนามความสูง เส้นชั้นความสูง และเส้นทางน้ำไหลเป็นแบบจำลองเชิงแนวคิดเพื่อเทียบตำแหน่งโมดูล ไม่ใช่ผลสำรวจระดับดินจริง</li>
       <li><b>ไม่ใช่การทำนายอนาคต</b> — สมดุลน้ำใช้ค่าเฉลี่ยภูมิอากาศรายเดือน ควรขุดบ่อเผื่อน้ำไว้และตรวจระดับน้ำจริง</li>
     </ul>
   </section>
@@ -498,6 +816,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:28px 24px 38px
       <ul>
         <li><b>เป็นแบบแปลนแนวคิด ไม่ใช่แบบก่อสร้าง</b> — ต้องให้ช่างหรือวิศวกรสำรวจระดับดินจริง ตรวจแนวเขตจากโฉนด และขออนุญาตตามกฎหมายท้องถิ่นก่อนขุด</li>
         <li><b>ตัวเลขน้ำเป็นค่าประมาณจากภูมิอากาศรายภาค</b> — ใช้ดูแนวโน้มว่าเดือนไหนขาด เดือนไหนล้น ไม่ใช่ค่าสถานีตรวจวัดจริง</li>
+        <li><b>สนามทดลองเป็นแบบจำลองความสูงอย่างง่าย</b> — เส้นชั้นความสูงและทางน้ำไหลใช้สมมติฐานความลาดเอียงพื้นฐานและรูปทรงโมดูลเพื่อดูทิศทางคร่าว ๆ ต้องตรวจระดับดินจริงหน้างาน</li>
         <li><b>ระบบอยู่รอดได้เองแต่ไม่ใช่ไม่ต้องดูแลเลย</b> — ต้องมีคนตรวจอย่างน้อยเดือนละครั้ง: ล้างตะแกรง ดูระดับน้ำ ดูออกซิเจนบ่อปลา และลอกตะกอนตามรอบ</li>
         <li><b>รูปภาพใช้เป็นฉากหลังเท่านั้น</b> — ระบบไม่ได้ตีความรูปอัตโนมัติ (ไม่มี AI อ่านภาพ) คุณเป็นคนลากขอบเขตแล้วระบุมาตราส่วนจากด้านที่รู้ความยาวจริง</li>
       </ul>
