@@ -467,6 +467,13 @@ async function main() {
       typeof L.computeSandbox === 'function' && typeof L.buildSandboxSvg === 'function' && typeof L.goScreen === 'function' && !!L.last();
   });
   report(ldApi, 'widget land-design: __land__ API (computePlan, buildPlanSvg, generate, computeSandbox, goScreen, last)');
+  const ldBuild = await p.evaluate(() => {
+    const src = [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')).find((x) => /^land-design\.js/.test(x)) || '';
+    return { src, versioned: /^land-design\.js\?v=\d+$/.test(src), screenApi: typeof (window.__land__ || {}).goScreen === 'function' };
+  });
+  report(ldBuild.versioned && ldBuild.screenApi,
+    'widget land-design: script loaded from cache-busted URL (?v=N) so stale cached JS can never pair with fresh HTML',
+    JSON.stringify(ldBuild));
 
   const ldPlan0 = await p.evaluate(() => {
     const lp = window.__land__.last();
