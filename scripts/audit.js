@@ -1300,6 +1300,128 @@ async function main() {
     report(/\/my\.html$/.test(goMy.url) && goMy.remind === 1,
       'widget demo-os: reminder button opens my.html backup page', JSON.stringify(goMy));
 
+    // SITE-RETURN-004: demo.html free unlimited Harvest Ledger playground (no paywall/credits)
+    await rp.goto('http://127.0.0.1:4919/demo.html', { waitUntil: 'networkidle' });
+    await rp.evaluate(() => { localStorage.removeItem('sovereign_harvest_free_v1'); });
+    await rp.reload({ waitUntil: 'networkidle' });
+    const hd0 = await rp.evaluate(() => ({
+      h1: document.querySelector('h1') ? document.querySelector('h1').innerText : '',
+      api: !!(window.__harvest__ && typeof window.__harvest__.harvestHtml === 'function' && typeof window.__harvest__.parseArticle === 'function'),
+      rows: document.querySelectorAll('#ledgerRows .hrow').length,
+      empty: !document.getElementById('ledgerEmpty').hidden,
+      quota: document.getElementById('hQuota').textContent,
+      frame: document.querySelectorAll('#demoFrame iframe').length,
+      paywall: /ฟรี 3 ครั้ง|Starter ฿99|Pro ฿299/.test(document.body.innerText),
+    }));
+    report(hd0.api && /ฟรีไม่จำกัด/.test(hd0.h1) && hd0.rows === 0 && hd0.empty && hd0.quota === 'ไม่จำกัด' && hd0.frame === 0 && !hd0.paywall,
+      'widget demo: free Harvest Ledger playground loads with unlimited quota, no paywall, and no external iframe until asked', JSON.stringify(hd0));
+
+    await rp.click('#heroSample');
+    await rp.waitForTimeout(150);
+    const hd1 = await rp.evaluate(() => ({
+      rows: document.querySelectorAll('#ledgerRows .hrow').length,
+      total: document.getElementById('hTotal').textContent,
+      msg: document.getElementById('harvestMsg').textContent,
+      stored: JSON.parse(localStorage.getItem('sovereign_harvest_free_v1') || '[]').length,
+      titles: window.__harvest__.items().map((x) => x.title),
+      wordsArr: window.__harvest__.items().map((x) => x.words),
+    }));
+    report(hd1.rows === 3 && hd1.total === '3' && hd1.stored === 3 && /ใช้ฟรีไม่จำกัด/.test(hd1.msg) &&
+      hd1.titles.some((t) => /สวนครัว/.test(t)) && hd1.titles.some((t) => /SEO/.test(t)) && hd1.wordsArr.every((n) => n > 50),
+      'widget demo: โหลดตัวอย่างใช้ฟรี loads 3 parsed sample articles into the local ledger', JSON.stringify(hd1));
+
+    await rp.fill('#harvestHtml', '<!doctype html><html lang="th"><head><title>บทความทดสอบ</title><meta name="description" content="คำอธิบายทดสอบ"></head><body><h1>หัวข้อหลัก</h1><p>เนื้อหา ทดสอบ หลาย คำ สำหรับ บัญชี ฟรี</p><a href="https://example.com/a">ลิงก์</a><img src="x.png"></body></html>');
+    await rp.click('#harvestBtn');
+    await rp.waitForTimeout(150);
+    const hd2 = await rp.evaluate(() => ({
+      rows: document.querySelectorAll('#ledgerRows .hrow').length,
+      first: window.__harvest__.items()[0],
+      cleared: document.getElementById('harvestHtml').value === '',
+      msg: document.getElementById('harvestMsg').textContent,
+    }));
+    report(hd2.rows === 4 && hd2.first.title === 'บทความทดสอบ' && hd2.first.description === 'คำอธิบายทดสอบ' && hd2.first.h1Count === 1 &&
+      hd2.first.links === 1 && hd2.first.images === 1 && hd2.first.words >= 8 && hd2.cleared && /ใช้ฟรีไม่จำกัด/.test(hd2.msg),
+      'widget demo: pasted HTML article is harvested client-side (title/description/H1/links/images/words)',
+      JSON.stringify({ rows: hd2.rows, title: hd2.first.title, words: hd2.first.words, h1: hd2.first.h1Count, links: hd2.first.links, images: hd2.first.images }));
+
+    await rp.fill('#harvestUrl', 'http://127.0.0.1:4919/demo.html');
+    await rp.click('#harvestBtn');
+    await rp.waitForFunction(() => document.querySelectorAll('#ledgerRows .hrow').length === 5, null, { timeout: 8000 });
+    const hd3 = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, first: window.__harvest__.items()[0], msg: document.getElementById('harvestMsg').textContent }));
+    report(hd3.rows === 5 && /Harvest Ledger/.test(hd3.first.title) && hd3.first.domain === '127.0.0.1' && hd3.first.words > 100 && hd3.first.h1Count >= 1 && /สำเร็จ/.test(hd3.msg),
+      'widget demo: same-origin article URL is fetched and parsed into the ledger',
+      JSON.stringify({ rows: hd3.rows, title: hd3.first.title.slice(0, 40), words: hd3.first.words, h1: hd3.first.h1Count }));
+
+    const hd4 = await rp.evaluate(() => {
+      for (let i = 0; i < 10; i++) window.__harvest__.harvestHtml('<title>บทความทดสอบ ' + i + '</title><h1>หัวข้อ ' + i + '</h1><p>เนื้อหาเพิ่มเติมสำหรับทดสอบว่าใช้ฟรีไม่จำกัดครั้ง</p>');
+      return { n: window.__harvest__.items().length, rows: document.querySelectorAll('#ledgerRows .hrow').length, quota: document.getElementById('hQuota').textContent, stored: JSON.parse(localStorage.getItem('sovereign_harvest_free_v1') || '[]').length };
+    });
+    report(hd4.n === 15 && hd4.rows === 15 && hd4.quota === 'ไม่จำกัด' && hd4.stored === 15,
+      'widget demo: unlimited harvests — 15 items after 3 samples + 2 forms + 10 more, quota still ไม่จำกัด', JSON.stringify(hd4));
+
+    await rp.fill('#ledgerSearch', 'บทความทดสอบ');
+    await rp.waitForTimeout(120);
+    const hd5 = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, count: document.getElementById('ledgerCount').textContent }));
+    await rp.fill('#ledgerSearch', '');
+    await rp.waitForTimeout(120);
+    const hd5b = await rp.evaluate(() => document.querySelectorAll('#ledgerRows .hrow').length);
+    report(hd5.rows === 11 && /พบ 11 จาก 15/.test(hd5.count) && hd5b === 15,
+      'widget demo: ledger search filters rows by query and clears back', JSON.stringify({ search: hd5, cleared: hd5b }));
+
+    const dlHj = rp.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+    await rp.click('#exportJson');
+    const fileHj = await dlHj;
+    const dlHm = rp.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+    await rp.click('#exportMd');
+    const fileHm = await dlHm;
+    let hj = { count: 0, items: [] };
+    let hm = '';
+    if (fileHj) { try { hj = JSON.parse(fs.readFileSync(await fileHj.path(), 'utf8')); } catch (e) { hj = { count: 0, items: [] }; } }
+    if (fileHm) { try { hm = fs.readFileSync(await fileHm.path(), 'utf8'); } catch (e) { hm = ''; } }
+    report(!!fileHj && !!fileHm && /\.json$/.test(fileHj.suggestedFilename()) && /\.md$/.test(fileHm.suggestedFilename()) &&
+      hj.count === 15 && Array.isArray(hj.items) && hj.items.length === 15 && /# Harvest Ledger/.test(hm) && /บทความทดสอบ/.test(hm) && /Getting Started with SEO/.test(hm),
+      'widget demo: export JSON + Markdown downloads contain the full free ledger',
+      JSON.stringify({ json: fileHj && fileHj.suggestedFilename(), md: fileHm && fileHm.suggestedFilename(), count: hj.count }));
+
+    await rp.reload({ waitUntil: 'networkidle' });
+    const hd6 = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, total: document.getElementById('hTotal').textContent }));
+    await rp.locator('#ledgerRows .hrowdel').first().click();
+    await rp.waitForTimeout(120);
+    const hd7 = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, msg: document.getElementById('harvestMsg').textContent }));
+    await rp.click('#ledgerClear');
+    await rp.waitForTimeout(120);
+    const hd8 = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, empty: !document.getElementById('ledgerEmpty').hidden, stored: JSON.parse(localStorage.getItem('sovereign_harvest_free_v1') || '[]').length }));
+    report(hd6.rows === 15 && hd6.total === '15' && hd7.rows === 14 && /ลบรายการแล้ว/.test(hd7.msg) && hd8.rows === 0 && hd8.empty && hd8.stored === 0,
+      'widget demo: ledger persists across reload, row delete and clear-all work', JSON.stringify({ reload: hd6, del: hd7, clear: hd8 }));
+
+    const hd9 = await rp.evaluate(() => ({ btn: !!document.getElementById('demoLoad'), frameCount: document.querySelectorAll('#demoFrame iframe').length, wrapHidden: document.getElementById('demoFrameWrap').hidden }));
+    report(hd9.btn && hd9.frameCount === 0 && hd9.wrapHidden, 'widget demo: server-version iframe stays unloaded until the user asks', JSON.stringify(hd9));
+
+    // mobile 390px: free demo page fits, sample button works, rows readable, no horizontal overflow
+    const hctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    const hp = await hctx.newPage();
+    const herrs = [];
+    hp.on('pageerror', (e) => herrs.push('pageerror: ' + e.message));
+    hp.on('console', (m) => { if (m.type() === 'error') herrs.push('console: ' + m.text()); });
+    await hp.goto('http://127.0.0.1:4919/demo.html', { waitUntil: 'networkidle' });
+    await hp.evaluate(() => { localStorage.removeItem('sovereign_harvest_free_v1'); });
+    await hp.reload({ waitUntil: 'networkidle' });
+    await hp.locator('#heroSample').tap();
+    await hp.waitForTimeout(200);
+    const hdMob = await hp.evaluate(() => {
+      const box = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) }; };
+      return {
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        rows: document.querySelectorAll('#ledgerRows .hrow').length,
+        heroBtn: box('#heroSample'), harvestBtn: box('#harvestBtn'), textarea: box('#harvestHtml'), row: box('#ledgerRows .hrow'), del: box('#ledgerRows .hrowdel'),
+      };
+    });
+    await hctx.close();
+    report(herrs.length === 0 && hdMob.overflow <= 0 && hdMob.rows === 3 && hdMob.heroBtn && hdMob.heroBtn.h >= 36 && hdMob.harvestBtn && hdMob.harvestBtn.h >= 36 &&
+      hdMob.textarea && hdMob.textarea.right <= 390 && hdMob.row && hdMob.row.right <= 390 && hdMob.del && hdMob.del.right <= 390,
+      'widget demo mobile 390px: free playground fits without horizontal overflow, sample tap fills 3 rows, buttons ≥36px',
+      JSON.stringify({ ...hdMob, errs: herrs.slice(0, 2) }));
+
     report(rerrs.length === 0, 'widget return: no console/page errors during return-use flows', rerrs.slice(0, 3).join(' | '));
     await rctx.close();
   }

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ทดลองใช้จริง — Harvest Ledger แดชบอร์ดดึงคอนเทนต์</title>
-<meta name="description" content="ทดลองใช้ Harvest Ledger แดชบอร์ดดึงคอนเทนต์อัตโนมัติพร้อมระบบเก็บเงินบาท (Stripe) ได้โดยตรงจากหน้านี้ — ลองฟรี 3 ครั้งแรก เครดิตไม่มีวันหมดอายุ">
+<title>ทดลองใช้ Harvest Ledger ฟรีไม่จำกัด — แดชบอร์ดดึงคอนเทนต์ในเบราว์เซอร์</title>
+<meta name="description" content="ทดลองใช้ Harvest Ledger แบบใช้ฟรีไม่จำกัดในเบราว์เซอร์ — โหลดตัวอย่างใช้ฟรี วางลิงก์หรือโค้ด HTML ของบทความ แล้วดึงหัวข้อ คำอธิบาย จำนวนคำ รายการ H1 ลิงก์ รูปภาพ เก็บเป็นบัญชีค้นหาและส่งออก JSON/Markdown ได้ทันที ไม่ต้องสมัคร ไม่ต้องใช้เครดิต ข้อมูลเก็บในเครื่องคุณเท่านั้น">
 <meta name="theme-color" content="#030712">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Ccircle cx='7' cy='7' r='3.6' fill='none' stroke='%2322d3ee' stroke-width='1.4'/%3E%3Cpath d='M10 10l3.4 3.4' stroke='%2334d399' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://sovereignoriginshop.dpdns.org/demo.html">
@@ -12,8 +12,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Project Sovereign">
 <meta property="og:locale" content="th_TH">
-<meta property="og:title" content="ทดลองใช้จริง — Harvest Ledger แดชบอร์ดดึงคอนเทนต์">
-<meta property="og:description" content="แดชบอร์ดดึงคอนเทนต์อัตโนมัติพร้อมระบบเก็บเงินบาท (Stripe) — ลองฟรี 3 ครั้งแรก เครดิตไม่มีวันหมดอายุ">
+<meta property="og:title" content="ทดลองใช้ Harvest Ledger ฟรีไม่จำกัด — แดชบอร์ดดึงคอนเทนต์ในเบราว์เซอร์">
+<meta property="og:description" content="ใช้ Harvest Ledger ฟรีไม่จำกัดในเบราว์เซอร์: โหลดตัวอย่างใช้ฟรี วางลิงก์หรือโค้ด HTML เพื่อดึงหัวข้อ คำอธิบาย จำนวนคำ H1 แล้วเก็บเป็นบัญชี ส่งออก JSON/Markdown ได้ทันที ไม่ต้องสมัคร ไม่ต้องใช้เครดิต">
 <meta property="og:url" content="https://sovereignoriginshop.dpdns.org/demo.html">
 <meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 <meta property="og:image:alt" content="Project Sovereign — ระบบหลังบ้านร้านค้า ฟาร์ม และบัญชี">
@@ -26,49 +26,113 @@
 :root{
   --bg:#030712; --panel:rgba(17,24,39,.55); --line:rgba(52,211,153,.16);
   --green:#34d399; --cyan:#22d3ee; --txt:#e5e7eb; --dim:#9ca3af; --faint:#6b7280;
+  --danger:#f87171;
   --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
   --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--thai);line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(1100px 620px at 10% -12%,rgba(52,211,153,.11),transparent 62%),
+  radial-gradient(980px 620px at 90% -8%,rgba(34,211,238,.10),transparent 64%),
+  radial-gradient(1200px 700px at 50% 115%,rgba(52,211,153,.06),transparent 62%)}
 ::selection{background:rgba(52,211,153,.35);color:#ecfdf5}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
 a{color:var(--green)}
-.hero{max-width:960px;margin:0 auto;padding:64px 24px 24px}
+code{font-family:var(--mono)}
+.hero{max-width:960px;margin:0 auto;padding:56px 24px 8px}
 .eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;color:var(--cyan);margin:0 0 14px}
 h1{font-size:clamp(1.8rem,4.5vw,2.8rem);font-weight:700;line-height:1.25;margin:0 0 16px}
 h1 em{font-style:normal;color:var(--cyan)}
-.lede{color:var(--dim);font-size:1rem;margin:0 0 12px;max-width:62ch}
+.lede{color:var(--dim);font-size:1rem;margin:0 0 14px;max-width:66ch}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
+.meta-line{font-family:var(--mono);font-size:.7rem;color:var(--faint);margin:10px 0 0;line-height:1.6;overflow-wrap:anywhere}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:.88rem;text-decoration:none;padding:10px 16px;border-radius:8px;cursor:pointer;border:1px solid transparent;font-family:inherit;line-height:1.3}
+.btn.primary{background:var(--green);color:#030712;border-color:var(--green)}
+.btn.primary:hover{background:#6ee7b7}
+.btn.ghost{border-color:rgba(52,211,153,.4);color:var(--green);background:transparent}
+.btn.ghost:hover{background:rgba(52,211,153,.08)}
+.btn.danger{border-color:rgba(248,113,113,.45);color:var(--danger)}
+.btn.danger:hover{background:rgba(248,113,113,.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .steps{display:grid;gap:10px;margin:22px 0 8px;padding:0;list-style:none;counter-reset:step}
 .steps li{counter-increment:step;background:var(--panel);border:1px solid var(--line);border-radius:10px;
   padding:12px 16px 12px 52px;position:relative;font-size:.95rem}
 .steps li::before{content:counter(step);position:absolute;left:16px;top:12px;width:24px;height:24px;border-radius:50%;
   background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.4);color:var(--green);
   font-family:var(--mono);font-size:.75rem;display:flex;align-items:center;justify-content:center}
-.frame-wrap{max-width:960px;margin:8px auto 0;padding:0 24px 24px}
+section.card{max-width:960px;margin:22px auto 0;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.k-ch{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;color:var(--cyan);margin:0 0 8px}
+.k-ch b{color:var(--green)}
+h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
+.field{margin:0 0 14px;min-width:0}
+.field label{display:block;font-size:.84rem;font-weight:600;color:var(--txt);margin:0 0 6px}
+.field input,.field textarea,.ledgertools input{width:100%;max-width:100%;min-width:0;font-family:inherit;font-size:.92rem;color:var(--txt);background:rgba(3,7,18,.65);border:1px solid rgba(52,211,153,.28);border-radius:8px;padding:10px 12px;line-height:1.5}
+.field textarea{resize:vertical;min-height:118px;font-family:var(--mono);font-size:.8rem}
+.field input::placeholder,.field textarea::placeholder,.ledgertools input::placeholder{color:var(--faint)}
+.field input:focus,.field textarea:focus,.ledgertools input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(52,211,153,.18)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hint{font-family:var(--mono);font-size:.7rem;color:var(--faint);margin:6px 0 0;line-height:1.6;overflow-wrap:anywhere}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 0}
+.status{font-size:.86rem;color:var(--txt);background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.25);border-radius:8px;padding:10px 12px;margin:14px 0 0;overflow-wrap:anywhere}
+.status.err{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.4);color:#fecaca}
+.status.ok{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.35);color:#d1fae5}
+#free-demo,#ledger,#server-demo{scroll-margin-top:24px}
+.ledgerhead{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px;margin:0 0 14px}
+.ledgerhead h2{margin:0}
+.statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 360px;min-width:0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(3,7,18,.45);min-width:0}
+.stat small{display:block;font-family:var(--mono);font-size:.62rem;color:var(--faint);line-height:1.4}
+.stat b{display:block;font-size:1.05rem;font-weight:700;color:var(--green);line-height:1.35;overflow-wrap:anywhere}
+.ledgertools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.ledgertools input{flex:1 1 220px;width:auto}
+.ledgertools .btn{padding:8px 12px;font-size:.8rem}
+#ledgerCount{color:var(--dim);margin:0 0 12px}
+.ledger-rows{display:grid;gap:10px}
+.hrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(3,7,18,.4)}
+.hrowmain{flex:1 1 200px;min-width:0}
+.hrowtitle{font-size:1rem;font-weight:600;line-height:1.4;margin:0 0 4px;overflow-wrap:anywhere}
+.hrowmeta{font-family:var(--mono);font-size:.7rem;color:var(--cyan);margin:0 0 6px;overflow-wrap:anywhere}
+.hrowdesc{font-size:.86rem;color:var(--dim);margin:0 0 6px;overflow-wrap:anywhere}
+.hrowmore{font-size:.78rem;color:var(--dim)}
+.hrowmore summary{cursor:pointer;color:var(--green);font-family:var(--mono);font-size:.7rem}
+.hrowmore pre{margin:8px 0 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:rgba(3,7,18,.6);font-family:var(--mono);font-size:.68rem;line-height:1.55;color:var(--txt);white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.hrowdel{flex:0 0 auto;margin-left:auto;padding:6px 10px;font-size:.76rem}
+.empty{font-size:.88rem;color:var(--dim);border:1px dashed rgba(52,211,153,.28);border-radius:10px;padding:16px;margin:0;text-align:center}
+.empty[hidden]{display:none}
+.serverbox{max-width:960px;margin:22px auto 0;padding:0 24px}
+.serverbox h2{font-size:1.2rem}
+.serverbox .lede{font-size:.92rem}
+.frame-wrap{margin:14px 0 0}
 .frame{border:1px solid rgba(52,211,153,.35);border-radius:12px;overflow:hidden;background:#0b1220}
-.frame iframe{display:block;width:100%;height:min(86vh,880px);border:0;background:#0b1220}
-.frame-note{margin:8px 0 0;font-family:var(--mono);font-size:.68rem;color:var(--faint)}
+.frame iframe{display:block;width:100%;height:min(80vh,720px);border:0;background:#0b1220}
+.frame-wrap[hidden]{display:none}
+.frame-note{margin:8px 0 0;font-family:var(--mono);font-size:.68rem;color:var(--faint);overflow-wrap:anywhere}
 .frame-note a{color:var(--cyan)}
-.fallback{max-width:960px;margin:0 auto;padding:0 24px 70px;color:var(--dim);font-size:.92rem}
-.fallback code{font-family:var(--mono);font-size:.82rem;background:rgba(52,211,153,.1);
-  padding:2px 8px;border-radius:6px;overflow-wrap:anywhere}
-@media (max-width:600px){
-  .hero{padding:48px 18px 18px}
-  .frame-wrap{padding:0 12px 18px}
+.demo-load{font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.03em;color:#030712;background:var(--green);border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+.demo-load:hover{background:#6ee7b7}
+.fallback{max-width:960px;margin:0 auto;padding:20px 24px 70px;color:var(--dim);font-size:.88rem}
+.fallback code{font-family:var(--mono);font-size:.8rem;background:rgba(52,211,153,.1);padding:2px 8px;border-radius:6px;overflow-wrap:anywhere}
+@media (max-width:700px){
+  .hero{padding:44px 18px 6px}
+  section.card{margin:18px 12px 0;padding:18px 16px}
+  .serverbox{padding:0 18px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .frame iframe{height:72vh}
 }
+@media (max-width:480px){
+  .rowbtns .btn{flex:1 1 100%}
+  .ledgertools .btn{flex:1 1 auto}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.demo-load{font-family:var(--mono);font-size:.82rem;font-weight:700;letter-spacing:.04em;color:#030712;background:var(--green);border:0;border-radius:6px;padding:10px 16px;cursor:pointer}
-.demo-load:hover{background:#6ee7b7}
-.frame-wrap[hidden]{display:none}
 </style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "ทดลองใช้จริง — Harvest Ledger",
-  "description": "ทดลองใช้แดชบอร์ดดึงคอนเทนต์อัตโนมัติพร้อมระบบเก็บเงินบาท ฟรี 3 ครั้งแรก เครดิตไม่มีวันหมดอายุ",
+  "name": "ทดลองใช้ Harvest Ledger ฟรีไม่จำกัด",
+  "description": "ทดลองใช้แดชบอร์ดดึงคอนเทนต์อัตโนมัติในเบราว์เซอร์ ใช้ฟรีไม่จำกัด โหลดตัวอย่างใช้ฟรี วางลิงก์หรือโค้ด HTML แล้วดึงหัวข้อ คำอธิบาย จำนวนคำ H1 ส่งออก JSON และ Markdown ได้ทันที",
   "url": "https://sovereignoriginshop.dpdns.org/demo.html",
   "author": { "@id": "https://sovereignoriginshop.dpdns.org/me.html#person" }
 }
@@ -109,28 +173,512 @@ h1 em{font-style:normal;color:var(--cyan)}
 
 <main id="main">
   <section class="hero">
-    <p class="eyebrow">LIVE DEMO · HARVEST LEDGER</p>
-    <h1>ทดลองใช้จริง <em>ไม่ต้องสมัคร</em></h1>
-    <p class="lede">แดชบอร์ดดึงคอนเทนต์อัตโนมัติพร้อมระบบเก็บเงินบาท (Stripe) — วางลิงก์บทความแล้วกดดึงข้อมูลได้ทันที ฟรี 3 ครั้งแรก เกินจากนั้นเติมเครดิต Starter ฿99 หรือ Pro ฿299 (เครดิตไม่มีวันหมดอายุ)</p>
+    <p class="eyebrow">FREE DEMO · HARVEST LEDGER · ใช้ฟรีไม่จำกัด</p>
+    <h1>ทดลองใช้ Harvest Ledger <em>ฟรีไม่จำกัด</em></h1>
+    <p class="lede">แดชบอร์ดดึงคอนเทนต์อัตโนมัติ — วางลิงก์บทความ หรือวางโค้ด HTML/ข้อความ แล้วกดเก็บเกี่ยว ระบบดึงหัวข้อ คำอธิบาย จำนวนคำ รายการ H1 ลิงก์ และรูปภาพให้ทันที เก็บเป็นบัญชีที่ค้นหาและส่งออก JSON/Markdown ได้ ใช้ฟรีไม่จำกัดครั้ง ไม่ต้องสมัคร ไม่ต้องใช้เครดิต ไม่ต้องจ่ายเงิน ข้อมูลทั้งหมดเก็บในเบราว์เซอร์ของคุณเท่านั้น</p>
+    <div class="cta">
+      <button class="btn primary" id="heroSample" type="button">โหลดตัวอย่างใช้ฟรี</button>
+      <a class="btn ghost" href="#free-demo">วางลิงก์หรือโค้ดเอง →</a>
+    </div>
+    <p class="meta-line">ทำงานในเบราว์เซอร์ 100% · ไม่มีเซิร์ฟเวอร์ · ใช้ฟรีไม่จำกัด · ไม่มีเพย์วอลล์</p>
     <ol class="steps">
-      <li>วางลิงก์บทความในช่องแล้วกดดึงข้อมูล — ระบบจะอ่านหัวข้อ คำอธิบาย และสถิติคำให้ทันที</li>
-      <li>เครดิตฟรีหมดแล้วกดปุ่มซื้อแพ็ก — จ่ายผ่าน Stripe เป็นเงินบาท ระบบเติมเครดิตให้อัตโนมัติ</li>
-      <li>อยากใช้แบบเต็มจอ เปิดที่ <a href="https://harvest-ledger.pages.dev/app">harvest-ledger.pages.dev/app</a></li>
+      <li><b>โหลดตัวอย่างใช้ฟรี</b> — กดปุ่มด้านบนเพื่อโหลดบทความตัวอย่าง 3 ชิ้นเข้าบัญชีทันที ไม่ต้องกรอกอะไร</li>
+      <li><b>หรือวางลิงก์/โค้ด HTML</b> — วางลิงก์บทความ หรือเปิดลิงก์นั้นแล้วกด Ctrl+U คัดลอกโค้ด HTML มาวาง (วางข้อความล้วนก็ได้) แล้วกดเก็บเกี่ยวข้อมูล</li>
+      <li><b>ค้นหาและส่งออก</b> — กรองด้วยคำค้น ลบรายการที่ไม่ใช้ แล้วส่งออกเป็น JSON หรือ Markdown ใช้กี่ครั้งก็ได้ ฟรีไม่จำกัด</li>
     </ol>
   </section>
-  <div class="frame-wrap" id="demoFrameWrap" hidden>
-    <div class="frame" id="demoFrame"></div>
-  </div>
-  <p class="frame-note" id="demoLoader"><button class="demo-load" type="button" id="demoLoad">โหลดเดโมในหน้านี้</button>
-    — เดโมโหลดจาก <code>harvest-ledger.pages.dev</code> เมื่อกดเท่านั้น (เปิดหน้านี้จะไม่มีการยิงคำขอออกไปข้างนอก)</p>
-  <p class="frame-note">เลื่อนในกรอบได้ · หรือเปิดแบบเต็มจอที่ <a href="https://harvest-ledger.pages.dev/app" target="_blank" rel="noopener">harvest-ledger.pages.dev/app</a></p>
-  <p class="fallback">ถ้ากรอบด้านบนไม่แสดงผล เปิดโดยตรงที่ <code>https://harvest-ledger.pages.dev/app</code> แล้วกลับมาอ่านต่อที่ <a href="projects.html">หน้าผลงาน</a> หรือ <a href="me.html">หน้าผู้เขียน</a></p>
-  <noscript><p class="fallback">หน้านี้ใช้ JavaScript เฉพาะตอนโหลดกรอบเดโม — เปิดเดโมได้โดยตรงที่ <a href="https://harvest-ledger.pages.dev/app">harvest-ledger.pages.dev/app</a></p></noscript>
+
+  <section class="card" id="free-demo">
+    <p class="k-ch">FREE PLAYGROUND · <b>ใช้ฟรีไม่จำกัด</b></p>
+    <h2>เก็บเกี่ยวบทความ — ใช้ฟรี</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="harvestUrl">ลิงก์บทความ (ไม่บังคับ)</label>
+        <input id="harvestUrl" type="url" inputmode="url" placeholder="https://example.com/article" autocomplete="off" spellcheck="false">
+        <p class="hint">ถ้าเว็บปลายทางไม่อนุญาตให้ดึงข้ามโดเมน (CORS) ให้ใช้ช่องโค้ด HTML ด้านล่างแทน — เปิดลิงก์นั้น กด Ctrl+U แล้วคัดลอกมาวางได้เลย</p>
+      </div>
+      <div class="field">
+        <label for="harvestTitle">หัวข้อ (ไม่บังคับ — ใช้เมื่อวางข้อความล้วน)</label>
+        <input id="harvestTitle" type="text" maxlength="160" placeholder="ปล่อยว่างให้ระบบอ่านจากเนื้อหา" autocomplete="off">
+      </div>
+    </div>
+    <div class="field">
+      <label for="harvestHtml">โค้ด HTML หรือข้อความบทความ</label>
+      <textarea id="harvestHtml" rows="5" placeholder="วางโค้ด HTML ของหน้าเว็บ (View Source) หรือข้อความบทความล้วน แล้วกดเก็บเกี่ยวข้อมูล" spellcheck="false"></textarea>
+    </div>
+    <div class="rowbtns">
+      <button class="btn primary" id="harvestBtn" type="button">เก็บเกี่ยวข้อมูล</button>
+      <button class="btn ghost" id="harvestSample" type="button">โหลดตัวอย่างใช้ฟรี (3 บทความ)</button>
+      <button class="btn ghost" id="harvestClearInput" type="button">ล้างช่องกรอก</button>
+    </div>
+    <p class="status" id="harvestMsg" role="status" aria-live="polite">พร้อมใช้งาน — ใช้ฟรีไม่จำกัด ไม่มีเครดิต ไม่มีเพย์วอลล์</p>
+  </section>
+
+  <section class="card" id="ledger">
+    <div class="ledgerhead">
+      <div>
+        <p class="k-ch">YOUR LEDGER · <b>เก็บในเครื่องคุณ</b></p>
+        <h2>บัญชีคอนเทนต์ของฉัน</h2>
+      </div>
+      <div class="statgrid">
+        <div class="stat"><small>รายการทั้งหมด</small><b id="hTotal">0</b></div>
+        <div class="stat"><small>คำรวม</small><b id="hWords">0</b></div>
+        <div class="stat"><small>โดเมน</small><b id="hDomains">0</b></div>
+        <div class="stat"><small>โควตาที่ใช้</small><b id="hQuota">ไม่จำกัด</b></div>
+      </div>
+    </div>
+    <div class="ledgertools">
+      <label class="hint" for="ledgerSearch" style="margin:0;flex:0 0 auto">ค้นหาในบัญชี</label>
+      <input id="ledgerSearch" type="search" placeholder="พิมพ์หัวข้อ โดเมน หรือคำอธิบาย..." autocomplete="off">
+      <button class="btn ghost" id="exportJson" type="button">ส่งออก JSON</button>
+      <button class="btn ghost" id="exportMd" type="button">ส่งออก Markdown</button>
+      <button class="btn ghost danger" id="ledgerClear" type="button">ล้างรายการ</button>
+    </div>
+    <p class="hint" id="ledgerCount" aria-live="polite">ยังไม่มีรายการ</p>
+    <div id="ledgerRows" class="ledger-rows"></div>
+    <p id="ledgerEmpty" class="empty">ยังไม่มีบทความในบัญชี — กด "โหลดตัวอย่างใช้ฟรี" ด้านบน หรือวางลิงก์/โค้ด HTML แล้วกด "เก็บเกี่ยวข้อมูล" ได้เลย ใช้ฟรีไม่จำกัด</p>
+  </section>
+
+  <section class="serverbox" id="server-demo">
+    <p class="k-ch">OPTIONAL · <b>เวอร์ชันเซิร์ฟเวอร์</b></p>
+    <h2>อยากลองเวอร์ชันเซิร์ฟเวอร์เต็มรูปแบบ</h2>
+    <p class="lede">โหมดด้านบนคือ Harvest Ledger แบบใช้ฟรีไม่จำกัดที่ทำงานในเบราว์เซอร์ของคุณ ไม่ต้องใช้เครดิต ถ้าต้องการดูเวอร์ชันที่รันบนเซิร์ฟเวอร์แยกต่างหาก (มีบัญชีและแพ็กเครดิตของเวอร์ชันนั้นเอง) กดโหลดด้านล่างได้ — ไม่บังคับ</p>
+    <div class="frame-wrap" id="demoFrameWrap" hidden>
+      <div class="frame" id="demoFrame"></div>
+    </div>
+    <p class="frame-note" id="demoLoader"><button class="demo-load" type="button" id="demoLoad">โหลดเวอร์ชันเซิร์ฟเวอร์</button>
+      — โหลดจาก <code>harvest-ledger.pages.dev</code> เมื่อกดเท่านั้น (ไม่กดจะไม่มีการยิงคำขอออกไปข้างนอก)</p>
+    <p class="frame-note">เปิดเวอร์ชันเซิร์ฟเวอร์แบบเต็มจอที่ <a href="https://harvest-ledger.pages.dev/app" target="_blank" rel="noopener">harvest-ledger.pages.dev/app</a></p>
+  </section>
+
+  <p class="fallback">โหมดใช้ฟรีด้านบนทำงานในเบราว์เซอร์ทั้งหมด ไม่ต้องต่ออินเทอร์เน็ตหลังจากโหลดหน้าแล้ว ถ้าต้องการอ่านต่อที่ <a href="projects.html">หน้าผลงาน</a> หรือ <a href="me.html">หน้าผู้เขียน</a> ได้เลย</p>
+  <noscript><p class="fallback">โหมดใช้ฟรีต้องเปิด JavaScript เพื่อประมวลผลในเบราว์เซอร์ — เปิด JavaScript แล้วโหลดหน้านี้ใหม่ หรือดูเวอร์ชันเซิร์ฟเวอร์ที่ <a href="https://harvest-ledger.pages.dev/app">harvest-ledger.pages.dev/app</a></p></noscript>
 </main>
+
 <script>
-/* เดโมโหลดเมื่อผู้ใช้กดเท่านั้น: เดโมเรียก API ของตัวเองข้ามโดเมน ถ้าโหลดอัตโนมัติ
-   console จะเต็มไปด้วย CORS error ทั้งที่ผู้ใช้ยังไม่ได้ขออะไร และด่าน audit ของเว็บ
-   ต้องเห็นหน้าเงียบ ๆ ตามจริง (ตัวตรวจยังเข้มเท่าเดิม ไม่ได้ผ่อนกฎ) */
+(function () {
+  'use strict';
+  var KEY = 'sovereign_harvest_free_v1';
+  var MAX_HTML = 2000000;
+  var state = { items: [], q: '' };
+  var seq = 0;
+  var memOnly = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function decodeEnt(s) {
+    return String(s || '').replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, function (m, e) {
+      var map = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '—', ndash: '–', hellip: '…', laquo: '«', raquo: '»' };
+      if (e.charAt(0) === '#') {
+        var code = e.charAt(1).toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        return isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
+      }
+      return Object.prototype.hasOwnProperty.call(map, e.toLowerCase()) ? map[e.toLowerCase()] : m;
+    });
+  }
+  function cleanText(s) {
+    return decodeEnt(String(s || '').replace(/\s+/g, ' ')).replace(/\s+/g, ' ').trim();
+  }
+  function attr(tag, name) {
+    var re = new RegExp("\\b" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'=<>`]+))", "i");
+    var m = String(tag || '').match(re);
+    if (!m) return '';
+    return m[1] != null ? m[1] : (m[2] != null ? m[2] : (m[3] || ''));
+  }
+  function metaMap(html) {
+    var out = {};
+    var re = /<meta\b[^>]*>/gi, m;
+    while ((m = re.exec(html))) {
+      var key = (attr(m[0], 'name') || attr(m[0], 'property') || '').toLowerCase();
+      var val = attr(m[0], 'content');
+      if (key && val && !out[key]) out[key] = val;
+    }
+    return out;
+  }
+  function countWords(text) {
+    if (!text) return 0;
+    try {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        var seg = new Intl.Segmenter('th', { granularity: 'word' });
+        var it = seg.segment(text);
+        var n = 0;
+        for (var part of it) { if (part.isWordLike) n++; }
+        return n;
+      }
+    } catch (e) {}
+    return text.split(/\s+/).filter(Boolean).length;
+  }
+  function visibleText(html) {
+    return cleanText(
+      String(html || '')
+        .replace(/<!--[\s\S]*?-->/g, ' ')
+        .replace(/<(script|style|noscript|svg|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
+        .replace(/<[^>]*>/g, ' ')
+    );
+  }
+  function parseArticle(input, url, titleHint) {
+    var raw = String(input == null ? '' : input);
+    if (raw.length > MAX_HTML) raw = raw.slice(0, MAX_HTML);
+    var trimmed = raw.trim();
+    var looksHtml = /<[a-zA-Z!/][^>]*>/.test(trimmed);
+    var title = cleanText(titleHint || '');
+    var desc = '';
+    var h1s = [];
+    var h2s = 0;
+    var links = 0;
+    var images = 0;
+    var lang = '';
+    var canonical = '';
+    var text = '';
+    var kind = 'text';
+    if (looksHtml) {
+      kind = 'html';
+      var metas = metaMap(trimmed);
+      title = title || cleanText(metas['og:title'] || '') || cleanText((trimmed.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i) || [])[1] || '');
+      desc = cleanText(metas['description'] || metas['og:description'] || metas['twitter:description'] || '');
+      var h1re = /<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/gi;
+      var m;
+      while ((m = h1re.exec(trimmed)) && h1s.length < 12) {
+        var t = cleanText(m[1].replace(/<[^>]*>/g, ' '));
+        if (t) h1s.push(t);
+      }
+      if (!title && h1s.length) title = h1s[0];
+      h2s = (trimmed.match(/<h[23]\b/gi) || []).length;
+      links = (trimmed.match(/<a\b[^>]*\bhref\s*=/gi) || []).length;
+      images = (trimmed.match(/<img\b/gi) || []).length;
+      lang = cleanText(attr((trimmed.match(/<html\b[^>]*>/i) || [''])[0], 'lang'));
+      var lm = trimmed.match(/<link\b[^>]*>/gi) || [];
+      for (var i = 0; i < lm.length; i++) {
+        if (/rel\s*=\s*["']?canonical/i.test(lm[i])) { canonical = attr(lm[i], 'href'); break; }
+      }
+      text = visibleText(trimmed);
+      if (!desc) {
+        var pm = trimmed.match(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/i);
+        if (pm) desc = cleanText(pm[1].replace(/<[^>]*>/g, ' '));
+      }
+    } else {
+      var lines = trimmed.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      if (!title) title = (lines[0] || '').slice(0, 140);
+      if (!desc) desc = lines.slice(1).join(' ');
+      text = trimmed;
+    }
+    title = (title || 'ไม่มีหัวข้อ').slice(0, 200);
+    desc = (desc || '').slice(0, 320);
+    if (!text && desc) text = desc;
+    var chars = text.replace(/\s+/g, '').length;
+    var words = countWords(text);
+    var finalUrl = cleanText(url || canonical || '');
+    var domain = '';
+    if (finalUrl) {
+      try { domain = new URL(finalUrl, location.href).hostname.replace(/^www\./i, ''); } catch (e) { domain = ''; }
+    }
+    return {
+      title: title, description: desc, url: finalUrl, domain: domain,
+      words: words, chars: chars, readingMin: Math.max(1, Math.ceil(words / 200)),
+      h1Count: h1s.length, h1s: h1s, headings: h2s, links: links, images: images,
+      lang: lang, canonical: canonical, kind: kind
+    };
+  }
+
+  var SAMPLES = [
+    {
+      id: 's-garden',
+      url: 'https://sovereignoriginshop.dpdns.org/farm.html',
+      html: '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>คู่มือทำสวนครัวในพื้นที่เล็ก</title><meta name="description" content="เริ่มสวนครัวในระเบียงหรือพื้นที่แคบด้วยขั้นตอนง่าย ๆ เลือกผักตามแสงและเวลา รวมถึงตารางรดน้ำที่ทำตามได้จริง"><meta property="og:title" content="คู่มือทำสวนครัวในพื้นที่เล็ก"><link rel="canonical" href="https://sovereignoriginshop.dpdns.org/farm.html"></head><body><h1>คู่มือทำสวนครัวในพื้นที่เล็ก</h1><p>การทำสวนครัวในพื้นที่แคบเริ่มจากการวัดแสงก่อน ถ้าได้แดดอย่างน้อยห้าชั่วโมงต่อวันก็ปลูกผักกินใบได้เกือบทุกชนิด ใช้กระถางหรือตะกร้าเก่านำกลับมาใช้ซ้ำได้ ไม่จำเป็นต้องซื้อชุดสำเร็จราคาแพง</p><h2>เลือกผักตามแสงและพื้นที่</h2><p>ระเบียงที่ได้แดดครึ่งวันเหมาะกับคะน้า กวางตุ้ง และโหระพา ส่วนมุมที่มีแดดน้อยให้เลือกผักชีหรือต้นหอม เพราะทนร่มได้ดีกว่าและโตเร็ว</p><h2>ตารางรดน้ำที่ทำตามได้</h2><p>รดน้ำตอนเช้าหรือเย็นทุกวันในสัปดาห์แรก แล้วค่อยลดเหลือวันเว้นวันเมื่อต้นกล้าตั้งตัวได้ ตรวจความชื้นของดินก่อนรดทุกครั้งเพื่อไม่ให้รากเน่า</p><p>อ่านต่อได้ที่ <a href="https://sovereignoriginshop.dpdns.org/farm.html">หน้าสมุนไพร</a> หรือดูตารางรดน้ำ</p></body></html>'
+    },
+    {
+      id: 's-seo',
+      url: 'https://example.com/blog/getting-started-with-seo',
+      html: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Getting Started with SEO</title><meta name="description" content="A practical beginner guide to technical SEO, on-page structure, and content planning that actually ranks."><meta property="og:title" content="Getting Started with SEO"></head><body><h1>Getting Started with SEO</h1><p>Search engine optimization starts with clear pages that answer one question well. Before chasing backlinks, make sure every page has a descriptive title, one focused heading, and enough useful text to satisfy the reader.</p><h2>Technical basics</h2><p>Keep your site fast, mobile friendly, and easy to crawl. Submit a sitemap, fix broken links, and use clean URLs so search engines understand the structure of your content.</p><h2>Content that ranks</h2><p>Write for people first. Group related topics into clusters, link between pages, and update old articles when facts change. Measure progress with search console data instead of guessing.</p><p>Further reading: <a href="https://example.com/blog/seo-checklist">SEO checklist</a> and our <a href="https://example.com/blog/keyword-research">keyword research guide</a>. This article is part of a free demo ledger.</p></body></html>'
+    },
+    {
+      id: 's-ai',
+      url: 'https://example.com/blog/future-of-ai',
+      html: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The Future of AI</title><meta name="description" content="How small local models, cheaper hardware, and open standards are reshaping everyday software in 2026."><meta property="og:title" content="The Future of AI"></head><body><h1>The Future of AI</h1><p>Artificial intelligence is moving from giant cloud demos into small tools people run every day. Local models now handle summaries, translation, and drafting on ordinary laptops without sending private data anywhere.</p><h2>What changes next</h2><p>Expect cheaper hardware, open model formats, and software that works offline. The winning products will be reliable, easy to audit, and honest about what they can and cannot do.</p><h2>What stays the same</h2><p>People still want clear results and control of their own data. Tools that respect privacy, work without a subscription, and explain their output will earn lasting trust.</p><p>Source notes: <a href="https://example.com/blog/ai-notes">research notes</a>.</p></body></html>'
+    }
+  ];
+
+  function makeItem(parsed, opts) {
+    seq++;
+    var item = {
+      id: 'h' + Date.now().toString(36) + seq.toString(36) + Math.random().toString(36).slice(2, 6),
+      title: parsed.title, description: parsed.description, url: parsed.url, domain: parsed.domain,
+      words: parsed.words, chars: parsed.chars, readingMin: parsed.readingMin,
+      h1Count: parsed.h1Count, h1s: parsed.h1s, headings: parsed.headings,
+      links: parsed.links, images: parsed.images, lang: parsed.lang,
+      kind: parsed.kind, fetchedAt: new Date().toISOString(), source: (opts && opts.source) || 'manual'
+    };
+    if (opts && opts.sampleId) item.sampleId = opts.sampleId;
+    return item;
+  }
+  function sanitize(x) {
+    var out = {
+      id: String(x.id || ('h' + Math.random().toString(36).slice(2, 9))),
+      title: String(x.title || 'ไม่มีหัวข้อ').slice(0, 200),
+      description: String(x.description || '').slice(0, 320),
+      url: String(x.url || ''), domain: String(x.domain || ''),
+      words: Math.max(0, Number(x.words) || 0), chars: Math.max(0, Number(x.chars) || 0),
+      readingMin: Math.max(1, Number(x.readingMin) || 1),
+      h1Count: Math.max(0, Number(x.h1Count) || 0), h1s: Array.isArray(x.h1s) ? x.h1s.slice(0, 12).map(String) : [],
+      headings: Math.max(0, Number(x.headings) || 0), links: Math.max(0, Number(x.links) || 0), images: Math.max(0, Number(x.images) || 0),
+      lang: String(x.lang || ''), kind: String(x.kind || 'html'), fetchedAt: String(x.fetchedAt || ''),
+      source: String(x.source || 'manual')
+    };
+    if (x.sampleId) out.sampleId = String(x.sampleId);
+    return out;
+  }
+  function save() {
+    if (memOnly) return false;
+    try { localStorage.setItem(KEY, JSON.stringify(state.items)); return true; }
+    catch (e) { memOnly = true; return false; }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return;
+      state.items = arr.filter(function (x) { return x && typeof x === 'object' && typeof x.title === 'string'; }).map(sanitize);
+    } catch (e) { state.items = []; }
+  }
+  function addItem(item) { state.items.unshift(item); save(); render(); return item; }
+  function harvestHtml(html, opts) {
+    opts = opts || {};
+    var p = parseArticle(html, opts.url || '', opts.title || '');
+    return addItem(makeItem(p, { source: opts.source || (p.kind === 'html' ? 'html' : 'text') }));
+  }
+  function harvestUrl(url) {
+    var u;
+    try { u = new URL(String(url || ''), location.href); } catch (e) { return Promise.reject(new Error('ลิงก์ไม่ถูกต้อง')); }
+    if (!/^https?:$/.test(u.protocol)) return Promise.reject(new Error('รองรับเฉพาะลิงก์ http/https'));
+    return fetch(u.href, { credentials: 'omit' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (html) {
+      if (!html || html.length < 20) throw new Error('เนื้อหาว่าง');
+      var p = parseArticle(html, u.href, '');
+      return addItem(makeItem(p, { source: 'url' }));
+    });
+  }
+  function loadSamples() {
+    var added = 0;
+    SAMPLES.forEach(function (s) {
+      var exists = state.items.some(function (it) { return it.sampleId === s.id; });
+      if (exists) return;
+      var p = parseArticle(s.html, s.url, '');
+      state.items.unshift(makeItem(p, { source: 'sample', sampleId: s.id }));
+      added++;
+    });
+    if (added) { save(); render(); }
+    return added;
+  }
+  function removeItem(id) {
+    var before = state.items.length;
+    state.items = state.items.filter(function (it) { return it.id !== id; });
+    if (state.items.length !== before) { save(); render(); return true; }
+    return false;
+  }
+  function clearAll() { state.items = []; save(); render(); }
+  function norm(s) { return String(s || '').toLowerCase(); }
+  function visibleItems() {
+    var q = norm(state.q).trim();
+    if (!q) return state.items.slice();
+    return state.items.filter(function (it) {
+      return norm(it.title).indexOf(q) >= 0 || norm(it.domain).indexOf(q) >= 0 ||
+        norm(it.description).indexOf(q) >= 0 || norm(it.url).indexOf(q) >= 0;
+    });
+  }
+  function fmtNum(n) { try { return Number(n || 0).toLocaleString('th-TH'); } catch (e) { return String(n || 0); } }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try { return d.toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return iso.slice(0, 16); }
+  }
+  function render() {
+    var rows = visibleItems();
+    var totalWords = 0, doms = {};
+    state.items.forEach(function (it) { totalWords += Number(it.words) || 0; if (it.domain) doms[it.domain] = 1; });
+    if ($('hTotal')) $('hTotal').textContent = fmtNum(state.items.length);
+    if ($('hWords')) $('hWords').textContent = fmtNum(totalWords);
+    if ($('hDomains')) $('hDomains').textContent = fmtNum(Object.keys(doms).length);
+    if ($('hQuota')) $('hQuota').textContent = 'ไม่จำกัด';
+    var host = $('ledgerRows');
+    if (host) {
+      host.innerHTML = rows.map(function (it) {
+        var detail = JSON.stringify({
+          title: it.title, url: it.url, domain: it.domain, words: it.words, chars: it.chars,
+          readingMin: it.readingMin, h1Count: it.h1Count, h1s: it.h1s, headings: it.headings,
+          links: it.links, images: it.images, description: it.description, fetchedAt: it.fetchedAt
+        }, null, 2);
+        var meta = (it.domain || 'ไม่ระบุโดเมน') + ' · ' + fmtNum(it.words) + ' คำ · H1 ' + fmtNum(it.h1Count) +
+          ' · ลิงก์ ' + fmtNum(it.links) + ' · รูป ' + fmtNum(it.images) + ' · อ่าน ~' + fmtNum(it.readingMin) + ' นาที' +
+          (it.fetchedAt ? ' · ' + fmtDate(it.fetchedAt) : '');
+        return '<article class="hrow" data-id="' + esc(it.id) + '">' +
+          '<div class="hrowmain">' +
+            '<h3 class="hrowtitle">' + esc(it.title) + '</h3>' +
+            '<p class="hrowmeta">' + esc(meta) + '</p>' +
+            (it.description ? '<p class="hrowdesc">' + esc(it.description) + '</p>' : '') +
+            '<details class="hrowmore"><summary>ดูข้อมูล JSON</summary><pre>' + esc(detail) + '</pre></details>' +
+          '</div>' +
+          '<button class="btn danger hrowdel" type="button" data-del="' + esc(it.id) + '" aria-label="ลบ ' + esc(it.title) + '">ลบ</button>' +
+        '</article>';
+      }).join('');
+    }
+    var empty = $('ledgerEmpty');
+    if (empty) {
+      if (!state.items.length) {
+        empty.hidden = false;
+        empty.textContent = 'ยังไม่มีบทความในบัญชี — กด "โหลดตัวอย่างใช้ฟรี" ด้านบน หรือวางลิงก์/โค้ด HTML แล้วกด "เก็บเกี่ยวข้อมูล" ได้เลย ใช้ฟรีไม่จำกัด';
+      } else if (!rows.length) {
+        empty.hidden = false;
+        empty.textContent = 'ไม่พบรายการที่ตรงกับคำค้น — ล้างช่องค้นหาเพื่อดูทั้งหมด';
+      } else {
+        empty.hidden = true;
+      }
+    }
+    var count = $('ledgerCount');
+    if (count) {
+      var q = state.q.trim();
+      count.textContent = !state.items.length ? 'ยังไม่มีรายการ'
+        : (q ? 'พบ ' + fmtNum(rows.length) + ' จาก ' + fmtNum(state.items.length) + ' รายการ สำหรับ "' + q + '"'
+             : 'แสดงทั้งหมด ' + fmtNum(rows.length) + ' รายการ · ใช้ฟรีไม่จำกัด · เก็บในเบราว์เซอร์นี้เท่านั้น');
+    }
+  }
+  function setMsg(text, kind) {
+    var el = $('harvestMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'status' + (kind ? ' ' + kind : '');
+  }
+  function buildJson() {
+    return JSON.stringify({
+      app: 'harvest-ledger-free', version: 1, exportedAt: new Date().toISOString(),
+      count: state.items.length, items: state.items
+    }, null, 2);
+  }
+  function buildMarkdown() {
+    var lines = ['# Harvest Ledger — ใช้ฟรีไม่จำกัด', '', '- ส่งออกเมื่อ: ' + new Date().toISOString(), '- จำนวนรายการ: ' + state.items.length, ''];
+    if (!state.items.length) lines.push('_ยังไม่มีรายการ_', '');
+    state.items.forEach(function (it, i) {
+      lines.push('## ' + (i + 1) + '. ' + it.title, '');
+      lines.push('- โดเมน: ' + (it.domain || 'ไม่ระบุ'));
+      if (it.url) lines.push('- ลิงก์: ' + it.url);
+      lines.push('- จำนวนคำ: ' + it.words + ' (อ่านประมาณ ' + it.readingMin + ' นาที)');
+      lines.push('- H1: ' + it.h1Count + ' · ลิงก์: ' + it.links + ' · รูปภาพ: ' + it.images);
+      if (it.description) lines.push('- คำอธิบาย: ' + it.description);
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    var url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = name;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+  }
+  function onHarvestClick() {
+    var urlEl = $('harvestUrl'), htmlEl = $('harvestHtml'), titleEl = $('harvestTitle');
+    var url = urlEl ? urlEl.value.trim() : '';
+    var raw = htmlEl ? htmlEl.value.replace(/^\s+|\s+$/g, '') : '';
+    var hint = titleEl ? titleEl.value.trim() : '';
+    if (raw.length >= 5) {
+      var it = harvestHtml(raw, { url: url, title: hint, source: /<[a-zA-Z!/][^>]*>/.test(raw) ? 'html' : 'text' });
+      if (htmlEl) htmlEl.value = '';
+      if (titleEl) titleEl.value = '';
+      if (urlEl && url) urlEl.value = '';
+      setMsg('เก็บเกี่ยวสำเร็จ: "' + it.title + '" — ' + fmtNum(it.words) + ' คำ · บันทึกแล้ว (' + fmtNum(state.items.length) + ' รายการ) · ใช้ฟรีไม่จำกัด', 'ok');
+      return;
+    }
+    if (!url) {
+      setMsg('วางลิงก์บทความ หรือวางโค้ด HTML/ข้อความ ก่อนกดเก็บเกี่ยว — ใช้ฟรีไม่จำกัด', 'err');
+      return;
+    }
+    setMsg('กำลังดึงข้อมูลจากลิงก์...', '');
+    harvestUrl(url).then(function (it) {
+      if (urlEl) urlEl.value = '';
+      if (titleEl) titleEl.value = '';
+      setMsg('เก็บเกี่ยวสำเร็จจากลิงก์: "' + it.title + '" — ' + fmtNum(it.words) + ' คำ · ใช้ฟรีไม่จำกัด', 'ok');
+    }).catch(function (err) {
+      setMsg('ดึงจากลิงก์อัตโนมัติไม่ได้ (' + (err && err.message ? err.message : 'เครือข่ายหรือ CORS') + ') — เปิดลิงก์นั้น กด Ctrl+U คัดลอกโค้ด HTML มาวางในช่อง "โค้ด HTML หรือข้อความบทความ" แล้วกดเก็บเกี่ยวอีกครั้ง ฟรีไม่จำกัด', 'err');
+    });
+  }
+  function onSampleClick() {
+    var n = loadSamples();
+    if (n) setMsg('โหลดตัวอย่าง ' + n + ' บทความแล้ว — ใช้ฟรีไม่จำกัด ไม่มีเครดิต ไม่มีเพย์วอลล์', 'ok');
+    else setMsg('ตัวอย่างทั้ง 3 บทความอยู่ในบัญชีแล้ว — ใช้ฟรีไม่จำกัด', 'ok');
+  }
+  function bind() {
+    var btn = $('harvestBtn');
+    if (btn) btn.addEventListener('click', onHarvestClick);
+    ['harvestSample', 'heroSample'].forEach(function (id) {
+      var b = $(id);
+      if (b) b.addEventListener('click', onSampleClick);
+    });
+    var clearInput = $('harvestClearInput');
+    if (clearInput) clearInput.addEventListener('click', function () {
+      ['harvestUrl', 'harvestHtml', 'harvestTitle'].forEach(function (id) { var el = $(id); if (el) el.value = ''; });
+      setMsg('ล้างช่องกรอกแล้ว — วางลิงก์หรือโค้ดบทความใหม่ได้เลย ใช้ฟรีไม่จำกัด', '');
+    });
+    var search = $('ledgerSearch');
+    if (search) search.addEventListener('input', function () { state.q = search.value; render(); });
+    var rows = $('ledgerRows');
+    if (rows) rows.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-del]') : null;
+      if (!t) return;
+      var id = t.getAttribute('data-del');
+      if (removeItem(id)) setMsg('ลบรายการแล้ว — เหลือ ' + fmtNum(state.items.length) + ' รายการในบัญชี ใช้ฟรีไม่จำกัด', '');
+    });
+    var clearBtn = $('ledgerClear');
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      clearAll();
+      setMsg('ล้างรายการในเบราว์เซอร์นี้แล้ว — เริ่มเก็บเกี่ยวใหม่ได้ฟรีไม่จำกัด', '');
+    });
+    var exJson = $('exportJson');
+    if (exJson) exJson.addEventListener('click', function () {
+      download('harvest-ledger-free.json', buildJson(), 'application/json;charset=utf-8');
+      setMsg('ส่งออก JSON แล้ว (' + fmtNum(state.items.length) + ' รายการ) — ใช้ฟรีไม่จำกัด', 'ok');
+    });
+    var exMd = $('exportMd');
+    if (exMd) exMd.addEventListener('click', function () {
+      download('harvest-ledger-free.md', buildMarkdown(), 'text/markdown;charset=utf-8');
+      setMsg('ส่งออก Markdown แล้ว (' + fmtNum(state.items.length) + ' รายการ) — ใช้ฟรีไม่จำกัด', 'ok');
+    });
+  }
+  load();
+  bind();
+  render();
+
+  window.__harvest__ = {
+    version: 1,
+    key: KEY,
+    parseArticle: parseArticle,
+    harvestHtml: function (html, opts) { return harvestHtml(html, opts || {}); },
+    harvestUrl: harvestUrl,
+    loadSamples: loadSamples,
+    items: function () { return state.items.slice(); },
+    search: function (q) { state.q = String(q || ''); render(); return visibleItems().length; },
+    remove: function (id) { return removeItem(id); },
+    clear: function () { clearAll(); },
+    exportJson: buildJson,
+    exportMarkdown: buildMarkdown
+  };
+})();
+</script>
+<script>
+/* เวอร์ชันเซิร์ฟเวอร์ (ไม่บังคับ): โหลดเมื่อผู้ใช้กดเท่านั้น — ไม่กดจะไม่มีการยิงคำขอออกไปข้างนอก
+   โหมดใช้ฟรีด้านบนทำงานในเบราว์เซอร์และไม่เรียก сетиเลย */
 (function () {
   'use strict';
   var load = document.getElementById('demoLoad');
@@ -140,7 +688,7 @@ h1 em{font-style:normal;color:var(--cyan)}
   load.addEventListener('click', function () {
     var iframe = document.createElement('iframe');
     iframe.src = 'https://harvest-ledger.pages.dev/app';
-    iframe.title = 'ทดลองใช้ Harvest Ledger แดชบอร์ดดึงคอนเทนต์';
+    iframe.title = 'เวอร์ชันเซิร์ฟเวอร์ของ Harvest Ledger';
     iframe.setAttribute('referrerpolicy', 'no-referrer');
     frame.appendChild(iframe);
     wrap.hidden = false;
