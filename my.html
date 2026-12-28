@@ -219,7 +219,7 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
 <section id="backup">
   <p class="k-ch">// สำรองรวม · <b>ย้ายเครื่องได้</b></p>
   <h2>สำรองและกู้คืนงานทั้งหมด</h2>
-  <p class="sub">ดาวน์โหลดไฟล์ JSON ที่รวมข้อมูลของหน้าขายออฟไลน์ เดโม Sovereign OS และเช็กลิสต์สำรองไว้ก้อนเดียว เก็บไฟล์ไว้ในเครื่องหรือดิสก์นอก แล้วกู้คืนกลับได้เมื่อเปลี่ยนเครื่องหรือล้างเบราว์เซอร์</p>
+  <p class="sub">ดาวน์โหลดไฟล์ JSON ที่รวมข้อมูลของหน้าขายออฟไลน์ เดโม Sovereign OS บัญชี Harvest Ledger และเช็กลิสต์สำรองไว้ก้อนเดียว เก็บไฟล์ไว้ในเครื่องหรือดิสก์นอก แล้วกู้คืนกลับได้เมื่อเปลี่ยนเครื่องหรือล้างเบราว์เซอร์</p>
   <div class="box">
     <div class="acts">
       <button class="sbtn solid" id="exportAll" type="button">ดาวน์โหลดสำรองรวม (JSON)</button>
@@ -237,6 +237,7 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
     <article class="tool"><h3>ออกแบบที่ดิน 8 ทิศ</h3><p>วางผังแปลง ค่ายกล 8 ทิศ และภูมิประเทศ 3D บันทึกเป็นไฟล์แบบแปลนหรือลิงก์แชร์ ผังล่าสุดถูกจำไว้ในเครื่องอัตโนมัติ</p><a href="land-design.html">เปิดเครื่องมือ →</a></article>
     <article class="tool"><h3>ขายออฟไลน์</h3><p>สมุดบิลเงินสดในเครื่อง จำรายการสินค้าประจำร้านไว้ใช้ซ้ำได้ เน็ตตัดก็ขายต่อได้ แล้วส่งออก CSV หรือ JSON ไปทำบัญชี</p><a href="pos.html">เปิดหน้าขาย →</a></article>
     <article class="tool"><h3>ทดลองใช้ Sovereign OS</h3><p>ลองขาย ตัดสต็อก ออกใบเสร็จ แยก VAT และดูรายงานภาษีด้วยข้อมูลตัวอย่าง</p><a href="demo-os.html">เปิดเดโม →</a></article>
+    <article class="tool"><h3>บัญชี Harvest Ledger (ในเครื่อง)</h3><p>บัญชีบทความ Harvest Ledger ที่เก็บในเบราว์เซอร์นี้ — สำรองไปพร้อมไฟล์รวมด้านบน และเปิดจัดการได้ที่หน้าเดโม</p><a href="demo.html#ledger">เปิดบัญชี Harvest →</a></article>
     <article class="tool"><h3>ตรวจใบเสร็จ</h3><p>ตรวจความถูกต้องของยอดในใบเสร็จก่อนบันทึกบัญชี</p><a href="verify.html">เปิดหน้าตรวจ →</a></article>
     <article class="tool"><h3>สำรองข้อมูล</h3><p>คู่มือและเช็กลิสต์สำรองข้อมูลโพสต์ รูป และไฟล์สำคัญไม่ให้หาย</p><a href="backup.html">เปิดคู่มือสำรอง →</a></article>
     <article class="tool"><h3>คลังสื่อ</h3><p>เปิดดูวิดีโอและเพลงจากโฟลเดอร์ในเครื่องได้ทันที ไม่มีการอัปโหลด</p><a href="media.html">เปิดคลังสื่อ →</a></article>
@@ -263,8 +264,8 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
 <script>
 (function(){
   'use strict';
-  var K_POS = 'sovereign_pos_bills', K_PPOS = 'sovereign_pos_products', K_ORD = 'demo_os_orders_v1', K_PROD = 'demo_os_products_v1', K_CART = 'demo_os_cart_v1', K_BK = 'sovereign_bk_check', K_LAND = 'sovereign_land_autosave', K_META = 'sovereign_my_backup_meta';
-  var ALL_KEYS = [K_POS, K_PPOS, K_ORD, K_PROD, K_CART, K_BK, K_LAND, K_META];
+  var K_POS = 'sovereign_pos_bills', K_PPOS = 'sovereign_pos_products', K_ORD = 'demo_os_orders_v1', K_PROD = 'demo_os_products_v1', K_CART = 'demo_os_cart_v1', K_BK = 'sovereign_bk_check', K_LAND = 'sovereign_land_autosave', K_HARVEST = 'sovereign_harvest_free_v1', K_META = 'sovereign_my_backup_meta';
+  var ALL_KEYS = [K_POS, K_PPOS, K_ORD, K_PROD, K_CART, K_BK, K_LAND, K_HARVEST, K_META];
   var DAY_MS = 86400000;
 
   function getRaw(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -327,6 +328,14 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
     if (!bk || typeof bk !== 'object') bk = {};
     var land = parse(getRaw(K_LAND), null);
     if (!land || typeof land !== 'object' || !Array.isArray(land.modules)) land = null;
+    var harvest = parse(getRaw(K_HARVEST), []);
+    if (!Array.isArray(harvest)) harvest = [];
+    harvest = harvest.filter(function(h){ return h && typeof h === 'object' && typeof h.title === 'string'; });
+    var harvestWords = 0, harvestLatest = '';
+    harvest.forEach(function(h){
+      harvestWords += Number(h.words) || 0;
+      if (h.fetchedAt && (!harvestLatest || (Date.parse(h.fetchedAt) || 0) > (Date.parse(harvestLatest) || 0))) harvestLatest = h.fetchedAt;
+    });
     var meta = parse(getRaw(K_META), {});
     if (!meta || typeof meta !== 'object') meta = {};
 
@@ -349,7 +358,7 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
 
     var remindEl = document.getElementById('backupRemind');
     var lastAt = meta.lastAt ? Date.parse(meta.lastAt) : NaN;
-    var hasWork = bills.length > 0 || landMods > 0 || bkDone > 0;
+    var hasWork = bills.length > 0 || landMods > 0 || bkDone > 0 || harvest.length > 0;
     if (!isFinite(lastAt)){
       if (hasWork){
         remindEl.textContent = 'ยังไม่ได้สำรองข้อมูลในเครื่องนี้ — กดปุ่ม "ดาวน์โหลดสำรองรวม (JSON)" ด้านล่างเพื่อเก็บสำเนาไว้';
@@ -395,6 +404,14 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
         name: 'ติ๊กแล้ว ' + bkDone + '/8 ข้อ',
         meta: 'สถานะเก็บในเครื่องนี้ — กลับไปทำต่อได้',
         amount: '', ts: '', href: 'backup.html#check'
+      });
+    }
+    if (harvest.length){
+      rows.push({
+        kind: 'บัญชี Harvest Ledger (ในเครื่อง)',
+        name: 'บทความในบัญชี ' + harvest.length + ' รายการ',
+        meta: ['รวม ' + harvestWords.toLocaleString('th-TH') + ' คำ', harvestLatest ? 'เก็บล่าสุด ' + fmtDate(harvestLatest) : ''].filter(Boolean).join(' · '),
+        amount: '', ts: harvestLatest, href: 'demo.html#ledger'
       });
     }
     rows.sort(function(a, b){ return (Date.parse(b.ts) || 0) - (Date.parse(a.ts) || 0); });

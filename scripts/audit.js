@@ -1142,6 +1142,7 @@ async function main() {
   // ── SITE-RETURN-001: pos product memory, land-design autosave, my.html split, search coverage ──
   {
     const rctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+    try { await rctx.grantPermissions(['clipboard-read', 'clipboard-write']); } catch (e) {}
     const rp = await rctx.newPage();
     const rerrs = [];
     rp.on('pageerror', (e) => rerrs.push('pageerror: ' + e.message));
@@ -1397,6 +1398,120 @@ async function main() {
     const hd9 = await rp.evaluate(() => ({ btn: !!document.getElementById('demoLoad'), frameCount: document.querySelectorAll('#demoFrame iframe').length, wrapHidden: document.getElementById('demoFrameWrap').hidden }));
     report(hd9.btn && hd9.frameCount === 0 && hd9.wrapHidden, 'widget demo: server-version iframe stays unloaded until the user asks', JSON.stringify(hd9));
 
+    // SITE-RETURN-005: Harvest Ledger Phase 0 — local files, JSON import, bookmarklet, my.html backup link
+    const bmkInfo = await rp.evaluate(() => {
+      const a = document.getElementById('bookmarklet');
+      const code = a ? a.getAttribute('href') : '';
+      return { has: !!a, js: /^javascript:/.test(code), outer: /outerHTML/.test(code), clip: /clipboard/.test(code), demo: /demo\.html/.test(code), copyBtn: !!document.getElementById('bookmarkletCopy'), len: code.length };
+    });
+    report(bmkInfo.has && bmkInfo.js && bmkInfo.outer && bmkInfo.clip && bmkInfo.demo && bmkInfo.copyBtn && bmkInfo.len > 200,
+      'widget demo: bookmarklet href captures page HTML and points user back to demo.html', JSON.stringify(bmkInfo));
+
+    await rp.click('#bookmarkletCopy');
+    await rp.waitForTimeout(200);
+    const bmkCopy = await rp.evaluate(async () => {
+      let clip = '';
+      try { clip = await navigator.clipboard.readText(); } catch (e) {}
+      return { same: clip === document.getElementById('bookmarklet').getAttribute('href'), msg: document.getElementById('harvestMsg').textContent, clipLen: clip.length };
+    });
+    report(/คัดลอกโค้ดบุ๊กมาร์กแล้ว/.test(bmkCopy.msg) && (bmkCopy.clipLen === 0 || bmkCopy.same),
+      'widget demo: copy-bookmarklet button copies the bookmarklet code to clipboard', JSON.stringify({ msg: bmkCopy.msg, clipLen: bmkCopy.clipLen, same: bmkCopy.same }));
+
+    const bmkRun = await rp.evaluate(async () => {
+      const code = document.getElementById('bookmarklet').getAttribute('href').replace(/^javascript:/, '');
+      await (0, eval)(code);
+      await new Promise((r) => setTimeout(r, 350));
+      let clip = '';
+      try { clip = await navigator.clipboard.readText(); } catch (e) {}
+      const toast = [...document.querySelectorAll('body > div')].some((d) => /คัดลอกโค้ด HTML/.test(d.textContent || ''));
+      return { len: clip.length, html: /^<!doctype html>/i.test(clip), title: /<title>/.test(clip), toast };
+    });
+    report(bmkRun.toast && bmkRun.len > 0 && bmkRun.html && bmkRun.title,
+      'widget demo: bookmarklet copies the current page HTML to clipboard and shows a paste hint', JSON.stringify({ len: bmkRun.len, html: bmkRun.html, title: bmkRun.title, toast: bmkRun.toast }));
+
+    const importPayload = {
+      app: 'harvest-ledger-free', version: 1, count: 3,
+      items: [
+        { id: 'imp-a', title: 'บทความนำเข้า ก', description: 'คำอธิบายนำเข้า', url: 'https://import.example/a', domain: 'import.example', words: 120, chars: 600, readingMin: 1, h1Count: 1, h1s: ['หัวข้อนำเข้า'], headings: 2, links: 2, images: 1, lang: 'th', kind: 'html', fetchedAt: '2026-12-28T00:00:00.000Z', source: 'export' },
+        { id: 'imp-b', title: 'Imported Article B', description: 'Second imported item', url: 'https://import.example/b', domain: 'import.example', words: 80, chars: 400, readingMin: 1, h1Count: 1, h1s: ['B'], headings: 1, links: 0, images: 0, lang: 'en', kind: 'html', fetchedAt: '2026-12-27T00:00:00.000Z', source: 'export' },
+        { id: 'imp-dup', title: 'บทความนำเข้า ก', description: 'ซ้ำ', url: 'https://import.example/a', domain: 'import.example', words: 120, chars: 600, readingMin: 1, h1Count: 1, h1s: [], headings: 0, links: 0, images: 0, lang: 'th', kind: 'html', fetchedAt: '2026-12-28T00:00:00.000Z', source: 'export' },
+      ],
+    };
+    await rp.setInputFiles('#importJson', { name: 'harvest-export.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(importPayload), 'utf8') });
+    await rp.waitForFunction(() => document.querySelectorAll('#ledgerRows .hrow').length === 2, null, { timeout: 5000 }).catch(() => {});
+    const imp1 = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, titles: window.__harvest__.items().map((x) => x.title), msg: document.getElementById('harvestMsg').textContent, stored: JSON.parse(localStorage.getItem('sovereign_harvest_free_v1') || '[]').length }));
+    report(imp1.rows === 2 && imp1.stored === 2 && /เพิ่ม 2 รายการ/.test(imp1.msg) && /ข้าม/.test(imp1.msg) && imp1.titles.includes('Imported Article B'),
+      'widget demo: JSON import merges a Harvest export and skips duplicate title+url', JSON.stringify(imp1));
+
+    const backupLike = {
+      app: 'sovereign-origin', kind: 'my-works-backup', version: 1, exportedAt: '2026-12-28T00:00:00.000Z',
+      data: { sovereign_harvest_free_v1: JSON.stringify([{ id: 'imp-c', title: 'บทความจากสำรองรวม', description: 'มาจาก my.html', url: 'https://import.example/c', domain: 'import.example', words: 55, chars: 250, readingMin: 1, h1Count: 1, h1s: ['C'], headings: 0, links: 1, images: 0, lang: 'th', kind: 'html', fetchedAt: '2026-12-26T00:00:00.000Z', source: 'export' }]) },
+    };
+    await rp.setInputFiles('#importJson', { name: 'sovereign-my-works.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backupLike), 'utf8') });
+    await rp.waitForFunction(() => document.querySelectorAll('#ledgerRows .hrow').length === 3, null, { timeout: 5000 }).catch(() => {});
+    const imp2 = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, titles: window.__harvest__.items().map((x) => x.title), msg: document.getElementById('harvestMsg').textContent }));
+    report(imp2.rows === 3 && /เพิ่ม 1 รายการ/.test(imp2.msg) && imp2.titles.includes('บทความจากสำรองรวม'),
+      'widget demo: JSON import also accepts a combined my.html backup file', JSON.stringify({ rows: imp2.rows, msg: imp2.msg }));
+
+    await rp.setInputFiles('#pickFile', { name: 'local-note.html', mimeType: 'text/html', buffer: Buffer.from('<!doctype html><html lang="th"><head><title>บทความจากไฟล์ในเครื่อง</title><meta name="description" content="อธิบายจากไฟล์"></head><body><h1>หัวข้อจากไฟล์</h1><p>เนื้อหาไฟล์ในเครื่อง มีหลายคำ สำหรับ ทดสอบ การเปิดไฟล์</p><a href="https://example.com/x">ลิงก์</a></body></html>', 'utf8') });
+    await rp.waitForFunction(() => document.querySelectorAll('#ledgerRows .hrow').length === 4, null, { timeout: 5000 }).catch(() => {});
+    const file1 = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, first: window.__harvest__.items()[0], msg: document.getElementById('harvestMsg').textContent }));
+    report(file1.rows === 4 && file1.first.title === 'บทความจากไฟล์ในเครื่อง' && file1.first.description === 'อธิบายจากไฟล์' && file1.first.words >= 8 && file1.first.source === 'file' && /เปิดไฟล์ local-note\.html/.test(file1.msg) && /ใช้ฟรีไม่จำกัด/.test(file1.msg),
+      'widget demo: choosing a local HTML file harvests it without CORS', JSON.stringify({ rows: file1.rows, title: file1.first.title, words: file1.first.words, source: file1.first.source }));
+
+    const dropRes = await rp.evaluate(async () => {
+      const dt = new DataTransfer();
+      dt.items.add(new File(['<!doctype html><html lang="th"><head><title>บทความจากการลากวาง</title></head><body><h1>ลากวาง</h1><p>เนื้อหาที่ลากมาวางในหน้าเว็บ ทดสอบ การลากไฟล์</p></body></html>'], 'dropped.html', { type: 'text/html' }));
+      const sec = document.getElementById('free-demo');
+      sec.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      const over = sec.classList.contains('dragover');
+      sec.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      await new Promise((r) => setTimeout(r, 450));
+      return { over, overAfter: sec.classList.contains('dragover'), rows: document.querySelectorAll('#ledgerRows .hrow').length, first: window.__harvest__.items()[0], msg: document.getElementById('harvestMsg').textContent };
+    });
+    report(dropRes.over && !dropRes.overAfter && dropRes.rows === 5 && dropRes.first.title === 'บทความจากการลากวาง' && dropRes.first.source === 'file' && /วางไฟล์ dropped\.html/.test(dropRes.msg),
+      'widget demo: dropping an HTML file onto the playground harvests it', JSON.stringify({ over: dropRes.over, rows: dropRes.rows, title: dropRes.first.title, source: dropRes.first.source }));
+
+    await rp.goto('http://127.0.0.1:4919/my.html', { waitUntil: 'networkidle' });
+    const myH = await rp.evaluate(() => {
+      const tools = [...document.querySelectorAll('#tools .tool')].map((c) => ({ h: c.querySelector('h3') ? c.querySelector('h3').textContent : '', href: c.querySelector('a') ? c.querySelector('a').getAttribute('href') : '' }));
+      const rows = [...document.querySelectorAll('#workList .work')].map((a) => ({ href: a.getAttribute('href'), kind: a.querySelector('.wk') ? a.querySelector('.wk').textContent : '', name: a.querySelector('.wn') ? a.querySelector('.wn').textContent : '' }));
+      return { tool: tools.find((t) => /Harvest/.test(t.h)) || null, row: rows.find((r) => r.href === 'demo.html#ledger') || null };
+    });
+    report(!!myH.tool && /บัญชี Harvest Ledger \(ในเครื่อง\)/.test(myH.tool.h) && myH.tool.href === 'demo.html#ledger' && !!myH.row && /5 รายการ/.test(myH.row.name) && /Harvest Ledger/.test(myH.row.kind),
+      'widget my: Harvest Ledger account card and work row link to demo.html#ledger', JSON.stringify(myH));
+
+    const dlMyH = rp.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+    await rp.click('#exportAll');
+    const fileMyH = await dlMyH;
+    let myBackup = null;
+    if (fileMyH) { try { myBackup = JSON.parse(fs.readFileSync(await fileMyH.path(), 'utf8')); } catch (e) { myBackup = null; } }
+    let keyStr = myBackup && myBackup.data ? myBackup.data.sovereign_harvest_free_v1 : '';
+    let keyLen = 0;
+    let keyTitles = [];
+    try { keyTitles = JSON.parse(keyStr).map((x) => (x && x.title) || ''); keyLen = keyTitles.length; } catch (e) { keyLen = 0; keyTitles = []; }
+    report(!!myBackup && myBackup.kind === 'my-works-backup' && keyLen === 5 && keyTitles.includes('บทความจากการลากวาง'),
+      'widget my: combined backup includes the Harvest Ledger account key', JSON.stringify({ keys: myBackup ? Object.keys(myBackup.data || {}) : [], items: keyLen }));
+
+    await rp.evaluate(() => localStorage.clear());
+    await rp.reload({ waitUntil: 'networkidle' });
+    if (fileMyH) await rp.setInputFiles('#importFile', await fileMyH.path());
+    await rp.waitForTimeout(400);
+    const restoredKey = await rp.evaluate(() => { try { return JSON.parse(localStorage.getItem('sovereign_harvest_free_v1') || 'null'); } catch (e) { return null; } });
+    const restoreMsg = await rp.locator('#backupMsg').innerText();
+    await rp.goto('http://127.0.0.1:4919/demo.html#ledger', { waitUntil: 'networkidle' });
+    const afterRestore = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, total: document.getElementById('hTotal').textContent, first: window.__harvest__.items()[0].title }));
+    report(Array.isArray(restoredKey) && restoredKey.length === 5 && /กู้คืนแล้ว/.test(restoreMsg) && afterRestore.rows === 5 && afterRestore.total === '5',
+      'widget my + demo: restoring the combined backup brings Harvest Ledger items back into demo.html', JSON.stringify({ restored: restoredKey ? restoredKey.length : 0, msg: restoreMsg, afterRestore }));
+
+    await rp.goto('http://127.0.0.1:4919/my.html', { waitUntil: 'networkidle' });
+    rp.once('dialog', (d) => d.accept());
+    await rp.click('#clearAll');
+    await rp.waitForTimeout(200);
+    const clearedMy = await rp.evaluate(() => ({ key: localStorage.getItem('sovereign_harvest_free_v1'), msg: document.getElementById('backupMsg').textContent }));
+    report(clearedMy.key === null && /ล้างข้อมูลในเครื่องแล้ว/.test(clearedMy.msg),
+      'widget my: clear-all also removes the Harvest Ledger account key', JSON.stringify(clearedMy));
+
     // mobile 390px: free demo page fits, sample button works, rows readable, no horizontal overflow
     const hctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const hp = await hctx.newPage();
@@ -1414,12 +1529,17 @@ async function main() {
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         rows: document.querySelectorAll('#ledgerRows .hrow').length,
         heroBtn: box('#heroSample'), harvestBtn: box('#harvestBtn'), textarea: box('#harvestHtml'), row: box('#ledgerRows .hrow'), del: box('#ledgerRows .hrowdel'),
+        fileBtns: [...document.querySelectorAll('.filebtn')].map((el) => { const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) }; }),
+        bmk: box('#bookmarklet'), bmkCopy: box('#bookmarkletCopy'), bmkBox: box('#bookmarkletBox'),
       };
     });
     await hctx.close();
     report(herrs.length === 0 && hdMob.overflow <= 0 && hdMob.rows === 3 && hdMob.heroBtn && hdMob.heroBtn.h >= 36 && hdMob.harvestBtn && hdMob.harvestBtn.h >= 36 &&
-      hdMob.textarea && hdMob.textarea.right <= 390 && hdMob.row && hdMob.row.right <= 390 && hdMob.del && hdMob.del.right <= 390,
-      'widget demo mobile 390px: free playground fits without horizontal overflow, sample tap fills 3 rows, buttons ≥36px',
+      hdMob.textarea && hdMob.textarea.right <= 390 && hdMob.row && hdMob.row.right <= 390 && hdMob.del && hdMob.del.right <= 390 &&
+      hdMob.fileBtns.length === 2 && hdMob.fileBtns.every((b) => b.h >= 36 && b.left >= 0 && b.right <= 390) &&
+      hdMob.bmk && hdMob.bmk.h >= 36 && hdMob.bmk.right <= 390 && hdMob.bmkCopy && hdMob.bmkCopy.h >= 36 && hdMob.bmkCopy.right <= 390 &&
+      hdMob.bmkBox && hdMob.bmkBox.right <= 390,
+      'widget demo mobile 390px: free playground fits without horizontal overflow, sample tap fills 3 rows, file + bookmarklet controls ≥36px',
       JSON.stringify({ ...hdMob, errs: herrs.slice(0, 2) }));
 
     report(rerrs.length === 0, 'widget return: no console/page errors during return-use flows', rerrs.slice(0, 3).join(' | '));

@@ -67,13 +67,22 @@ section.card{max-width:960px;margin:22px auto 0;padding:24px;border:1px solid va
 h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
 .field{margin:0 0 14px;min-width:0}
 .field label{display:block;font-size:.84rem;font-weight:600;color:var(--txt);margin:0 0 6px}
-.field input,.field textarea,.ledgertools input{width:100%;max-width:100%;min-width:0;font-family:inherit;font-size:.92rem;color:var(--txt);background:rgba(3,7,18,.65);border:1px solid rgba(52,211,153,.28);border-radius:8px;padding:10px 12px;line-height:1.5}
+.field input,.field textarea,.ledgertools input[type="search"]{width:100%;max-width:100%;min-width:0;font-family:inherit;font-size:.92rem;color:var(--txt);background:rgba(3,7,18,.65);border:1px solid rgba(52,211,153,.28);border-radius:8px;padding:10px 12px;line-height:1.5}
 .field textarea{resize:vertical;min-height:118px;font-family:var(--mono);font-size:.8rem}
-.field input::placeholder,.field textarea::placeholder,.ledgertools input::placeholder{color:var(--faint)}
-.field input:focus,.field textarea:focus,.ledgertools input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(52,211,153,.18)}
+.field input::placeholder,.field textarea::placeholder,.ledgertools input[type="search"]::placeholder{color:var(--faint)}
+.field input:focus,.field textarea:focus,.ledgertools input[type="search"]:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(52,211,153,.18)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .hint{font-family:var(--mono);font-size:.7rem;color:var(--faint);margin:6px 0 0;line-height:1.6;overflow-wrap:anywhere}
 .rowbtns{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 0}
+.filebtn{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.filebtn input[type="file"]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;margin:0;padding:0}
+.numline{font-family:var(--mono);font-size:.7rem;color:var(--faint);margin:8px 0 0;line-height:1.6;overflow-wrap:anywhere}
+#free-demo.dragover{border-color:var(--green);box-shadow:inset 0 0 0 2px rgba(52,211,153,.3)}
+.bmk{margin:18px 0 0;padding:14px;border:1px dashed rgba(52,211,153,.35);border-radius:10px;background:rgba(3,7,18,.35)}
+.bmk-title{font-size:.86rem;font-weight:600;margin:0 0 10px;line-height:1.6}
+.bmk-title b{color:var(--green)}
+.bmk .rowbtns{margin:0 0 8px}
+.bmk .hint{margin:0}
 .status{font-size:.86rem;color:var(--txt);background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.25);border-radius:8px;padding:10px 12px;margin:14px 0 0;overflow-wrap:anywhere}
 .status.err{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.4);color:#fecaca}
 .status.ok{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.35);color:#d1fae5}
@@ -85,8 +94,9 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
 .stat small{display:block;font-family:var(--mono);font-size:.62rem;color:var(--faint);line-height:1.4}
 .stat b{display:block;font-size:1.05rem;font-weight:700;color:var(--green);line-height:1.35;overflow-wrap:anywhere}
 .ledgertools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
-.ledgertools input{flex:1 1 220px;width:auto}
-.ledgertools .btn{padding:8px 12px;font-size:.8rem}
+.ledgertools input[type="search"]{flex:1 1 220px;width:auto}
+.ledgertools .btn{padding:9px 12px;font-size:.8rem;min-height:36px}
+.filebtn:focus-within{outline:2px solid var(--green);outline-offset:2px;border-radius:8px}
 #ledgerCount{color:var(--dim);margin:0 0 12px}
 .ledger-rows{display:grid;gap:10px}
 .hrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(3,7,18,.4)}
@@ -209,9 +219,19 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     <div class="rowbtns">
       <button class="btn primary" id="harvestBtn" type="button">เก็บเกี่ยวข้อมูล</button>
       <button class="btn ghost" id="harvestSample" type="button">โหลดตัวอย่างใช้ฟรี (3 บทความ)</button>
+      <label class="btn ghost filebtn">เปิดไฟล์ HTML / TXT<input id="pickFile" type="file" accept=".html,.htm,.txt,text/html,text/plain"></label>
       <button class="btn ghost" id="harvestClearInput" type="button">ล้างช่องกรอก</button>
     </div>
+    <p class="hint">เปิดไฟล์บทความจากเครื่องได้ทันทีเพื่อเลี่ยงข้อจำกัด CORS — หรือลากไฟล์ .html/.txt/.json มาวางในส่วนนี้แล้วปล่อยก็ได้ (ไฟล์ .json จะถูกนำเข้าบัญชี)</p>
     <p class="status" id="harvestMsg" role="status" aria-live="polite">พร้อมใช้งาน — ใช้ฟรีไม่จำกัด ไม่มีเครดิต ไม่มีเพย์วอลล์</p>
+    <div class="bmk" id="bookmarkletBox">
+      <p class="bmk-title"><b>บุ๊กมาร์กเก็บหน้านี้</b> — ลากปุ่มนี้ไปไว้บนแถบบุ๊กมาร์กของเบราว์เซอร์ พอเปิดหน้าเว็บไหนก็กดบุ๊กมาร์กนั้นเพื่อคัดลอกโค้ด HTML ของหน้านั้น กลับมาวางในช่องด้านบนได้เลย</p>
+      <div class="rowbtns">
+        <a class="btn ghost" id="bookmarklet" href="#free-demo" draggable="true" title="ลากไปไว้บนบุ๊กมาร์ก: คัดลอกโค้ด HTML ของหน้าปัจจุบัน">ลากไปไว้บนบุ๊กมาร์ก: เก็บหน้านี้</a>
+        <button class="btn ghost" id="bookmarkletCopy" type="button">คัดลอกโค้ดบุ๊กมาร์ก</button>
+      </div>
+      <p class="hint">ถ้าไม่สะดวกสร้างบุ๊กมาร์ก ให้กดคัดลอกโค้ดบุ๊กมาร์กแล้วสร้างบุ๊กมาร์กใหม่ในเบราว์เซอร์โดยวางโค้ดนี้ในช่องที่อยู่ (URL)</p>
+    </div>
   </section>
 
   <section class="card" id="ledger">
@@ -232,6 +252,7 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
       <input id="ledgerSearch" type="search" placeholder="พิมพ์หัวข้อ โดเมน หรือคำอธิบาย..." autocomplete="off">
       <button class="btn ghost" id="exportJson" type="button">ส่งออก JSON</button>
       <button class="btn ghost" id="exportMd" type="button">ส่งออก Markdown</button>
+      <label class="btn ghost filebtn">นำเข้า JSON<input id="importJson" type="file" accept=".json,application/json"></label>
       <button class="btn ghost danger" id="ledgerClear" type="button">ล้างรายการ</button>
     </div>
     <p class="hint" id="ledgerCount" aria-live="polite">ยังไม่มีรายการ</p>
@@ -402,6 +423,19 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     }
   ];
 
+  var BOOKMARKLET = 'javascript:(function(){' +
+    'var h="";' +
+    'try{var c=document.documentElement.cloneNode(true);' +
+    'c.querySelectorAll("script,style,noscript,template,svg,canvas,iframe").forEach(function(n){n.remove()});' +
+    'h="<!doctype html>\\n"+c.outerHTML}catch(e){h=document.documentElement.outerHTML}' +
+    'function toast(m){var d=document.createElement("div");d.textContent=m;' +
+    'd.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#0f172a;color:#e5e7eb;border:1px solid #34d399;border-radius:8px;padding:10px 14px;font:14px/1.5 sans-serif;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.4)";' +
+    'document.body.appendChild(d);setTimeout(function(){d.remove()},4500)}' +
+    'function ok(){toast("คัดลอกโค้ด HTML ของหน้านี้แล้ว — เปิด demo.html แล้วกดวาง (Ctrl+V) ในช่องโค้ด HTML")}' +
+    'function fb(){try{var t=document.createElement("textarea");t.value=h;t.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";document.body.appendChild(t);t.select();var r=document.execCommand("copy");t.remove();if(r){ok();return}}catch(e){}prompt("คัดลอกโค้ด HTML ด้านล่าง (Ctrl+C) แล้วไปวางใน demo.html",h)}' +
+    'if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(h).then(ok,fb)}else{fb()}' +
+  '})();';
+
   function makeItem(parsed, opts) {
     seq++;
     var item = {
@@ -437,6 +471,7 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     catch (e) { memOnly = true; return false; }
   }
   function load() {
+    state.items = [];
     try {
       var raw = localStorage.getItem(KEY);
       if (!raw) return;
@@ -484,6 +519,77 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
   }
   function clearAll() { state.items = []; save(); render(); }
   function norm(s) { return String(s || '').toLowerCase(); }
+  function itemKey(it) {
+    return norm(it.title).replace(/\s+/g, ' ').trim() + '|' + norm(it.url).trim();
+  }
+  function mergeImported(list) {
+    var seen = {};
+    state.items.forEach(function (it) { seen[itemKey(it)] = 1; });
+    var added = [];
+    var skipped = 0;
+    list.forEach(function (raw) {
+      if (!raw || typeof raw !== 'object' || typeof raw.title !== 'string' || !raw.title.trim()) { skipped++; return; }
+      var it = sanitize(raw);
+      var k = itemKey(it);
+      if (seen[k]) { skipped++; return; }
+      seen[k] = 1;
+      added.push(it);
+    });
+    if (added.length) {
+      state.items = state.items.concat(added);
+      save();
+      render();
+    }
+    return { added: added.length, skipped: skipped, total: state.items.length };
+  }
+  function extractImportList(obj) {
+    if (Array.isArray(obj)) return { list: obj };
+    if (obj && typeof obj === 'object') {
+      if (Array.isArray(obj.items)) return { list: obj.items };
+      if (obj.data && typeof obj.data === 'object') {
+        var rawH = obj.data[KEY];
+        if (Array.isArray(rawH)) return { list: rawH };
+        if (typeof rawH === 'string') {
+          try { var parsed = JSON.parse(rawH); if (Array.isArray(parsed)) return { list: parsed }; } catch (e) {}
+        }
+        return { list: [], error: 'ไม่พบข้อมูล Harvest Ledger ในไฟล์สำรองรวม' };
+      }
+    }
+    return { list: [], error: 'ไฟล์ JSON ไม่ใช่ข้อมูล Harvest Ledger' };
+  }
+  function importJson(text) {
+    var obj;
+    try { obj = JSON.parse(String(text || '')); }
+    catch (e) { return { ok: false, added: 0, skipped: 0, total: state.items.length, error: 'อ่านไฟล์ JSON ไม่ได้' }; }
+    var ex = extractImportList(obj);
+    if (ex.error) return { ok: false, added: 0, skipped: 0, total: state.items.length, error: ex.error };
+    var res = mergeImported(ex.list);
+    return { ok: true, added: res.added, skipped: res.skipped, total: res.total };
+  }
+  function handleFile(file, viaDrop) {
+    if (!file) return;
+    var name = file.name || 'ไฟล์';
+    var isJson = /\.json$/i.test(name) || /^application\/json/i.test(file.type || '');
+    var isText = isJson || /\.(html?|txt|md)$/i.test(name) || /^text\//i.test(file.type || '');
+    if (!isText) { setMsg('รองรับไฟล์ .html / .htm / .txt / .json เท่านั้น', 'err'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || '');
+      if (isJson) {
+        var r = importJson(text);
+        if (!r.ok) { setMsg('นำเข้า ' + name + ' ไม่สำเร็จ: ' + r.error, 'err'); return; }
+        setMsg('นำเข้า ' + name + ' แล้ว: เพิ่ม ' + fmtNum(r.added) + ' รายการ' +
+          (r.skipped ? ' (ข้ามรายการซ้ำ/ไม่ถูกต้อง ' + fmtNum(r.skipped) + ')' : '') +
+          ' · รวม ' + fmtNum(r.total) + ' รายการ · ใช้ฟรีไม่จำกัด', 'ok');
+        return;
+      }
+      var it = harvestHtml(text, { source: 'file' });
+      setMsg((viaDrop ? 'วางไฟล์ ' : 'เปิดไฟล์ ') + name + ': เก็บเกี่ยว "' + it.title + '" — ' + fmtNum(it.words) +
+        ' คำ · บันทึกแล้ว (' + fmtNum(state.items.length) + ' รายการ) · ใช้ฟรีไม่จำกัด', 'ok');
+    };
+    reader.onerror = function () { setMsg('อ่านไฟล์ ' + name + ' ไม่สำเร็จ — ลองเลือกไฟล์อีกครั้ง', 'err'); };
+    reader.readAsText(file);
+  }
   function visibleItems() {
     var q = norm(state.q).trim();
     if (!q) return state.items.slice();
@@ -655,10 +761,64 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
       download('harvest-ledger-free.md', buildMarkdown(), 'text/markdown;charset=utf-8');
       setMsg('ส่งออก Markdown แล้ว (' + fmtNum(state.items.length) + ' รายการ) — ใช้ฟรีไม่จำกัด', 'ok');
     });
+    var pick = $('pickFile');
+    if (pick) pick.addEventListener('change', function () {
+      var f = pick.files && pick.files[0];
+      if (f) handleFile(f, false);
+      pick.value = '';
+    });
+    var imp = $('importJson');
+    if (imp) imp.addEventListener('change', function () {
+      var f = imp.files && imp.files[0];
+      if (f) handleFile(f, false);
+      imp.value = '';
+    });
+    var freeSec = $('free-demo');
+    if (freeSec) {
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        freeSec.addEventListener(ev, function (e) { e.preventDefault(); freeSec.classList.add('dragover'); });
+      });
+      freeSec.addEventListener('dragleave', function (e) { if (e.target === freeSec) freeSec.classList.remove('dragover'); });
+      freeSec.addEventListener('drop', function (e) {
+        e.preventDefault();
+        freeSec.classList.remove('dragover');
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFile(f, true);
+      });
+    }
+    var bmk = $('bookmarklet');
+    if (bmk) {
+      bmk.setAttribute('href', BOOKMARKLET);
+      bmk.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        setMsg('บุ๊กมาร์กพร้อมใช้ — ลากปุ่ม "ลากไปไว้บนบุ๊กมาร์ก" ไปไว้บนแถบบุ๊กมาร์ก หรือกด "คัดลอกโค้ดบุ๊กมาร์ก" แล้วสร้างบุ๊กมาร์กใหม่เอง', '');
+      });
+    }
+    var bmkCopy = $('bookmarkletCopy');
+    if (bmkCopy) bmkCopy.addEventListener('click', function () {
+      function done() { setMsg('คัดลอกโค้ดบุ๊กมาร์กแล้ว — สร้างบุ๊กมาร์กใหม่ในเบราว์เซอร์แล้ววางโค้ดนี้ในช่องที่อยู่ (URL)', 'ok'); }
+      function fb() {
+        try {
+          window.prompt('คัดลอกโค้ดบุ๊กมาร์กด้านล่าง (Ctrl+C)', BOOKMARKLET);
+          setMsg('ถ้าคัดลอกไม่ติด ให้ลากปุ่มบุ๊กมาร์กไปไว้บนแถบบุ๊กมาร์กแทน', '');
+        } catch (e) { setMsg('คัดลอกอัตโนมัติไม่ได้ — ลากปุ่มบุ๊กมาร์กไปไว้บนแถบบุ๊กมาร์กแทน', 'err'); }
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(BOOKMARKLET).then(done, fb);
+        else fb();
+      } catch (e) { fb(); }
+    });
   }
   load();
   bind();
   render();
+  window.addEventListener('storage', function (e) {
+    if (e.key === KEY || e.key === null) { load(); render(); }
+  });
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { load(); render(); }
+  });
 
   window.__harvest__ = {
     version: 1,
@@ -671,6 +831,8 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     search: function (q) { state.q = String(q || ''); render(); return visibleItems().length; },
     remove: function (id) { return removeItem(id); },
     clear: function () { clearAll(); },
+    importJson: importJson,
+    bookmarklet: BOOKMARKLET,
     exportJson: buildJson,
     exportMarkdown: buildMarkdown
   };
