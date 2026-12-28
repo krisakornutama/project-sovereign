@@ -1625,15 +1625,20 @@ async function main() {
     serrs.length = 0;
     await sp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'load' });
     await sp.waitForTimeout(600);
-    const sec11 = await sp.evaluate(() => ({
-      external: [...document.querySelectorAll('script[src]')].filter((s) => /^https?:\/\//.test(s.getAttribute('src'))).length,
-      gsap: typeof window.gsap === 'object' || typeof window.gsap === 'function',
-      st: typeof window.ScrollTrigger !== 'undefined',
-      split: typeof window.SplitText !== 'undefined',
-      lenis: typeof window.Lenis === 'function' || typeof window.Lenis === 'object',
-    }));
-    report(sec11.external === 0 && sec11.gsap && sec11.st && sec11.split && sec11.lenis && serrs.length === 0,
-      'sec index: zero third-party script origins (gsap/lenis vendored locally) and all four vendored libs still load',
+    const sec11 = await sp.evaluate(() => {
+      const im = document.querySelector('script[type="importmap"]');
+      return {
+        external: [...document.querySelectorAll('script[src]')].filter((s) => /^https?:\/\//.test(s.getAttribute('src'))).length,
+        externalImportMap: im ? /https?:\/\//.test(im.textContent) : false,
+        gsap: typeof window.gsap === 'object' || typeof window.gsap === 'function',
+        st: typeof window.ScrollTrigger !== 'undefined',
+        split: typeof window.SplitText !== 'undefined',
+        lenis: typeof window.Lenis === 'function' || typeof window.Lenis === 'object',
+        sceneCanvas: !!document.querySelector('canvas'),
+      };
+    });
+    report(sec11.external === 0 && !sec11.externalImportMap && sec11.gsap && sec11.st && sec11.split && sec11.lenis && sec11.sceneCanvas && serrs.length === 0,
+      'sec index: zero third-party script origins incl. import map (gsap/lenis/three vendored locally) and all vendored libs still load',
       JSON.stringify({ ...sec11, errs: serrs.splice(0) }));
 
     await sctx.close();
