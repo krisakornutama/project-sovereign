@@ -1472,13 +1472,117 @@ async function main() {
     report(dropRes.over && !dropRes.overAfter && dropRes.rows === 5 && dropRes.first.title === 'บทความจากการลากวาง' && dropRes.first.source === 'file' && /วางไฟล์ dropped\.html/.test(dropRes.msg),
       'widget demo: dropping an HTML file onto the playground harvests it', JSON.stringify({ over: dropRes.over, rows: dropRes.rows, title: dropRes.first.title, source: dropRes.first.source }));
 
+    // SITE-RETURN-006: Harvest Ledger Phase 1 — แก้ชื่อ/โน้ต/แท็ก · เรียง · เลือกหลายรายการ · เลิกทำ · CSV · ลิงก์แชร์ · ตัวอย่างชุดใหญ่
+    const big1 = await rp.evaluate(() => ({ before: window.__harvest__.items().length }));
+    await rp.click('#harvestSampleBig');
+    await rp.waitForTimeout(200);
+    const big2 = await rp.evaluate(() => ({
+      after: window.__harvest__.items().length,
+      stored: JSON.parse(localStorage.getItem('sovereign_harvest_free_v1') || '[]').length,
+      titles: window.__harvest__.items().map((x) => x.title),
+    }));
+    report(big2.after === big1.before + 6 && big2.stored === big2.after &&
+      big2.titles.some((t) => /ข้าวอินทรีย์/.test(t)) && big2.titles.some((t) => /ไก่ไข่/.test(t)),
+      'widget demo: big sample set adds 6 more parsed articles to the local ledger', JSON.stringify({ before: big1.before, after: big2.after }));
+
+    await rp.locator('#ledgerRows .hrowedit').first().click();
+    await rp.waitForTimeout(120);
+    const hEdit1 = await rp.evaluate(() => ({
+      form: !!document.getElementById('editTitle') && !!document.getElementById('editNotes') && !!document.getElementById('editTags'),
+      oldTitle: window.__harvest__.items()[0].title,
+    }));
+    await rp.fill('#editTitle', 'บทความจากการลากวาง (แก้แล้ว)');
+    await rp.fill('#editNotes', 'โน้ตทดสอบ เก็บไว้ทำคลิป');
+    await rp.fill('#editTags', 'ทดสอบ, harvest');
+    await rp.click('#ledgerRows [data-save]');
+    await rp.waitForTimeout(150);
+    const hEdit2 = await rp.evaluate(() => ({
+      first: window.__harvest__.items()[0],
+      chips: [...document.querySelectorAll('#ledgerRows .tagchip')].map((c) => c.textContent),
+      noteLine: [...document.querySelectorAll('#ledgerRows .hrownotes')].some((p) => /โน้ตทดสอบ/.test(p.textContent)),
+      stored: JSON.parse(localStorage.getItem('sovereign_harvest_free_v1') || '[]')[0],
+      msg: document.getElementById('harvestMsg').textContent,
+    }));
+    report(hEdit1.form && hEdit2.first.title === 'บทความจากการลากวาง (แก้แล้ว)' && hEdit2.first.notes === 'โน้ตทดสอบ เก็บไว้ทำคลิป' &&
+      hEdit2.chips.includes('ทดสอบ') && hEdit2.chips.includes('harvest') && hEdit2.noteLine && hEdit2.stored.title === hEdit2.first.title && /บันทึกการแก้ไขแล้ว/.test(hEdit2.msg),
+      'widget demo: inline edit updates title/notes/tags, renders chips + note line, and persists',
+      JSON.stringify({ title: hEdit2.first.title, tags: hEdit2.first.tags, chips: hEdit2.chips.length }));
+
+    await rp.evaluate(() => { window.__harvest__.sort('words'); });
+    await rp.waitForTimeout(120);
+    const sortW = await rp.evaluate(() => {
+      const words = [...document.querySelectorAll('#ledgerRows .hrow .hrowmeta')].map((m) => {
+        const mm = /([\d,]+) คำ/.exec(m.textContent || '');
+        return mm ? Number(mm[1].replace(/,/g, '')) : 0;
+      });
+      return { first: words[0], max: words.length ? Math.max(...words) : 0, n: words.length, sorted: words.length > 0 && words.every((w, i) => i === 0 || words[i - 1] >= w) };
+    });
+    await rp.evaluate(() => { window.__harvest__.sort('new'); });
+    await rp.waitForTimeout(120);
+    report(sortW.sorted && sortW.first === sortW.max, 'widget demo: sort by words puts the longest article first (DOM order)', JSON.stringify(sortW));
+
+    const picks = rp.locator('#ledgerRows .hrowpick input');
+    await picks.nth(0).check();
+    await picks.nth(1).check();
+    await rp.waitForTimeout(120);
+    const bulk1 = await rp.evaluate(() => ({
+      bar: !document.getElementById('bulkBar').hidden,
+      count: document.getElementById('bulkCount').textContent,
+    }));
+    const rowsBeforeBulk = await rp.evaluate(() => window.__harvest__.items().length);
+    await rp.click('#bulkDelete');
+    await rp.waitForTimeout(150);
+    const bulk2 = await rp.evaluate(() => ({
+      rows: window.__harvest__.items().length,
+      undoBtn: document.getElementById('undoBtn').textContent,
+      undoVisible: !document.getElementById('undoLine').hidden,
+    }));
+    await rp.click('#undoBtn');
+    await rp.waitForTimeout(150);
+    const bulk3 = await rp.evaluate(() => ({ rows: window.__harvest__.items().length, msg: document.getElementById('harvestMsg').textContent }));
+    report(bulk1.bar && /เลือก 2 รายการ/.test(bulk1.count) && bulk2.rows === rowsBeforeBulk - 2 && /กู้คืน 2/.test(bulk2.undoBtn) &&
+      bulk2.undoVisible && bulk3.rows === rowsBeforeBulk && /กู้คืน 2 รายการแล้ว/.test(bulk3.msg),
+      'widget demo: multi-select bulk delete with working undo restores the removed rows',
+      JSON.stringify({ before: rowsBeforeBulk, afterDelete: bulk2.rows, afterUndo: bulk3.rows }));
+
+    const dlCsv = rp.waitForEvent('download', { timeout: 5000 }).catch(() => null);
+    await rp.click('#exportCsv');
+    const fileCsv = await dlCsv;
+    let csvText = '';
+    if (fileCsv) { try { csvText = fs.readFileSync(await fileCsv.path(), 'utf8'); } catch (e) { csvText = ''; } }
+    report(!!fileCsv && /\.csv$/.test(fileCsv.suggestedFilename()) && csvText.charCodeAt(0) === 0xFEFF &&
+      /หัวข้อ/.test(csvText) && /แท็ก/.test(csvText) && /บทความจากการลากวาง \(แก้แล้ว\)/.test(csvText),
+      'widget demo: CSV export downloads a BOM-prefixed sheet with Thai header and edited row',
+      JSON.stringify({ name: fileCsv && fileCsv.suggestedFilename(), len: csvText.length }));
+
+    const shareUrl = await rp.evaluate(() => {
+      const u = window.__harvest__.shareLink();
+      return { u, n: decodeURIComponent(u.split('#share=')[1] || '').length, ok: /#share=/.test(u) };
+    });
+    report(shareUrl.ok && shareUrl.n > 20, 'widget demo: share link embeds the ledger as #share= payload', JSON.stringify({ len: shareUrl.u.length, payload: shareUrl.n }));
+
+    const sharePayload = JSON.stringify({ v: 1, items: [{ id: 'share-x', title: 'บทความรับจากลิงก์แชร์', description: 'มาจากเพื่อน', url: 'https://share.example/x', domain: 'share.example', words: 66, chars: 300, readingMin: 1, h1Count: 1, h1s: ['แชร์'], headings: 0, links: 0, images: 0, lang: 'th', kind: 'html', fetchedAt: '2026-12-29T00:00:00.000Z', source: 'export' }] });
+    const rowsBeforeShare = await rp.evaluate(() => window.__harvest__.items().length);
+    await rp.evaluate((p) => { location.hash = 'share=' + encodeURIComponent(p); }, sharePayload);
+    await rp.waitForTimeout(250);
+    const shareIn = await rp.evaluate(() => ({
+      rows: window.__harvest__.items().length,
+      titles: window.__harvest__.items().map((x) => x.title),
+      hashClean: location.hash === '',
+      msg: document.getElementById('harvestMsg').textContent,
+    }));
+    report(shareIn.rows === rowsBeforeShare + 1 && shareIn.titles.includes('บทความรับจากลิงก์แชร์') && shareIn.hashClean && /รับของแชร์/.test(shareIn.msg),
+      'widget demo: opening a #share= link offers the shared items into the local ledger and cleans the URL',
+      JSON.stringify({ before: rowsBeforeShare, after: shareIn.rows, hashClean: shareIn.hashClean }));
+
     await rp.goto('http://127.0.0.1:4919/my.html', { waitUntil: 'networkidle' });
     const myH = await rp.evaluate(() => {
       const tools = [...document.querySelectorAll('#tools .tool')].map((c) => ({ h: c.querySelector('h3') ? c.querySelector('h3').textContent : '', href: c.querySelector('a') ? c.querySelector('a').getAttribute('href') : '' }));
       const rows = [...document.querySelectorAll('#workList .work')].map((a) => ({ href: a.getAttribute('href'), kind: a.querySelector('.wk') ? a.querySelector('.wk').textContent : '', name: a.querySelector('.wn') ? a.querySelector('.wn').textContent : '' }));
       return { tool: tools.find((t) => /Harvest/.test(t.h)) || null, row: rows.find((r) => r.href === 'demo.html#ledger') || null };
     });
-    report(!!myH.tool && /บัญชี Harvest Ledger \(ในเครื่อง\)/.test(myH.tool.h) && myH.tool.href === 'demo.html#ledger' && !!myH.row && /5 รายการ/.test(myH.row.name) && /Harvest Ledger/.test(myH.row.kind),
+    report(!!myH.tool && /บัญชี Harvest Ledger \(ในเครื่อง\)/.test(myH.tool.h) && myH.tool.href === 'demo.html#ledger' && !!myH.row &&
+      new RegExp('บทความในบัญชี ' + shareIn.rows + ' รายการ').test(myH.row.name) && /Harvest Ledger/.test(myH.row.kind),
       'widget my: Harvest Ledger account card and work row link to demo.html#ledger', JSON.stringify(myH));
 
     const dlMyH = rp.waitForEvent('download', { timeout: 5000 }).catch(() => null);
@@ -1490,7 +1594,7 @@ async function main() {
     let keyLen = 0;
     let keyTitles = [];
     try { keyTitles = JSON.parse(keyStr).map((x) => (x && x.title) || ''); keyLen = keyTitles.length; } catch (e) { keyLen = 0; keyTitles = []; }
-    report(!!myBackup && myBackup.kind === 'my-works-backup' && keyLen === 5 && keyTitles.includes('บทความจากการลากวาง'),
+    report(!!myBackup && myBackup.kind === 'my-works-backup' && keyLen === shareIn.rows && keyTitles.includes('บทความจากการลากวาง (แก้แล้ว)'),
       'widget my: combined backup includes the Harvest Ledger account key', JSON.stringify({ keys: myBackup ? Object.keys(myBackup.data || {}) : [], items: keyLen }));
 
     await rp.evaluate(() => localStorage.clear());
@@ -1501,7 +1605,7 @@ async function main() {
     const restoreMsg = await rp.locator('#backupMsg').innerText();
     await rp.goto('http://127.0.0.1:4919/demo.html#ledger', { waitUntil: 'networkidle' });
     const afterRestore = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, total: document.getElementById('hTotal').textContent, first: window.__harvest__.items()[0].title }));
-    report(Array.isArray(restoredKey) && restoredKey.length === 5 && /กู้คืนแล้ว/.test(restoreMsg) && afterRestore.rows === 5 && afterRestore.total === '5',
+    report(Array.isArray(restoredKey) && restoredKey.length === shareIn.rows && /กู้คืนแล้ว/.test(restoreMsg) && afterRestore.rows === shareIn.rows && afterRestore.total === String(shareIn.rows),
       'widget my + demo: restoring the combined backup brings Harvest Ledger items back into demo.html', JSON.stringify({ restored: restoredKey ? restoredKey.length : 0, msg: restoreMsg, afterRestore }));
 
     await rp.goto('http://127.0.0.1:4919/my.html', { waitUntil: 'networkidle' });

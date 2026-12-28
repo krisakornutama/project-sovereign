@@ -305,6 +305,13 @@ section{position:relative}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.4);transition:transform .45s var(--ease)}
 .sw.on{background:var(--accent)}
 .sw.on::after{transform:translateX(16px)}
+/* marketplace sync rows (การ์ดซิงก์ Shopee/Lazada) */
+.sync{flex:1;display:grid;align-content:center;gap:4px;padding:10px 16px}
+.sync-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:14px;color:var(--fg)}
+.sync-row+.sync-row{border-top:1px solid var(--line)}
+.sync-row b{color:var(--accent);font-weight:500;font-size:13px;white-space:nowrap}
+.sync-line{flex:1;height:1px;margin:0 12px;background:linear-gradient(90deg,var(--line),var(--accent));opacity:.5}
+.sync-note{margin-top:6px;font-size:12.5px;color:var(--fg-60);line-height:1.5}
 
 /* budget */
 /* Spend threshold meter: fills to 64% on scroll reveal with an 85% soft-cap marker */

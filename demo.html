@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ทดลองใช้ Harvest Ledger ฟรีไม่จำกัด — แดชบอร์ดดึงคอนเทนต์ในเบราว์เซอร์</title>
-<meta name="description" content="ทดลองใช้ Harvest Ledger แบบใช้ฟรีไม่จำกัดในเบราว์เซอร์ — โหลดตัวอย่างใช้ฟรี วางลิงก์หรือโค้ด HTML ของบทความ แล้วดึงหัวข้อ คำอธิบาย จำนวนคำ รายการ H1 ลิงก์ รูปภาพ เก็บเป็นบัญชีค้นหาและส่งออก JSON/Markdown ได้ทันที ไม่ต้องสมัคร ไม่ต้องใช้เครดิต ข้อมูลเก็บในเครื่องคุณเท่านั้น">
+<meta name="description" content="ทดลองใช้ Harvest Ledger แบบใช้ฟรีไม่จำกัดในเบราว์เซอร์ — โหลดตัวอย่างใช้ฟรี วางลิงก์หรือโค้ด HTML ของบทความ แล้วดึงหัวข้อ คำอธิบาย จำนวนคำ รายการ H1 ลิงก์ รูปภาพ เก็บเป็นบัญชีที่แก้ไข เรียง เลือกหลายรายการ เลิกทำได้ ค้นหาและส่งออก JSON/CSV/Markdown หรือคัดลอกลิงก์แชร์ได้ทันที ไม่ต้องสมัคร ไม่ต้องใช้เครดิต ข้อมูลเก็บในเครื่องคุณเท่านั้น">
 <meta name="theme-color" content="#030712">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Ccircle cx='7' cy='7' r='3.6' fill='none' stroke='%2322d3ee' stroke-width='1.4'/%3E%3Cpath d='M10 10l3.4 3.4' stroke='%2334d399' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://sovereignoriginshop.dpdns.org/demo.html">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Project Sovereign">
 <meta property="og:locale" content="th_TH">
 <meta property="og:title" content="ทดลองใช้ Harvest Ledger ฟรีไม่จำกัด — แดชบอร์ดดึงคอนเทนต์ในเบราว์เซอร์">
-<meta property="og:description" content="ใช้ Harvest Ledger ฟรีไม่จำกัดในเบราว์เซอร์: โหลดตัวอย่างใช้ฟรี วางลิงก์หรือโค้ด HTML เพื่อดึงหัวข้อ คำอธิบาย จำนวนคำ H1 แล้วเก็บเป็นบัญชี ส่งออก JSON/Markdown ได้ทันที ไม่ต้องสมัคร ไม่ต้องใช้เครดิต">
+<meta property="og:description" content="ใช้ Harvest Ledger ฟรีไม่จำกัดในเบราว์เซอร์: โหลดตัวอย่างใช้ฟรี วางลิงก์หรือโค้ด HTML เพื่อดึงหัวข้อ คำอธิบาย จำนวนคำ H1 แล้วเก็บเป็นบัญชีที่แก้ไข เรียง เลือกหลายรายการ เลิกทำได้ ส่งออก JSON/CSV/Markdown หรือคัดลอกลิงก์แชร์ได้ทันที ไม่ต้องสมัคร ไม่ต้องใช้เครดิต">
 <meta property="og:url" content="https://sovereignoriginshop.dpdns.org/demo.html">
 <meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 <meta property="og:image:alt" content="Project Sovereign — ระบบหลังบ้านร้านค้า ฟาร์ม และบัญชี">
@@ -110,6 +110,30 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
 .hrowdel{flex:0 0 auto;margin-left:auto;padding:6px 10px;font-size:.76rem}
 .empty{font-size:.88rem;color:var(--dim);border:1px dashed rgba(52,211,153,.28);border-radius:10px;padding:16px;margin:0;text-align:center}
 .empty[hidden]{display:none}
+/* Phase 1: เรียง / เลือกหลายรายการ / แก้ไข / แท็ก / ลิงก์แชร์ */
+.sortsel{font-family:inherit;font-size:.85rem;color:var(--txt);background:rgba(3,7,18,.65);border:1px solid rgba(52,211,153,.28);border-radius:8px;padding:9px 10px;min-height:36px;cursor:pointer}
+.sortsel:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(52,211,153,.18)}
+.pickallwrap{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pickallwrap input{width:16px;height:16px;accent-color:var(--green);cursor:pointer;margin:0}
+.bulkbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.07);border-radius:10px;padding:8px 12px;margin:0 0 10px}
+.bulkbar[hidden]{display:none}
+.bulkcount{font-family:var(--mono);font-size:.75rem;color:var(--cyan)}
+.bulkbar .btn{padding:7px 10px;font-size:.76rem;min-height:32px}
+.undoline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 10px}
+.undoline[hidden]{display:none}
+.undoline .btn{padding:7px 12px;font-size:.78rem;min-height:32px}
+.hrowpick{flex:0 0 auto;display:flex;align-items:center;padding-top:2px}
+.hrowpick input{width:17px;height:17px;accent-color:var(--green);cursor:pointer;margin:0}
+.hrow .hrowbtns{display:flex;gap:6px;margin-left:auto;flex:0 0 auto}
+.hrow .hrowbtns .btn{padding:6px 10px;font-size:.76rem}
+.hrownotes{font-size:.8rem;color:var(--cyan);margin:0 0 6px;overflow-wrap:anywhere}
+.htagrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.tagchip{font-family:var(--mono);font-size:.68rem;color:var(--green);border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:2px 9px;background:rgba(52,211,153,.08)}
+.editgrid{flex:1 1 320px;display:grid;gap:8px;min-width:0}
+.editgrid label{display:grid;gap:4px;font-size:.78rem;color:var(--dim)}
+.editgrid input{font-family:inherit;font-size:.9rem;color:var(--txt);background:rgba(3,7,18,.65);border:1px solid rgba(52,211,153,.28);border-radius:8px;padding:8px 10px;line-height:1.45}
+.editgrid input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(52,211,153,.18)}
+.editgrid .rowbtns{margin:2px 0 0}
 .serverbox{max-width:960px;margin:22px auto 0;padding:0 24px}
 .serverbox h2{font-size:1.2rem}
 .serverbox .lede{font-size:.92rem}
@@ -194,7 +218,7 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     <ol class="steps">
       <li><b>โหลดตัวอย่างใช้ฟรี</b> — กดปุ่มด้านบนเพื่อโหลดบทความตัวอย่าง 3 ชิ้นเข้าบัญชีทันที ไม่ต้องกรอกอะไร</li>
       <li><b>หรือวางลิงก์/โค้ด HTML</b> — วางลิงก์บทความ หรือเปิดลิงก์นั้นแล้วกด Ctrl+U คัดลอกโค้ด HTML มาวาง (วางข้อความล้วนก็ได้) แล้วกดเก็บเกี่ยวข้อมูล</li>
-      <li><b>ค้นหาและส่งออก</b> — กรองด้วยคำค้น ลบรายการที่ไม่ใช้ แล้วส่งออกเป็น JSON หรือ Markdown ใช้กี่ครั้งก็ได้ ฟรีไม่จำกัด</li>
+      <li><b>จัดการและส่งออก</b> — ค้นหา เรียง แก้ชื่อ/โน้ต/แท็ก เลือกหลายรายการเพื่อลบเป็นชุด (เลิกทำได้) แล้วส่งออกเป็น JSON, CSV หรือ Markdown หรือคัดลอกลิงก์แชร์ให้เพื่อน ใช้กี่ครั้งก็ได้ ฟรีไม่จำกัด</li>
     </ol>
   </section>
 
@@ -219,6 +243,7 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     <div class="rowbtns">
       <button class="btn primary" id="harvestBtn" type="button">เก็บเกี่ยวข้อมูล</button>
       <button class="btn ghost" id="harvestSample" type="button">โหลดตัวอย่างใช้ฟรี (3 บทความ)</button>
+      <button class="btn ghost" id="harvestSampleBig" type="button">โหลดตัวอย่างชุดใหญ่ (+6 บทความ)</button>
       <label class="btn ghost filebtn">เปิดไฟล์ HTML / TXT<input id="pickFile" type="file" accept=".html,.htm,.txt,text/html,text/plain"></label>
       <button class="btn ghost" id="harvestClearInput" type="button">ล้างช่องกรอก</button>
     </div>
@@ -250,12 +275,30 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     <div class="ledgertools">
       <label class="hint" for="ledgerSearch" style="margin:0;flex:0 0 auto">ค้นหาในบัญชี</label>
       <input id="ledgerSearch" type="search" placeholder="พิมพ์หัวข้อ โดเมน หรือคำอธิบาย..." autocomplete="off">
+      <label class="hint" for="ledgerSort" style="margin:0;flex:0 0 auto">เรียง</label>
+      <select id="ledgerSort" class="sortsel" aria-label="เรียงรายการ">
+        <option value="new">ใหม่สุดก่อน</option>
+        <option value="old">เก่าสุดก่อน</option>
+        <option value="title">ชื่อ ก–ฮ</option>
+        <option value="words">คำมากสุดก่อน</option>
+      </select>
+      <label class="pickallwrap hint" for="pickAll" style="margin:0;flex:0 0 auto"><input type="checkbox" id="pickAll"> เลือกทั้งหมด</label>
       <button class="btn ghost" id="exportJson" type="button">ส่งออก JSON</button>
       <button class="btn ghost" id="exportMd" type="button">ส่งออก Markdown</button>
+      <button class="btn ghost" id="exportCsv" type="button">ส่งออก CSV</button>
+      <button class="btn ghost" id="shareLink" type="button">คัดลอกลิงก์แชร์</button>
       <label class="btn ghost filebtn">นำเข้า JSON<input id="importJson" type="file" accept=".json,application/json"></label>
       <button class="btn ghost danger" id="ledgerClear" type="button">ล้างรายการ</button>
     </div>
     <p class="hint" id="ledgerCount" aria-live="polite">ยังไม่มีรายการ</p>
+    <div class="bulkbar" id="bulkBar" hidden>
+      <span id="bulkCount" class="bulkcount">เลือก 0 รายการ</span>
+      <button class="btn ghost" id="bulkShare" type="button">ลิงก์แชร์ที่เลือก</button>
+      <button class="btn ghost" id="bulkCsv" type="button">CSV ที่เลือก</button>
+      <button class="btn danger" id="bulkDelete" type="button">ลบที่เลือก</button>
+      <button class="btn ghost" id="bulkNone" type="button">ยกเลิกการเลือก</button>
+    </div>
+    <p class="undoline" id="undoLine" hidden><button class="btn ghost" id="undoBtn" type="button">เลิกทำ</button><span class="hint" id="undoHint" style="margin:0"></span></p>
     <div id="ledgerRows" class="ledger-rows"></div>
     <p id="ledgerEmpty" class="empty">ยังไม่มีบทความในบัญชี — กด "โหลดตัวอย่างใช้ฟรี" ด้านบน หรือวางลิงก์/โค้ด HTML แล้วกด "เก็บเกี่ยวข้อมูล" ได้เลย ใช้ฟรีไม่จำกัด</p>
   </section>
@@ -281,7 +324,7 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
   'use strict';
   var KEY = 'sovereign_harvest_free_v1';
   var MAX_HTML = 2000000;
-  var state = { items: [], q: '' };
+  var state = { items: [], q: '', sel: {}, sort: 'new', editing: null, undo: null };
   var seq = 0;
   var memOnly = false;
 
@@ -423,6 +466,39 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     }
   ];
 
+  var SAMPLES_BIG = [
+    {
+      id: 'b-rice',
+      url: 'https://sovereignoriginshop.dpdns.org/livestock.html',
+      html: '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ปลูกข้าวอินทรีย์ในนาเล็ก เริ่มจากอะไร</title><meta name="description" content="แนวทางปลูกข้าวอินทรีย์สำหรับนาขนาดเล็ก เริ่มจากดิน น้ำ และการเลือกพันธุ์ พร้อมประเด็นตลาดข้าวอินทรีย์ในบ้านเรา"></head><body><h1>ปลูกข้าวอินทรีย์ในนาเล็ก เริ่มจากอะไร</h1><p>ข้าวอินทรีย์เริ่มที่ดิน ไม่ใช่ที่ปุ๋ย ถ้าดินยังมีสารเคมีตกค้างต้องเว้นระยะพักดินหนึ่งฤดูก่อน จึงจะขึ้นทะเบียนมาตรฐานได้จริง</p><h2>เลือกพันธุ์ให้ตรงพื้นที่</h2><p>ข้าวอินทรีย์ควรเลือกพันธุ์ที่ทนโรคและเหมาะกับน้ำในพื้นที่ ไม่ใช่พันธุ์ที่ให้ผลผลิตสูงสุดเสมอไป ผลผลิตน้อยกว่าแต่ราคาขายดีกว่าคือทางรอดของนาเล็ก</p><h2>ตลาดรองรับ</h2><p>ขายผ่านกลุ่มผู้บริโภคสั่งตรง หรือร้านค้าออนไลน์ที่เน้นสินค้าอินทรีย์ อ่านเรื่องการจัดการ<a href="https://sovereignoriginshop.dpdns.org/livestock.html">ฟาร์มปศุสัตว์ควบคู่</a>เพื่อใช้ปุ๋ยหมักจากฟาร์มได้</p></body></html>'
+    },
+    {
+      id: 'b-kitchen',
+      url: 'https://sovereignoriginshop.dpdns.org/pos.html',
+      html: '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>จัดครัวหลังบ้านร้านอาหารเล็กให้ไม่บานปลาย</title><meta name="description" content="หลักการจัดครัวหลังบ้านร้านอาหารขนาดเล็ก ตั้งแต่สายการผลิต การเตรียมวัตถุดิบ จนถึงการเช็คยอดขายประจำวัน"></head><body><h1>จัดครัวหลังบ้านร้านอาหารเล็กให้ไม่บานปลาย</h1><p>ร้านเล็กไม่ต้องมีระบบใหญ่ แต่ต้องมีสายการผลิตชัด วัตถุดิบเดินทางทางเดียวจากหลังร้านไปหน้าร้าน ไม่ย้อนสาย</p><h2>เตรียมของวันละครั้ง</h2><p>เตรียมวัตถุดิบครั้งเดียวตอนเช้า แบ่งถาดตามเมนูขายดี จะช่วยลดเวลารอลูกค้าลงได้มากในช่วงรัชดำ</p><h2>ดูยอดขายรายเมนู</h2><p>รู้ว่าเมนูไหนขายดีจริงแล้วค่อยตัดเมนูที่ช้าและของแพง อ่านต่อเรื่อง<a href="https://sovereignoriginshop.dpdns.org/pos.html">การขายออฟไลน์</a>ที่ทำงานได้แม้เน็ตดับ</p></body></html>'
+    },
+    {
+      id: 'b-backup',
+      url: 'https://sovereignoriginshop.dpdns.org/backup.html',
+      html: '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>หลักการสำรองข้อมูลร้าน 3-2-1 แบบทำเองได้</title><meta name="description" content="กฎ 3-2-1 ของการสำรองข้อมูลสำหรับร้านค้า ทำเองได้ในเครื่องเดียวและแฟลชไดรฟ์เดียว ไม่ต้องจ่ายรายเดือน"></head><body><h1>หลักการสำรองข้อมูลร้าน 3-2-1 แบบทำเองได้</h1><p>ข้อมูลยอดขายและลูกค้าคือของมีค่าที่สุดในร้าน กฎง่าย ๆ คือมีสำเนา 3 ชุด อยู่บนสื่อ 2 ชนิด และมี 1 ชุดอยู่นอกสถานที่</p><h2>ทำอัตโนมัติ ไม่ใช่พึ่งความจำ</h2><p>ถ้าต้องจำทุกวัน วันหนึ่งจะลืม ตั้งให้ระบบสำรองเองตอนตีสาม แล้วเช็คไฟล์เก่าสุดทุกสัปดาห์ อ่านต่อที่<a href="https://sovereignoriginshop.dpdns.org/backup.html">หน้าสำรองข้อมูล</a></p><h2>ซ้อมกู้คืน</h2><p>สำรองที่กู้ไม่ได้เท่ากับไม่ได้สำรอง ซ้อมกู้จริงปีละครั้งเพื่อให้มั่นใจว่าไฟล์เปิดได้</p></body></html>'
+    },
+    {
+      id: 'b-qr',
+      url: 'https://sovereignoriginshop.dpdns.org/verify.html',
+      html: '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>PromptPay QR บนใบเสร็จ ตรวจย้อนหลังอย่างไร</title><meta name="description" content="QR บนใบเสร็จไม่ใช่แค่ช่องทางรับเงิน ถ้าออกแบบให้ตรวจสอบย้อนหลังได้ จะช่วยลดข้อพิพาทกับลูกค้าได้มาก"></head><body><h1>PromptPay QR บนใบเสร็จ ตรวจย้อนหลังอย่างไร</h1><p>QR รับเงินทุกใบควรผูกกับเลขออเดอร์ เมื่อลูกค้ามาทักว่าจ่ายแล้ว แต่ระบบยังไม่ขึ้น เรามีหลักฐานตรวจสอบได้ทันที</p><h2>หลักฐาน 3 ชั้น</h2><p>สลิปจากธนาคาร รายการในระบบ และเลขอ้างอิงบนใบเสร็จ ต้องชี้ไปที่ออเดอร์เดียวกัน อ่านต่อเรื่อง<a href="https://sovereignoriginshop.dpdns.org/verify.html">การตรวจใบเสร็จ</a></p><h2>ลดข้อพิพาท</h2><p>ร้านที่ตรวจย้อนหลังได้ไว จะเสียลูกค้าน้อยลงมาก เพราะปัญหาถูกแก้ภายในไม่กี่นาที</p></body></html>'
+    },
+    {
+      id: 'b-garden',
+      url: 'https://sovereignoriginshop.dpdns.org/farm.html',
+      html: '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ปลูกผักปลอดสารเพื่อขาย ไม่ใช่แค่กินเอง</title><meta name="description" content="เปลี่ยนสวนผักบ้านให้เป็นรายได้ ตั้งแต่เลือกผักขายดี จัดแพ็ก จนถึงช่องทางขายปลีกในพื้นที่"></head><body><h1>ปลูกผักปลอดสารเพื่อขาย ไม่ใช่แค่กินเอง</h1><p>ผักสวนบ้านที่จะขายได้ต้องสม่ำเสมอ ลูกค้าซื้อประจำเพราะได้ของคุณภาพเท่าเดิมทุกครั้ง ไม่ใช่ซื้อได้วันดีวันเสีย</p><h2>เลือกผักขายดีในพื้นที่</h2><p>ผักสลัด กะเพรา โหระพา ขายประจำได้ดีกว่าผักแปลกใหม่ ตั้งต้นจากสามชนิดก่อนค่อยขยาย อ่านเรื่อง<a href="https://sovereignoriginshop.dpdns.org/farm.html">สวนครัว</a>เพิ่มเติม</p><h2>จัดแพ็กให้ซื้อง่าย</h2><p>ถุงละ 100 กรัม ราคาโปร่ง ติดวันเก็บเกี่ยว ลูกค้าจะกลับมาซื้อซ้ำเองโดยไม่ต้องโปรโมท</p></body></html>'
+    },
+    {
+      id: 'b-chicken',
+      url: 'https://sovereignoriginshop.dpdns.org/livestock.html',
+      html: '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>เลี้ยงไก่ไข่สิบตัวแรก สิ่งที่ต้องรู้ก่อนซื้อ</title><meta name="description" content="เริ่มเลี้ยงไก่ไข่ในบ้านสิบตัวแรก คอก อาหาร ไข่ที่วาง และการจดบันทึกให้รู้ว่ากำไรจริงเท่าไร"></head><body><h1>เลี้ยงไก่ไข่สิบตัวแรก สิ่งที่ต้องรู้ก่อนซื้อ</h1><p>สิบตัวเป็นเลขที่ดี มากพอให้มีไข่เก็บขายทุกวัน แต่น้อยพอที่จะดูแลเองได้หลังเลิกงาน</p><h2>คอกและอาหาร</h2><p>คอกต้องมีที่แห้งสำหรับนอนและที่ร่อนทรายสำหรับตักไส้ อาหารผสมหญ้าสดจะช่วยลดค่าอาหารเม็ดได้ราวหนึ่งในสาม</p><h2>จดบันทึกไข่ทุกวัน</h2><p>นับไข่ทุกวันเท่านั้นที่ทำให้รู้ว่าตัวไหนเก่ง ตัวไหนกินเปล่า ตัวเลขต้องเป็นของเราเอง อ่านต่อที่<a href="https://sovereignoriginshop.dpdns.org/livestock.html">หน้าปศุสัตว์</a></p></body></html>'
+    }
+  ];
+
   var BOOKMARKLET = 'javascript:(function(){' +
     'var h="";' +
     'try{var c=document.documentElement.cloneNode(true);' +
@@ -460,6 +536,8 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
       h1Count: Math.max(0, Number(x.h1Count) || 0), h1s: Array.isArray(x.h1s) ? x.h1s.slice(0, 12).map(String) : [],
       headings: Math.max(0, Number(x.headings) || 0), links: Math.max(0, Number(x.links) || 0), images: Math.max(0, Number(x.images) || 0),
       lang: String(x.lang || ''), kind: String(x.kind || 'html'), fetchedAt: String(x.fetchedAt || ''),
+      notes: String(x.notes == null ? '' : x.notes).slice(0, 300),
+      tags: Array.isArray(x.tags) ? x.tags.slice(0, 8).map(function (t) { return String(t).trim().slice(0, 24); }).filter(Boolean) : [],
       source: String(x.source || 'manual')
     };
     if (x.sampleId) out.sampleId = String(x.sampleId);
@@ -511,13 +589,84 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     if (added) { save(); render(); }
     return added;
   }
-  function removeItem(id) {
-    var before = state.items.length;
-    state.items = state.items.filter(function (it) { return it.id !== id; });
-    if (state.items.length !== before) { save(); render(); return true; }
-    return false;
+  function loadSamplesBig() {
+    var added = 0;
+    SAMPLES_BIG.forEach(function (s) {
+      var exists = state.items.some(function (it) { return it.sampleId === s.id; });
+      if (exists) return;
+      var p = parseArticle(s.html, s.url, '');
+      state.items.unshift(makeItem(p, { source: 'sample', sampleId: s.id }));
+      added++;
+    });
+    if (added) { save(); render(); }
+    return added;
   }
-  function clearAll() { state.items = []; save(); render(); }
+  function onSampleBigClick() {
+    var n = loadSamplesBig();
+    if (n) setMsg('โหลดตัวอย่างชุดใหญ่ ' + n + ' บทความแล้ว — ลองใช้เรียง/แท็ก/เลือกหลายรายการดู ใช้ฟรีไม่จำกัด', 'ok');
+    else setMsg('ตัวอย่างชุดใหญ่อยู่ในบัญชีครบแล้ว — ใช้ฟรีไม่จำกัด', 'ok');
+  }
+  function removeItem(id) {
+    var removed = null;
+    for (var i = 0; i < state.items.length; i++) {
+      if (state.items[i].id === id) { removed = state.items[i]; state.items.splice(i, 1); break; }
+    }
+    if (!removed) return false;
+    delete state.sel[id];
+    if (state.editing === id) state.editing = null;
+    pushUndo([removed]);
+    save();
+    render();
+    return true;
+  }
+  function removeMany(ids) {
+    var gone = {};
+    ids.forEach(function (id) { gone[id] = 1; });
+    var removed = state.items.filter(function (it) { return gone[it.id]; });
+    if (!removed.length) return 0;
+    state.items = state.items.filter(function (it) { return !gone[it.id]; });
+    removed.forEach(function (it) { delete state.sel[it.id]; if (state.editing === it.id) state.editing = null; });
+    pushUndo(removed);
+    save();
+    render();
+    return removed.length;
+  }
+  function pushUndo(items) {
+    state.undo = { items: items.slice(), at: new Date().toISOString() };
+  }
+  function undoRemove() {
+    if (!state.undo || !state.undo.items.length) return 0;
+    var have = {};
+    state.items.forEach(function (it) { have[it.id] = 1; });
+    var restored = 0;
+    state.undo.items.slice().reverse().forEach(function (it) {
+      if (!have[it.id]) { state.items.unshift(it); restored++; }
+    });
+    state.undo = null;
+    if (restored) { save(); render(); }
+    return restored;
+  }
+  function updateItem(id, patch) {
+    for (var i = 0; i < state.items.length; i++) {
+      if (state.items[i].id !== id) continue;
+      var it = state.items[i];
+      if (patch && typeof patch.title === 'string' && patch.title.trim()) it.title = patch.title.trim().slice(0, 200);
+      if (patch && typeof patch.notes === 'string') it.notes = patch.notes.trim().slice(0, 300);
+      if (patch && Array.isArray(patch.tags)) it.tags = patch.tags;
+      save();
+      render();
+      return it;
+    }
+    return null;
+  }
+  function clearAll() {
+    if (state.items.length) pushUndo(state.items.slice());
+    state.items = [];
+    state.sel = {};
+    state.editing = null;
+    save();
+    render();
+  }
   function norm(s) { return String(s || '').toLowerCase(); }
   function itemKey(it) {
     return norm(it.title).replace(/\s+/g, ' ').trim() + '|' + norm(it.url).trim();
@@ -592,11 +741,21 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
   }
   function visibleItems() {
     var q = norm(state.q).trim();
-    if (!q) return state.items.slice();
-    return state.items.filter(function (it) {
+    var rows = state.items.filter(function (it) {
+      if (!q) return true;
       return norm(it.title).indexOf(q) >= 0 || norm(it.domain).indexOf(q) >= 0 ||
-        norm(it.description).indexOf(q) >= 0 || norm(it.url).indexOf(q) >= 0;
+        norm(it.description).indexOf(q) >= 0 || norm(it.url).indexOf(q) >= 0 ||
+        norm(it.notes).indexOf(q) >= 0 || norm((it.tags || []).join(' ')).indexOf(q) >= 0;
     });
+    return sortRows(rows);
+  }
+  function sortRows(rows) {
+    var arr = rows.slice();
+    if (state.sort === 'old') arr.sort(function (a, b) { return String(a.fetchedAt).localeCompare(String(b.fetchedAt)); });
+    else if (state.sort === 'title') arr.sort(function (a, b) { return a.title.localeCompare(b.title, 'th'); });
+    else if (state.sort === 'words') arr.sort(function (a, b) { return (Number(b.words) || 0) - (Number(a.words) || 0); });
+    else arr.sort(function (a, b) { return String(b.fetchedAt).localeCompare(String(a.fetchedAt)); });
+    return arr;
   }
   function fmtNum(n) { try { return Number(n || 0).toLocaleString('th-TH'); } catch (e) { return String(n || 0); } }
   function fmtDate(iso) {
@@ -617,22 +776,42 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     var host = $('ledgerRows');
     if (host) {
       host.innerHTML = rows.map(function (it) {
+        if (state.editing === it.id) {
+          return '<article class="hrow editing" data-id="' + esc(it.id) + '">' +
+            '<div class="editgrid">' +
+              '<label>หัวข้อ<input id="editTitle" type="text" maxlength="200" value="' + esc(it.title) + '"></label>' +
+              '<label>โน้ต (ส่วนตัว)<input id="editNotes" type="text" maxlength="300" value="' + esc(it.notes || '') + '" placeholder="เช่น ทำไมถึงเก็บไว้ / จะเอาไปทำอะไร"></label>' +
+              '<label>แท็ก (คั่นด้วยจุลภาค)<input id="editTags" type="text" value="' + esc((it.tags || []).join(', ')) + '" placeholder="seo, แรงบันดาลใจ, อ่านซ้ำ"></label>' +
+              '<div class="rowbtns">' +
+                '<button class="btn primary" type="button" data-save="' + esc(it.id) + '">บันทึกการแก้ไข</button>' +
+                '<button class="btn ghost" type="button" data-canceledit="1">ยกเลิก</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }
         var detail = JSON.stringify({
           title: it.title, url: it.url, domain: it.domain, words: it.words, chars: it.chars,
           readingMin: it.readingMin, h1Count: it.h1Count, h1s: it.h1s, headings: it.headings,
-          links: it.links, images: it.images, description: it.description, fetchedAt: it.fetchedAt
+          links: it.links, images: it.images, description: it.description, fetchedAt: it.fetchedAt,
+          notes: it.notes || '', tags: it.tags || []
         }, null, 2);
         var meta = (it.domain || 'ไม่ระบุโดเมน') + ' · ' + fmtNum(it.words) + ' คำ · H1 ' + fmtNum(it.h1Count) +
           ' · ลิงก์ ' + fmtNum(it.links) + ' · รูป ' + fmtNum(it.images) + ' · อ่าน ~' + fmtNum(it.readingMin) + ' นาที' +
           (it.fetchedAt ? ' · ' + fmtDate(it.fetchedAt) : '');
         return '<article class="hrow" data-id="' + esc(it.id) + '">' +
+          '<label class="hrowpick"><input type="checkbox" data-pick="' + esc(it.id) + '" aria-label="เลือก ' + esc(it.title) + '"' + (state.sel[it.id] ? ' checked' : '') + '></label>' +
           '<div class="hrowmain">' +
             '<h3 class="hrowtitle">' + esc(it.title) + '</h3>' +
             '<p class="hrowmeta">' + esc(meta) + '</p>' +
             (it.description ? '<p class="hrowdesc">' + esc(it.description) + '</p>' : '') +
+            (it.notes ? '<p class="hrownotes">โน้ต: ' + esc(it.notes) + '</p>' : '') +
+            (it.tags && it.tags.length ? '<p class="htagrow">' + it.tags.map(function (t) { return '<span class="tagchip">' + esc(t) + '</span>'; }).join('') + '</p>' : '') +
             '<details class="hrowmore"><summary>ดูข้อมูล JSON</summary><pre>' + esc(detail) + '</pre></details>' +
           '</div>' +
-          '<button class="btn danger hrowdel" type="button" data-del="' + esc(it.id) + '" aria-label="ลบ ' + esc(it.title) + '">ลบ</button>' +
+          '<div class="hrowbtns">' +
+            '<button class="btn ghost hrowedit" type="button" data-edit="' + esc(it.id) + '" aria-label="แก้ไข ' + esc(it.title) + '">แก้ไข</button>' +
+            '<button class="btn danger hrowdel" type="button" data-del="' + esc(it.id) + '" aria-label="ลบ ' + esc(it.title) + '">ลบ</button>' +
+          '</div>' +
         '</article>';
       }).join('');
     }
@@ -654,6 +833,31 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
       count.textContent = !state.items.length ? 'ยังไม่มีรายการ'
         : (q ? 'พบ ' + fmtNum(rows.length) + ' จาก ' + fmtNum(state.items.length) + ' รายการ สำหรับ "' + q + '"'
              : 'แสดงทั้งหมด ' + fmtNum(rows.length) + ' รายการ · ใช้ฟรีไม่จำกัด · เก็บในเบราว์เซอร์นี้เท่านั้น');
+    }
+    var picked = 0;
+    state.items.forEach(function (it) { if (state.sel[it.id]) picked++; });
+    var bar = $('bulkBar');
+    if (bar) {
+      bar.hidden = picked === 0;
+      var bc = $('bulkCount');
+      if (bc) bc.textContent = 'เลือก ' + fmtNum(picked) + ' รายการ';
+    }
+    var pa = $('pickAll');
+    if (pa) {
+      var vis = rows.filter(function (it) { return state.sel[it.id]; }).length;
+      pa.checked = rows.length > 0 && vis === rows.length;
+      pa.indeterminate = vis > 0 && vis < rows.length;
+    }
+    var ul = $('undoLine');
+    if (ul) {
+      var can = state.undo && state.undo.items.length > 0;
+      ul.hidden = !can;
+      if (can) {
+        var ub = $('undoBtn');
+        if (ub) ub.textContent = 'เลิกทำ — กู้คืน ' + fmtNum(state.undo.items.length) + ' รายการที่เพิ่งลบ';
+        var uh = $('undoHint');
+        if (uh) uh.textContent = 'ลบเมื่อ ' + fmtDate(state.undo.at);
+      }
     }
   }
   function setMsg(text, kind) {
@@ -693,6 +897,57 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     a.click();
     a.remove();
     setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+  }
+  function csvCell(v) {
+    return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  }
+  function buildCsv(list) {
+    var head = ['ลำดับ', 'หัวข้อ', 'ลิงก์', 'โดเมน', 'จำนวนคำ', 'ตัวอักษร', 'อ่าน (นาที)', 'H1', 'H2-H3', 'ลิงก์', 'รูปภาพ', 'ภาษา', 'แท็ก', 'โน้ต', 'เก็บเมื่อ'];
+    var lines = [head.map(csvCell).join(',')];
+    list.forEach(function (it, i) {
+      lines.push([i + 1, it.title, it.url, it.domain, it.words, it.chars, it.readingMin,
+        it.h1Count, it.headings, it.links, it.images, it.lang,
+        (it.tags || []).join(' '), it.notes || '', it.fetchedAt].map(csvCell).join(','));
+    });
+    return '\uFEFF' + lines.join('\r\n');
+  }
+  var SHARE_MAX = 30;
+  function buildShareLink(list) {
+    var items = list.slice(0, SHARE_MAX).map(sanitize);
+    return location.origin + location.pathname + '#share=' + encodeURIComponent(JSON.stringify({ v: 1, items: items }));
+  }
+  function copyShare(list, label) {
+    if (!list.length) { setMsg('ยังไม่มีรายการให้แชร์ — เก็บเกี่ยวหรือโหลดตัวอย่างก่อน ใช้ฟรีไม่จำกัด', 'err'); return; }
+    var url = buildShareLink(list);
+    var clipped = list.length > SHARE_MAX;
+    var label2 = label || 'ทั้งบัญชี';
+    function done() {
+      setMsg('คัดลอกลิงก์แชร์แล้ว (' + label2 + ' · ' + fmtNum(Math.min(list.length, SHARE_MAX)) + ' รายการ' +
+        (clipped ? ' — จำกัด 30 รายการแรก' : '') + ') — ผู้รับเปิดลิงก์แล้วระบบจะเสนอเพิ่มเข้าบัญชีเขาเอง (ข้ามรายการซ้ำให้) ใช้ฟรีไม่จำกัด', 'ok');
+    }
+    function fb() {
+      try {
+        window.prompt('คัดลอกลิงก์แชร์ด้านล่าง (Ctrl+C) แล้วส่งต่อได้เลย', url);
+        done();
+      } catch (e) { setMsg('คัดลอกอัตโนมัติไม่ได้ — ลองใหม่อีกครั้ง', 'err'); }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fb);
+      else fb();
+    } catch (e) { fb(); }
+  }
+  function handleShareHash() {
+    var m = location.hash.match(/^#share=(.+)$/);
+    if (!m) return false;
+    var data = null;
+    try { data = JSON.parse(decodeURIComponent(m[1])); } catch (e) { data = null; }
+    if (!data || !Array.isArray(data.items) || !data.items.length) return false;
+    var res = mergeImported(data.items);
+    setMsg('รับของแชร์แล้ว: เพิ่ม ' + fmtNum(res.added) + ' รายการ' +
+      (res.skipped ? ' (ข้ามซ้ำ/ไม่ถูกต้อง ' + fmtNum(res.skipped) + ')' : '') +
+      ' · รวม ' + fmtNum(res.total) + ' รายการ — ใช้ฟรีไม่จำกัด', 'ok');
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    return true;
   }
   function onHarvestClick() {
     var urlEl = $('harvestUrl'), htmlEl = $('harvestHtml'), titleEl = $('harvestTitle');
@@ -740,12 +995,51 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     var search = $('ledgerSearch');
     if (search) search.addEventListener('input', function () { state.q = search.value; render(); });
     var rows = $('ledgerRows');
-    if (rows) rows.addEventListener('click', function (e) {
-      var t = e.target && e.target.closest ? e.target.closest('[data-del]') : null;
-      if (!t) return;
-      var id = t.getAttribute('data-del');
-      if (removeItem(id)) setMsg('ลบรายการแล้ว — เหลือ ' + fmtNum(state.items.length) + ' รายการในบัญชี ใช้ฟรีไม่จำกัด', '');
-    });
+    if (rows) {
+      rows.addEventListener('click', function (e) {
+        var t;
+        if ((t = e.target && e.target.closest ? e.target.closest('[data-del]') : null)) {
+          var delId = t.getAttribute('data-del');
+          if (removeItem(delId)) setMsg('ลบรายการแล้ว — เหลือ ' + fmtNum(state.items.length) + ' รายการในบัญชี · กด "เลิกทำ" ด้านล่างเพื่อกู้คืนได้ ใช้ฟรีไม่จำกัด', '');
+          return;
+        }
+        if ((t = e.target && e.target.closest ? e.target.closest('[data-edit]') : null)) {
+          state.editing = t.getAttribute('data-edit');
+          render();
+          var first = $('editTitle');
+          if (first) first.focus();
+          return;
+        }
+        if ((t = e.target && e.target.closest ? e.target.closest('[data-save]') : null)) {
+          var sid = t.getAttribute('data-save');
+          var tt = $('editTitle'), nn = $('editNotes'), gg = $('editTags');
+          var patch = {
+            title: tt ? tt.value : '',
+            notes: nn ? nn.value : '',
+            tags: (gg ? gg.value : '').split(/[,，]/).map(function (s) { return s.trim().slice(0, 24); }).filter(Boolean).slice(0, 8)
+          };
+          if (!patch.title.trim()) { setMsg('หัวข้อห้ามว่าง — พิมพ์ชื่อใหม่ก่อนบันทึก', 'err'); return; }
+          state.editing = null;
+          var it = updateItem(sid, patch);
+          if (it) setMsg('บันทึกการแก้ไขแล้ว: "' + it.title + '"' +
+            (it.tags && it.tags.length ? ' · แท็ก: ' + it.tags.join(', ') : '') +
+            (it.notes ? ' · มีโน้ต' : '') + ' · ใช้ฟรีไม่จำกัด', 'ok');
+          return;
+        }
+        if ((t = e.target && e.target.closest ? e.target.closest('[data-canceledit]') : null)) {
+          state.editing = null;
+          render();
+          setMsg('ยกเลิกการแก้ไข — ข้อมูลเดิมไม่เปลี่ยน ใช้ฟรีไม่จำกัด', '');
+        }
+      });
+      rows.addEventListener('change', function (e) {
+        var box = e.target && e.target.matches ? (e.target.matches('[data-pick]') ? e.target : null) : null;
+        if (!box) return;
+        var id = box.getAttribute('data-pick');
+        if (box.checked) state.sel[id] = 1; else delete state.sel[id];
+        render();
+      });
+    }
     var clearBtn = $('ledgerClear');
     if (clearBtn) clearBtn.addEventListener('click', function () {
       clearAll();
@@ -761,6 +1055,59 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
       download('harvest-ledger-free.md', buildMarkdown(), 'text/markdown;charset=utf-8');
       setMsg('ส่งออก Markdown แล้ว (' + fmtNum(state.items.length) + ' รายการ) — ใช้ฟรีไม่จำกัด', 'ok');
     });
+    var exCsv = $('exportCsv');
+    if (exCsv) exCsv.addEventListener('click', function () {
+      download('harvest-ledger-free.csv', buildCsv(state.items), 'text/csv;charset=utf-8');
+      setMsg('ส่งออก CSV แล้ว (' + fmtNum(state.items.length) + ' รายการ) — เปิดใน Excel/Google Sheets ได้เลย ใช้ฟรีไม่จำกัด', 'ok');
+    });
+    var shLink = $('shareLink');
+    if (shLink) shLink.addEventListener('click', function () { copyShare(state.items, 'ทั้งบัญชี'); });
+    var sortSel = $('ledgerSort');
+    if (sortSel) sortSel.addEventListener('change', function () {
+      state.sort = sortSel.value;
+      render();
+      setMsg('เรียงใหม่แล้ว: ' + sortSel.options[sortSel.selectedIndex].text + ' — ใช้ฟรีไม่จำกัด', '');
+    });
+    var pickAll = $('pickAll');
+    if (pickAll) pickAll.addEventListener('change', function () {
+      var on = pickAll.checked;
+      visibleItems().forEach(function (it) { if (on) state.sel[it.id] = 1; else delete state.sel[it.id]; });
+      render();
+      setMsg(on ? 'เลือกทุกรายการในผลการกรองแล้ว (' + fmtNum(visibleItems().length) + ') — ใช้ฟรีไม่จำกัด' : 'ยกเลิกการเลือกในผลการกรองแล้ว', '');
+    });
+    var bulkDelete = $('bulkDelete');
+    if (bulkDelete) bulkDelete.addEventListener('click', function () {
+      var ids = state.items.filter(function (it) { return state.sel[it.id]; }).map(function (it) { return it.id; });
+      if (!ids.length) { setMsg('ยังไม่ได้เลือกรายการ — ติ๊กช่องหน้ารายการที่ต้องการลบก่อน', 'err'); return; }
+      var n = removeMany(ids);
+      state.sel = {};
+      setMsg('ลบ ' + fmtNum(n) + ' รายการที่เลือกแล้ว — เหลือ ' + fmtNum(state.items.length) + ' รายการ · กด "เลิกทำ" เพื่อกู้คืนได้ ใช้ฟรีไม่จำกัด', 'ok');
+    });
+    var bulkCsv = $('bulkCsv');
+    if (bulkCsv) bulkCsv.addEventListener('click', function () {
+      var picked = state.items.filter(function (it) { return state.sel[it.id]; });
+      if (!picked.length) { setMsg('ยังไม่ได้เลือกรายการ — ติ๊กช่องหน้ารายการก่อนส่งออกเฉพาะที่เลือก', 'err'); return; }
+      download('harvest-ledger-selected.csv', buildCsv(picked), 'text/csv;charset=utf-8');
+      setMsg('ส่งออก CSV เฉพาะที่เลือกแล้ว (' + fmtNum(picked.length) + ' รายการ) — ใช้ฟรีไม่จำกัด', 'ok');
+    });
+    var bulkShare = $('bulkShare');
+    if (bulkShare) bulkShare.addEventListener('click', function () {
+      var picked = state.items.filter(function (it) { return state.sel[it.id]; });
+      copyShare(picked, 'ที่เลือก');
+    });
+    var bulkNone = $('bulkNone');
+    if (bulkNone) bulkNone.addEventListener('click', function () {
+      state.sel = {};
+      render();
+      setMsg('ยกเลิกการเลือกทั้งหมดแล้ว — ใช้ฟรีไม่จำกัด', '');
+    });
+    var undoBtn = $('undoBtn');
+    if (undoBtn) undoBtn.addEventListener('click', function () {
+      var n = undoRemove();
+      setMsg(n ? 'กู้คืน ' + fmtNum(n) + ' รายการแล้ว — กลับมาอยู่ในบัญชีเรียบร้อย ใช้ฟรีไม่จำกัด' : 'ไม่มีรายการให้กู้คืนแล้ว', n ? 'ok' : 'err');
+    });
+    var sampleBig = $('harvestSampleBig');
+    if (sampleBig) sampleBig.addEventListener('click', onSampleBigClick);
     var pick = $('pickFile');
     if (pick) pick.addEventListener('change', function () {
       var f = pick.files && pick.files[0];
@@ -813,6 +1160,8 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
   load();
   bind();
   render();
+  handleShareHash();
+  window.addEventListener('hashchange', function () { handleShareHash(); });
   window.addEventListener('storage', function (e) {
     if (e.key === KEY || e.key === null) { load(); render(); }
   });
@@ -827,14 +1176,25 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
     harvestHtml: function (html, opts) { return harvestHtml(html, opts || {}); },
     harvestUrl: harvestUrl,
     loadSamples: loadSamples,
+    loadSamplesBig: loadSamplesBig,
     items: function () { return state.items.slice(); },
     search: function (q) { state.q = String(q || ''); render(); return visibleItems().length; },
+    sort: function (s) {
+      if (['new', 'old', 'title', 'words'].indexOf(s) >= 0) { state.sort = s; render(); }
+      return state.sort;
+    },
     remove: function (id) { return removeItem(id); },
+    removeMany: function (ids) { return removeMany(Array.isArray(ids) ? ids : []); },
+    updateItem: function (id, patch) { return updateItem(id, patch || {}); },
+    undo: undoRemove,
+    selected: function () { return state.items.filter(function (it) { return state.sel[it.id]; }); },
+    shareLink: function (list) { return buildShareLink(Array.isArray(list) ? list : state.items); },
     clear: function () { clearAll(); },
     importJson: importJson,
     bookmarklet: BOOKMARKLET,
     exportJson: buildJson,
-    exportMarkdown: buildMarkdown
+    exportMarkdown: buildMarkdown,
+    exportCsv: function (list) { return buildCsv(Array.isArray(list) ? list : state.items); }
   };
 })();
 </script>
