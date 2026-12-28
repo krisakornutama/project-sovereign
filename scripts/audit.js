@@ -1546,6 +1546,99 @@ async function main() {
     await rctx.close();
   }
 
+  // ── SEC-001: attacker-controlled input (localStorage, imported files, URL params, hash links) must render inert — no XSS, no page errors ──
+  {
+    const PAY = '<img src=x onerror="window.__xss=1"><svg onload="window.__xss=1">&quot;\u0027`';
+    const sctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+    const sp = await sctx.newPage();
+    const serrs = [];
+    sp.on('pageerror', (e) => serrs.push('pageerror: ' + e.message));
+    sp.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) serrs.push('console: ' + m.text()); });
+
+    async function seedAndOpen(file, store, hash) {
+      await sp.goto('http://127.0.0.1:4919/nav.css', { waitUntil: 'load' });
+      await sp.evaluate((data) => { localStorage.clear(); for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v); }, store || {});
+      serrs.length = 0;
+      await sp.goto('http://127.0.0.1:4919/' + file + (hash || ''), { waitUntil: 'load' });
+      await sp.waitForTimeout(450);
+      const out = await sp.evaluate(() => ({ xss: window.__xss === 1, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+      return { ...out, errs: serrs.splice(0) };
+    }
+
+    const sec1 = await seedAndOpen('pos.html', {
+      sovereign_pos_bills: JSON.stringify([{ id: PAY, ts: '2026-01-01T00:00:00Z', total: 7, lines: [{ name: PAY, price: 7, qty: 1 }] }]),
+      sovereign_pos_products: JSON.stringify([{ name: PAY, price: 7 }]),
+    });
+    report(!sec1.xss && sec1.errs.length === 0, 'sec pos: localStorage bill/product payloads render inert (textContent, no innerHTML)', JSON.stringify(sec1));
+
+    const sec2 = await seedAndOpen('demo-os.html', {
+      demo_os_orders_v1: JSON.stringify([{ id: PAY, ts: '2026-01-01T00:00:00Z', method: 'cash', status: 'paid', subtotal: 7, vat: 0.49, total: 7.49, lines: [{ id: 'SKU', name: PAY, price: 7, cost: 1, qty: 1 }] }]),
+      demo_os_products_v1: JSON.stringify([{ id: PAY, name: PAY, cat: PAY, unit: PAY, price: 7, cost: 1, stock: 3, min: 1 }]),
+      demo_os_cart_v1: JSON.stringify([{ id: 'SKU', name: PAY, price: 7, qty: 1 }]),
+    });
+    report(!sec2.xss && sec2.errs.length === 0, 'sec demo-os: order/product/cart payloads render inert (esc() on every innerHTML row)', JSON.stringify(sec2));
+
+    const sec3 = await seedAndOpen('my.html', {
+      sovereign_harvest_free_v1: JSON.stringify([{ id: 'h1', title: PAY, description: PAY, url: 'https://x.example/a', domain: 'x.example', words: 5, chars: 20, readingMin: 1, h1Count: 1, h1s: [PAY], headings: 0, links: 0, images: 0, lang: 'th', kind: 'html', fetchedAt: '2026-01-01T00:00:00Z', source: 'export' }]),
+      sovereign_land_autosave: JSON.stringify({ tool: 'sovereign-land-design', version: 1, plot: { width: 50, length: 64 }, modules: [{ type: 'pond', x: 10, y: 10 }], savedAt: '2026-01-01T00:00:00Z' }),
+    });
+    report(!sec3.xss && sec3.errs.length === 0, 'sec my: harvest/land payloads render inert (createElement + textContent only)', JSON.stringify(sec3));
+
+    const sec4 = await seedAndOpen('demo.html', {
+      sovereign_harvest_free_v1: JSON.stringify([{ id: 'h1', title: PAY, description: PAY, url: 'https://x.example/a"onmouseover="alert(1)', domain: 'x.example', words: 5, chars: 20, readingMin: 1, h1Count: 1, h1s: [PAY], headings: 0, links: 0, images: 0, lang: 'th', kind: 'html', fetchedAt: '2026-01-01T00:00:00Z', source: 'export' }]),
+    });
+    report(!sec4.xss && sec4.errs.length === 0, 'sec demo: stored harvest item with tag/attr payloads renders inert (esc() before innerHTML)', JSON.stringify(sec4));
+
+    const hostileTok = { v: 1, w: 50, h: 64, m: [['<img src=x onerror=window.__xss=1>', 10, 10], ['pond', PAY, 10], ['pond', 10, 10]], c: [PAY, 0, 1, 0, 0], t: [1, 1], g: [[PAY, 0, 0], [10, 10, 1], [40, 10, 2], [40, 40, 3]] };
+    const b64tok = Buffer.from(JSON.stringify(hostileTok), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const sec5 = await seedAndOpen('land-design.html', {}, '#sandbox~' + b64tok);
+    report(!sec5.xss && sec5.errs.length === 0, 'sec land-design: hostile #sandbox~ share token renders inert (module types whitelisted, numbers coerced)', JSON.stringify(sec5));
+
+    serrs.length = 0;
+    await sp.goto('http://127.0.0.1:4919/demo.html', { waitUntil: 'load' });
+    await sp.setInputFiles('#importJson', { name: 'evil.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ items: [{ id: 'e1', title: PAY, description: PAY, url: 'https://x.example/"onmouseover="alert(1)', domain: 'x', words: 1, chars: 1, readingMin: 1, h1Count: 0, h1s: [PAY], headings: 0, links: 0, images: 0, lang: 'th', kind: 'html', fetchedAt: '2026-01-01T00:00:00Z', source: 'export' }] }), 'utf8') });
+    await sp.waitForTimeout(350);
+    const sec6 = await sp.evaluate(() => ({ xss: window.__xss === 1, rows: document.querySelectorAll('#ledgerRows .hrow').length }));
+    report(!sec6.xss && sec6.rows === 1 && serrs.length === 0, 'sec demo: imported JSON file with hostile strings renders as text, row created', JSON.stringify({ ...sec6, errs: serrs.splice(0) }));
+
+    serrs.length = 0;
+    await sp.goto('http://127.0.0.1:4919/search.html', { waitUntil: 'load' });
+    await sp.waitForTimeout(600);
+    await sp.fill('#q', PAY);
+    await sp.waitForTimeout(250);
+    const sec7 = await sp.evaluate(() => ({ xss: window.__xss === 1 }));
+    report(!sec7.xss && serrs.length === 0, 'sec search: hostile query renders inert (dangerous chars stripped, no execution)', JSON.stringify({ ...sec7, errs: serrs.splice(0) }));
+
+    serrs.length = 0;
+    await sp.goto('http://127.0.0.1:4919/order.html?tier="]x[onclick=window.__xss=1]', { waitUntil: 'load' });
+    await sp.waitForTimeout(400);
+    const sec8 = await sp.evaluate(() => ({ xss: window.__xss === 1, checked: (document.querySelector('input[name="tier"]:checked') || {}).value || '' }));
+    let sec8click = '';
+    try { await sp.click('#copy-ref'); await sp.waitForTimeout(150); sec8click = await sp.evaluate(() => document.getElementById('copy-ref').textContent); } catch (e) { sec8click = 'click failed: ' + e.message; }
+    report(!sec8.xss && sec8.checked === 'home' && serrs.length === 0 && /คัดลอก/.test(sec8click),
+      'sec order: crafted ?tier= is whitelisted away — page stays on default Home, copy button still works, zero errors',
+      JSON.stringify({ ...sec8, click: sec8click.slice(0, 30), errs: serrs.splice(0) }));
+
+    const sec9 = await seedAndOpen('pay.html', {}, '?tier=<img src=x onerror=window.__xss=1>');
+    report(!sec9.xss && sec9.errs.length === 0, 'sec pay: hostile ?tier= stays inert (regex-whitelisted in pay-tier-qr.js)', JSON.stringify(sec9));
+
+    serrs.length = 0;
+    await sp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'load' });
+    await sp.waitForTimeout(600);
+    const sec11 = await sp.evaluate(() => ({
+      external: [...document.querySelectorAll('script[src]')].filter((s) => /^https?:\/\//.test(s.getAttribute('src'))).length,
+      gsap: typeof window.gsap === 'object' || typeof window.gsap === 'function',
+      st: typeof window.ScrollTrigger !== 'undefined',
+      split: typeof window.SplitText !== 'undefined',
+      lenis: typeof window.Lenis === 'function' || typeof window.Lenis === 'object',
+    }));
+    report(sec11.external === 0 && sec11.gsap && sec11.st && sec11.split && sec11.lenis && serrs.length === 0,
+      'sec index: zero third-party script origins (gsap/lenis vendored locally) and all four vendored libs still load',
+      JSON.stringify({ ...sec11, errs: serrs.splice(0) }));
+
+    await sctx.close();
+  }
+
   // projects: contact form validation without navigation
   await goto('projects.html');
   if (await p.locator('#contactForm button[type=submit]').count()) {
