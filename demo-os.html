@@ -203,6 +203,15 @@ body.modal-open{overflow:hidden}
   .receipt{background:#fff;border-color:#999}
   .no-print{display:none!important}
 }
+/* เตือนสำรองข้อมูลทุก 7 วัน (ใช้เวลาเดียวกับ my.html) */
+.remindSec{max-width:1080px;margin:0 auto;padding:0 24px}
+.remind{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:.82rem;color:var(--dim);line-height:1.6}
+.remind.warn{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.07);color:#fde68a}
+.remind.ok{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.06);color:#a7f3d0}
+.remind .remindGo{margin-left:auto;display:inline-block;border:1px solid currentColor;border-radius:8px;padding:4px 10px;font-size:.76rem;font-weight:600;text-decoration:none;white-space:nowrap}
+.remind.warn .remindGo:hover{background:rgba(251,191,36,.14)}
+.remind.ok .remindGo:hover{background:rgba(52,211,153,.14)}
+@media (max-width:640px){.remindSec{padding:0 20px}}
 </style>
 <script type="application/ld+json">
 {
@@ -274,6 +283,13 @@ body.modal-open{overflow:hidden}
     <a class="btn btn-primary" href="#sell">เริ่มขาย →</a>
     <a class="btn btn-ghost" href="#accounting">ดูรายงานภาษี</a>
     <a class="btn btn-ghost" href="buy.html">ดูราคาระบบจริง</a>
+  </div>
+</section>
+
+<section class="remindSec" aria-label="เตือนสำรองข้อมูล">
+  <div class="remind" id="backupRemind" role="status" aria-live="polite">
+    <span id="backupRemindText">กำลังตรวจสอบการสำรองข้อมูล…</span>
+    <a class="remindGo" id="backupRemindGo" href="my.html">ไปสำรองข้อมูล →</a>
   </div>
 </section>
 
@@ -1243,6 +1259,37 @@ PROJECT SOVEREIGN · ทดลองใช้ Sovereign OS (demo mode) · ธ.�
   renderAll();
   netCheck();
 })();
+  /* เตือนสำรองข้อมูลทุก 7 วัน — ใช้เวลาเดียวกับ my.html (sovereign_my_backup_meta) */
+  function fmtBkDate(iso){
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  function renderBackupRemind(){
+    var box = document.getElementById('backupRemind');
+    if (!box) return;
+    var txtEl = document.getElementById('backupRemindText');
+    var meta = {};
+    try { meta = JSON.parse(localStorage.getItem('sovereign_my_backup_meta') || '{}') || {}; } catch (e) { meta = {}; }
+    var lastAt = meta.lastAt ? Date.parse(meta.lastAt) : NaN;
+    if (!isFinite(lastAt)){
+      txtEl.textContent = 'ยังไม่ได้สำรองข้อมูลในเครื่องนี้ — กดปุ่ม "ไปสำรองข้อมูล" เพื่อไปดาวน์โหลดสำรองรวม (JSON) ที่หน้าข้อมูลของฉัน';
+      box.className = 'remind warn';
+    } else {
+      var days = Math.floor((Date.now() - lastAt) / 86400000);
+      if (days >= 7){
+        txtEl.textContent = 'สำรองล่าสุด ' + fmtBkDate(meta.lastAt) + ' — ผ่านมา ' + days + ' วันแล้ว แนะนำสำรองอีกครั้ง';
+        box.className = 'remind warn';
+      } else {
+        txtEl.textContent = 'สำรองล่าสุด ' + fmtBkDate(meta.lastAt) + ' — ปลอดภัย (' + (days <= 0 ? 'วันนี้' : days + ' วันก่อน') + ')';
+        box.className = 'remind ok';
+      }
+    }
+  }
+  renderBackupRemind();
+  window.addEventListener('storage', renderBackupRemind);
+  window.addEventListener('pageshow', renderBackupRemind);
 </script>
 <script src="pwa.js" defer></script>
 </body>

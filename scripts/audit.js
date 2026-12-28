@@ -1263,6 +1263,43 @@ async function main() {
     }));
     report(idx.my >= 1 && idx.pos >= 1 && idx.verify >= 1, 'widget search: tools and my.html are indexed', JSON.stringify(idx));
 
+    // SITE-RETURN-003: 7-day backup reminder shared with my.html (pos + demo-os)
+    const readRemind = () => rp.evaluate(() => {
+      const b = document.getElementById('backupRemind'), t = document.getElementById('backupRemindText'), g = document.getElementById('backupRemindGo');
+      return b ? { cls: b.className, text: t ? t.textContent : '', href: g ? g.getAttribute('href') : '', h: g ? Math.round(g.getBoundingClientRect().height) : 0 } : null;
+    });
+    await rp.goto('http://127.0.0.1:4919/pos.html', { waitUntil: 'networkidle' });
+    await rp.evaluate(() => { localStorage.removeItem('sovereign_my_backup_meta'); });
+    await rp.reload({ waitUntil: 'networkidle' });
+    const pr0 = await readRemind();
+    report(!!pr0 && /\bwarn\b/.test(pr0.cls) && /ยังไม่ได้สำรองข้อมูล/.test(pr0.text) && pr0.href === 'my.html' && pr0.h > 0,
+      'widget pos: backup reminder warns when never backed up and links to my.html', JSON.stringify(pr0));
+    await rp.evaluate(() => { localStorage.setItem('sovereign_my_backup_meta', JSON.stringify({ lastAt: new Date(Date.now() - 9 * 86400000).toISOString() })); });
+    await rp.reload({ waitUntil: 'networkidle' });
+    const pr1 = await readRemind();
+    report(!!pr1 && /\bwarn\b/.test(pr1.cls) && /ผ่านมา 9 วัน/.test(pr1.text),
+      'widget pos: backup reminder warns when last backup is 7 days or older', JSON.stringify(pr1));
+    await rp.evaluate(() => { localStorage.setItem('sovereign_my_backup_meta', JSON.stringify({ lastAt: new Date().toISOString() })); });
+    await rp.reload({ waitUntil: 'networkidle' });
+    const pr2 = await readRemind();
+    report(!!pr2 && /\bok\b/.test(pr2.cls) && /ปลอดภัย/.test(pr2.text),
+      'widget pos: backup reminder shows safe when backup is fresh', JSON.stringify(pr2));
+    await rp.evaluate(() => { localStorage.setItem('sovereign_my_backup_meta', JSON.stringify({ lastAt: new Date(Date.now() - 8 * 86400000 - 3600000).toISOString() })); });
+    await rp.goto('http://127.0.0.1:4919/demo-os.html', { waitUntil: 'networkidle' });
+    const dm0 = await readRemind();
+    report(!!dm0 && /\bwarn\b/.test(dm0.cls) && /ผ่านมา 8 วัน/.test(dm0.text) && dm0.href === 'my.html' && dm0.h > 0,
+      'widget demo-os: backup reminder uses the shared timestamp and warns after 7 days', JSON.stringify(dm0));
+    await rp.evaluate(() => { localStorage.setItem('sovereign_my_backup_meta', JSON.stringify({ lastAt: new Date().toISOString() })); });
+    await rp.reload({ waitUntil: 'networkidle' });
+    const dm1 = await readRemind();
+    report(!!dm1 && /\bok\b/.test(dm1.cls) && /ปลอดภัย/.test(dm1.text),
+      'widget demo-os: backup reminder shows safe after a fresh backup', JSON.stringify(dm1));
+    await rp.click('#backupRemindGo');
+    await rp.waitForURL(/my\.html/, { timeout: 8000 });
+    const goMy = { url: rp.url(), remind: await rp.locator('#backupRemind').count() };
+    report(/\/my\.html$/.test(goMy.url) && goMy.remind === 1,
+      'widget demo-os: reminder button opens my.html backup page', JSON.stringify(goMy));
+
     report(rerrs.length === 0, 'widget return: no console/page errors during return-use flows', rerrs.slice(0, 3).join(' | '));
     await rctx.close();
   }
