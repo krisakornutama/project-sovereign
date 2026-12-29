@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบหลังบ้านสำหรับร้านค้าปลีก — ขายหน้าร้าน คิดเงิน สต็อก รับโอน | Project Sovereign</title>
+<meta name="description" content="Sovereign OS สำหรับร้านค้าปลีก: ขายหน้าร้าน คิดเงิน รับ PromptPay ตัดสต็อก ออกใบเสร็จ แยก VAT และส่งข้อมูลให้นักบัญชี — ใช้งานในเครื่องคุณเอง">
+<meta name="author" content="กฤษกรณ์ อุตมะ (Krisakorn Utama)">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://sovereignoriginshop.dpdns.org/for-retail.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Project Sovereign">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="ระบบหลังบ้านสำหรับร้านค้าปลีก — Project Sovereign">
+<meta property="og:description" content="ขายหน้าร้าน คิดเงิน รับ PromptPay ตัดสต็อก ออกใบเสร็จ และส่งข้อมูลให้นักบัญชี">
+<meta property="og:url" content="https://sovereignoriginshop.dpdns.org/for-retail.html">
+<meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Ccircle cx='8' cy='8' r='4.6' fill='none' stroke='%2334d399' stroke-width='1.4'/%3E%3Ccircle cx='8' cy='8' r='1.4' fill='%2334d399'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="legal.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "เริ่มใช้ Sovereign OS กับร้านค้าปลีก",
+      "description": "ขายหน้าร้าน คิดเงิน และจัดการสต็อกในเครื่องของคุณ",
+      "step": [
+        { "@type": "HowToStep", "name": "ทดลองใช้ในเบราว์เซอร์", "text": "เปิดหน้า demo-os.html เพื่อลองขาย ตัดสต็อก ออกใบเสร็จ และดูรายงานภาษีด้วยข้อมูลตัวอย่าง" },
+        { "@type": "HowToStep", "name": "ติดตั้งและเพิ่มสินค้า", "text": "ซื้อแพ็กเกจแล้วติดตั้งในเครื่อง ใส่รายการสินค้า ราคา และจำนวนเริ่มต้น" },
+        { "@type": "HowToStep", "name": "เริ่มขายและส่งออกบัญชี", "text": "เปิดหน้าขาย คิดเงิน ลูกค้าจ่ายเงินสดหรือ PromptPay แล้วส่งออกรายงานให้นักบัญชีทุกสิ้นเดือน" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "ใช้เครื่องคิดเงินเดิมที่มีอยู่ได้ไหม",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sovereign OS เป็นโปรแกรมบนเครื่องคอมพิวเตอร์ ไม่ต้องซื้อเครื่องคิดเงินใหม่ ใช้คีย์บอร์ดหรือเครื่องอ่านบาร์โค้ดแบบเสียบได้" }
+        },
+        {
+          "@type": "Question",
+          "name": "มีหลายสาขาได้ไหม",
+          "acceptedAnswer": { "@type": "Answer", "text": "ได้ แพ็กเกจ Business ใช้ได้ 3 เครื่อง และ Pro ไม่จำกัดจำนวนสาขา" }
+        },
+        {
+          "@type": "Question",
+          "name": "ส่งข้อมูลให้นักบัญชีได้อย่างไร",
+          "acceptedAnswer": { "@type": "Answer", "text": "ส่งออกรายงานรายการขาย ภาษี และบัญชีในรูปแบบไฟล์ที่นักบัญชีนำไปใช้ต่อได้ทุกสิ้นรอบบัญชี" }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="alternate" hreflang="th" href="https://sovereignoriginshop.dpdns.org/for-retail.html">
+<link rel="alternate" hreflang="en" href="https://sovereignoriginshop.dpdns.org/for-retail-en.html">
+<link rel="alternate" hreflang="x-default" href="https://sovereignoriginshop.dpdns.org/for-retail.html">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="index.html">SOVEREIGN<span>·</span>SHOP</a>
+  <nav>
+    <a href="index.html">หน้าแรก</a>
+    <a href="for-restaurant.html">ร้านอาหาร</a>
+    <a href="for-farm.html">ฟาร์ม</a>
+    <a href="buy.html">ราคา</a>
+    <a href="for-retail-en.html" hreflang="en" lang="en">EN</a>
+  </nav>
+</header>
+
+<main>
+  <p class="eyebrow">สำหรับร้านค้าปลีก</p>
+  <h1>ขายหน้าร้าน คิดเงิน ตัดสต็อก และปิดบัญชี — ไม่ต้องต่อเน็ต</h1>
+  <p class="lede">ร้านค้าปลีกเสียเวลามากที่สุดกับการนับสต็อกและรวมยอดขาย Sovereign OS ให้หน้าขายที่เร็ว ใบเสร็จที่ถูกต้อง และรายงานที่พร้อมส่งนักบัญชี โดยข้อมูลทั้งหมดอยู่ในเครื่องคุณ</p>
+  <p>
+    <a class="cta" href="demo-os.html">ลองเล่นด้วยข้อมูลตัวอย่าง</a>
+    <a class="cta ghost" href="buy.html">ดูราคา</a>
+    <a class="cta ghost" href="order.html">โอนหรือ PromptPay</a>
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>หน้าขายที่เร็ว</h3>
+      <p class="note">ค้นหาสินค้า คิดเงิน รับเงินสดหรือ PromptPay ออกใบเสร็จได้ภายในไม่กี่วินาที</p>
+    </div>
+    <div class="card">
+      <h3>สต็อกอัตโนมัติ</h3>
+      <p class="note">ตัดสต็อกทุกครั้งที่ขาย เตือนเมื่อใกล้หมด และดูประวัติการเคลื่อนไหวได้ย้อนหลัง</p>
+    </div>
+    <div class="card">
+      <h3>บัญชีและ VAT</h3>
+      <p class="note">แยกยอดขาย ภาษี ต้นทุน และรายรับรายจ่าย พร้อมรายงานที่ส่งออกได้ทุกสิ้นเดือน</p>
+    </div>
+    <div class="card">
+      <h3>หลายสาขา</h3>
+      <p class="note">Business ใช้ได้ 3 เครื่อง · Pro ไม่จำกัดสาขา — ย้ายเครื่องได้โดยแจ้งขอไลเซนส์ใหม่</p>
+    </div>
+  </div>
+
+  <h2>เครื่องมือร้านฟรีที่ใช้ได้ทันที</h2>
+  <ul>
+    <li><a href="pos.html">หน้าขาย (POS) ฟรีในเบราว์เซอร์</a> — ทดลองคิดเงินด้วยสินค้าของคุณก่อนซื้อระบบเต็ม</li>
+    <li><a href="shop.html">หน้าร้าน</a> · <a href="books.html">คลังหนังสือ</a> · <a href="search.html">ค้นหาในเว็บ</a></li>
+    <li><a href="guardmini.html">GuardMini</a> — ตรวจป้ายกำกับและเอกสารเบื้องต้น</li>
+  </ul>
+
+  <h2>ปัญหาที่แก้ให้</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>ปัญหาหน้างาน</th><th>สิ่งที่ Sovereign OS ทำ</th></tr></thead>
+    <tbody>
+      <tr><td>สต็อกไม่ตรงกับของจริง</td><td>ตัดสต็อกทุกครั้งที่ขาย พร้อมประวัติการเคลื่อนไหว</td></tr>
+      <tr><td>รวมยอดขายรายเดือนเสียเวลาหลายวัน</td><td>รายงานยอดขายและภาษีพร้อมส่งออกทุกสิ้นเดือน</td></tr>
+      <tr><td>เน็ตหลุดแล้วคิดเงินไม่ได้</td><td>ทำงานในเครื่อง ใช้ได้แม้ไม่มีอินเทอร์เน็ต</td></tr>
+      <tr><td>ต้องจ่ายค่าสมัครรายเดือนให้ระบบคลาวด์</td><td>ซื้อขาด/รายปีตามแพ็กเกจ ข้อมูลอยู่ในเครื่องคุณ</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>เริ่มใช้งาน 3 ขั้น</h2>
+  <ol class="steps">
+    <li><strong>ลองเล่นก่อน</strong> — <a href="demo-os.html">ทดลองใช้ Sovereign OS</a> หรือ <a href="pos.html">หน้าขายฟรี</a> ในเบราว์เซอร์</li>
+    <li><strong>เลือกแพ็กเกจ</strong> — Home สำหรับร้านเดียว, Business สำหรับ 3 เครื่อง, Pro สำหรับหลายสาขา <a href="buy.html">ดูราคา</a></li>
+    <li><strong>ติดตั้งและเริ่มขาย</strong> — เพิ่มสินค้า ตั้ง PromptPay แล้วเริ่มขายได้ทันที</li>
+  </ol>
+
+  <h2>คำถามที่พบบ่อย</h2>
+  <ul>
+    <li><strong>ใช้เครื่องคิดเงินเดิมที่มีอยู่ได้ไหม</strong> — โปรแกรมทำงานบนคอมพิวเตอร์ ไม่ต้องซื้อเครื่องคิดเงินใหม่ ใช้คีย์บอร์ดหรือเครื่องอ่านบาร์โค้ดแบบเสียบได้</li>
+    <li><strong>มีหลายสาขาได้ไหม</strong> — Business ใช้ได้ 3 เครื่อง และ Pro ไม่จำกัดจำนวนสาขา</li>
+    <li><strong>ส่งข้อมูลให้นักบัญชีได้อย่างไร</strong> — ส่งออกรายงานรายการขาย ภาษี และบัญชีที่นักบัญชีนำไปใช้ต่อได้ทุกสิ้นรอบบัญชี</li>
+  </ul>
+
+  <div class="card accent">
+    <p>ธุรกิจอื่น? ดู<a href="for-restaurant.html">ระบบสำหรับร้านอาหาร</a> หรือ<a href="for-farm.html">สำหรับฟาร์ม</a> · เงื่อนไขใน<a href="terms.html">ข้อกำหนดการใช้งาน</a> · <a href="refund.html">คืนเงินได้ภายใน 7 วัน</a></p>
+  </div>
+</main>
+
+<footer>
+  <p>กฤษกรณ์ อุตมะ (Krisakorn Utama) · สกลนคร ประเทศไทย</p>
+  <p><a href="index.html">หน้าแรก</a> · <a href="buy.html">ซื้อระบบหลังบ้าน</a> · <a href="terms.html">ข้อกำหนด</a> · <a href="refund.html">คืนเงิน</a> · <a href="privacy.html">ความเป็นส่วนตัว</a> · <a href="changelog.html">บันทึกการเปลี่ยนแปลง</a></p>
+</footer>
+
+<script src="track.js" defer></script>
+<script src="pwa.js" defer></script>
+</body>
+</html>

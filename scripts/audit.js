@@ -1800,6 +1800,104 @@ async function main() {
     report(normal.three && normal.totalKB <= 2300 && normal.external === 0, 'PLAN-001 budget: index with WebGL scene stays under total budget (<= 2300KB) and loads zero third-party hosts', `total=${normal.totalKB}KB js=${normal.jsKB}KB three=${normal.three} ext=${normal.external}`);
   }
 
+  // ── PLAN-002: legal pages · FAQ/HowTo schema · segment landings · real screenshots ──
+  {
+    const legal = ['privacy.html', 'refund.html', 'terms.html', 'changelog.html'];
+    const missingLegal = legal.filter((f) => !fs.existsSync(path.join(ROOT, f)));
+    const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const unlinked = legal.filter((f) => !indexHtml.includes(`href="${f}"`));
+    report(!missingLegal.length && !unlinked.length, 'PLAN-002 legal: privacy/refund/terms/changelog exist and are linked from index',
+      missingLegal.concat(unlinked).join(',') || 'all 4 present + linked from index');
+    const privacy = fs.existsSync(path.join(ROOT, 'privacy.html')) ? fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8') : '';
+    const refund = fs.existsSync(path.join(ROOT, 'refund.html')) ? fs.readFileSync(path.join(ROOT, 'refund.html'), 'utf8') : '';
+    const terms = fs.existsSync(path.join(ROOT, 'terms.html')) ? fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8') : '';
+    report(/PDPA/.test(privacy) && /sessionStorage/.test(privacy) && /oweenhoper@gmail\.com/.test(privacy) &&
+      /7 วัน/.test(refund) && /oweenhoper@gmail\.com/.test(refund) && /7 วัน/.test(terms),
+      'PLAN-002 legal: privacy names PDPA + cookieless counter + contact; refund/terms state 7-day policy + contact/scope',
+      `privacy=${privacy.length} refund=${refund.length} terms=${terms.length} chars`);
+    const ldOf = (f) => {
+      const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      const out = [];
+      for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) out.push(JSON.parse(m[1]));
+      return out.flatMap((o) => (o['@graph'] || [o]));
+    };
+    let buyNodes = [], buyParse = true;
+    try { buyNodes = ldOf('buy.html'); } catch (e) { buyParse = false; }
+    const faq = buyNodes.find((n) => n['@type'] === 'FAQPage');
+    const howto = buyNodes.find((n) => n['@type'] === 'HowTo');
+    const product = buyNodes.find((n) => n['@type'] === 'Product');
+    report(buyParse && !!product && !!faq && (faq.mainEntity || []).length === 7 && !!howto && (howto.step || []).length === 4,
+      'PLAN-002 schema: buy.html emits valid Product + FAQPage (7 Q) + HowTo (4 steps) JSON-LD',
+      `product=${!!product} q=${faq ? faq.mainEntity.length : 0} steps=${howto ? howto.step.length : 0}`);
+    const segs = ['for-restaurant.html', 'for-farm.html', 'for-retail.html'];
+    const segOk = segs.filter((f) => {
+      if (!fs.existsSync(path.join(ROOT, f))) return false;
+      const h = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      if (!h.includes('demo-os.html') || !h.includes('buy.html') || !h.includes('href="index.html"') || !h.includes('legal.css')) return false;
+      try {
+        const n = ldOf(f);
+        return n.some((x) => x['@type'] === 'FAQPage') && n.some((x) => x['@type'] === 'HowTo');
+      } catch (e) { return false; }
+    });
+    report(segOk.length === segs.length && segs.every((f) => indexHtml.includes(`href="${f}"`)),
+      'PLAN-002 landings: 3 segment pages (restaurant/farm/retail) linked from index, with FAQPage + HowTo schema and demo/buy CTAs',
+      `${segOk.length}/3 valid`);
+    const shots = ['media/site/ledger-demo.jpg', 'media/site/demo-os.jpg', 'media/site/console.jpg'];
+    const shotOk = shots.filter((f) => fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 20000);
+    report(shotOk.length === shots.length && indexHtml.includes('media/site/ledger-demo.jpg'),
+      'PLAN-002 proof: real screenshots exist (Harvest Ledger, Sovereign OS demo, console) and are shown on index',
+      `${shotOk.length}/3 files, index references first`);
+  }
+
+  // ── PLAN-003: full English coverage + hreflang pairs ──
+  {
+    const BASE = 'https://sovereignoriginshop.dpdns.org/';
+    const pairs = [
+      ['index.html', 'en.html'], ['buy.html', 'buy-intl.html'], ['support.html', 'support-en.html'],
+      ['seal.html', 'seal-en.html'], ['pay.html', 'pay-en.html'], ['privacy.html', 'privacy-en.html'],
+      ['refund.html', 'refund-en.html'], ['terms.html', 'terms-en.html'], ['changelog.html', 'changelog-en.html'],
+      ['for-restaurant.html', 'for-restaurant-en.html'], ['for-farm.html', 'for-farm-en.html'], ['for-retail.html', 'for-retail-en.html'],
+    ];
+    const badPair = [];
+    for (const [th, en] of pairs) {
+      if (!fs.existsSync(path.join(ROOT, en))) { badPair.push(en + ':missing'); continue; }
+      const thHtml = fs.readFileSync(path.join(ROOT, th), 'utf8');
+      const enHtml = fs.readFileSync(path.join(ROOT, en), 'utf8');
+      const need = [`hreflang="th" href="${BASE}${th}"`, `hreflang="en" href="${BASE}${en}"`, `hreflang="x-default" href="${BASE}${th}"`];
+      const miss = need.filter((n) => !thHtml.includes(n) || !enHtml.includes(n));
+      if (miss.length) badPair.push(th + '->' + en + ':hreflang');
+      if (!thHtml.includes(`href="${en}"`)) badPair.push(th + ':no-switch');
+      if (!enHtml.includes(`href="${th}"`)) badPair.push(en + ':no-switch');
+      if (!/<html lang="en"/.test(enHtml)) badPair.push(en + ':lang');
+    }
+    report(badPair.length === 0, 'PLAN-003 i18n: 12 Thai/English pairs have reciprocal hreflang (th, en, x-default), language switches, and lang="en"',
+      badPair.slice(0, 5).join(' ; ') || `${pairs.length} pairs complete`);
+    const enSegs = ['for-restaurant-en.html', 'for-farm-en.html', 'for-retail-en.html'];
+    const enSegOk = enSegs.filter((f) => {
+      if (!fs.existsSync(path.join(ROOT, f))) return false;
+      const h = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      if (!h.includes('demo-os.html') || !h.includes('buy-intl.html')) return false;
+      try {
+        const nodes = [];
+        for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+          const o = JSON.parse(m[1]);
+          nodes.push(...(o['@graph'] || [o]));
+        }
+        return nodes.some((n) => n['@type'] === 'FAQPage') && nodes.some((n) => n['@type'] === 'HowTo');
+      } catch (e) { return false; }
+    });
+    report(enSegOk.length === enSegs.length, 'PLAN-003 i18n: English solution pages carry FAQPage + HowTo JSON-LD and link to demo + buy',
+      `${enSegOk.length}/3 valid`);
+    const enLegal = ['privacy-en.html', 'refund-en.html', 'terms-en.html', 'changelog-en.html'];
+    const enLegalOk = enLegal.filter((f) => {
+      if (!fs.existsSync(path.join(ROOT, f))) return false;
+      const h = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      return /lang="en"/.test(h) && h.includes('oweenhoper@gmail.com') && /hreflang="th"/.test(h);
+    });
+    report(enLegalOk.length === enLegal.length, 'PLAN-003 i18n: English legal pages exist, name the contact email, and link back to the Thai version',
+      `${enLegalOk.length}/4 valid`);
+  }
+
   await ctx.close();
   await browser.close();
   finish();

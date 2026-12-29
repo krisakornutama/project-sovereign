@@ -64,6 +64,21 @@ node tools/publish-portfolio.mjs --watch        # --watch = รอ CI จนจ�
 
 - ทุกหน้าเป็น static HTML ไฟล์เดียวจบในตัวเอง: CSS/JS ฝังในไฟล์นั้น ๆ อยู่แล้ว (ไม่มี build step ไม่มี dependency), **ฟอนต์ self-hosted** ที่ `/fonts/fonts.css` (ดูหัวข้อ PLAN-001 — ไม่มี request ไป Google CDN แล้ว)
 
+## PLAN-003 · เว็บอังกฤษเต็มรูปแบบ + hreflang
+
+- **คู่ไทย–อังกฤษ 12 คู่** (`scripts/apply-hreflang.mjs` ใส่ซ้ำได้): index↔en, buy↔buy-intl, support↔support-en, seal↔seal-en, pay↔pay-en, privacy↔privacy-en, refund↔refund-en, terms↔terms-en, changelog↔changelog-en, for-restaurant↔for-restaurant-en, for-farm↔for-farm-en, for-retail↔for-retail-en
+- ทุกคู่มี `<link rel="alternate" hreflang="th|en|x-default">` สองฝั่ง + ลิงก์สลับภาษาในหน้า (ไทย ↔ EN) · หน้า EN ตั้ง `<html lang="en">`
+- หน้า EN ใหม่: กฎหมาย 4 หน้า + หน้าโซลูชัน 3 หน้า (มี FAQPage + HowTo JSON-LD และลิงก์ demo-os/buy-intl) · audit คุมด้วย checks กลุ่ม `PLAN-003`
+- **ยังต้องทำโดยเจ้าของ** (อยู่นอกโค้ด): โดเมนของตัวเอง + อีเมล support@, บัญชีรับเงินเพิ่ม (Lemon Squeezy), ตั้ง endpoint Umami — ดู `docs/OWNER-ACTIONS-2026-12.md` ใน repo หลัก
+
+## PLAN-002 · หน้ากฎหมาย · schema.org · หน้าแยกกลุ่มลูกค้า · หลักฐานจริง
+
+- **หน้ากฎหมาย**: `privacy.html` (PDPA), `refund.html` (คืนเงิน 7 วัน), `terms.html` (ข้อกำหนด/สัญญาอนุญาต), `changelog.html` (บันทึกการเปลี่ยนแปลง) — ใช้ `legal.css` ร่วมกัน และลิงก์จาก footer ของ `index.html` + `buy.html`
+- **schema.org**: `buy.html` มี Product (ของเดิม) + `FAQPage` (7 คำถามตรงกับที่แสดง) + `HowTo` (4 ขั้นตอนสั่งซื้อ) · หน้า `for-*.html` แต่ละหน้ามี `FAQPage` + `HowTo`
+- **หน้าแยกกลุ่มลูกค้า**: `for-restaurant.html`, `for-farm.html`, `for-retail.html` — ปัญหา/สิ่งที่ระบบทำ, ขั้นเริ่มใช้, ลิงก์เดโม+ซื้อ, ลิงก์ถึงกัน
+- **หลักฐานจริง**: `media/site/` — ภาพหน้าจอจริงจาก `demo.html`, `demo-os.html`, `index.html` (จับด้วย Playwright) แสดงในส่วน `#proof` ของหน้าแรก **ไม่มีรีวิวปลอม/ภาพเรนเดอร์**
+- audit เพิ่ม checks กลุ่ม `PLAN-002` (ไฟล์กฎหมาย exist+linked, เนื้อหาสำคัญ, JSON-LD parse ได้, หน้า segment ครบ, รูปจริงมีอยู่) — หน้าทั้งหมดถูก sweep ฟอนต์/overflow/error อัตโนมัติเหมือนเดิม
+
 ## PLAN-001 · ฟอนต์ในเครื่อง · three.js แบบ lazy · analytics privacy-first · งบน้ำหนัก
 
 - **ฟอนต์**: `fonts/` เก็บ woff2 (subset latin + thai) ของ IBM Plex Sans Thai Looped · JetBrains Mono · Noto Sans Thai Looped (SIL OFL 1.1 — ดู `fonts/LICENSE.txt`) · ทุกหน้าอ้าง `/fonts/fonts.css` · หน้า index/demo/en preload น้ำหนัก 400 thai+latin · ถ้าต้องดึงฟอนต์ใหม่/เพิ่มน้ำหนัก: แก้ `FAMILIES` ใน `scripts/fetch-fonts.mjs` แล้วรัน `node scripts/fetch-fonts.mjs` (ต้องมีเน็ต) · ทุกหน้าใน html ต้องมี `/fonts/fonts.css` — audit คุมไว้

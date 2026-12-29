@@ -36,6 +36,35 @@
   ]
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "ต้องมีเน็ตตลอดไหม", "acceptedAnswer": { "@type": "Answer", "text": "ไม่ต้อง ระบบทำงานในเครื่องคุณ ไลเซนส์ตรวจแบบออฟไลน์" } },
+        { "@type": "Question", "name": "เปลี่ยนเครื่องได้ไหม", "acceptedAnswer": { "@type": "Answer", "text": "ได้ แจ้งมาออกใบใหม่ให้ ปีละ 1 ครั้งไม่คิดเงิน" } },
+        { "@type": "Question", "name": "ข้อมูลอยู่ที่ใคร", "acceptedAnswer": { "@type": "Answer", "text": "อยู่ที่เครื่องคุณ ผู้พัฒนาไม่มีสิทธิ์เข้าถึง และไม่เก็บสำเนา" } },
+        { "@type": "Question", "name": "ติดตั้งไม่เป็น", "acceptedAnswer": { "@type": "Answer", "text": "ส่งคู่มือหนึ่งหน้าให้ หรือนัดประชุมออนไลน์ช่วยติดตั้ง (Pro รวมอยู่แล้ว)" } },
+        { "@type": "Question", "name": "ขอใบกำกับภาษีได้ไหม", "acceptedAnswer": { "@type": "Answer", "text": "ตอนนี้ยังไม่จดทะเบียน VAT จึงออกได้เฉพาะใบเสร็จรับเงิน" } },
+        { "@type": "Question", "name": "อัปเดตฟรีถึงรุ่นไหน", "acceptedAnswer": { "@type": "Answer", "text": "Home และ Business ได้อัปเดตรุ่น 1.x ฟรี 1 ปีนับจากวันซื้อ Pro ได้ทุกฟีเจอร์ที่ปล่อยในอนาคต ซื้อขาด ไม่มีวันหมดอายุ" } },
+        { "@type": "Question", "name": "คืนเงินได้ไหม", "acceptedAnswer": { "@type": "Answer", "text": "ได้ คืนเต็มจำนวนภายใน 7 วันถ้าใช้งานบนเครื่องคุณไม่ได้ ส่งอีเมลมาพร้อมเลขคำสั่งซื้อหรือสลิป ไม่ต้องให้เหตุผล" } }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "วิธีสั่งซื้อ Sovereign OS",
+      "step": [
+        { "@type": "HowToStep", "name": "กดปุ่มสั่งซื้อ", "text": "ไปหน้า checkout ของร้าน Gumroad" },
+        { "@type": "HowToStep", "name": "จ่ายด้วยบัตร", "text": "ดาวน์โหลดไฟล์ได้ทันทีในหน้าเดิม" },
+        { "@type": "HowToStep", "name": "หรือโอนเข้าบัญชีกรุงไทย 4440626505", "text": "ส่งสลิปมา รับไฟล์และไลเซนส์ภายใน 24 ชั่วโมง" },
+        { "@type": "HowToStep", "name": "รับไลเซนส์ทางอีเมล", "text": "พร้อมชื่อที่จะให้พิมพ์บนไลเซนส์" }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Ccircle cx='8' cy='6.4' r='3' fill='none' stroke='%2334d399' stroke-width='1.4'/%3E%3Cpath d='M5.2 10.2h5.6l1.2 4.2H4z' fill='%2322d3ee'/%3E%3C/svg%3E">
 
 
@@ -107,6 +136,9 @@ footer{max-width:760px;margin:0 auto;padding:0 20px 60px;font-size:.78rem;
   color:rgba(216,211,202,.45)}
 footer a{color:rgba(216,211,202,.6)}
 </style>
+<link rel="alternate" hreflang="th" href="https://sovereignoriginshop.dpdns.org/buy.html">
+<link rel="alternate" hreflang="en" href="https://sovereignoriginshop.dpdns.org/buy-intl.html">
+<link rel="alternate" hreflang="x-default" href="https://sovereignoriginshop.dpdns.org/buy.html">
 </head>
 <body>
 
@@ -120,7 +152,7 @@ footer a{color:rgba(216,211,202,.6)}
     <a href="demo-os.html">ทดลองใช้</a>
     <a href="search.html">ค้นหา</a>
     <a href="me.html">ผู้เขียน</a>
-    <a href="en.html">EN</a>
+    <a href="buy-intl.html" hreflang="en" lang="en">EN</a>
   </nav>
 </header>
 
@@ -246,6 +278,7 @@ footer a{color:rgba(216,211,202,.6)}
 <footer>
   <p>ราคาและเงื่อนไขบนหน้านี้สรุปจากหน้าร้านจริง · ชำระด้วยบัตรที่ร้าน Gumroad (ได้ไฟล์ทันที)
     หรือโอนเข้าบัญชีกรุงไทย 4440626505 ชื่อ กฤษกรณ์ อุตมะ · คืนเงินเต็มจำนวนภายใน 7 วันถ้าใช้งานบนเครื่องคุณไม่ได้</p>
+  <p><a href="terms.html">ข้อกำหนดการใช้งาน</a> · <a href="refund.html">นโยบายคืนเงิน</a> · <a href="privacy.html">นโยบายความเป็นส่วนตัว</a> · <a href="changelog.html">บันทึกการเปลี่ยนแปลง</a> · <a href="for-restaurant.html">สำหรับร้านอาหาร</a> · <a href="for-farm.html">สำหรับฟาร์ม</a> · <a href="for-retail.html">สำหรับร้านค้าปลีก</a></p>
 </footer>
 
 <script src="price-format.js" defer></script>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบหลังบ้านสำหรับร้านอาหาร — เปิดโต๊ะ สั่งอาหาร ออกบิล ปิดรอบ | Project Sovereign</title>
+<meta name="description" content="Sovereign OS สำหรับร้านอาหาร: เปิดโต๊ะและสั่งอาหารจากมือถือ รับ PromptPay ออกใบเสร็จ แยก VAT สต็อกวัตถุดิบ และรายงานยอดขายรายวัน — ใช้งานในเครื่องคุณเอง">
+<meta name="author" content="กฤษกรณ์ อุตมะ (Krisakorn Utama)">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://sovereignoriginshop.dpdns.org/for-restaurant.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Project Sovereign">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="ระบบหลังบ้านสำหรับร้านอาหาร — Project Sovereign">
+<meta property="og:description" content="เปิดโต๊ะ สั่งอาหาร รับ PromptPay ออกบิล แยก VAT และรายงานยอดขาย ในเครื่องคุณเอง">
+<meta property="og:url" content="https://sovereignoriginshop.dpdns.org/for-restaurant.html">
+<meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Ccircle cx='8' cy='8' r='4.6' fill='none' stroke='%2334d399' stroke-width='1.4'/%3E%3Ccircle cx='8' cy='8' r='1.4' fill='%2334d399'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="legal.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "เริ่มใช้ Sovereign OS กับร้านอาหาร",
+      "description": "ตั้งระบบขายหน้าร้าน ออกบิล และดูรายงานยอดขายของร้านอาหาร",
+      "step": [
+        { "@type": "HowToStep", "name": "ทดลองใช้งานในเบราว์เซอร์", "text": "เปิดหน้า demo-os.html เพื่อลองเปิดโต๊ะ สั่งอาหาร และออกบิลด้วยข้อมูลตัวอย่าง" },
+        { "@type": "HowToStep", "name": "ติดตั้งบนเครื่องของร้าน", "text": "ซื้อแพ็กเกจแล้วเปิดไฟล์ติดตั้ง ใส่ค่าตามคู่มือ ใช้งานได้แม้ไม่มีอินเทอร์เน็ต" },
+        { "@type": "HowToStep", "name": "ตั้งเมนูและช่องทางรับเงิน", "text": "เพิ่มเมนู ตั้งราคา และผูกบัญชี PromptPay ของร้านเพื่อให้ลูกค้าสแกนจ่าย" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "ไม่มีอินเทอร์เน็ตในร้าน ใช้งานได้ไหม",
+          "acceptedAnswer": { "@type": "Answer", "text": "ได้ โปรแกรมทำงานในเครื่องที่ร้าน ไลเซนส์ตรวจแบบออฟไลน์ ข้อมูลบิลและสต็อกอยู่ในเครื่องคุณ" }
+        },
+        {
+          "@type": "Question",
+          "name": "สั่งอาหารจากมือถือของพนักงานได้ไหม",
+          "acceptedAnswer": { "@type": "Answer", "text": "ได้ จับคู่มือถือกับเครื่องหน้าร้านด้วย QR แล้วพนักงานเปิดโต๊ะและสั่งอาหารจากมือถือได้ และเพิกถอนอุปกรณ์ที่หลุดมือได้เอง" }
+        },
+        {
+          "@type": "Question",
+          "name": "ออกใบกำกับภาษีได้ไหม",
+          "acceptedAnswer": { "@type": "Answer", "text": "โปรแกรมแยก VAT และออกใบเสร็จรับเงินได้ ส่วนใบกำกับภาษีเต็มรูปแบบเป็นไปตามสถานะจดทะเบียน VAT ของร้านคุณ" }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="alternate" hreflang="th" href="https://sovereignoriginshop.dpdns.org/for-restaurant.html">
+<link rel="alternate" hreflang="en" href="https://sovereignoriginshop.dpdns.org/for-restaurant-en.html">
+<link rel="alternate" hreflang="x-default" href="https://sovereignoriginshop.dpdns.org/for-restaurant.html">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="index.html">SOVEREIGN<span>·</span>SHOP</a>
+  <nav>
+    <a href="index.html">หน้าแรก</a>
+    <a href="for-farm.html">ฟาร์ม</a>
+    <a href="for-retail.html">ร้านค้าปลีก</a>
+    <a href="buy.html">ราคา</a>
+    <a href="for-restaurant-en.html" hreflang="en" lang="en">EN</a>
+  </nav>
+</header>
+
+<main>
+  <p class="eyebrow">สำหรับร้านอาหาร</p>
+  <h1>เปิดโต๊ะ สั่งอาหาร ออกบิล และปิดรอบ — ในระบบเดียว</h1>
+  <p class="lede">ร้านอาหารไม่ควรต้องรวมบิลจากสามแอปและสมุดจด Sovereign OS รวมหน้าร้าน สต็อกวัตถุดิบ บัญชี และรายงานภาษีไว้ในเครื่องของร้านคุณ ใช้ได้แม้เน็ตหลุด</p>
+  <p>
+    <a class="cta" href="demo-os.html">ลองเล่นด้วยข้อมูลตัวอย่าง</a>
+    <a class="cta ghost" href="buy.html">ดูราคา</a>
+    <a class="cta ghost" href="order.html">โอนหรือ PromptPay</a>
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>เปิดโต๊ะและสั่งอาหาร</h3>
+      <p class="note">พนักงานเปิดโต๊ะ สั่งเมนูจากมือถือที่จับคู่ด้วย QR และส่งเข้าครัวโดยไม่ต้องเดินกลับไปกลับมา</p>
+    </div>
+    <div class="card">
+      <h3>รับเงิน PromptPay</h3>
+      <p class="note">ตั้ง PromptPay ของร้านแล้วให้ลูกค้าสแกนจ่ายที่โต๊ะ ออกใบเสร็จและลงบัญชีให้ทันที</p>
+    </div>
+    <div class="card">
+      <h3>สต็อกวัตถุดิบ</h3>
+      <p class="note">ตัดสต็อกตามเมนูที่ขายได้ รู้ว่าของใกล้หมดก่อนจะขาดกลางรอบ และลดของเสียในตู้เย็น</p>
+    </div>
+    <div class="card">
+      <h3>รายงานประจำวัน</h3>
+      <p class="note">ยอดขายแยกตามเมนู ช่วงเวลา และช่องทางชำระ พร้อมยอดที่พร้อมส่งให้นักบัญชีทุกสิ้นเดือน</p>
+    </div>
+  </div>
+
+  <h2>ปัญหาที่แก้ให้</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>ปัญหาหน้างาน</th><th>สิ่งที่ Sovereign OS ทำ</th></tr></thead>
+    <tbody>
+      <tr><td>บิลกระดาษหาย บันทึกไม่ครบ</td><td>ทุกบิลอยู่ในเครื่องเดียว ค้นย้อนหลังได้ และส่งออกรายงานได้</td></tr>
+      <tr><td>ไม่รู้ว่าวันนี้ขายได้เท่าไร จนกว่าจะปิดร้าน</td><td>แดชบอร์ดยอดขายวันนี้และค่าจากเซนเซอร์ในหน้าเดียว</td></tr>
+      <tr><td>ของในตู้เย็นหายไปโดยไม่รู้ตัว</td><td>ตัดสต็อกทุกครั้งที่ขาย และตั้งแจ้งเตือนของต่ำ</td></tr>
+      <tr><td>เน็ตหลุดแล้วขายไม่ได้</td><td>ทำงานในเครื่อง ข้อมูลอยู่ที่ร้าน ไลเซนส์ตรวจแบบออฟไลน์</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>เริ่มใช้งาน 3 ขั้น</h2>
+  <ol class="steps">
+    <li><strong>ลองเล่นก่อน</strong> — <a href="demo-os.html">ทดลองใช้ Sovereign OS</a> ด้วยข้อมูลตัวอย่าง ไม่ต้องติดตั้ง ไม่ต้องสมัคร</li>
+    <li><strong>เลือกแพ็กเกจ</strong> — Home สำหรับร้านเล็กเครื่องเดียว หรือ Business สำหรับหลายจุดขาย <a href="buy.html">ดูราคา</a></li>
+    <li><strong>ติดตั้งและเริ่มขาย</strong> — เปิดไฟล์ติดตั้ง ตั้งเมนูและ PromptPay ใช้ได้แม้ไม่มีเน็ต</li>
+  </ol>
+
+  <h2>คำถามที่พบบ่อย</h2>
+  <ul>
+    <li><strong>ไม่มีอินเทอร์เน็ตในร้าน ใช้งานได้ไหม</strong> — ได้ โปรแกรมทำงานในเครื่องที่ร้าน ไลเซนส์ตรวจแบบออฟไลน์</li>
+    <li><strong>สั่งอาหารจากมือถือของพนักงานได้ไหม</strong> — ได้ จับคู่ด้วย QR และเพิกถอนอุปกรณ์ที่หลุดมือได้เอง</li>
+    <li><strong>ออกใบกำกับภาษีได้ไหม</strong> — โปรแกรมแยก VAT และออกใบเสร็จรับเงินได้ ส่วนใบกำกับภาษีเต็มรูปแบบเป็นไปตามสถานะจดทะเบียน VAT ของร้านคุณ</li>
+  </ul>
+
+  <div class="card accent">
+    <p>สนใจสำหรับธุรกิจอื่น? ดู<a href="for-farm.html">ระบบสำหรับฟาร์ม</a> หรือ<a href="for-retail.html">สำหรับร้านค้าปลีก</a> · เงื่อนไขการขายอยู่ใน<a href="terms.html">ข้อกำหนดการใช้งาน</a> · <a href="refund.html">คืนเงินได้ภายใน 7 วัน</a></p>
+  </div>
+</main>
+
+<footer>
+  <p>กฤษกรณ์ อุตมะ (Krisakorn Utama) · สกลนคร ประเทศไทย</p>
+  <p><a href="index.html">หน้าแรก</a> · <a href="buy.html">ซื้อระบบหลังบ้าน</a> · <a href="terms.html">ข้อกำหนด</a> · <a href="refund.html">คืนเงิน</a> · <a href="privacy.html">ความเป็นส่วนตัว</a> · <a href="changelog.html">บันทึกการเปลี่ยนแปลง</a></p>
+</footer>
+
+<script src="track.js" defer></script>
+<script src="pwa.js" defer></script>
+</body>
+</html>

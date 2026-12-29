@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog — Project Sovereign</title>
+<meta name="description" content="What changed on the Project Sovereign website and in Sovereign OS — newest first, verifiable in public commits and CI runs">
+<meta name="author" content="Krisakorn Utama">
+<meta name="theme-color" content="#030712">
+<link rel="canonical" href="https://sovereignoriginshop.dpdns.org/changelog-en.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Project Sovereign">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Changelog — Project Sovereign">
+<meta property="og:description" content="What changed on the website and in Sovereign OS">
+<meta property="og:url" content="https://sovereignoriginshop.dpdns.org/changelog-en.html">
+<meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Ccircle cx='8' cy='8' r='4.6' fill='none' stroke='%2334d399' stroke-width='1.4'/%3E%3Ccircle cx='8' cy='8' r='1.4' fill='%2334d399'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="legal.css">
+<link rel="alternate" hreflang="th" href="https://sovereignoriginshop.dpdns.org/changelog.html">
+<link rel="alternate" hreflang="en" href="https://sovereignoriginshop.dpdns.org/changelog-en.html">
+<link rel="alternate" hreflang="x-default" href="https://sovereignoriginshop.dpdns.org/changelog.html">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="en.html">SOVEREIGN<span>·</span>SHOP</a>
+  <nav>
+    <a href="en.html">Home</a>
+    <a href="buy-intl.html">Buy</a>
+    <a href="changelog-en.html" aria-current="page">Changelog</a>
+    <a href="support-en.html">Support</a>
+    <a href="changelog.html" hreflang="th" lang="th">ไทย</a>
+  </nav>
+</header>
+
+<main>
+  <p class="eyebrow">Updates · verifiable</p>
+  <h1>Changelog</h1>
+  <p class="lede">Everything that changed on the website and in Sovereign OS — newest first. Every website version has a public commit and CI result.</p>
+  <p class="updated">Last updated 29 December 2026</p>
+
+  <div class="card accent">
+    <h3>29 December 2026 — Website</h3>
+    <ul>
+      <li><strong>Self-hosted fonts</strong> — no more Google Fonts CDN requests (IBM Plex Sans Thai Looped, Noto Sans Thai Looped, JetBrains Mono). Faster, and no third-party requests at all.</li>
+      <li><strong>Lazy three.js</strong> — the 1.3MB background scene loads after the page is ready and is skipped entirely for reduced-motion users.</li>
+      <li><strong>Cookieless usage counter</strong> — first-party, runs in your browser, no third-party trackers.</li>
+      <li><strong>Legal pages</strong> — Privacy Policy (PDPA), Refund Policy, Terms of Use, Changelog (Thai and English).</li>
+      <li><strong>Solution pages</strong> — restaurant, farm, and retail pages with schema.org Product, FAQPage, and HowTo markup plus English versions.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>28 December 2026 — Harvest Ledger and home page</h3>
+    <ul>
+      <li><strong>Harvest Ledger Phase 1</strong> on <a href="demo.html">demo.html</a> — inline edit of title/notes/tags, sorting, multi-select, bulk delete, undo, CSV export, share links, and a larger sample set.</li>
+      <li><strong>Home page</strong> — new cards for online marketplace sync (Shopee/Lazada) and managing the shop from your phone (QR pairing and device revocation).</li>
+      <li><strong>Libraries vendored locally</strong> — three.js 0.170.0 is no longer fetched from a CDN.</li>
+      <li><strong>Service Worker</strong> — offline cache updated and fonts cached locally.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>14 November 2026 — Sovereign OS v1.3.10</h3>
+    <ul>
+      <li>Current delivered build with <span class="mono">SHA256SUMS.txt</span> and a licence verification key.</li>
+      <li>Details and file verification on the <a href="release-verify.html">release verification page</a>.</li>
+    </ul>
+  </div>
+
+  <h2>Verify the source</h2>
+  <p>The website and software are developed in the open with commit history and automated checks you can inspect:</p>
+  <ul>
+    <li>Website: <a href="https://github.com/krisakornutama/project-sovereign/commits/main">github.com/krisakornutama/project-sovereign</a></li>
+    <li>Back office and tools: <a href="https://github.com/krisakornutama/sovereign-origin">github.com/krisakornutama/sovereign-origin</a></li>
+  </ul>
+  <p class="note">Questions: <span class="mono">oweenhoper@gmail.com</span> · Thai version: <a href="changelog.html" hreflang="th" lang="th">บันทึกการเปลี่ยนแปลง (ภาษาไทย)</a> · See also: <a href="terms-en.html">Terms of Use</a> · <a href="refund-en.html">Refund Policy</a> · <a href="privacy-en.html">Privacy Policy</a></p>
+</main>
+
+<footer>
+  <p>Krisakorn Utama · Sakon Nakhon, Thailand</p>
+  <p><a href="en.html">Home</a> · <a href="buy-intl.html">Buy</a> · <a href="terms-en.html">Terms</a> · <a href="refund-en.html">Refund</a> · <a href="privacy-en.html">Privacy</a></p>
+</footer>
+
+<script src="track.js" defer></script>
+<script src="pwa.js" defer></script>
+</body>
+</html>
