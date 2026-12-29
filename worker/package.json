@@ -1,0 +1,6 @@
+{
+  "name": "harvest-fetch-worker",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker สำหรับ Harvest Ledger Phase 2 — ดึงหน้าเว็บข้ามโดเมน (ดู README.md วิธี deploy)"
+}

@@ -1,0 +1,8 @@
+name = "harvest-fetch"
+main = "src/harvest-fetch.js"
+compatibility_date = "2026-12-01"
+
+# ถ้าต้องการจำกัด origin เอง ให้เปิดคอมเมนต์ด้านล่าง (คั่นด้วยจุลภาค)
+# ถ้าไม่ตั้ง ใช้ค่าเริ่มต้นใน src/harvest-fetch.js (โดเมนเว็บ + localhost สำหรับทดสอบ)
+# [vars]
+# ALLOWED_ORIGINS = "https://sovereignoriginshop.dpdns.org"

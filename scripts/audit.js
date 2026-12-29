@@ -1898,6 +1898,56 @@ async function main() {
       `${enLegalOk.length}/4 valid`);
   }
 
+  // ── PLAN-004: Harvest Ledger Phase 2 — cross-domain fetch worker (code side) ──
+  {
+    const wfiles = ['worker/wrangler.toml', 'worker/README.md', 'worker/src/harvest-fetch.js'].map((p) => path.join(ROOT, p));
+    const wmiss = wfiles.filter((f) => !fs.existsSync(f));
+    const toml = wmiss.length ? '' : fs.readFileSync(wfiles[0], 'utf8');
+    report(!wmiss.length && /name\s*=\s*"harvest-fetch"/.test(toml) && /main\s*=\s*"src\/harvest-fetch\.js"/.test(toml) && /compatibility_date/.test(toml),
+      'PLAN-004 worker: wrangler.toml (name=harvest-fetch, main wired, compatibility_date) + README + src exist',
+      wmiss.join(',') || 'ok');
+
+    const demoSrc = fs.readFileSync(path.join(ROOT, 'demo.html'), 'utf8');
+    const guardOk = demoSrc.includes('__HARVEST_FETCH') &&
+      demoSrc.includes("HARVEST_FETCH + '?url=' + encodeURIComponent(u.href)") &&
+      demoSrc.includes('กันการดึงตรง') && demoSrc.includes("credentials: 'omit'");
+    report(guardOk,
+      'PLAN-004 demo: harvestUrl() routes through the configurable __HARVEST_FETCH endpoint, keeps direct fetch as fallback, and explains CORS failure in Thai',
+      `config=${demoSrc.includes('__HARVEST_FETCH')} proxy=${demoSrc.includes("encodeURIComponent(u.href)")} fallback-msg=${demoSrc.includes('กันการดึงตรง')}`);
+
+    /* unit tests run in Node (no deploy, no network): global fetch is replaced per case */
+    const realFetch = globalThis.fetch;
+    let unit = 'module not found';
+    try {
+      const modPath = require('url').pathToFileURL(path.join(ROOT, 'worker', 'src', 'harvest-fetch.js')).href;
+      const mod = await import(modPath);
+      const worker = mod.default;
+      const mk = (q, init) => new Request('https://harvest-fetch.example.workers.dev/' + q, init);
+      const r405 = await worker.fetch(mk('', { method: 'POST' }), {}, {});
+      const r400 = await worker.fetch(mk('?url=not-a-url'), {}, {});
+      const rProto = await worker.fetch(mk('?url=' + encodeURIComponent('ftp://example.com/x')), {}, {});
+      const rPriv = await worker.fetch(mk('?url=' + encodeURIComponent('http://127.0.0.1/secret')), {}, {});
+      globalThis.fetch = async () => new Response('<html><title>ok</title></html>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+      const rOk = await worker.fetch(mk('?url=' + encodeURIComponent('https://example.com/a'), { headers: { origin: 'https://sovereignoriginshop.dpdns.org' } }), {}, {});
+      const cors = rOk.headers.get('access-control-allow-origin');
+      const okBody = await rOk.text();
+      globalThis.fetch = async () => new Response('x'.repeat(2000001), { status: 200, headers: { 'content-type': 'text/html' } });
+      const rBig = await worker.fetch(mk('?url=' + encodeURIComponent('https://example.com/big')), {}, {});
+      const bigBody = await rBig.text();
+      const cases = [
+        ['405-non-get', r405.status === 405], ['400-bad-url', r400.status === 400], ['400-ftp', rProto.status === 400],
+        ['403-private', rPriv.status === 403], ['200-proxy', rOk.status === 200],
+        ['cors-echo', cors === 'https://sovereignoriginshop.dpdns.org'], ['body-passthrough', okBody.includes('<title>ok</title>')],
+        ['cap-2mb', rBig.status === 200 && bigBody.length === 2000000 && rBig.headers.get('x-truncated') === '1'],
+      ];
+      const bad = cases.filter((x) => !x[1]).map((x) => x[0]);
+      unit = bad.length ? 'fail:' + bad.join(',') : 'all ' + cases.length + ' cases pass';
+    } catch (e) { unit = 'error: ' + (e && e.message ? e.message : e); } finally { globalThis.fetch = realFetch; }
+    report(unit.startsWith('all '),
+      'PLAN-004 worker: unit tests in Node — GET-only (405), invalid/ftp/private url rejected (400/403), proxy 200 + CORS echo for allowed origin + body passthrough, 2MB cap truncates with X-Truncated',
+      unit);
+  }
+
   await ctx.close();
   await browser.close();
   finish();

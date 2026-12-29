@@ -64,6 +64,14 @@ node tools/publish-portfolio.mjs --watch        # --watch = รอ CI จนจ�
 
 - ทุกหน้าเป็น static HTML ไฟล์เดียวจบในตัวเอง: CSS/JS ฝังในไฟล์นั้น ๆ อยู่แล้ว (ไม่มี build step ไม่มี dependency), **ฟอนต์ self-hosted** ที่ `/fonts/fonts.css` (ดูหัวข้อ PLAN-001 — ไม่มี request ไป Google CDN แล้ว)
 
+## PLAN-004 · Harvest Ledger Phase 2 — ดึงบทความข้ามโดเมน (fetch worker)
+
+- **ปัญหา**: ช่อง "ลิงก์บทความ" ใน `demo.html` ดึงตรงจากเบราว์เซอร์ จึงใช้ได้เฉพาะเว็บที่เปิด CORS — เว็บส่วนใหญ่ล้ม
+- **ทางแก้ (โค้ดพร้อมแล้ว)**: `worker/` — Cloudflare Worker (`harvest-fetch`) รับ `?url=` ดึงฝั่งเซิร์ฟเวอร์แล้วคืน HTML ให้ `harvestUrl()` ใน `demo.html` parse ต่อด้วย `parseArticle` เดิม · การ parse ยังอยู่ในเบราว์เซอร์ผู้ใช้ · **worker ไม่เก็บ/ไม่แคชอะไรเลย**
+- **ความปลอดภัย**: GET เท่านั้น · ห้าม private/loopback host (SSRF guard) · จำกัด 2MB + timeout 12 วินาที · rate limit ~20 คำขอ/นาที/IP (best-effort) · CORS echo เฉพาะ origin ใน allowlist · `Cache-Control: no-store`
+- **เปิดใช้**: `cd worker && npx wrangler deploy` (เจ้าของกดเอง — ดู `worker/README.md`) แล้วใส่ URL ที่ `window.__HARVEST_FETCH` ใน `demo.html` บรรทัดคอมเมนต์ "Harvest Ledger Phase 2" · ปล่อยว่างได้ — หน้าเว็บใช้โหมดเดิมได้ปกติ และแจ้งเหตุผลภาษาไทยเมื่อดึงไม่ได้
+- **เทสต์**: audit กลุ่ม `PLAN-004` — unit test ใน Node (เรียกโมดูล worker ตรง: 405 non-GET, 400/403 url ผิด/ภายในเครือข่าย, 200 + CORS echo, cap 2MB ตัดพร้อม `X-Truncated`) + ตรวจว่า `demo.html` เดินสาย `__HARVEST_FETCH` พร้อม fallback แจ้งเหตุผลภาษาไทย
+
 ## PLAN-003 · เว็บอังกฤษเต็มรูปแบบ + hreflang
 
 - **คู่ไทย–อังกฤษ 12 คู่** (`scripts/apply-hreflang.mjs` ใส่ซ้ำได้): index↔en, buy↔buy-intl, support↔support-en, seal↔seal-en, pay↔pay-en, privacy↔privacy-en, refund↔refund-en, terms↔terms-en, changelog↔changelog-en, for-restaurant↔for-restaurant-en, for-farm↔for-farm-en, for-retail↔for-retail-en
