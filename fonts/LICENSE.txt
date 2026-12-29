@@ -1,0 +1,4 @@
+Fonts served from this site (self-hosted):
+- IBM Plex Sans Thai Looped — SIL Open Font License 1.1 (c) IBM Corp., Cadson Demak
+- JetBrains Mono — SIL Open Font License 1.1 (c) JetBrains
+Source: Google Fonts. Downloaded 2026-12-29 for self-hosting (no third-party CDN at runtime).

@@ -1092,10 +1092,9 @@ async function main() {
   const langEn = await p.evaluate(() => document.documentElement.lang === 'en');
   report(stops === 8 && langEn, 'widget en: landing renders 8 tour stops in english');
 
-  // resilience: Google Fonts unreachable (offline / CDN down) — pages must stay usable, not blank
+  // resilience: PLAN-001 — ฟอนต์ self-host แล้ว (/fonts/*) · ทดสอบว่า unreachable (offline / 404) หน้าเว็บยังใช้ได้ ไม่ขาว
   const downCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  await downCtx.route('**://fonts.googleapis.com/**', (r) => r.abort());
-  await downCtx.route('**://fonts.gstatic.com/**', (r) => r.abort());
+  await downCtx.route('**/fonts/**', (r) => r.abort());
   const dp = await downCtx.newPage();
   const downFails = [];
   for (const page of pages) {
@@ -1136,7 +1135,7 @@ async function main() {
     }
     if (m.headingWidth < 20) downFails.push(`${page}: heading collapsed (${Math.round(m.headingWidth)}px)`);
   }
-  report(downFails.length === 0, `resilience: all ${pages.length} pages usable with Google Fonts unreachable (no errors, no overflow, text + layout intact)`, downFails.slice(0, 4).join(' ; '));
+  report(downFails.length === 0, `resilience: all ${pages.length} pages usable with self-hosted /fonts/* unreachable (no errors, no overflow, text + layout intact)`, downFails.slice(0, 4).join(' ; '));
   await downCtx.close();
 
   // ── SITE-RETURN-001: pos product memory, land-design autosave, my.html split, search coverage ──
@@ -1756,6 +1755,50 @@ async function main() {
     const msg = await p.locator('#formMsg').innerText().catch(() => '');
     report(msg.trim().length > 0 && p.url().includes('projects.html'), 'widget projects: empty form blocked with message');
   } else report(false, 'widget projects: contact form missing');
+
+  // ── PLAN-001: self-hosted fonts · lazy three.js · first-party analytics · weight budget ──
+  {
+    const htmlFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+    const noGoogle = htmlFiles.filter((f) => !/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+    report(noGoogle.length === htmlFiles.length, 'PLAN-001 fonts: every page self-hosts fonts (zero Google Fonts CDN in any page)', `${noGoogle.length}/${htmlFiles.length} clean`);
+    const fontCss = fs.readFileSync(path.join(ROOT, 'fonts/fonts.css'), 'utf8');
+    const fams = ['IBM Plex Sans Thai Looped', 'JetBrains Mono', 'Noto Sans Thai Looped'].filter((f) => fontCss.includes(`font-family: '${f}'`));
+    const faces = (fontCss.match(/@font-face/g) || []).length;
+    report(fams.length === 3 && faces >= 15, 'PLAN-001 fonts: fonts.css declares all 3 families (Thai looped + mono + Noto fallback)', `faces=${faces} families=${fams.length}`);
+    const sceneSrc = fs.readFileSync(path.join(ROOT, 'future-scene.js'), 'utf8');
+    const staticThree = /^import\s+.*from\s+['"]three/m.test(sceneSrc);
+    report(!staticThree && /await import\('three'\)/.test(sceneSrc), 'PLAN-001 perf: three.js is loaded lazily (dynamic import only, no static import in future-scene.js)');
+    const trackPages = htmlFiles.filter((f) => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('track.js'));
+    report(trackPages.length === htmlFiles.length, 'PLAN-001 analytics: track.js present on every page (first-party, cookieless)', `${trackPages.length}/${htmlFiles.length}`);
+
+    const measure = async (reducedMotion) => {
+      const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion });
+      const mp = await c.newPage();
+      await mp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle' });
+      await mp.waitForTimeout(900);
+      const r = await mp.evaluate(() => {
+        const res = performance.getEntriesByType('resource');
+        const sum = (f) => Math.round(res.filter(f).reduce((n, x) => n + (x.encodedBodySize || 0), 0) / 1024);
+        let events = -1;
+        try { events = JSON.parse(sessionStorage.getItem('sovereign_track_v1') || '[]').length; } catch (e) {}
+        return {
+          totalKB: sum(() => true), jsKB: sum((x) => /\.m?js$/.test(x.name)),
+          three: res.some((x) => /three\.module\.js/.test(x.name)),
+          external: res.filter((x) => { try { return new URL(x.name).hostname !== location.hostname; } catch (e) { return false; } }).length,
+          track: typeof window.__track, events, cookieCount: document.cookie ? document.cookie.split(';').filter(Boolean).length : 0,
+        };
+      });
+      await c.close();
+      return r;
+    };
+    const reduced = await measure('reduce');
+    report(!reduced.three, 'PLAN-001 perf: reduced-motion users never download three.js', JSON.stringify(reduced));
+    report(reduced.totalKB <= 650 && reduced.jsKB <= 300, 'PLAN-001 budget: index without WebGL scene stays under budget (JS <= 300KB, total <= 650KB)', `total=${reduced.totalKB}KB js=${reduced.jsKB}KB`);
+    report(reduced.track === 'function' && reduced.events >= 1 && reduced.cookieCount === 0 && reduced.external === 0,
+      'PLAN-001 analytics: __track records pageview in sessionStorage with zero cookies and zero third-party requests', `events=${reduced.events} cookies=${reduced.cookieCount} external=${reduced.external}`);
+    const normal = await measure('no-preference');
+    report(normal.three && normal.totalKB <= 2300 && normal.external === 0, 'PLAN-001 budget: index with WebGL scene stays under total budget (<= 2300KB) and loads zero third-party hosts', `total=${normal.totalKB}KB js=${normal.jsKB}KB three=${normal.three} ext=${normal.external}`);
+  }
 
   await ctx.close();
   await browser.close();

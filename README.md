@@ -62,7 +62,15 @@ node tools/publish-portfolio.mjs --watch        # --watch = รอ CI จนจ�
 
 ## หมายเหตุ
 
-- ทุกหน้าเป็น static HTML ไฟล์เดียวจบในตัวเอง: CSS/JS ฝังในไฟล์นั้น ๆ อยู่แล้ว (ไม่มี build step ไม่มี dependency), ฟอนต์โหลดจาก Google Fonts CDN (ถ้าออฟไลน์จะ fallback เป็น system font — หน้ายังใช้ได้)
+- ทุกหน้าเป็น static HTML ไฟล์เดียวจบในตัวเอง: CSS/JS ฝังในไฟล์นั้น ๆ อยู่แล้ว (ไม่มี build step ไม่มี dependency), **ฟอนต์ self-hosted** ที่ `/fonts/fonts.css` (ดูหัวข้อ PLAN-001 — ไม่มี request ไป Google CDN แล้ว)
+
+## PLAN-001 · ฟอนต์ในเครื่อง · three.js แบบ lazy · analytics privacy-first · งบน้ำหนัก
+
+- **ฟอนต์**: `fonts/` เก็บ woff2 (subset latin + thai) ของ IBM Plex Sans Thai Looped · JetBrains Mono · Noto Sans Thai Looped (SIL OFL 1.1 — ดู `fonts/LICENSE.txt`) · ทุกหน้าอ้าง `/fonts/fonts.css` · หน้า index/demo/en preload น้ำหนัก 400 thai+latin · ถ้าต้องดึงฟอนต์ใหม่/เพิ่มน้ำหนัก: แก้ `FAMILIES` ใน `scripts/fetch-fonts.mjs` แล้วรัน `node scripts/fetch-fonts.mjs` (ต้องมีเน็ต) · ทุกหน้าใน html ต้องมี `/fonts/fonts.css` — audit คุมไว้
+- **three.js lazy**: `future-scene.js` ไม่มี static import ของ `three` แล้ว — เรียก `await import('three')` หลัง `requestIdleCallback` และ **ข้ามทั้งหมดถ้าผู้ใช้ตั้ง reduced-motion** (ประหยัด ~1.3MB บนหน้าแรก) · ฉากยังทำงานเหมือนเดิม (`canvas`, `lumen:ready`)
+- **Analytics (`track.js`)**: ของเราเอง cookieless — ไม่มีคุกกี้ ไม่มี fingerprint · เก็บเหตุการณ์ล่าสุด 100 แถวใน `sessionStorage` คีย์ `sovereign_track_v1` (ดูในคอนโซลด้วย `window.__trackLog()`) · นับ `pageview` และคลิกออกนอกโดเมนเป็น `buy_click` (gumroad/lemonsqueezy/sovereign-os) หรือ `outbound` · ปุ่มใดใส่ `data-track="ชื่อ"` จะถูกนับ · **ถ้าจะส่งเข้าเซิร์ฟเวอร์**: ใส่ `window.__TRACK_CONFIG = { endpoint: 'https://<umami>/api/send', website: '<uuid>' }` ในหน้า (หรือปล่อยว่าง = เก็บในเครื่องอย่างเดียว) ส่งด้วย `navigator.sendBeacon` รูปแบบ Umami
+- **งบน้ำหนัก (audit gate)**: index แบบ reduced-motion ต้อง JS ≤ 300KB และรวม ≤ 650KB · แบบมีฉากรวม ≤ 2300KB · ต้องมี external host = 0 · audit ตรวจ `fonts.css` 3 ตระกูลครบ + ไม่มี `fonts.googleapis` ในทุกหน้า
+- สคริปต์ช่วย (รันซ้ำได้): `scripts/apply-plan-001.mjs` (สลับลิงก์ฟอนต์ทุกหน้า), `scripts/insert-track.mjs` (ใส่ `track.js` ก่อน `nav.js`/`pwa.js`)
 - ไม่มีข้อมูลจริงในหน้า — ตัวเลขบนหน้าเป็นข้อมูลสาธิต
 - `.nojekyll` ทำให้ GitHub Pages เสิร์ฟไฟล์ตรง ๆ ไม่ผ่าน Jekyll (จำเป็นเฉพาะเมื่ออัปโหลดเป็น repo แยก)
 - ถ้า push repo นี้เป็นโฟลเดอร์ย่อยของ repo ใหญ่ ให้ตั้ง Pages source เป็น branch `main` + โฟลเดอร์ `/portfolio`

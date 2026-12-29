@@ -1,10 +1,13 @@
+// PLAN-001: three.module.js (~1.28MB) เป็นตัวหนักสุดของหน้าแรก — ย้ายมาโหลดแบบ lazy หลังหน้าพร้อม (idle)
+// ผู้ใช้ที่ตั้ง reduced-motion จะไม่โหลดเลย (canvas ซ่อน — พื้นหลัง CSS ยังวาดอยู่)
+const bootScene = async () => {
+  const THREE = await import('three');
+  const { EffectComposer } = await import('three/addons/postprocessing/EffectComposer.js');
+  const { RenderPass } = await import('three/addons/postprocessing/RenderPass.js');
+  const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js');
+  const { OutputPass } = await import('three/addons/postprocessing/OutputPass.js');
 // Lumen: one persistent WebGL scene, choreographed by scroll.
 // Liquid chrome core + glass halo ring + chrome orbits + 3-stage morphing particle field.
-import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const canvas = document.getElementById('gl');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -526,3 +529,11 @@ window.LUMEN.intro = () => {
 frame();
 document.documentElement.classList.add('gl-ready');
 window.dispatchEvent(new Event('lumen:ready'));
+
+};
+
+if (document.getElementById('gl') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  (window.requestIdleCallback || ((fn) => setTimeout(fn, 600)))(() => {
+    bootScene().catch((err) => { try { console.warn("scene skipped:", err && err.message); } catch (e) {} });
+  });
+}
