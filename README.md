@@ -69,7 +69,7 @@ node tools/publish-portfolio.mjs --watch        # --watch = รอ CI จนจ�
 - **คู่ไทย–อังกฤษ 12 คู่** (`scripts/apply-hreflang.mjs` ใส่ซ้ำได้): index↔en, buy↔buy-intl, support↔support-en, seal↔seal-en, pay↔pay-en, privacy↔privacy-en, refund↔refund-en, terms↔terms-en, changelog↔changelog-en, for-restaurant↔for-restaurant-en, for-farm↔for-farm-en, for-retail↔for-retail-en
 - ทุกคู่มี `<link rel="alternate" hreflang="th|en|x-default">` สองฝั่ง + ลิงก์สลับภาษาในหน้า (ไทย ↔ EN) · หน้า EN ตั้ง `<html lang="en">`
 - หน้า EN ใหม่: กฎหมาย 4 หน้า + หน้าโซลูชัน 3 หน้า (มี FAQPage + HowTo JSON-LD และลิงก์ demo-os/buy-intl) · audit คุมด้วย checks กลุ่ม `PLAN-003`
-- **ยังต้องทำโดยเจ้าของ** (อยู่นอกโค้ด): โดเมนของตัวเอง + อีเมล support@, บัญชีรับเงินเพิ่ม (Lemon Squeezy), ตั้ง endpoint Umami — ดู `docs/OWNER-ACTIONS-2026-12.md` ใน repo หลัก
+- **ยังต้องทำโดยเจ้าของ** (อยู่นอกโค้ด): ซื้อโดเมนของตัวเองก่อนแล้วจึงตั้งอีเมลถาวร (Cloudflare Email Routing ฟรี → forward ไป Gmail) — ยังไม่ใส่ `support@` ลงเว็บเพราะที่สมัครไว้เป็นแบบทดลองมีอายุจำกัด · ช่องทางรับเงินใช้ Gumroad + PromptPay/โอน ที่มีอยู่แล้ว (Lemon Squeezy สมัครจากไทยไม่ได้ จึงไม่ใช้) · endpoint analytics เลือก Umami (โฮสต์เอง) หรือ Cloudflare Web Analytics — ดู `docs/OWNER-ACTIONS-2026-12.md` ใน repo หลัก
 
 ## PLAN-002 · หน้ากฎหมาย · schema.org · หน้าแยกกลุ่มลูกค้า · หลักฐานจริง
 
