@@ -1344,13 +1344,34 @@ async function main() {
       'widget demo: pasted HTML article is harvested client-side (title/description/H1/links/images/words)',
       JSON.stringify({ rows: hd2.rows, title: hd2.first.title, words: hd2.first.words, h1: hd2.first.h1Count, links: hd2.first.links, images: hd2.first.images }));
 
+    /* PLAN-004: production config routes URL harvests through the harvest-fetch worker, whose
+       SSRF guard blocks 127.0.0.1 by design (unit-tested in the PLAN-004 block below). Audit
+       must not depend on the deployed worker, so this same-origin happy path runs in direct
+       fetch mode by overriding the runtime config, then restores it. */
+    const origCfg = await rp.evaluate(() => window.__HARVEST_FETCH);
+    await rp.evaluate(() => { window.__HARVEST_FETCH = ''; });
     await rp.fill('#harvestUrl', 'http://127.0.0.1:4919/demo.html');
     await rp.click('#harvestBtn');
     await rp.waitForFunction(() => document.querySelectorAll('#ledgerRows .hrow').length === 5, null, { timeout: 8000 });
     const hd3 = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, first: window.__harvest__.items()[0], msg: document.getElementById('harvestMsg').textContent }));
     report(hd3.rows === 5 && /Harvest Ledger/.test(hd3.first.title) && hd3.first.domain === '127.0.0.1' && hd3.first.words > 100 && hd3.first.h1Count >= 1 && /สำเร็จ/.test(hd3.msg),
-      'widget demo: same-origin article URL is fetched and parsed into the ledger',
+      'widget demo: same-origin article URL is fetched and parsed into the ledger (direct mode via config override)',
       JSON.stringify({ rows: hd3.rows, title: hd3.first.title.slice(0, 40), words: hd3.first.words, h1: hd3.first.h1Count }));
+
+    /* PLAN-004 runtime: an unreachable fetch endpoint must fail gracefully — no new row, error surfaced.
+       The deliberate network failure provokes a Chromium console error, so only errors added during
+       this window are dropped afterwards (real errors from the rest of the flows still count). */
+    const errBefore = rerrs.length;
+    await rp.evaluate(() => { window.__HARVEST_FETCH = 'https://harvest-fetch.invalid.example'; });
+    await rp.fill('#harvestUrl', 'https://example.com');
+    await rp.click('#harvestBtn');
+    await rp.waitForTimeout(2500);
+    const hdF = await rp.evaluate(() => ({ rows: document.querySelectorAll('#ledgerRows .hrow').length, msg: document.getElementById('harvestMsg').textContent }));
+    await rp.evaluate((v) => { window.__HARVEST_FETCH = v; }, origCfg);
+    rerrs.length = Math.min(rerrs.length, errBefore);
+    report(hdF.rows === hd3.rows && !/เก็บเกี่ยวสำเร็จจากลิงก์/.test(hdF.msg) && hdF.msg.trim().length > 5,
+      'widget demo: unreachable fetch endpoint fails gracefully — no row added, error message shown',
+      JSON.stringify({ rows: hdF.rows, expect: hd3.rows, msg: hdF.msg.trim().slice(0, 70) }));
 
     const hd4 = await rp.evaluate(() => {
       for (let i = 0; i < 10; i++) window.__harvest__.harvestHtml('<title>บทความทดสอบ ' + i + '</title><h1>หัวข้อ ' + i + '</h1><p>เนื้อหาเพิ่มเติมสำหรับทดสอบว่าใช้ฟรีไม่จำกัดครั้ง</p>');

@@ -327,7 +327,7 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
    ให้แทนค่าว่างด้านล่างด้วย URL ของ worker เช่น
    window.__HARVEST_FETCH = 'https://harvest-fetch.<ชื่อบัญชี>.workers.dev';
    ปล่อยว่าง = ดึงตรงจากเบราว์เซอร์ (ใช้ได้เฉพาะเว็บที่เปิด CORS — เว็บที่กันจะใช้บุ๊กมาร์กเล็ต/วาง HTML แทน) */
-window.__HARVEST_FETCH = '';
+window.__HARVEST_FETCH = 'https://harvest-fetch.oweenhoper.workers.dev';
 </script>
 
 <script>
@@ -575,13 +575,14 @@ window.__HARVEST_FETCH = '';
     var p = parseArticle(html, opts.url || '', opts.title || '');
     return addItem(makeItem(p, { source: opts.source || (p.kind === 'html' ? 'html' : 'text') }));
   }
-  var HARVEST_FETCH = String(window.__HARVEST_FETCH || '').replace(/\/+$/, '');
   function harvestUrl(url) {
     var u;
     try { u = new URL(String(url || ''), location.href); } catch (e) { return Promise.reject(new Error('ลิงก์ไม่ถูกต้อง')); }
     if (!/^https?:$/.test(u.protocol)) return Promise.reject(new Error('รองรับเฉพาะลิงก์ http/https'));
     /* Phase 2: ถ้าเจ้าของตั้ง __HARVEST_FETCH ไว้ จะดึงผ่าน fetch worker (ข้าม CORS ได้)
-       ถ้าไม่ตั้ง ดึงตรงจากเบราว์เซอร์ — เว็บที่กัน CORS จะล้ม แล้วมีข้อความแนะนำทางเลือก */
+       ถ้าไม่ตั้ง ดึงตรงจากเบราว์เซอร์ — เว็บที่กัน CORS จะล้ม แล้วมีข้อความแนะนำทางเลือก
+       อ่านค่า config ตอนกดทุกครั้ง เพื่อให้เทสต์/ผู้ดูแล override ได้ทันทีโดยไม่ต้องรีโหลด */
+    var HARVEST_FETCH = String(window.__HARVEST_FETCH || '').replace(/\/+$/, '');
     var via = HARVEST_FETCH ? HARVEST_FETCH + '?url=' + encodeURIComponent(u.href) : u.href;
     return fetch(via, { credentials: 'omit' }).then(function (res) {
       if (!res.ok) {
