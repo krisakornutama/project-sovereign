@@ -64,6 +64,14 @@ node tools/publish-portfolio.mjs --watch        # --watch = รอ CI จนจ�
 
 - ทุกหน้าเป็น static HTML ไฟล์เดียวจบในตัวเอง: CSS/JS ฝังในไฟล์นั้น ๆ อยู่แล้ว (ไม่มี build step ไม่มี dependency), **ฟอนต์ self-hosted** ที่ `/fonts/fonts.css` (ดูหัวข้อ PLAN-001 — ไม่มี request ไป Google CDN แล้ว)
 
+## PLAN-005 · SEO โครงสร้าง + หน้าช่วยตัดสินใจซื้อ
+
+- **sitemap.xml**: สร้างใหม่ด้วย `scripts/gen-sitemap.mjs` (ใช้ซ้ำได้ — ครอบทุกหน้าจริง 51 หน้า lastmod สด ตัด 404 ออก) · เดิมเก่าและขาด 18 หน้า (รวมหน้าแรก) · audit คุมว่าครบ + lastmod ไม่เก่าเกิน 30 วัน — **เพิ่มหน้าใหม่ต้องรัน gen ก่อน push ไม่งั้น audit ตก**
+- **404.html**: ใหม่ (เดิมไม่มี) — ภาษาไทย + noindex + **absolute path ทั้งหมด** (`/index.html`, `/legal.css` เพราะ GitHub Pages serve 404 ที่ path ใดก็ได้) + ลิงก์นำทางไปเดโม/ราคา/ค้นหา/สนับสนุน
+- **compare.html + compare-en.html**: หน้า "จ่ายครั้งเดียว vs คลาวด์รายเดือน" — ตารางตรงไปตรงมา **ยอมรับจุดแข็งของคลาวด์ด้วย** (การดูแลระบบ) + ระบุชัดว่าใครควรใช้คลาวด์ · FAQPage JSON-LD 4 ข้อ · hreflang คู่ที่ 13 · ลิงก์จาก footer หน้าแรก + หน้าซื้อ
+- **SoftwareApplication JSON-LD**: `demo.html` (Harvest Ledger) + `pos.html` (POS ฟรี) — price 0 + `isAccessibleForFree` ตรงกับข้อความบนหน้า (ใช้ฟรีไม่จำกัด)
+- audit กลุ่ม `PLAN-005`: sitemap ครบ/ไม่มี phantom/lastmod สด · robots ชี้ sitemap · 404 ครบคุณสมบัติ · compare มี schema+ลิงก์ · SoftwareApplication ทั้งสองหน้า
+
 ## PLAN-004 · Harvest Ledger Phase 2 — ดึงบทความข้ามโดเมน (fetch worker)
 
 - **ปัญหา**: ช่อง "ลิงก์บทความ" ใน `demo.html` ดึงตรงจากเบราว์เซอร์ จึงใช้ได้เฉพาะเว็บที่เปิด CORS — เว็บส่วนใหญ่ล้ม

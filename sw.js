@@ -6,7 +6,7 @@
    - ตัดสิน "สำเร็จ" ที่ตอบ 2xx เท่านั้น — คำตอบอื่น (404/502 จาก proxy กลางฯ) ต้องตกลงแคช ไม่งั้นออฟไลน์พัง
    - install ตั้งล่วงหน้าเฉพาะไฟล์ชื่อคงที่ — เจอ 404 ที่รายการไหนก็ข้าม (ไม่ทำ install พังทั้ง sw)
    - bump VERSION เมื่อเปลี่ยนรายการเริ่มต้นใหญ่ ๆ (เก่าจะถูกลบเมื่อ activate) */
-const VERSION = 'sovereign-offline-v10';
+const VERSION = 'sovereign-offline-v11';
 const PAGES_CACHE = VERSION + '-pages';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -17,7 +17,7 @@ const PRECACHE = [
   '/search.html', '/en.html', '/livestock.html', '/fishery.html',
   '/pos.html', '/media.html', '/backup.html', '/verify.html',
   '/privacy.html', '/refund.html', '/terms.html', '/changelog.html',
-  '/for-restaurant.html', '/for-farm.html', '/for-retail.html',
+  '/for-restaurant.html', '/for-farm.html', '/for-retail.html', '/compare.html', '/compare-en.html',
   '/privacy-en.html', '/refund-en.html', '/terms-en.html', '/changelog-en.html',
   '/for-restaurant-en.html', '/for-farm-en.html', '/for-retail-en.html',
   '/nav.css', '/legal.css', '/nav.js', '/pwa.js', '/track.js', '/favicon.svg', '/grid.svg',

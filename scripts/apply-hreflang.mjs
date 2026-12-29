@@ -16,6 +16,7 @@ const PAIRS = [
   ['for-restaurant.html', 'for-restaurant-en.html'],
   ['for-farm.html', 'for-farm-en.html'],
   ['for-retail.html', 'for-retail-en.html'],
+  ['compare.html', 'compare-en.html'],
 ];
 
 let changed = 0;

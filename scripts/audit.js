@@ -1878,6 +1878,7 @@ async function main() {
       ['seal.html', 'seal-en.html'], ['pay.html', 'pay-en.html'], ['privacy.html', 'privacy-en.html'],
       ['refund.html', 'refund-en.html'], ['terms.html', 'terms-en.html'], ['changelog.html', 'changelog-en.html'],
       ['for-restaurant.html', 'for-restaurant-en.html'], ['for-farm.html', 'for-farm-en.html'], ['for-retail.html', 'for-retail-en.html'],
+      ['compare.html', 'compare-en.html'],
     ];
     const badPair = [];
     for (const [th, en] of pairs) {
@@ -1891,7 +1892,7 @@ async function main() {
       if (!enHtml.includes(`href="${th}"`)) badPair.push(en + ':no-switch');
       if (!/<html lang="en"/.test(enHtml)) badPair.push(en + ':lang');
     }
-    report(badPair.length === 0, 'PLAN-003 i18n: 12 Thai/English pairs have reciprocal hreflang (th, en, x-default), language switches, and lang="en"',
+    report(badPair.length === 0, 'PLAN-003 i18n: 13 Thai/English pairs have reciprocal hreflang (th, en, x-default), language switches, and lang="en"',
       badPair.slice(0, 5).join(' ; ') || `${pairs.length} pairs complete`);
     const enSegs = ['for-restaurant-en.html', 'for-farm-en.html', 'for-retail-en.html'];
     const enSegOk = enSegs.filter((f) => {
@@ -1967,6 +1968,66 @@ async function main() {
     report(unit.startsWith('all '),
       'PLAN-004 worker: unit tests in Node — GET-only (405), invalid/ftp/private url rejected (400/403), proxy 200 + CORS echo for allowed origin + body passthrough, 2MB cap truncates with X-Truncated',
       unit);
+  }
+
+  // ── PLAN-005: SEO infrastructure + decision page ──
+  {
+    const BASE = 'https://sovereignoriginshop.dpdns.org/';
+    /* sitemap must cover every real page (except 404) with a fresh lastmod, and list nothing phantom */
+    const allPages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && f !== '404.html');
+    let sm = '', smErr = '';
+    try { sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'); } catch (e) { smErr = 'missing'; }
+    const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    const listed = new Set(locs.map((u) => u.replace(BASE, '') || 'index.html'));
+    const missing = allPages.filter((p) => !listed.has(p));
+    const phantom = [...listed].filter((p) => !allPages.includes(p) && p !== '');
+    const stale = [...sm.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
+    const limit = Date.now() - 30 * 24 * 3600 * 1000;
+    const staleBad = stale.filter((d) => new Date(d).getTime() < limit);
+    report(!smErr && missing.length === 0 && phantom.length === 0 && staleBad.length === 0,
+      `PLAN-005 sitemap: covers all ${allPages.length} pages (no phantom urls) with lastmod fresh (<= 30 days)`,
+      smErr || `missing:${missing.join(',')} phantom:${phantom.join(',')} stale:${staleBad.join(',')}`.slice(0, 150));
+    const robots = fs.existsSync(path.join(ROOT, 'robots.txt')) ? fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8') : '';
+    report(/User-agent:\s*\*/i.test(robots) && /Sitemap:\s*\S*sitemap\.xml/i.test(robots),
+      'PLAN-005 robots: allows all agents and points to sitemap.xml', robots ? 'ok' : 'missing');
+
+    const nf = fs.existsSync(path.join(ROOT, '404.html')) ? fs.readFileSync(path.join(ROOT, '404.html'), 'utf8') : '';
+    const nfOk = /lang="th"/.test(nf) && /noindex/.test(nf) && nf.includes('href="/index.html"') && nf.includes('href="/buy.html"') && nf.includes('href="/demo-os.html"') && nf.includes('/fonts/fonts.css');
+    report(nfOk, 'PLAN-005 404: page exists (thai, noindex, absolute links to home/buy/demo, self-hosted fonts) so any depth of broken url lands well',
+      nf ? `len=${nf.length}` : 'missing');
+
+    const cmpOk = (f) => {
+      if (!fs.existsSync(path.join(ROOT, f))) return false;
+      const h = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      if (!h.includes('buy.html') && !h.includes('buy-intl.html')) return false;
+      try {
+        let hasFaq = false;
+        for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+          for (const n of (JSON.parse(m[1])['@graph'] || [JSON.parse(m[1])])) if (n['@type'] === 'FAQPage' && (n.mainEntity || []).length >= 4) hasFaq = true;
+        }
+        return hasFaq;
+      } catch (e) { return false; }
+    };
+    const idxHtml5 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const buyHtml5 = fs.readFileSync(path.join(ROOT, 'buy.html'), 'utf8');
+    report(cmpOk('compare.html') && cmpOk('compare-en.html') && idxHtml5.includes('href="compare.html"') && buyHtml5.includes('href="compare.html"'),
+      'PLAN-005 compare: thai + english decision pages exist with FAQPage (>=4 Q) JSON-LD and are linked from index + buy',
+      `${cmpOk('compare.html')}/${cmpOk('compare-en.html')} linked:${idxHtml5.includes('href="compare.html"')}/${buyHtml5.includes('href="compare.html"')}`);
+
+    const appSchema = (f, nameNeedle) => {
+      const h = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+        const nodes = JSON.parse(m[1])['@graph'] || [JSON.parse(m[1])];
+        for (const n of nodes) {
+          if (n['@type'] === 'SoftwareApplication' && n.name && n.name.includes(nameNeedle) && n.offers && String(n.offers.price) === '0') return true;
+        }
+      }
+      return false;
+    };
+    let saOk = false, saErr = '';
+    try { saOk = appSchema('demo.html', 'Harvest Ledger') && appSchema('pos.html', ''); } catch (e) { saErr = e.message; }
+    report(saOk, 'PLAN-005 free tools: demo.html and pos.html carry valid SoftwareApplication JSON-LD with price 0 (honest free offer)',
+      saErr || (appSchema('demo.html', 'Harvest Ledger') ? 'demo ok' : 'demo missing') + '/' + (appSchema('pos.html', '') ? 'pos ok' : 'pos missing'));
   }
 
   await ctx.close();
