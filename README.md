@@ -64,6 +64,16 @@ node tools/publish-portfolio.mjs --watch        # --watch = รอ CI จนจ�
 
 - ทุกหน้าเป็น static HTML ไฟล์เดียวจบในตัวเอง: CSS/JS ฝังในไฟล์นั้น ๆ อยู่แล้ว (ไม่มี build step ไม่มี dependency), **ฟอนต์ self-hosted** ที่ `/fonts/fonts.css` (ดูหัวข้อ PLAN-001 — ไม่มี request ไป Google CDN แล้ว)
 
+## PLAN-006 · Accessibility baseline + share cards จริงรายหน้า
+
+- **skip link ทุกหน้า**: `<a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>` (EN: `Skip to main content`) เป็น focusable ตัวแรกของหน้า ซ่อนไว้จนกด Tab (CSS ใน `legal.css`, `future-home.css`, `nav.css` + inline ของหน้าที่ไม่มี shared CSS) — audit วัดจริงในเบราว์เซอร์ว่าโฟกัสแล้วลอยขึ้นมาเห็นได้ + ชี้เป้า `<main id="main">` เดียว
+- **`<main id="main">` ครบ 52 หน้า** (เดิม 41 หน้าไม่มี id · `reel.html` ไม่มี `<main>` เลย และมี 3 `<h1>` → เหลือ 1 + scene อื่นเป็น `<h2 class="h1">`)
+- **id ซ้ำแก้แล้ว**: `index.html` เคยมี `id="faq"` สองที่ (span ซ่อน + section) → section เป็นเจ้าของ id + `scroll-margin-top:90px`
+- **focus-visible ครบ**: ทุกหน้ามี `:focus-visible` outline ใน CSS ที่โหลดจริง (audit สแกน CSSOM)
+- **share cards จริง 12 ใบ** (`media/og/*.jpg` 1200×630): สกรีนช็อตหน้าจริงด้วย `scripts/gen-og-cards.mjs` (Playwright + static server ในตัว) — `index`, `buy`, `buy-intl`, `demo`, `demo-os`, `pos`, `compare`, `compare-en`, `for-restaurant`, `for-farm`, `for-retail`, `en` ชี้ `og:image` / `twitter:image` ของตัวเอง (ไม่ใช่ `og.png` ก้อนเดียว)
+- **meta ครบทุกหน้าที่ indexed**: canonical + og:title/description/url/image/width/height + twitter:card/title/description/image (เดิม 23 หน้าไม่มี og:image, 17 หน้าไม่มี og:title, 7 หน้าไม่มี canonical) — `404.html`/`reel.html` เป็น noindex จึงยกเว้น
+- audit กลุ่ม `PLAN-006`: 6 checks runtime (skip link/first focusable/visible + main, h1 เดียว, ไม่มี id ซ้ำ, alt + ชื่อปุ่ม, focus-visible, lang) + 2 checks source (skip link + CSS, main id) + 3 checks share cards (meta ครบ, ไฟล์จริง 1200×630, การ์ดรายหน้า + generator) — รวม 11 checks ใหม่ · SW v12
+
 ## PLAN-005 · SEO โครงสร้าง + หน้าช่วยตัดสินใจซื้อ
 
 - **sitemap.xml**: สร้างใหม่ด้วย `scripts/gen-sitemap.mjs` (ใช้ซ้ำได้ — ครอบทุกหน้าจริง 51 หน้า lastmod สด ตัด 404 ออก) · เดิมเก่าและขาด 18 หน้า (รวมหน้าแรก) · audit คุมว่าครบ + lastmod ไม่เก่าเกิน 30 วัน — **เพิ่มหน้าใหม่ต้องรัน gen ก่อน push ไม่งั้น audit ตก**

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>รีล 75 วินาที — Sovereign OS (บันทึกหน้าจอแนวตั้ง)</title>
+<meta name="description" content="รีลแนวตั้ง 75 วินาทีของ Sovereign OS — หน้าทำงานสำหรับอัดหน้าจอ ใช้ทำคลิปแนะนำระบบหลังบ้านออฟไลน์">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#030712">
 <link rel="stylesheet" href="/fonts/fonts.css">
@@ -20,8 +21,8 @@ html,body{margin:0;height:100%;background:#0b0b0f;color:#f1ece2;font-family:var(
   opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
 .scene.on{opacity:1;transform:none}
 .eyebrow{font-family:var(--mono);font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;color:rgba(216,211,202,.5)}
-h1{font-size:clamp(1.5rem,7vw,2.05rem);line-height:1.3;margin:0;font-weight:700}
-h1 .accent{color:var(--ok)}
+h1,.h1{font-size:clamp(1.5rem,7vw,2.05rem);line-height:1.3;margin:0;font-weight:700}
+h1 .accent,.h1 .accent{color:var(--ok)}
 p{margin:0;font-size:clamp(.85rem,3.4vw,1rem);color:rgba(231,226,216,.82);line-height:1.55}
 ul{margin:0;padding-left:18px;font-size:clamp(.82rem,3.2vw,.96rem);color:rgba(231,226,216,.85)}
 li{margin:0 0 6px}
@@ -39,10 +40,14 @@ button{font-family:var(--thai);font-size:.82rem;padding:8px 14px;border-radius:6
 button:hover{border-color:var(--ok);color:#a9f0e1}
 button.primary{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);color:#c9f7e7}
 .tip{font-size:.72rem;color:rgba(216,211,202,.55);text-align:center;max-width:430px;line-height:1.5}
+.skip-link{position:fixed;left:10px;top:-64px;z-index:9999;padding:9px 16px;border-radius:0 0 10px 10px;background:#F3EADB;color:#2A2118;border:1px solid rgba(42,33,24,.3);border-top:0;font-family:var(--mono,ui-monospace,monospace);font-size:.75rem;text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:0}
+:focus-visible{outline:2px solid var(--focus, #22d3ee);outline-offset:2px;border-radius:6px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+<main class="wrap" id="main">
   <div class="stage" id="stage">
     <div class="brand">PROJECT SOVEREIGN</div>
 
@@ -76,7 +81,7 @@ button.primary{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);
 
     <section class="scene" data-start="42" data-end="52">
       <span class="eyebrow">ทำไมเชื่อถือได้</span>
-      <h1>ไลเซนส์ตรวจเองได้ <span class="accent">แบบออฟไลน์</span></h1>
+      <h2 class="h1">ไลเซนส์ตรวจเองได้ <span class="accent">แบบออฟไลน์</span></h2>
       <ul>
         <li>เซ็นด้วย Ed25519 — เครื่องคุณตรวจเอง</li>
         <li>ไฟล์ติดตั้งมี SHA-256 ให้เทียบก่อนรัน</li>
@@ -95,7 +100,7 @@ button.primary{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);
 
     <section class="scene" data-start="66" data-end="75">
       <span class="eyebrow">เริ่มวันนี้</span>
-      <h1>เริ่มที่ <span class="accent">฿1,990</span><br>จ่ายครั้งเดียว</h1>
+      <h2 class="h1">เริ่มที่ <span class="accent">฿1,990</span><br>จ่ายครั้งเดียว</h2>
       <p>โอนเข้าบัญชีกรุงไทย<br><strong>4440626505 · กฤษกรณ์ อุตมะ</strong></p>
       <p style="font-family:var(--mono);font-size:.72rem;color:#9be7f3">sovereignoriginshop.dpdns.org/order.html</p>
       <p style="font-size:.72rem;color:rgba(216,211,202,.55)">ส่งสลิป → ได้ไฟล์และไลเซนส์ภายใน 24 ชม. (ปกติ 1 ชม.)</p>
@@ -111,7 +116,7 @@ button.primary{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);
   </div>
   <p class="tip">หน้าทำงานแทนไฟล์วิดีโอ: กดเล่นแล้วอัดหน้าจอเฉพาะกรอบ 9:16 (OBS/ตัวบันทึกหน้าจอของ Windows) เป็นไฟล์แนวตั้ง 75 วินาที
     — ข้อความแคปชันและลำดับโพสต์อยู่ใน <span style="font-family:var(--mono)">marketing/reel-copy.md</span></p>
-</div>
+</main>
 
 <script>
 (function () {

@@ -161,7 +161,8 @@ async function main() {
 
   /* เก็บผลด่านที่ต้อง "วัด" ไม่ใช่แค่ "หน้าพังไหม" — ฟอนต์ต้องถูกใช้จริง, ข้อความห้ามถูกตัดเงียบ,
      ปุ่มห้ามมีแค่สัญลักษณ์เป็นชื่อ (ถ้าฟอนต์ emoji หายผู้ใช้ต้องยังใช้เว็บได้) */
-  const gate = { fontFails: [], clipFails: [], emojiFails: [], iconFails: [], textLen: {}, textLenMobile: {} };
+  const gate = { fontFails: [], clipFails: [], emojiFails: [], iconFails: [], textLen: {}, textLenMobile: {},
+    a11ySkip: [], a11yHead: [], a11yIds: [], a11yNames: [], a11yFocus: [], a11yLang: [] };
   /* หน้าบางหน้ามีข้อความที่ "พิมพ์ทีละตัว" (บูต/จำลอง) — วัดตอนกำลังพิมพ์จะเทียบกันไม่ได้
      จึงรอให้จำนวนตัวอักษรนิ่งก่อน (2 ตัวอย่างติดกันเท่ากัน) แล้วค่อยใช้เทียบ */
   /* ตัวชี้วัด "ข้อความคงที่" — นับเฉพาะโหนดข้อความที่ตัวเลขไม่เปลี่ยนระหว่างสองครั้งห่างกัน 1.2 วิ
@@ -219,7 +220,64 @@ async function main() {
     const s = await staticTextLen(page);
     return { len: s.len, liveLen: s.liveLen, settled: s.settled, stableNodes: s.stable, totalNodes: s.total };
   }
-  const probe = (p) => p.evaluate(() => {
+  const probe = (p, waitForFocus) => p.evaluate(async (waitFocus) => {
+    /* PLAN-006 a11y: measured on the real rendered DOM — skip link must be first in tab order,
+       reveal itself on focus, target the single <main id="main">; one visible h1; no dup ids;
+       every img has alt; no visible control without an accessible name; focus-visible outline exists */
+    const visEl = (el) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+    };
+    const a11y = { skip: false, skipFirst: false, skipVisible: false, skipTarget: false, mainCount: 0, mainId: '', h1: 0, imgNoAlt: 0, dupIds: [], unnamed: 0, lang: '', focusCss: false };
+    const skip = document.querySelector('a.skip-link');
+    if (skip) {
+      a11y.skip = true;
+      const focusables = [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')]
+        .filter((el) => !el.disabled && (el.getAttribute('tabindex') || '') !== '-1' && (visEl(el) || el.classList.contains('skip-link')));
+      a11y.skipFirst = focusables[0] === skip;
+      const href = skip.getAttribute('href') || '';
+      const tgt = href.startsWith('#') ? document.getElementById(href.slice(1)) : null;
+      a11y.skipTarget = !!tgt && tgt.tagName === 'MAIN';
+      /* วัดกฎ :focus ตรง ๆ ไม่ผูกกับจังหวะ transition (หน้าหนัก ๆ อย่าง index ทำให้ transition เดินช้า
+         จนการวัดไม่นิ่ง) — ปิด transition เฉพาะตอนวัด แล้วโฟกัส: ถ้ากฎ :focus ทำงาน top ต้องขยับขึ้นจอทันที */
+      if (waitFocus) skip.style.transition = 'none';
+      skip.focus();
+      if (waitFocus) {
+        const t0 = performance.now();
+        while (performance.now() - t0 < 800) {
+          await new Promise((r) => setTimeout(r, 40));
+          if (skip.getBoundingClientRect().top >= 0) break;
+        }
+      }
+      const sr = skip.getBoundingClientRect();
+      a11y.skipTop = Math.round(sr.top);
+      a11y.skipVisible = sr.top >= 0 && sr.bottom > 0 && sr.width > 0;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    }
+    const mains = [...document.querySelectorAll('main')];
+    a11y.mainCount = mains.length;
+    a11y.mainId = mains.length === 1 ? mains[0].id : '';
+    a11y.h1 = [...document.querySelectorAll('h1')].filter(visEl).length;
+    a11y.imgNoAlt = [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')).length;
+    const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+    a11y.dupIds = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+    a11y.unnamed = [...document.querySelectorAll('a, button, [role="button"]')].filter((el) => {
+      if (!visEl(el)) return false;
+      const txt = (el.innerText || '').trim();
+      const aria = (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title') || '').trim();
+      const imgAlt = [...el.querySelectorAll('img')].some((i) => (i.getAttribute('alt') || '').trim());
+      return !txt && !aria && !imgAlt;
+    }).length;
+    a11y.lang = document.documentElement.lang || '';
+    outer: for (const ss of document.styleSheets) {
+      let rules = [];
+      try { rules = ss.cssRules; } catch (e) { continue; }
+      for (const rule of rules) {
+        const sel = rule.selectorText || '';
+        if (sel.includes(':focus-visible') && /outline/.test(rule.style ? rule.style.cssText : '')) { a11y.focusCss = true; break outer; }
+      }
+    }
     /* `document.fonts.check()` ตอบ true ให้ตระกูลที่ไม่รู้จัก (ถือเป็น system font) —
        ตัวที่พิสูจน์ "โหลดมาจริง" คือจำนวน @font-face ของตระกูลนั้นที่ status=loaded */
     const loadedFaces = (needle) => [...document.fonts].filter((f) => f.family.includes(needle) && f.status === 'loaded').length;
@@ -270,8 +328,8 @@ async function main() {
       faces: { ibm: loadedFaces('IBM Plex Sans Thai Looped'), noto: loadedFaces('Noto Sans Thai Looped'), mono: loadedFaces('JetBrains Mono') },
       needs: { mono: uses('JetBrains Mono'), thaiInMono: thaiIn('JetBrains Mono') },
       widths: { ibm: wIbm, noto: wNoto, serif: wSerif }, clipped, clipSample, emojiOnly, iconsLonely, iconSample,
-      textLen: document.body.innerText.length };
-  });
+      textLen: document.body.innerText.length, a11y };
+  }, waitForFocus);
   /* ด่านฟอนต์: ตระกูลที่ "หน้านี้ใช้จริง" ต้องโหลดมาจริง (หน้าที่ไม่ได้ใช้ ไม่ต้องมี) */
   const fontGate = (m) => {
     const bad = [];
@@ -296,12 +354,24 @@ async function main() {
       await p.waitForTimeout(150);
       const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       report(errs.length === 0 && overflow === 0, `${label} ${page}`, `errors=${errs.length} overflow=${overflow}${errs.length ? ' :: ' + errs.join(' | ').slice(0, 160) : ''}`);
-      const m = await probe(p);
+      const m = await probe(p, label === 'desktop');
       const at = `${label.trim()} ${page}`;
       for (const why of fontGate(m)) gate.fontFails.push(`${at} ${why}`);
       if (m.clipped) gate.clipFails.push(`${at} ${m.clipped} clipped :: ${m.clipSample.join(' | ')}`);
       if (m.emojiOnly.length) gate.emojiFails.push(`${at} :: ${m.emojiOnly.join(' | ')}`);
       if (m.iconsLonely) gate.iconFails.push(`${at} ${m.iconsLonely} :: ${m.iconSample.join(' | ')}`);
+      if (label === 'desktop') {
+        const a = m.a11y;
+        if (!(a.skip && a.skipFirst && a.skipVisible && a.skipTarget && a.mainCount === 1 && a.mainId === 'main')) {
+          gate.a11ySkip.push(`${at} skip=${+a.skip} first=${+a.skipFirst} vis=${+a.skipVisible} top=${a.skipTop} tgt=${+a.skipTarget} main=${a.mainCount}/${a.mainId || 'noid'}`);
+        }
+        if (a.h1 !== 1) gate.a11yHead.push(`${at} h1=${a.h1}`);
+        if (a.dupIds.length) gate.a11yIds.push(`${at} dup=${a.dupIds.join('/')}`);
+        if (a.imgNoAlt || a.unnamed) gate.a11yNames.push(`${at} imgNoAlt=${a.imgNoAlt} unnamed=${a.unnamed}`);
+        if (!a.focusCss) gate.a11yFocus.push(`${at}`);
+        const expectEn = page.endsWith('-en.html') || page === 'en.html' || page === 'buy-intl.html';
+        if (a.lang !== (expectEn ? 'en' : 'th')) gate.a11yLang.push(`${at} lang=${a.lang || 'missing'}`);
+      }
       if (label === 'desktop') gate.textLen[page] = await settledTextLen(p);
       else if (label.startsWith('mobile')) gate.textLenMobile[page] = await settledTextLen(p);
       await ctx.close();
@@ -318,6 +388,21 @@ async function main() {
     gate.emojiFails.length ? gate.emojiFails.slice(0, 4).join(' ; ') : 'links/buttons/summary all carry text or aria-label');
   report(gate.iconFails.length === 0, 'no icon stands without adjacent text (meaning not carried by emoji)',
     gate.iconFails.length ? gate.iconFails.slice(0, 4).join(' ; ') : 'every emoji-only node has text next to it');
+
+  /* PLAN-006 runtime accessibility — measured on the rendered DOM of every page */
+  report(gate.a11ySkip.length === 0,
+    'PLAN-006 a11y: a skip link is the first focusable control on every page, becomes visible when focused, and targets the single <main id="main">',
+    gate.a11ySkip.length ? gate.a11ySkip.slice(0, 4).join(' ; ') : `${pages.length} pages measured in-browser (desktop)`);
+  report(gate.a11yHead.length === 0, 'PLAN-006 a11y: exactly one visible <h1> per page',
+    gate.a11yHead.length ? gate.a11yHead.slice(0, 4).join(' ; ') : `${pages.length} pages`);
+  report(gate.a11yIds.length === 0, 'PLAN-006 a11y: no duplicate ids in any rendered page (labels/aria refs stay unambiguous)',
+    gate.a11yIds.length ? gate.a11yIds.slice(0, 4).join(' ; ') : `${pages.length} pages`);
+  report(gate.a11yNames.length === 0, 'PLAN-006 a11y: every img carries alt and no visible control has an empty accessible name',
+    gate.a11yNames.length ? gate.a11yNames.slice(0, 4).join(' ; ') : `${pages.length} pages`);
+  report(gate.a11yFocus.length === 0, 'PLAN-006 a11y: a :focus-visible outline rule is active in the computed CSS of every page',
+    gate.a11yFocus.length ? gate.a11yFocus.slice(0, 4).join(' ; ') : `${pages.length} pages`);
+  report(gate.a11yLang.length === 0, 'PLAN-006 a11y: html lang matches the page language (th; en for -en/en/buy-intl)',
+    gate.a11yLang.length ? gate.a11yLang.slice(0, 4).join(' ; ') : `${pages.length} pages`);
 
   // widget smoke checks
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -1796,6 +1881,11 @@ async function main() {
       const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion });
       const mp = await c.newPage();
       await mp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle' });
+      if (reducedMotion !== 'reduce') {
+        /* requestIdleCallback can fire late on a busy headless runner — wait until the lazy scene
+           actually starts (still fails the check below if it never loads within 5s) */
+        await mp.waitForFunction(() => performance.getEntriesByType('resource').some((x) => /three\.module\.js/.test(x.name)), null, { timeout: 5000 }).catch(() => {});
+      }
       await mp.waitForTimeout(900);
       const r = await mp.evaluate(() => {
         const res = performance.getEntriesByType('resource');
@@ -2028,6 +2118,135 @@ async function main() {
     try { saOk = appSchema('demo.html', 'Harvest Ledger') && appSchema('pos.html', ''); } catch (e) { saErr = e.message; }
     report(saOk, 'PLAN-005 free tools: demo.html and pos.html carry valid SoftwareApplication JSON-LD with price 0 (honest free offer)',
       saErr || (appSchema('demo.html', 'Harvest Ledger') ? 'demo ok' : 'demo missing') + '/' + (appSchema('pos.html', '') ? 'pos ok' : 'pos missing'));
+  }
+
+  // ── PLAN-006: accessibility baseline + honest per-page share cards ──
+  {
+    const BASE6 = 'https://sovereignoriginshop.dpdns.org/';
+    const pageCss = (h) => {
+      let css = '';
+      for (const m of h.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)) {
+        const href = (m[0].match(/href="([^"]+)"/) || [])[1] || '';
+        const p = path.join(ROOT, href.replace(/^\//, ''));
+        if (href && fs.existsSync(p)) css += fs.readFileSync(p, 'utf8') + '\n';
+      }
+      for (const m of h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) css += m[1] + '\n';
+      return css;
+    };
+    const missingSkip = [], missingMain = [];
+    for (const pg of pages) {
+      const h = fs.readFileSync(path.join(ROOT, pg), 'utf8');
+      const en = pg.endsWith('-en.html') || pg === 'en.html' || pg === 'buy-intl.html';
+      const bodyAt = h.search(/<body[^>]*>/);
+      const afterBody = bodyAt >= 0 ? h.slice(bodyAt) : h;
+      const hasSkip = /<a\b[^>]*class="skip-link"[^>]*href="#main"[^>]*>/.test(afterBody) &&
+        afterBody.includes(en ? 'Skip to main content' : 'ข้ามไปเนื้อหาหลัก');
+      const css = pageCss(h);
+      const hasCss = /\.skip-link\s*\{/.test(css) && /:focus-visible\s*\{[^}]*outline/.test(css);
+      if (!hasSkip || !hasCss) missingSkip.push(pg + (hasSkip ? '' : ':noskip') + (hasCss ? '' : ':nocss'));
+      if (!/<main\b[^>]*\bid="main"/.test(h)) missingMain.push(pg);
+    }
+    report(missingSkip.length === 0,
+      'PLAN-006 a11y source: every page carries a localized skip link to #main, and the CSS it loads hides .skip-link until focused + defines a :focus-visible outline',
+      missingSkip.length ? missingSkip.slice(0, 6).join(', ') : `${pages.length} pages`);
+    report(missingMain.length === 0,
+      'PLAN-006 a11y source: every page marks its content region as <main id="main"> (the skip-link target)',
+      missingMain.length ? missingMain.slice(0, 6).join(', ') : `${pages.length} pages`);
+
+    const metas = (h) => {
+      const out = { prop: {}, name: {} };
+      for (const tag of h.match(/<meta\b[^>]*>/g) || []) {
+        const attrs = {};
+        for (const a of tag.matchAll(/([a-zA-Z:-]+)="([^"]*)"/g)) attrs[a[1]] = a[2];
+        if (attrs.property) out.prop[attrs.property] = attrs.content || '';
+        if (attrs.name) out.name[attrs.name] = attrs.content || '';
+      }
+      return out;
+    };
+    const canonicalOf = (h) => {
+      for (const tag of h.match(/<link\b[^>]*>/g) || []) {
+        if (!/rel="canonical"/.test(tag)) continue;
+        return (tag.match(/href="([^"]+)"/) || [])[1] || '';
+      }
+      return '';
+    };
+    const imgSize = (file) => {
+      let b;
+      try { b = fs.readFileSync(file); } catch (e) { return null; }
+      if (b.length > 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
+        return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), kind: 'png' };
+      }
+      if (b.length > 4 && b[0] === 0xff && b[1] === 0xd8) {
+        let i = 2;
+        while (i + 9 < b.length) {
+          if (b[i] !== 0xff) { i++; continue; }
+          const marker = b[i + 1];
+          if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+            return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5), kind: 'jpeg' };
+          }
+          if (marker === 0xd8 || marker === 0xd9) { i += 2; continue; }
+          i += 2 + b.readUInt16BE(i + 2);
+        }
+      }
+      return null;
+    };
+    const NOINDEX = new Set(['404.html', 'reel.html']);
+    const ogMissing = [], ogDimsBad = [], ogFiles = new Map();
+    for (const pg of pages) {
+      const h = fs.readFileSync(path.join(ROOT, pg), 'utf8');
+      const m = metas(h);
+      const image = m.prop['og:image'] || '';
+      if (image.startsWith(BASE6)) {
+        const rel = image.slice(BASE6.length);
+        if (!ogFiles.has(rel)) ogFiles.set(rel, path.join(ROOT, rel));
+      }
+      if (NOINDEX.has(pg)) continue;
+      const expected = BASE6 + (pg === 'index.html' ? '' : pg);
+      const bad = [];
+      if (canonicalOf(h) !== expected) bad.push('canonical');
+      if (!m.prop['og:title']) bad.push('og:title');
+      if (!m.prop['og:description']) bad.push('og:description');
+      if (m.prop['og:url'] !== expected) bad.push('og:url');
+      if (!image.startsWith(BASE6)) bad.push('og:image');
+      if (m.prop['og:image:width'] !== '1200' || m.prop['og:image:height'] !== '630') bad.push('og:image:size');
+      if (m.name['twitter:card'] !== 'summary_large_image') bad.push('twitter:card');
+      if (!(m.name['twitter:image'] || '').startsWith(BASE6)) bad.push('twitter:image');
+      if (bad.length) ogMissing.push(`${pg}:${bad.join('+')}`);
+    }
+    report(ogMissing.length === 0,
+      'PLAN-006 share cards: every indexed page has a self-canonical plus complete og/twitter metadata (title, description, url, 1200x630 image)',
+      ogMissing.length ? ogMissing.slice(0, 5).join(' ; ') : `${pages.length - NOINDEX.size} indexed pages`);
+
+    for (const [rel, file] of ogFiles) {
+      const sz = imgSize(file);
+      if (!sz || sz.w !== 1200 || sz.h !== 630) ogDimsBad.push(`${rel}:${sz ? sz.w + 'x' + sz.h : 'missing'}`);
+    }
+    report(ogFiles.size > 0 && ogDimsBad.length === 0,
+      'PLAN-006 share cards: every referenced og:image resolves to a real local file whose true pixel dimensions are 1200x630',
+      ogDimsBad.length ? ogDimsBad.slice(0, 5).join(', ') : `${ogFiles.size} image files measured`);
+
+    const CARDS = {
+      'index.html': 'index.jpg', 'buy.html': 'buy.jpg', 'buy-intl.html': 'buy-intl.jpg',
+      'demo.html': 'demo.jpg', 'demo-os.html': 'demo-os.jpg', 'pos.html': 'pos.jpg',
+      'compare.html': 'compare.jpg', 'compare-en.html': 'compare-en.jpg',
+      'for-restaurant.html': 'for-restaurant.jpg', 'for-farm.html': 'for-farm.jpg',
+      'for-retail.html': 'for-retail.jpg', 'en.html': 'en.jpg',
+    };
+    const cardBad = [];
+    const seenCard = new Set();
+    for (const [pg, file] of Object.entries(CARDS)) {
+      const h = fs.readFileSync(path.join(ROOT, pg), 'utf8');
+      const img = metas(h).prop['og:image'] || '';
+      const want = BASE6 + 'media/og/' + file;
+      const sz = imgSize(path.join(ROOT, 'media', 'og', file));
+      if (img !== want || !sz || sz.w !== 1200 || sz.h !== 630 || seenCard.has(want)) cardBad.push(`${pg}->${img.replace(BASE6, '')}`);
+      seenCard.add(want);
+    }
+    const genPath = path.join(ROOT, 'scripts', 'gen-og-cards.mjs');
+    const genOk = fs.existsSync(genPath) && /1200/.test(fs.readFileSync(genPath, 'utf8')) && /630/.test(fs.readFileSync(genPath, 'utf8'));
+    report(cardBad.length === 0 && genOk,
+      'PLAN-006 share cards: key pages each carry their own real-screenshot 1200x630 card under media/og/ (distinct files) and scripts/gen-og-cards.mjs regenerates them',
+      (cardBad.length ? cardBad.slice(0, 5).join(', ') : `${seenCard.size} distinct cards`) + (genOk ? ' + generator' : ' ; generator missing'));
   }
 
   await ctx.close();

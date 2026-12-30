@@ -68,9 +68,26 @@ li{margin:0 0 10px}
 footer{max-width:760px;margin:0 auto;padding:0 20px 60px;font-size:.78rem;
   color:rgba(216,211,202,.45)}
 footer a{color:rgba(216,211,202,.6)}
+.skip-link{position:fixed;left:10px;top:-64px;z-index:9999;padding:9px 16px;border-radius:0 0 10px 10px;background:#F3EADB;color:#2A2118;border:1px solid rgba(42,33,24,.3);border-top:0;font-family:var(--mono,ui-monospace,monospace);font-size:.75rem;text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:0}
 </style>
+<link rel="canonical" href="https://sovereignoriginshop.dpdns.org/release-verify.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Project Sovereign">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="ตรวจไฟล์ที่ดาวน์โหลด — Sovereign OS release verification">
+<meta property="og:description" content="กุญแจสาธารณะและคำสั่งตรวจ release ของ Sovereign OS: ตรวจว่าไฟล์ที่ดาวน์โหลดมาเป็นไบต์เดียวกันกับที่ผู้พัฒนาลงนามไว้ โดยไม่ต้องเชื่อ GitHub และไม่ต้องต่อเน็ต">
+<meta property="og:url" content="https://sovereignoriginshop.dpdns.org/release-verify.html">
+<meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ตรวจไฟล์ที่ดาวน์โหลด — Sovereign OS release verification">
+<meta name="twitter:description" content="กุญแจสาธารณะและคำสั่งตรวจ release ของ Sovereign OS: ตรวจว่าไฟล์ที่ดาวน์โหลดมาเป็นไบต์เดียวกันกับที่ผู้พัฒนาลงนามไว้ โดยไม่ต้องเชื่อ GitHub และไม่ต้องต่อเน็ต">
+<meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 </head>
 <body>
+<a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
 
 <header class="desk-head">
   <a class="wordmark" href="index.html">PROJECT<span> SOVEREIGN</span></a>
@@ -84,7 +101,7 @@ footer a{color:rgba(216,211,202,.6)}
   </nav>
 </header>
 
-<main>
+<main id="main">
   <p class="eyebrow">release verification</p>
   <h1>ตรวจว่าไฟล์ที่คุณดาวน์โหลดคือไบต์ที่ผู้พัฒนาลงนามไว้</h1>
   <p class="lede">ทุก release ของ Sovereign OS มาพร้อมเอกสาร <code>sovereign-attest.json</code>

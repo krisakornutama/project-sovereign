@@ -105,6 +105,8 @@ h1 .en{display:block;font-size:.42em;font-style:italic;font-weight:400;
   .chan .l{white-space:normal}
   .chan .a{white-space:normal;text-align:right;font-size:.68rem;max-width:64%;overflow:visible}
 }
+.skip-link{position:fixed;left:10px;top:-64px;z-index:9999;padding:9px 16px;border-radius:0 0 10px 10px;background:#F3EADB;color:#2A2118;border:1px solid rgba(42,33,24,.3);border-top:0;font-family:var(--mono,ui-monospace,monospace);font-size:.75rem;text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:0}
 </style>
 <link rel="canonical" href="https://sovereignoriginshop.dpdns.org/me.html">
 <link rel="manifest" href="manifest.webmanifest">
@@ -123,6 +125,7 @@ h1 .en{display:block;font-size:.42em;font-style:italic;font-weight:400;
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 </head>
 <body>
+<a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
 <header class="desk-head">
   <a class="wordmark" href="index.html">PROJECT<span> SOVEREIGN</span></a>
   <nav class="desk-nav" aria-label="เมนูหลัก">
@@ -137,7 +140,7 @@ h1 .en{display:block;font-size:.42em;font-style:italic;font-weight:400;
   </nav>
 </header>
 
-<main class="desk">
+<main class="desk" id="main">
   <p class="eyebrow">หน้าผู้เขียน · Author page</p>
   <article class="leaf">
     <svg class="stamp" viewBox="0 0 120 120" role="img" aria-label="ตรารับรอง: ผู้เขียน — กฤษกรณ์ อุตมะ">

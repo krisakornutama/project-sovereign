@@ -107,12 +107,26 @@ footer{border-top:1px solid var(--line);padding:18px 20px;text-align:center;colo
 footer a{color:var(--dim)}
 .warn{color:#fecaca;font-size:.85rem;margin:8px 0 0}
 [hidden]{display:none !important}
+.skip-link{position:fixed;left:10px;top:-64px;z-index:9999;padding:9px 16px;border-radius:0 0 10px 10px;background:#F3EADB;color:#2A2118;border:1px solid rgba(42,33,24,.3);border-top:0;font-family:var(--mono,ui-monospace,monospace);font-size:.75rem;text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:0}
 </style>
 <link rel="alternate" hreflang="th" href="https://sovereignoriginshop.dpdns.org/seal.html">
 <link rel="alternate" hreflang="en" href="https://sovereignoriginshop.dpdns.org/seal-en.html">
 <link rel="alternate" hreflang="x-default" href="https://sovereignoriginshop.dpdns.org/seal.html">
+<link rel="canonical" href="https://sovereignoriginshop.dpdns.org/seal.html">
+<meta property="og:site_name" content="Project Sovereign">
+<meta property="og:locale" content="th_TH">
+<meta property="og:url" content="https://sovereignoriginshop.dpdns.org/seal.html">
+<meta property="og:image" content="https://sovereignoriginshop.dpdns.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ตราประทับไฟล์ — Sovereign Seal (ฟรี ออฟไลน์)">
+<meta name="twitter:description" content="เซ็นและตรวจไฟล์แบบออฟไลน์: ลากไฟล์ใดก็ได้ ได้ลายนิ้วมือ SHA-256 และตราที่เซ็นด้วย Ed25519 แล้วใครก็ตรวจได้ว่าไฟล์ถูกแก้หรือไม่ โดยไม่ต้องมีบัญชี ไม่ต้องต่อเน็ต ไม่มีเซิร์ฟเวอร์">
+<meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 </head>
 <body>
+<a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
 
 <header class="bar">
   <a class="brand" href="index.html">SOVEREIGN<span>·</span>SEAL</a>
@@ -125,7 +139,7 @@ footer a{color:var(--dim)}
   </nav>
 </header>
 
-<main>
+<main id="main">
   <p class="eyebrow">ฟรี · ไม่ต้องติดตั้ง · ไม่มีบัญชี</p>
   <h1>ตราประทับไฟล์</h1>
   <p class="lede">ใครก็แก้ไฟล์คุณได้ แต่แก้ไม่ได้โดยที่คุณไม่รู้ — ลากไฟล์ใดก็ได้

@@ -16,6 +16,11 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 a{color:var(--cyan);overflow-wrap:anywhere}
 ::selection{background:rgba(52,211,153,.32);color:#ecfdf5}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+/* PLAN-006: skip link — hidden until keyboard focus, then pinned to the top-left corner */
+.skip-link{position:fixed;left:10px;top:-64px;z-index:9999;padding:9px 16px;border-radius:0 0 10px 10px;
+  background:#F3EADB;color:#2A2118;border:1px solid rgba(42,33,24,.3);border-top:0;
+  font-family:var(--mono);font-size:.75rem;text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:0}
 .bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;
   padding:12px 20px;border-bottom:1px solid rgba(52,211,153,.16)}
 .brand{font-family:var(--mono);font-weight:700;font-size:.78rem;letter-spacing:.18em;color:#eaf7f1;text-decoration:none}
