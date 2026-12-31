@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>งานของฉัน — งานและข้อมูลที่เก็บในเครื่องคุณ | Project Sovereign</title>
 <meta name="description" content="รวมงานที่คุณทำในเว็บนี้ไว้ที่เดียว: บิลขายออฟไลน์ ออเดอร์เดโม สถานะเช็กลิสต์สำรอง และเครื่องมือที่ใช้บ่อย — ข้อมูลอยู่ในเบราว์เซอร์เครื่องคุณ สำรองและกู้คืนได้">
-<meta name="theme-color" content="#030712">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Ccircle cx='8' cy='8' r='4.5' fill='none' stroke='%2322d3ee' stroke-width='1.5'/%3E%3Cpath d='M6 10l2 2 4-4' stroke='%2334d399' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#04060b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2304060b'/%3E%3Ccircle cx='8' cy='8' r='4.5' fill='none' stroke='%2322d3ee' stroke-width='1.5'/%3E%3Cpath d='M6 10l2 2 4-4' stroke='%235eead4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://sovereignoriginshop.dpdns.org/my.html">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
@@ -16,309 +16,394 @@
 <meta property="og:description" content="รวมบิลขายออฟไลน์ ออเดอร์เดโม และเช็กลิสต์สำรองไว้ที่เดียว สำรองและกู้คืนงานทั้งหมดได้จากไฟล์เดียว ข้อมูลอยู่ในเครื่องคุณ">
 <meta property="og:url" content="https://sovereignoriginshop.dpdns.org/my.html">
 <meta property="og:image" content="https://sovereignoriginshop.dpdns.org/media/og/my.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Project Sovereign — วันนี้ งานของคุณอยู่ที่เดียว">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="งานของฉัน — งานและข้อมูลที่เก็บในเครื่องคุณ">
 <meta name="twitter:description" content="รวมบิลขายออฟไลน์ ออเดอร์เดโม และเช็กลิสต์สำรองไว้ที่เดียว สำรองและกู้คืนงานทั้งหมดได้จากไฟล์เดียว">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/media/og/my.jpg">
 
-
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="nav.css">
 <style>
 :root{
-  --bg:#030712; --panel:rgba(17,24,39,.55); --line:rgba(52,211,153,.16);
-  --green:#34d399; --cyan:#22d3ee; --txt:#e5e7eb; --dim:#9ca3af; --faint:#6b7280;
-  --warn:#fbbf24; --danger:#f87171;
+  --bg:#04060b; --panel:rgba(13,18,28,.78); --panel2:rgba(8,12,20,.88);
+  --line:rgba(148,163,184,.14); --line2:rgba(148,163,184,.26);
+  --txt:#e8ecf3; --dim:#8b96a8; --faint:#5f6a7a;
+  --cyan:#22d3ee; --teal:#5eead4; --amber:#fbbf24; --violet:#a78bfa; --green:#34d399; --danger:#f87171;
+  --grad:linear-gradient(100deg,#5eead4,#22d3ee 48%,#fbbf24);
   --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
   --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--thai);line-height:1.65;-webkit-font-smoothing:antialiased}
-body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
-  radial-gradient(1100px 620px at 10% -12%,rgba(52,211,153,.11),transparent 62%),
-  radial-gradient(980px 620px at 90% -8%,rgba(34,211,238,.10),transparent 64%),
-  radial-gradient(1200px 700px at 50% 115%,rgba(52,211,153,.06),transparent 62%)}
-::selection{background:rgba(52,211,153,.35);color:#ecfdf5}
-:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
-a{color:var(--green)}
-.topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:13px 24px;border-bottom:1px solid var(--line);background:rgba(3,7,18,.86);backdrop-filter:blur(8px)}
-.topnav{display:flex;gap:15px;font-family:var(--mono);font-size:.72rem;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-.topnav::-webkit-scrollbar{display:none}
-.topnav a{color:var(--dim);text-decoration:none}
-.topnav a:hover{color:var(--green)}
-.topnav a[aria-current="page"]{color:var(--green);border-bottom:1px solid var(--green)}
-.topbar-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
-.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.85rem;text-decoration:none;padding:9px 16px;border-radius:8px;transition:box-shadow .15s ease,background .15s ease,border-color .15s ease;cursor:pointer;border:none;font-family:inherit;white-space:nowrap}
-.btn-primary{background:var(--green);color:#030712}
-.btn-primary:hover{box-shadow:0 0 24px rgba(52,211,153,.4)}
-.btn-ghost{border:1px solid rgba(52,211,153,.4);color:var(--green);background:transparent}
-.btn-ghost:hover{border-color:var(--green);background:rgba(52,211,153,.08)}
-.btn-sm{font-size:.75rem;padding:6px 12px}
-.sbtn{font-family:var(--mono);font-size:.74rem;padding:9px 14px;border-radius:8px;cursor:pointer;
-  border:1px solid rgba(52,211,153,.4);background:transparent;color:var(--green);display:inline-flex;align-items:center;gap:6px}
-.sbtn:hover{background:rgba(52,211,153,.08)}
-.sbtn.solid{background:var(--green);color:#030712;border-color:var(--green);font-weight:700}
-.sbtn.solid:hover{box-shadow:0 0 20px rgba(52,211,153,.35)}
-.sbtn.danger{border-color:rgba(248,113,113,.45);color:var(--danger)}
-.sbtn.danger:hover{background:rgba(248,113,113,.08)}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--thai);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(1000px 520px at 8% -10%,rgba(34,211,238,.13),transparent 62%),
+  radial-gradient(900px 560px at 92% -6%,rgba(251,191,36,.09),transparent 64%),
+  radial-gradient(900px 600px at 50% 112%,rgba(167,139,250,.08),transparent 66%)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px);
+  background-size:68px 68px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 55% at 50% 0%,#000 20%,transparent 76%);
+  mask-image:radial-gradient(ellipse 90% 55% at 50% 0%,#000 20%,transparent 76%)}
+::selection{background:rgba(34,211,238,.35);color:#ecfeff}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px}
+a{color:var(--cyan)}
+.skip-link{position:fixed;left:10px;top:-64px;z-index:9999;padding:9px 16px;border-radius:0 0 10px 10px;
+  background:#0b1220;color:#ecfeff;border:1px solid var(--cyan);border-top:0;font-family:var(--mono);font-size:.75rem;text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:0}
 
-html{scroll-padding-top:70px}
-main section{max-width:1080px;margin:0 auto;padding:40px 24px;scroll-margin-top:70px}
-.hero{padding-top:58px;padding-bottom:22px}
-.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;color:var(--cyan);margin:0 0 14px}
-h1{font-size:clamp(1.9rem,5vw,3.1rem);font-weight:700;line-height:1.2;margin:0 0 18px;max-width:820px}
-h1 em{font-style:normal;color:var(--green);text-shadow:0 0 24px rgba(52,211,153,.35)}
-h2{font-size:1.45rem;font-weight:600;margin:0 0 8px}
-h3{font-size:1rem;font-weight:600;margin:0 0 6px}
-.lede{color:var(--dim);font-size:1.02rem;max-width:700px;margin:0 0 14px}
-.meta-line{font-family:var(--mono);font-size:.72rem;color:var(--faint);margin:0 0 22px}
-.sub{color:var(--dim);font-size:.92rem;max-width:720px;margin:0 0 8px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.k-ch{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;color:var(--cyan);margin:0 0 10px}
-.k-ch b{color:var(--green)}
+/* ── top bar ── */
+.dc-top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:11px 22px;
+  border-bottom:1px solid var(--line);background:rgba(4,6,11,.84);backdrop-filter:blur(10px)}
+.dc-brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:#f4f7fb;font-weight:700;font-size:1.02rem;white-space:nowrap;flex:0 0 auto}
+.dc-brand b{color:var(--cyan);font-weight:700}
+.logo{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.55),inset 0 0 8px rgba(34,211,238,.4)}
+.dc-search{flex:1 1 320px;max-width:520px;display:none;align-items:center;gap:9px;height:42px;padding:0 10px 0 14px;
+  border:1px solid var(--line);border-radius:12px;background:rgba(13,18,28,.72);color:var(--dim);font-size:.86rem;text-decoration:none}
+@media (min-width:760px){.dc-search{display:flex}}
+.dc-search:hover{border-color:var(--line2);color:var(--txt)}
+.dc-search svg{width:16px;height:16px;flex:0 0 auto}
+.dc-search kbd{margin-left:auto;font-family:var(--mono);font-size:.64rem;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:rgba(8,12,20,.8)}
+.dc-top-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex:0 0 auto}
+.pill-ok{display:none;align-items:center;gap:7px;font-family:var(--mono);font-size:.68rem;color:#a7f3d0;
+  border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:7px 13px;background:rgba(52,211,153,.08);white-space:nowrap}
+.pill-ok i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+@media (min-width:900px){.pill-ok{display:inline-flex}}
+.btn-grad{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;
+  background:var(--grad);color:#04121c;font-weight:700;font-size:.88rem;text-decoration:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;
+  box-shadow:0 8px 26px rgba(34,211,238,.28)}
+.btn-grad:hover{box-shadow:0 10px 32px rgba(251,191,36,.35)}
+.btn-grad.btn-sm{min-height:38px;padding:0 16px;font-size:.8rem}
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;
+  border:1px solid var(--line2);color:var(--txt);font-weight:600;font-size:.86rem;text-decoration:none;background:transparent;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-ghost:hover{border-color:var(--cyan);color:#ecfeff}
 
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
-.stat{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel)}
-.stat span{display:block;font-family:var(--mono);font-size:.68rem;color:var(--dim);letter-spacing:.04em}
-.stat b{display:block;font-size:1.7rem;font-weight:700;color:#ecfdf5;line-height:1.35;font-variant-numeric:tabular-nums}
-.stat small{display:block;font-size:.74rem;color:var(--faint)}
-.remind{margin:14px 0 0;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:.82rem;color:var(--dim);line-height:1.6}
+/* ── shell: icon rail + main ── */
+.dc-shell{display:grid;grid-template-columns:58px minmax(0,1fr);gap:18px;max-width:1360px;margin:0 auto;padding:18px 22px 0}
+.dc-rail{position:sticky;top:84px;align-self:start;display:grid;gap:8px;justify-items:center;padding:10px 0;
+  border:1px solid var(--line);border-radius:22px;background:var(--panel2)}
+.dc-rail a{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;color:var(--dim);text-decoration:none}
+.dc-rail a svg{width:20px;height:20px}
+.dc-rail a:hover{color:#ecfeff;background:rgba(34,211,238,.08)}
+.dc-rail a[aria-current="page"]{color:#04121c;background:var(--cyan);box-shadow:0 0 18px rgba(34,211,238,.45)}
+main{min-width:0}
+.dc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:6px 0 16px;flex-wrap:wrap}
+h1{font-size:clamp(2.2rem,4.4vw,3.4rem);font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;color:#f6f8fc}
+.today-date{margin:0;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--dim)}
+.dc-meta{margin:0;font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;color:var(--faint);text-align:right;line-height:1.8}
+.dc-grid{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:20px;align-items:start}
+.dc-col{min-width:0;display:grid;gap:16px}
+
+/* ── Continue card ── */
+.cont{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:22px 24px;border-radius:22px;
+  border:1px solid rgba(251,191,36,.26);
+  background:linear-gradient(120deg,rgba(251,191,36,.09),rgba(13,18,28,.88) 52%,rgba(34,211,238,.06));
+  box-shadow:0 18px 50px rgba(2,6,23,.45)}
+.k-dot{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px;font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;color:var(--amber)}
+.k-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.cont h2{font-size:clamp(1.3rem,2.2vw,1.7rem);font-weight:700;line-height:1.3;margin:0 0 6px;color:#f8fafc;overflow-wrap:anywhere}
+.cont p.sub2{margin:0 0 16px;color:var(--dim);font-size:.9rem;overflow-wrap:anywhere}
+.cont-btns{display:flex;flex-wrap:wrap;gap:10px}
+.cont-ring{--p:0;position:relative;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:conic-gradient(from 200deg,#22d3ee,#a78bfa calc(var(--p)*.5%),var(--amber) calc(var(--p)*1%),rgba(148,163,184,.14) 0)}
+.cont-ring::before{content:'';position:absolute;inset:10px;border-radius:50%;background:#080d16;box-shadow:inset 0 0 22px rgba(34,211,238,.12)}
+.cont-ring .rin{position:relative;display:grid;place-items:center;text-align:center;line-height:1.15}
+.cont-ring b{font-size:2rem;font-weight:700;color:#f8fafc;font-variant-numeric:tabular-nums}
+.cont-ring small{display:block;font-size:.62rem;color:var(--dim)}
+@media (max-width:560px){
+  .cont{grid-template-columns:1fr;justify-items:start;padding:18px}
+  .cont-ring{width:104px;height:104px}
+}
+
+/* ── quick tools ── */
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.qtool{display:flex;flex-direction:column;gap:6px;min-height:132px;padding:16px;border-radius:18px;
+  border:1px solid var(--line);background:var(--panel);text-decoration:none;color:inherit;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.qtool:hover{border-color:rgba(34,211,238,.45);background:rgba(13,22,36,.9);box-shadow:0 12px 32px rgba(2,6,23,.4)}
+.qtool .qi{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;margin-bottom:6px;
+  border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.08);color:var(--cyan)}
+.qtool .qi svg{width:20px;height:20px}
+.qtool:nth-child(2) .qi{border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.1);color:var(--violet)}
+.qtool:nth-child(3) .qi{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.09);color:var(--amber)}
+.qtool:nth-child(4) .qi{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.09);color:var(--green)}
+.qtool b{font-size:.98rem;font-weight:700;color:#f4f7fb;line-height:1.4}
+.qtool span.qk{font-size:.74rem;color:var(--dim);line-height:1.55}
+.qtool .qg{margin-top:auto;font-family:var(--mono);font-size:.66rem;color:var(--faint)}
+@media (max-width:1000px){.quick{grid-template-columns:1fr 1fr}}
+
+/* ── cards: recent + what's new ── */
+.two{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+.dc-card{border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:18px 20px;min-width:0}
+.dc-card-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.dc-card-h h2{font-size:1.02rem;font-weight:700;margin:0;color:#f4f7fb}
+.dc-card-h a{font-family:var(--mono);font-size:.68rem;color:var(--cyan);text-decoration:none}
+.dc-card-h a:hover{text-decoration:underline}
+@media (max-width:1000px){.two{grid-template-columns:1fr}}
+
+/* ── work rows ── */
+.worklist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.work{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;
+  border:1px solid transparent;text-decoration:none;color:inherit}
+.work:hover{border-color:var(--line);background:rgba(34,211,238,.05)}
+.work .wt{display:grid;gap:1px;min-width:0}
+.work .wk{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;color:var(--cyan)}
+.work .wn{font-size:.88rem;font-weight:600;overflow-wrap:anywhere}
+.work .wm{font-size:.72rem;color:var(--dim)}
+.work .wa{font-family:var(--mono);font-size:.78rem;color:var(--amber);white-space:nowrap}
+.worklist .empty{color:var(--dim);font-size:.86rem;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;margin:0}
+.demoh{margin:16px 0 6px;font-size:.78rem;font-weight:600;color:var(--dim)}
+
+/* ── what's new ── */
+.news{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.news li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 10px;border-radius:10px;font-size:.86rem}
+.news li:hover{background:rgba(34,211,238,.05)}
+.news li span{font-family:var(--mono);font-size:.66rem;color:var(--cyan);min-width:74px;white-space:nowrap}
+.news li a{color:var(--txt);text-decoration:none}
+.news li a:hover{color:var(--cyan);text-decoration:underline}
+
+/* ── right device panel ── */
+.dc-phone{position:sticky;top:84px;border:1px solid var(--line2);border-radius:30px;padding:20px 18px 18px;
+  background:linear-gradient(180deg,rgba(13,20,32,.92),rgba(5,8,14,.95));box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.dc-phone .ph-top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;margin-bottom:8px}
+.dc-phone .ph-brand{display:inline-flex;align-items:center;gap:7px;color:#f4f7fb;font-weight:700}
+.dc-phone .ph-brand b{color:var(--cyan)}
+.dc-phone .ph-brand .logo{width:16px;height:16px;border-width:1.5px}
+.ph-date{font-family:var(--mono);font-size:.64rem;color:var(--dim);margin:0 0 10px}
+.ph-orb{position:relative;width:170px;height:170px;margin:4px auto 12px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 42%,rgba(34,211,238,.24),rgba(8,12,20,.9) 62%)}
+.ph-orb::before{content:'';position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 210deg,#22d3ee,#5eead4 30%,transparent 62%,#a78bfa 86%,#22d3ee);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+.ph-orb::after{content:'';position:absolute;inset:24px;border-radius:50%;border:1px solid rgba(148,163,184,.22);
+  box-shadow:inset 0 0 30px rgba(34,211,238,.22)}
+.ph-orb b{position:relative;z-index:1;font-size:2.4rem;font-weight:700;color:#f8fafc;font-variant-numeric:tabular-nums}
+.ph-title{text-align:center;font-size:1.12rem;font-weight:700;margin:0 0 4px;color:#f8fafc;line-height:1.35;overflow-wrap:anywhere}
+.ph-sub{text-align:center;font-size:.74rem;color:var(--dim);margin:0 0 14px;overflow-wrap:anywhere}
+.dc-phone .btn-grad{width:100%}
+.ph-note{text-align:center;font-family:var(--mono);font-size:.6rem;color:var(--faint);margin:8px 0 12px}
+.ph-tools{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ph-tools a{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);
+  text-decoration:none;color:var(--txt);font-size:.84rem;font-weight:600}
+.ph-tools a:hover{border-color:var(--cyan)}
+.ph-tools .pi{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(34,211,238,.1);color:var(--cyan);flex:0 0 auto}
+.ph-tools .pi svg{width:15px;height:15px}
+.ph-tools a span.pm{margin-left:auto;font-family:var(--mono);font-size:.62rem;color:var(--faint);font-weight:400}
+.ph-priv{margin:12px 0 0;padding:9px 11px;border-radius:12px;border:1px solid rgba(52,211,153,.28);background:rgba(52,211,153,.07);
+  font-size:.74rem;color:#a7f3d0}
+@media (max-width:1100px){
+  .dc-grid{grid-template-columns:1fr}
+  .dc-phone{position:static;max-width:420px;margin:0 auto;width:100%}
+}
+
+/* ── plain sections below ── */
+.plain{margin-top:16px}
+.sec-k{font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;color:var(--cyan);margin:0 0 6px}
+.sec-k b{color:var(--amber)}
+h2.sh{font-size:1.25rem;font-weight:700;margin:0 0 6px;color:#f4f7fb}
+.sub{color:var(--dim);font-size:.88rem;max-width:720px;margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--panel)}
+.stat span{display:block;font-family:var(--mono);font-size:.64rem;color:var(--dim);letter-spacing:.04em}
+.stat b{display:block;font-size:1.6rem;font-weight:700;color:#f6f8fc;line-height:1.35;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:.72rem;color:var(--faint)}
+.remind{margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:.82rem;color:var(--dim);line-height:1.6}
 .remind.warn{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.07);color:#fde68a}
 .remind.ok{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.06);color:#a7f3d0}
-.demoh{margin:26px 0 0;font-size:.86rem;font-weight:600;color:var(--dim)}
-
-.worklist{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
-.work{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;
-  border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;color:inherit}
-.work:hover{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.06)}
-.work .wt{display:grid;gap:2px;min-width:0}
-.work .wk{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;color:var(--cyan)}
-.work .wn{font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
-.work .wm{font-size:.76rem;color:var(--dim)}
-.work .wa{font-family:var(--mono);font-size:.82rem;color:var(--green);white-space:nowrap}
-.worklist .empty{color:var(--dim);font-size:.9rem;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;margin:0}
-.rowacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-
-.box{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px;margin-top:14px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.box{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px 18px;margin-top:12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.sbtn{font-family:var(--mono);font-size:.74rem;min-height:40px;padding:9px 14px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line2);background:transparent;color:var(--txt);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.sbtn:hover{border-color:var(--cyan);color:#ecfeff}
+.sbtn.solid{background:var(--grad);color:#04121c;border:none;font-weight:700}
+.sbtn.danger{border-color:rgba(248,113,113,.45);color:var(--danger)}
 .filebtn{position:relative}
 .filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.status{font-size:.82rem;color:var(--warn);margin:12px 0 0;line-height:1.6}
+.status{font-size:.82rem;color:var(--amber);margin:10px 0 0;line-height:1.6}
 .status.ok{color:var(--green)}
-
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-.tool{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
-.tool h3{margin:0;color:#ecfdf5}
-.tool p{margin:0;font-size:.84rem;color:var(--dim);line-height:1.7}
-.tool a{margin-top:10px;font-family:var(--mono);font-size:.74rem;text-decoration:none;color:var(--green)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.tool{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.tool h3{margin:0;font-size:.96rem;font-weight:700;color:#f4f7fb}
+.tool p{margin:0;font-size:.82rem;color:var(--dim);line-height:1.65}
+.tool a{margin-top:8px;font-family:var(--mono);font-size:.72rem;text-decoration:none;color:var(--cyan)}
 .tool a:hover{text-decoration:underline}
 .fb{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .fb p{margin:0;flex:1 1 320px}
-footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px solid var(--line);
-  font-family:var(--mono);font-size:.68rem;color:var(--faint);line-height:1.9}
-/* PLAN-007 P3: Today Deck */
-.today-date{margin:0 0 10px;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--cyan)}
-.cont{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;border:1px solid rgba(251,191,36,.3);border-radius:18px;padding:20px 22px;background:linear-gradient(180deg,rgba(251,191,36,.07),rgba(17,24,39,.62) 46%)}
-.cont-ring{--p:0;position:relative;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:conic-gradient(var(--warn) calc(var(--p)*1%),rgba(148,163,184,.16) 0)}
-.cont-ring::before{content:'';position:absolute;inset:9px;border-radius:50%;background:#0a101c}
-.cont-ring .rin{position:relative;display:grid;place-items:center;text-align:center}
-.cont-ring b{font-size:1.9rem;font-weight:700;color:#fde68a;line-height:1.1;font-variant-numeric:tabular-nums}
-.cont-ring small{display:block;font-size:.62rem;color:var(--dim)}
-.cont-txt h2{margin:0 0 4px}
-.cont-txt p{margin:0 0 12px;color:var(--dim);font-size:.9rem;overflow-wrap:anywhere}
-.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
-.qtool{display:flex;flex-direction:column;gap:6px;min-height:112px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);text-decoration:none;color:inherit;transition:border-color .15s ease,background .15s ease}
-.qtool:hover{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.06)}
-.qtool .qk{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;color:var(--cyan)}
-.qtool b{font-size:.95rem;color:#ecfdf5;line-height:1.4}
-.qtool span{font-size:.78rem;color:var(--dim);line-height:1.6}
-.qtool i{margin-top:auto;font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--green)}
-.news{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
-.news li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:.88rem}
-.news li span{font-family:var(--mono);font-size:.66rem;color:var(--cyan);white-space:nowrap}
-.news li a{color:var(--txt);text-decoration:none}
-.news li a:hover{color:var(--green);text-decoration:underline}
-.privbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:18px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(3,7,18,.6);font-family:var(--mono);font-size:.72rem;color:var(--dim)}
-.privbar a{color:var(--green)}
-@media (max-width:900px){
-  .quick{grid-template-columns:1fr 1fr}
-  .cont{grid-template-columns:1fr;justify-items:start}
-}
+.privbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:16px 0 8px;padding:12px 16px;
+  border:1px solid var(--line);border-radius:16px;background:rgba(8,12,20,.7);font-family:var(--mono);font-size:.7rem;color:var(--dim)}
+.privbar .pv{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.privbar .pv svg{width:16px;height:16px;color:var(--green);flex:0 0 auto}
+.privbar b{color:#d7f9ea;font-weight:600}
+.privbar a{color:var(--cyan);text-decoration:none}
+.privbar a:hover{text-decoration:underline}
+footer{max-width:1360px;margin:10px auto 0;padding:18px 22px 34px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:.64rem;color:var(--faint);line-height:1.9}
 
-@media (max-width:900px){
+@media (max-width:700px){
+  .dc-top{padding:10px 14px}
+  .dc-shell{grid-template-columns:1fr;gap:12px;padding:12px 14px 0}
+  .dc-rail{position:static;display:flex;justify-content:flex-start;gap:6px;padding:6px 8px;overflow-x:auto;border-radius:16px}
+  .dc-rail a{flex:0 0 auto;width:44px;height:44px}
   .stats{grid-template-columns:1fr 1fr}
-  .tools{grid-template-columns:1fr 1fr}
-  main section{padding:30px 18px}
-  .topbar{padding:10px 14px}
-}
-@media (max-width:560px){
   .tools{grid-template-columns:1fr}
-  .work{flex-direction:column;align-items:flex-start;gap:4px}
-  footer{padding:22px 18px 34px}
+  .two{grid-template-columns:1fr}
+  .dc-card{padding:14px}
 }
 </style>
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
 </head>
-<body class="shell">
+<body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
-<button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">&#9788;</button>
-<aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
-  <a class="spine" href="index.html" aria-label="กลับหน้าภาพรวม (PROJECT SOVEREIGN)"><span class="spine-t">PROJECT SOVEREIGN</span></a>
-  <p class="seclab">ของฉัน</p>
-  <a href="tools.html">เครื่องมือทั้งหมด</a>
-  <a href="my.html" aria-current="page">งานของฉัน</a>
-  <p class="seclab">เครื่องมือฟรี</p>
-  <a href="land-design.html">ออกแบบที่ดิน 8 ทิศ</a>
-  <a href="pos.html">ขายออฟไลน์</a>
-  <a href="demo-os.html">ทดลองใช้ Sovereign OS</a>
-  <a href="demo.html">ทดลองใช้ Harvest Ledger</a>
-  <a href="verify.html">ตรวจใบเสร็จ</a>
-  <a href="backup.html">สำรองข้อมูล</a>
-  <a href="media.html">คลังสื่อ</a>
-  <a href="shop.html">ร้านค้า</a>
-  <p class="seclab">หน้าเว็บ</p>
-  <a href="index.html">ภาพรวม</a>
-  <a href="projects.html">ผลงาน</a>
-  <a href="farm.html">เกษตร &amp; สมุนไพร</a>
-  <a href="livestock.html">ปศุสัตว์</a>
-  <a href="fishery.html">การประมง</a>
-  <a href="water.html">ชัยภูมิน้ำ</a>
-  <a href="iot.html">บ้าน IoT</a>
-  <a href="education.html">AI สอนลูก</a>
-  <a href="books.html">คลังหนังสือ</a>
-  <a href="guardmini.html">SovereignGuardMini</a>
-  <a href="search.html">ค้นหา</a>
-  <a href="me.html">ผู้เขียน</a>
-  <a href="en.html">EN</a>
-</aside>
 
-<header class="topbar">
-  <nav class="topnav" aria-label="เมนูหลัก">
-    <a href="index.html">ภาพรวม</a>
-    <a href="my.html" aria-current="page">งานของฉัน</a>
-    <a href="land-design.html">ออกแบบที่ดิน</a>
-    <a href="pos.html">ขายออฟไลน์</a>
-    <a href="demo-os.html">ทดลอง Sovereign OS</a>
-    <a href="buy.html">ราคา</a>
-  </nav>
-  <div class="topbar-actions">
-    <a href="buy.html" class="btn btn-primary btn-sm">ดูราคา</a>
+<header class="dc-top">
+  <a class="dc-brand" href="index.html"><span class="logo" aria-hidden="true"></span><span>Sovereign <b>Origin</b></span></a>
+  <a class="dc-search" href="search.html" aria-label="ค้นหาทั้งเว็บ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg><span>ค้นหาเครื่องมือ ราคา หรือพิมพ์คำสั่ง...</span><kbd>⌘K</kbd></a>
+  <div class="dc-top-right">
+    <span class="pill-ok"><i></i>โหมดในเครื่อง</span>
+    <a class="btn-grad btn-sm" href="tools.html">ติดตั้งแอป</a>
   </div>
 </header>
 
-<main id="main">
-<section class="hero">
-  <p class="eyebrow">SOVEREIGN · งานของฉัน</p>
-  <h1>วันนี้ <em>งานของคุณอยู่ที่เดียว</em></h1>
-  <p class="today-date" id="todayDate">วันนี้</p>
-  <p class="lede">หน้านี้รวมงานที่คุณทำในเครื่องมือของเว็บนี้ — บิลขายออฟไลน์ ผังออกแบบที่ดิน และเช็กลิสต์สำรองข้อมูล — ไว้ในหน้าเดียว เปิดต่อจากจุดที่ค้างได้ทันที และสำรองทุกอย่างออกเป็นไฟล์เดียวได้</p>
-  <p class="meta-line">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่มีการส่งออกไปเซิร์ฟเวอร์</p>
-  <div class="cta">
-    <a class="btn btn-primary" href="land-design.html">เริ่มออกแบบที่ดิน →</a>
-    <a class="btn btn-ghost" href="pos.html">เปิดขายออฟไลน์</a>
-  </div>
-</section>
+<div class="dc-shell">
+  <nav class="dc-rail" aria-label="ทางลัด">
+    <a href="my.html" aria-current="page" aria-label="วันนี้" title="วันนี้"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/></svg></a>
+    <a href="tools.html" aria-label="เครื่องมือทั้งหมด" title="เครื่องมือทั้งหมด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></a>
+    <a href="pos.html" aria-label="ขายออฟไลน์" title="ขายออฟไลน์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></a>
+    <a href="backup.html" aria-label="สำรองข้อมูล" title="สำรองข้อมูล"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></a>
+    <a href="index.html" aria-label="หน้าแรก" title="หน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></a>
+  </nav>
 
-<section id="today">
-  <p class="k-ch">// วันนี้ · <b>ทำต่อจากที่ค้าง</b></p>
-  <div class="cont" id="contCard">
-    <div class="cont-ring" id="contRing" role="img" aria-label="จำนวนรายการค้างในเครื่อง"><span class="rin"><b id="contCount">0</b><small>รายการค้าง</small></span></div>
-    <div class="cont-txt">
-      <h2 id="contTitle">ยังไม่มีงานค้างในเครื่องนี้</h2>
-      <p id="contSub">เริ่มจากเครื่องมือฟรี แล้วงานจะถูกเก็บไว้ในเครื่องคุณ — กลับมาทำต่อได้ทุกเมื่อ</p>
-      <a class="btn btn-primary" id="contGo" href="tools.html">เปิดเครื่องมือฟรี →</a>
+  <main id="main">
+    <div class="dc-head">
+      <div>
+        <h1>วันนี้</h1>
+        <p class="today-date" id="todayDate">วันนี้</p>
+      </div>
+      <p class="dc-meta">SOVEREIGN DECK<br>LOCAL-FIRST · V2</p>
     </div>
-  </div>
-</section>
 
-<section id="summary">
-  <p class="k-ch">// ภาพรวม · <b>ข้อมูลในเครื่อง</b></p>
-  <h2>ตอนนี้มีงานอยู่ในเครื่องเท่าไหร่</h2>
-  <div class="stats">
-    <div class="stat"><span>บิลขายออฟไลน์</span><b id="stBills">0</b><small id="stBillsSum">ยังไม่มีบิล</small></div>
-    <div class="stat"><span>ผังออกแบบที่บันทึกไว้</span><b id="stLand">—</b><small id="stLandSum">ยังไม่มีผังในเครื่อง</small></div>
-    <div class="stat"><span>เช็กลิสต์สำรองข้อมูล</span><b id="stBk">0%</b><small id="stBkCount">ยังไม่เริ่ม</small></div>
-    <div class="stat"><span>ข้อมูลในเครื่องรวม</span><b id="stSize">0 KB</b><small>สำรองได้จากปุ่มด้านล่าง</small></div>
-  </div>
-  <p class="remind" id="backupRemind" role="status" aria-live="polite">กำลังตรวจสอบการสำรองข้อมูล…</p>
-</section>
+    <div class="dc-grid">
+      <div class="dc-col">
 
-<section id="works">
-  <p class="k-ch">// งานล่าสุด · <b>เปิดต่อได้ทันที</b></p>
-  <h2>รายการล่าสุดจากทุกเครื่องมือ</h2>
-  <p class="sub">เรียงจากงานล่าสุด — กดที่รายการเพื่อกลับไปเปิดเครื่องมือต้นทาง</p>
-  <ul class="worklist" id="workList"><li class="empty">กำลังอ่านข้อมูลในเครื่อง…</li></ul>
-  <div class="rowacts">
-    <a class="btn btn-ghost btn-sm" href="pos.html">ไปหน้าขายออฟไลน์</a>
-    <a class="btn btn-ghost btn-sm" href="demo-os.html">ไปเดโม Sovereign OS</a>
-    <a class="btn btn-ghost btn-sm" href="backup.html#check">ไปเช็กลิสต์สำรอง</a>
-  </div>
-  <h3 class="demoh">ข้อมูลตัวอย่าง (เดโม Sovereign OS — ไม่นับเป็นงานจริง)</h3>
-  <ul class="worklist" id="demoList"><li class="empty">ยังไม่มีข้อมูลตัวอย่าง</li></ul>
-</section>
+        <section id="today" aria-label="ทำต่อจากเมื่อวาน">
+          <div class="cont" id="contCard">
+            <div class="cont-main">
+              <p class="k-dot">ทำต่อจากเมื่อวาน</p>
+              <h2 id="contTitle">ยังไม่มีงานค้างในเครื่องนี้</h2>
+              <p class="sub2" id="contSub">เริ่มจากเครื่องมือฟรี แล้วงานจะถูกเก็บไว้ในเครื่องคุณ — กลับมาทำต่อได้ทุกเมื่อ</p>
+              <div class="cont-btns">
+                <a class="btn-grad" id="contGo" href="tools.html">เปิดเครื่องมือฟรี →</a>
+                <a class="btn-ghost" href="#works">ดูรายการทั้งหมด</a>
+              </div>
+            </div>
+            <div class="cont-ring" id="contRing" role="img" aria-label="จำนวนรายการค้างในเครื่อง"><span class="rin"><b id="contCount">0</b><small>รายการค้าง</small></span></div>
+          </div>
+        </section>
 
-<section id="backup">
-  <p class="k-ch">// สำรองรวม · <b>ย้ายเครื่องได้</b></p>
-  <h2>สำรองและกู้คืนงานทั้งหมด</h2>
-  <p class="sub">ดาวน์โหลดไฟล์ JSON ที่รวมข้อมูลของหน้าขายออฟไลน์ เดโม Sovereign OS บัญชี Harvest Ledger และเช็กลิสต์สำรองไว้ก้อนเดียว เก็บไฟล์ไว้ในเครื่องหรือดิสก์นอก แล้วกู้คืนกลับได้เมื่อเปลี่ยนเครื่องหรือล้างเบราว์เซอร์</p>
-  <div class="box">
-    <div class="acts">
-      <button class="sbtn solid" id="exportAll" type="button">ดาวน์โหลดสำรองรวม (JSON)</button>
-      <label class="sbtn filebtn"><input id="importFile" type="file" accept=".json,application/json">กู้คืนจากไฟล์สำรอง</label>
-      <button class="sbtn danger" id="clearAll" type="button">ล้างข้อมูลในเครื่อง</button>
+        <section id="quickTools" aria-label="เครื่องมือด่วน">
+          <div class="quick" id="quick">
+            <a class="qtool" href="pos.html"><span class="qi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/></svg></span><b>ขายออฟไลน์ POS</b><span class="qk">สมุดบิลเงินสดในเครื่อง เน็ตตัดก็ขายต่อได้</span><span class="qg">ออฟไลน์ · ฟรี</span></a>
+            <a class="qtool" href="land-design.html"><span class="qi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 20h18z"/><path d="M12 10v10"/></svg></span><b>ออกแบบที่ดิน 8 ทิศ</b><span class="qk">วางผังแปลงและภูมิประเทศ 3D บันทึกไว้ในเครื่อง</span><span class="qg">วางผัง · ฟรี</span></a>
+            <a class="qtool" href="demo.html#ledger"><span class="qi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><b>Harvest Ledger</b><span class="qk">บัญชีบทความที่เก็บในเบราว์เซอร์นี้ แก้และส่งออก CSV ได้</span><span class="qg">ออฟไลน์ · ฟรี</span></a>
+            <a class="qtool" href="verify.html"><span class="qi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>ตรวจใบเสร็จ</b><span class="qk">ตรวจความถูกต้องของยอดในใบเสร็จก่อนบันทึกบัญชี</span><span class="qg">ตรวจสอบ · ฟรี</span></a>
+          </div>
+        </section>
+
+        <div class="two">
+          <section id="works" class="dc-card" aria-labelledby="worksH">
+            <div class="dc-card-h"><h2 id="worksH">ล่าสุดในเครื่อง</h2><a href="#backup">ดูทั้งหมด →</a></div>
+            <ul class="worklist" id="workList"><li class="empty">กำลังอ่านข้อมูลในเครื่อง…</li></ul>
+            <h3 class="demoh">ข้อมูลตัวอย่าง (เดโม Sovereign OS — ไม่นับเป็นงานจริง)</h3>
+            <ul class="worklist" id="demoList"><li class="empty">ยังไม่มีข้อมูลตัวอย่าง</li></ul>
+          </section>
+
+          <section id="whatsnew" class="dc-card" aria-labelledby="newsH">
+            <div class="dc-card-h"><h2 id="newsH">มีอะไรใหม่</h2><a href="changelog.html">ทั้งหมด →</a></div>
+            <ul class="news">
+              <li><span>31 ธ.ค. 2026</span><a href="changelog.html">Sovereign Deck — เครื่องมือ หน้าแรก และหน้าวันนี้</a></li>
+              <li><span>29 ธ.ค. 2026</span><a href="changelog.html">เว็บไซต์</a></li>
+              <li><span>28 ธ.ค. 2026</span><a href="changelog.html">Harvest Ledger และหน้าแรก</a></li>
+            </ul>
+          </section>
+        </div>
+
+      </div>
+
+      <aside class="dc-phone" aria-label="สรุปงานในเครื่อง">
+        <div class="ph-top">
+          <span class="ph-brand"><span class="logo" aria-hidden="true"></span><span>Sovereign <b>Origin</b></span></span>
+        </div>
+        <p class="ph-date" id="phDate">วันนี้</p>
+        <div class="ph-orb"><b id="phCount">0</b></div>
+        <p class="ph-title" id="phTitle">ยังไม่มีงานค้างในเครื่องนี้</p>
+        <p class="ph-sub" id="phSub">เริ่มจากเครื่องมือฟรี แล้วงานจะถูกเก็บไว้ในเครื่องคุณ</p>
+        <a class="btn-grad" id="phCta" href="tools.html">เปิดเครื่องมือฟรี →</a>
+        <p class="ph-note">ไม่ต้องล็อกอิน · ข้อมูลอยู่ในเครื่องคุณ</p>
+        <ul class="ph-tools">
+          <li><a href="pos.html"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg></span>ขายออฟไลน์ POS<span class="pm">ฟรี</span></a></li>
+          <li><a href="land-design.html"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 20h18z"/></svg></span>ออกแบบที่ดิน 8 ทิศ<span class="pm">ฟรี</span></a></li>
+          <li><a href="seal.html"><span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6z"/></svg></span>ตราประทับไฟล์<span class="pm">SHA-256</span></a></li>
+        </ul>
+        <p class="ph-priv">● ออฟไลน์พร้อม · ข้อมูลอยู่ในเครื่องคุณ</p>
+      </aside>
     </div>
-    <p class="status" id="backupMsg" role="status" aria-live="polite">ยังไม่ได้สำรองรอบนี้ — แนะนำให้สำรองก่อนล้างข้อมูลเว็บหรือเปลี่ยนเครื่อง</p>
-  </div>
-</section>
 
-<section id="quickTools">
-  <p class="k-ch">// เครื่องมือด่วน · <b>4 อย่างที่ใช้บ่อย</b></p>
-  <h2>เปิดทำงานต่อได้ทันที</h2>
-  <div class="quick" id="quick">
-    <a class="qtool" href="pos.html"><span class="qk">ขายหน้าร้าน</span><b>ขายออฟไลน์</b><span>สมุดบิลเงินสดในเครื่อง เน็ตตัดก็ขายต่อได้</span><i>เปิดหน้าขาย →</i></a>
-    <a class="qtool" href="land-design.html"><span class="qk">ออกแบบ</span><b>ออกแบบที่ดิน 8 ทิศ</b><span>วางผังแปลงและภูมิประเทศ 3D บันทึกไว้ในเครื่อง</span><i>เปิดเครื่องมือ →</i></a>
-    <a class="qtool" href="demo.html#ledger"><span class="qk">บัญชี</span><b>Harvest Ledger</b><span>บัญชีบทความที่เก็บในเบราว์เซอร์นี้ แก้และส่งออก CSV ได้</span><i>เปิดบัญชี Harvest →</i></a>
-    <a class="qtool" href="verify.html"><span class="qk">ตรวจสอบ</span><b>ตรวจใบเสร็จ</b><span>ตรวจความถูกต้องของยอดในใบเสร็จก่อนบันทึกบัญชี</span><i>เปิดหน้าตรวจ →</i></a>
-  </div>
-</section>
+    <section id="summary" class="dc-card plain">
+      <p class="sec-k">// ภาพรวม · <b>ข้อมูลในเครื่อง</b></p>
+      <h2 class="sh">ตอนนี้มีงานอยู่ในเครื่องเท่าไหร่</h2>
+      <div class="stats">
+        <div class="stat"><span>บิลขายออฟไลน์</span><b id="stBills">0</b><small id="stBillsSum">ยังไม่มีบิล</small></div>
+        <div class="stat"><span>ผังออกแบบที่บันทึกไว้</span><b id="stLand">—</b><small id="stLandSum">ยังไม่มีผังในเครื่อง</small></div>
+        <div class="stat"><span>เช็กลิสต์สำรองข้อมูล</span><b id="stBk">0%</b><small id="stBkCount">ยังไม่เริ่ม</small></div>
+        <div class="stat"><span>ข้อมูลในเครื่องรวม</span><b id="stSize">0 KB</b><small>สำรองได้จากปุ่มด้านล่าง</small></div>
+      </div>
+      <p class="remind" id="backupRemind" role="status" aria-live="polite">กำลังตรวจสอบการสำรองข้อมูล…</p>
+    </section>
 
-<section id="whatsnew">
-  <p class="k-ch">// มีอะไรใหม่ · <b>จากบันทึกการเปลี่ยนแปลง</b></p>
-  <h2>อัปเดตล่าสุดของเว็บ</h2>
-  <ul class="news">
-    <li><span>31 ธ.ค. 2026</span><a href="changelog.html">Sovereign Deck — เครื่องมือ หน้าแรก และหน้าวันนี้</a></li>
-    <li><span>28 ธ.ค. 2026</span><a href="changelog.html">Harvest Ledger และหน้าแรก</a></li>
-    <li><span>14 พ.ย. 2026</span><a href="changelog.html">Sovereign OS v1.3.10</a></li>
-  </ul>
-  <div class="privbar" id="privacyBar"><span>0 คำขอออกนอกเครื่อง · 0 คุกกี้</span><a href="#backup">ลบข้อมูลทั้งหมด</a></div>
-</section>
+    <section id="backup" class="dc-card plain">
+      <p class="sec-k">// สำรองรวม · <b>ย้ายเครื่องได้</b></p>
+      <h2 class="sh">สำรองและกู้คืนงานทั้งหมด</h2>
+      <p class="sub">ดาวน์โหลดไฟล์ JSON ที่รวมข้อมูลของหน้าขายออฟไลน์ เดโม Sovereign OS บัญชี Harvest Ledger และเช็กลิสต์สำรองไว้ก้อนเดียว เก็บไฟล์ไว้ในเครื่องหรือดิสก์นอก แล้วกู้คืนกลับได้เมื่อเปลี่ยนเครื่องหรือล้างเบราว์เซอร์</p>
+      <div class="box">
+        <div class="acts">
+          <button class="sbtn solid" id="exportAll" type="button">ดาวน์โหลดสำรองรวม (JSON)</button>
+          <label class="sbtn filebtn"><input id="importFile" type="file" accept=".json,application/json">กู้คืนจากไฟล์สำรอง</label>
+          <button class="sbtn danger" id="clearAll" type="button">ล้างข้อมูลในเครื่อง</button>
+        </div>
+        <p class="status" id="backupMsg" role="status" aria-live="polite">ยังไม่ได้สำรองรอบนี้ — แนะนำให้สำรองก่อนล้างข้อมูลเว็บหรือเปลี่ยนเครื่อง</p>
+      </div>
+    </section>
 
-<section id="tools">
-  <p class="k-ch">// ทำงานต่อ · <b>เลือกเครื่องมือ</b></p>
-  <h2>เครื่องมือที่ทำงานกับข้อมูลชุดนี้</h2>
-  <div class="tools">
-    <article class="tool"><h3>ออกแบบที่ดิน 8 ทิศ</h3><p>วางผังแปลง ค่ายกล 8 ทิศ และภูมิประเทศ 3D บันทึกเป็นไฟล์แบบแปลนหรือลิงก์แชร์ ผังล่าสุดถูกจำไว้ในเครื่องอัตโนมัติ</p><a href="land-design.html">เปิดเครื่องมือ →</a></article>
-    <article class="tool"><h3>ขายออฟไลน์</h3><p>สมุดบิลเงินสดในเครื่อง จำรายการสินค้าประจำร้านไว้ใช้ซ้ำได้ เน็ตตัดก็ขายต่อได้ แล้วส่งออก CSV หรือ JSON ไปทำบัญชี</p><a href="pos.html">เปิดหน้าขาย →</a></article>
-    <article class="tool"><h3>ทดลองใช้ Sovereign OS</h3><p>ลองขาย ตัดสต็อก ออกใบเสร็จ แยก VAT และดูรายงานภาษีด้วยข้อมูลตัวอย่าง</p><a href="demo-os.html">เปิดเดโม →</a></article>
-    <article class="tool"><h3>บัญชี Harvest Ledger (ในเครื่อง)</h3><p>บัญชีบทความ Harvest Ledger ที่เก็บในเบราว์เซอร์นี้ — สำรองไปพร้อมไฟล์รวมด้านบน และเปิดจัดการได้ที่หน้าเดโม</p><a href="demo.html#ledger">เปิดบัญชี Harvest →</a></article>
-    <article class="tool"><h3>ตรวจใบเสร็จ</h3><p>ตรวจความถูกต้องของยอดในใบเสร็จก่อนบันทึกบัญชี</p><a href="verify.html">เปิดหน้าตรวจ →</a></article>
-    <article class="tool"><h3>สำรองข้อมูล</h3><p>คู่มือและเช็กลิสต์สำรองข้อมูลโพสต์ รูป และไฟล์สำคัญไม่ให้หาย</p><a href="backup.html">เปิดคู่มือสำรอง →</a></article>
-    <article class="tool"><h3>คลังสื่อ</h3><p>เปิดดูวิดีโอและเพลงจากโฟลเดอร์ในเครื่องได้ทันที ไม่มีการอัปโหลด</p><a href="media.html">เปิดคลังสื่อ →</a></article>
-  </div>
-</section>
+    <section id="tools" class="dc-card plain">
+      <p class="sec-k">// ทำงานต่อ · <b>เลือกเครื่องมือ</b></p>
+      <h2 class="sh">เครื่องมือที่ทำงานกับข้อมูลชุดนี้</h2>
+      <div class="tools">
+        <article class="tool"><h3>ออกแบบที่ดิน 8 ทิศ</h3><p>วางผังแปลง ค่ายกล 8 ทิศ และภูมิประเทศ 3D บันทึกเป็นไฟล์แบบแปลนหรือลิงก์แชร์ ผังล่าสุดถูกจำไว้ในเครื่องอัตโนมัติ</p><a href="land-design.html">เปิดเครื่องมือ →</a></article>
+        <article class="tool"><h3>ขายออฟไลน์</h3><p>สมุดบิลเงินสดในเครื่อง จำรายการสินค้าประจำร้านไว้ใช้ซ้ำได้ เน็ตตัดก็ขายต่อได้ แล้วส่งออก CSV หรือ JSON ไปทำบัญชี</p><a href="pos.html">เปิดหน้าขาย →</a></article>
+        <article class="tool"><h3>ทดลองใช้ Sovereign OS</h3><p>ลองขาย ตัดสต็อก ออกใบเสร็จ แยก VAT และดูรายงานภาษีด้วยข้อมูลตัวอย่าง</p><a href="demo-os.html">เปิดเดโม →</a></article>
+        <article class="tool"><h3>บัญชี Harvest Ledger (ในเครื่อง)</h3><p>บัญชีบทความ Harvest Ledger ที่เก็บในเบราว์เซอร์นี้ — สำรองไปพร้อมไฟล์รวมด้านบน และเปิดจัดการได้ที่หน้าเดโม</p><a href="demo.html#ledger">เปิดบัญชี Harvest →</a></article>
+        <article class="tool"><h3>ตรวจใบเสร็จ</h3><p>ตรวจความถูกต้องของยอดในใบเสร็จก่อนบันทึกบัญชี</p><a href="verify.html">เปิดหน้าตรวจ →</a></article>
+        <article class="tool"><h3>สำรองข้อมูล</h3><p>คู่มือและเช็กลิสต์สำรองข้อมูลโพสต์ รูป และไฟล์สำคัญไม่ให้หาย</p><a href="backup.html">เปิดคู่มือสำรอง →</a></article>
+        <article class="tool"><h3>คลังสื่อ</h3><p>เปิดดูวิดีโอและเพลงจากโฟลเดอร์ในเครื่องได้ทันที ไม่มีการอัปโหลด</p><a href="media.html">เปิดคลังสื่อ →</a></article>
+      </div>
+    </section>
 
-<section id="feedback">
-  <p class="k-ch">// ช่วยบอกเรา</p>
-  <h2>ใช้แล้วติดตรงไหน บอกได้เลย</h2>
-  <div class="box fb">
-    <p class="sub">ข้อความจากผู้ใช้คือสิ่งที่ทำให้เครื่องมือรอบถัดไปดีขึ้น เล่าขั้นตอนที่คุณกำลังทำ หน้าจอที่ติด หรือสิ่งที่อยากให้มีเพิ่ม</p>
-    <a class="btn btn-ghost" href="projects.html#contact">ส่งข้อความถึงผู้พัฒนา</a>
-  </div>
-</section>
-</main>
+    <section id="feedback" class="dc-card plain">
+      <p class="sec-k">// ช่วยบอกเรา</p>
+      <h2 class="sh">ใช้แล้วติดตรงไหน บอกได้เลย</h2>
+      <div class="box fb">
+        <p class="sub">ข้อความจากผู้ใช้คือสิ่งที่ทำให้เครื่องมือรอบถัดไปดีขึ้น เล่าขั้นตอนที่คุณกำลังทำ หน้าจอที่ติด หรือสิ่งที่อยากให้มีเพิ่ม</p>
+        <a class="btn-ghost" href="projects.html#contact">ส่งข้อความถึงผู้พัฒนา</a>
+      </div>
+    </section>
+
+    <div class="privbar" id="privacyBar">
+      <span class="pv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span><b>ข้อมูลอยู่ในเครื่องคุณ</b> · 0 คำขอออกนอกเครื่อง · 0 คุกกี้</span></span>
+      <a href="#backup">ลบข้อมูลทั้งหมด</a>
+    </div>
+  </main>
+</div>
 
 <footer>
   PROJECT SOVEREIGN · งานของฉัน · ข้อมูลอยู่ใน localStorage ของเบราว์เซอร์เครื่องนี้เท่านั้น<br>
@@ -326,7 +411,6 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
 </footer>
 
 <script src="track.js" defer></script>
-<script src="nav.js" defer></script>
 <script src="pwa.js" defer></script>
 <script>
 (function(){
@@ -337,10 +421,11 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
   var todayText = '';
   (function(){
     var dateEl = document.getElementById('todayDate');
-    if (!dateEl) return;
     try { todayText = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     catch (e) { todayText = new Date().toLocaleDateString(); }
-    dateEl.textContent = todayText;
+    if (dateEl) dateEl.textContent = todayText;
+    var phDate = document.getElementById('phDate');
+    if (phDate) phDate.textContent = todayText;
   })();
 
   function getRaw(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -530,17 +615,29 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
     var contTitle = document.getElementById('contTitle');
     var contSub = document.getElementById('contSub');
     var contGo = document.getElementById('contGo');
+    var phCount = document.getElementById('phCount');
+    var phTitle = document.getElementById('phTitle');
+    var phSub = document.getElementById('phSub');
+    var phCta = document.getElementById('phCta');
+    if (phCount) phCount.textContent = String(pending);
     if (contTitle && contSub && contGo){
       if (rows.length){
+        var shortMeta = rows[0].kind + (rows[0].meta ? ' · ' + rows[0].meta : '');
         contTitle.textContent = 'ทำต่อจาก ' + rows[0].name;
-        contSub.textContent = 'งานล่าสุด: ' + rows[0].kind + (rows[0].meta ? ' · ' + rows[0].meta : '');
+        contSub.textContent = 'งานล่าสุด: ' + shortMeta;
         contGo.setAttribute('href', rows[0].href);
         contGo.textContent = 'ทำต่อ →';
+        if (phTitle) phTitle.textContent = 'มี ' + pending + ' รายการรอทำต่อ';
+        if (phSub) phSub.textContent = rows[0].kind;
+        if (phCta){ phCta.setAttribute('href', rows[0].href); phCta.textContent = 'ทำต่อ →'; }
       } else {
         contTitle.textContent = 'ยังไม่มีงานค้างในเครื่องนี้';
         contSub.textContent = 'เริ่มจากเครื่องมือฟรี แล้วงานจะถูกเก็บไว้ในเครื่องคุณ — กลับมาทำต่อได้ทุกเมื่อ';
         contGo.setAttribute('href', 'tools.html');
         contGo.textContent = 'เปิดเครื่องมือฟรี →';
+        if (phTitle) phTitle.textContent = 'ยังไม่มีงานค้างในเครื่องนี้';
+        if (phSub) phSub.textContent = 'เริ่มจากเครื่องมือฟรี แล้วงานจะถูกเก็บไว้ในเครื่องคุณ';
+        if (phCta){ phCta.setAttribute('href', 'tools.html'); phCta.textContent = 'เปิดเครื่องมือฟรี →'; }
       }
     }
     window.__today__ = { pending: pending, cta: contGo ? contGo.getAttribute('href') : '', date: todayText };
