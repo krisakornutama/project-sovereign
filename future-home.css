@@ -109,9 +109,9 @@ section{position:relative}
 .btn svg{width:16px;height:16px;transition:transform .35s var(--ease)}
 .btn:hover svg{transform:translateX(3px)}
 /* Specular highlight simulation: top-lit radial gradient combined with dual-tier inset lighting bevels */
-.btn-primary{color:#1a0800;
-  background:radial-gradient(70% 90% at 30% -10%,rgb(255 255 255/.55),transparent 60%),linear-gradient(180deg,#67e8f9,#ff5a17);
-  box-shadow:inset 0 1px 0 rgb(255 255 255/.5),inset 0 -3px 0 rgb(120 30 0/.35),0 10px 30px -8px rgb(34 211 238/.7),0 0 0 1px rgb(103 232 249/.4)}
+.btn-primary{color:#04121c;font-weight:700;
+  background:radial-gradient(70% 90% at 30% -10%,rgb(255 255 255/.5),transparent 60%),linear-gradient(100deg,#5eead4,#22d3ee 46%,#fbbf24);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.45),inset 0 -2px 0 rgb(4 18 28/.25),0 10px 30px -8px rgb(34 211 238/.6),0 0 0 1px rgb(103 232 249/.35)}
 .btn-primary::after{content:"";position:absolute;z-index:-1;inset:auto 12% -14px;height:22px;border-radius:50%;
   background:var(--accent);filter:blur(18px);opacity:.55;transition:filter .4s,opacity .4s}
 .btn-primary:hover::after{filter:blur(12px);opacity:.85}
@@ -639,7 +639,7 @@ body{font-family:var(--font)}
 #cursorDot{position:fixed;width:8px;height:8px;border-radius:50%;background:#67e8f9;pointer-events:none;z-index:91;left:0;top:0;transform:translate(-50%,-50%);box-shadow:0 0 10px rgb(103 232 249/.9)}
 @media (pointer:coarse){#cursorGlow,#cursorDot{display:none}}
 .cell{transform-style:preserve-3d;will-change:transform}
-.hero h1 em,.h2 em{background:linear-gradient(90deg,#67e8f9,#34d399,#67e8f9);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineMove 5s linear infinite}
+.hero h1 em,.h2 em{background:linear-gradient(100deg,#67e8f9,#a78bfa 45%,#fbbf24);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineMove 5s linear infinite}
 @keyframes shineMove{to{background-position:200% 0}}
 .try{padding:clamp(100px,12vw,170px) 0}
 .pos{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
@@ -722,45 +722,71 @@ body{font-family:var(--font)}
 .tool .btn{margin-top:auto;align-self:flex-start}
 .tool .btn svg{width:14px;height:14px}
 
-/* ===== PLAN-007 P2: Sovereign Deck — Orbit Nav + Continuity Dock (31 Dec 2026) ===== */
-.orbit-nav{position:absolute;right:0;top:50%;translate:0 -58%;width:min(38%,440px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:34px 22px;border-radius:44px;z-index:3}
-.orbit-nav::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px dashed rgb(103 232 249/.28);background:radial-gradient(closest-side,rgb(34 211 238/.07),transparent 72%);pointer-events:none}
-.orbit-node{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:10px 12px;border-radius:999px;
-  font-size:12.5px;line-height:1.25;color:var(--fg-80);background:rgb(10 12 16/.78);border:1px solid var(--line-2);text-decoration:none;
-  transition:border-color .25s var(--ease),background .25s,color .25s,transform .35s var(--ease)}
-.orbit-node:hover{border-color:rgb(103 232 249/.55);background:rgb(34 211 238/.08);color:var(--fg);transform:translateY(-2px)}
+/* ===== PLAN-007 P2: Sovereign Deck — Orbit Nav ring + Continuity Dock (31 Dec 2026, concept-3 redesign) ===== */
+.orbit-nav{position:absolute;right:-1%;top:50%;translate:0 -50%;width:min(44%,540px);aspect-ratio:1/1;display:block;z-index:3;pointer-events:none}
+/* tick ring: fine radial ticks masked to a thin circular band, like ORBIT NAV in concept-3 */
+.orbit-nav::before{content:"";position:absolute;inset:3%;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgb(160 172 196/.38) 0 .7deg,transparent .7deg 3deg);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 11px));
+  mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 11px))}
+/* inner dashed orbit + soft cyan glow */
+.orbit-nav::after{content:"";position:absolute;inset:13%;border-radius:50%;pointer-events:none;
+  border:1px dashed rgb(103 232 249/.34);box-shadow:0 0 90px rgb(34 211 238/.12) inset,0 0 60px rgb(34 211 238/.08)}
+.orbit-node{position:absolute;translate:-50% -50%;display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:10px 14px;border-radius:999px;white-space:nowrap;
+  font-size:12.5px;line-height:1.25;color:var(--fg-80);background:rgb(10 12 16/.86);border:1px solid rgb(103 232 249/.3);text-decoration:none;pointer-events:auto;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:border-color .25s var(--ease),background .25s,color .25s,box-shadow .25s}
+.orbit-node:hover{border-color:rgb(103 232 249/.7);background:rgb(16 30 40/.92);color:var(--fg);box-shadow:0 0 24px rgb(34 211 238/.25)}
 .orbit-node:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
-.orbit-node i{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:linear-gradient(180deg,#67e8f9,#34d399);box-shadow:0 0 10px rgb(34 211 238/.7)}
-.orb-badge{flex:0 0 auto;margin-left:auto;min-width:20px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:600;text-align:center;color:#06210f;background:#34d399}
+.orbit-node i{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:linear-gradient(180deg,#67e8f9,#a78bfa);box-shadow:0 0 10px rgb(34 211 238/.7)}
+.orbit-node[data-orb="harvest"]{left:65%;top:7%}
+.orbit-node[data-orb="harvest"] i{background:linear-gradient(180deg,#fbbf24,#f59e0b);box-shadow:0 0 10px rgb(251 191 36/.7)}
+.orbit-node[data-orb="harvest"]{border-color:rgb(251 191 36/.45)}
+.orbit-node[data-orb="land"]{left:22%;top:23%}
+.orbit-node[data-orb="pos"]{left:15%;top:59%}
+.orbit-node[data-orb="seal"]{left:80%;top:49%}
+.orbit-node[data-orb="order"]{left:72%;top:83%}
+.orbit-node[data-orb="backup"]{left:34%;top:88%}
+.orb-badge{flex:0 0 auto;margin-left:2px;min-width:20px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:600;text-align:center;color:#2a1a00;background:#fbbf24}
 .orb-badge[hidden]{display:none}
 .dock{position:relative;z-index:3;padding:0 0 clamp(28px,4vw,48px)}
 .dock-inner{display:grid;gap:14px}
 .dock-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .dock-k{font-family:var(--mono,"JetBrains Mono",monospace);font-size:11.5px;letter-spacing:.16em;color:#67e8f9}
 .dock-head h2{font-size:clamp(22px,2.4vw,30px);font-weight:600;margin:0;letter-spacing:-.01em}
-.dock-row{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;border:1px solid rgb(103 232 249/.28);
-  background:linear-gradient(120deg,rgb(34 211 238/.10),rgb(52 211 153/.05) 45%,rgb(10 12 16/.72));box-shadow:inset 0 1px 0 rgb(255 255 255/.06)}
-.dock-ico{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#67e8f9;background:rgb(34 211 238/.10);border:1px solid rgb(34 211 238/.25)}
+.dock-row{position:relative;display:flex;align-items:center;gap:16px;padding:20px 22px;border-radius:22px;border:1px solid rgb(255 255 255/.10);overflow:hidden;
+  background:linear-gradient(110deg,rgb(13 19 28/.94),rgb(8 11 17/.88));box-shadow:0 18px 50px rgb(2 6 23/.45),inset 0 1px 0 rgb(255 255 255/.06)}
+.dock-row::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,#5eead4,#22d3ee 45%,#fbbf24)}
+.dock-ico{flex:0 0 auto;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;color:#fbbf24;background:rgb(251 191 36/.10);border:1px solid rgb(251 191 36/.3)}
 .dock-ico svg{width:22px;height:22px}
 .dock-txt{display:grid;gap:3px;min-width:0;flex:1 1 auto}
 .dock-txt b{font-size:15.5px;font-weight:600;color:var(--fg)}
 .dock-txt span{font-size:13px;color:var(--fg-60);line-height:1.45}
-.dock-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;color:#04121a;background:linear-gradient(180deg,#67e8f9,#22d3ee);text-decoration:none;white-space:nowrap}
-.dock-cta:hover{filter:brightness(1.08)}
+.dock-ring{--p:0;position:relative;flex:0 0 auto;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;
+  background:conic-gradient(from 200deg,#22d3ee,#a78bfa calc(var(--p)*.5%),#fbbf24 calc(var(--p)*1%),rgb(148 163 184/.16) 0)}
+.dock-ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#080d16}
+.dock-ring b{position:relative;font-family:var(--mono,"JetBrains Mono",monospace);font-size:12px;color:#f8fafc}
+.dock-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font-size:14px;font-weight:700;color:#04121c;
+  background:linear-gradient(100deg,#5eead4,#22d3ee 46%,#fbbf24);text-decoration:none;white-space:nowrap;box-shadow:0 8px 26px rgb(34 211 238/.25)}
+.dock-cta:hover{filter:brightness(1.08);box-shadow:0 10px 32px rgb(251 191 36/.35)}
 .dock-cta:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
 .dock-note{margin:0;font-size:12.5px;color:var(--fg-50)}
 .dock-note a{color:#67e8f9}
 @media (max-width:1080px){
-  .orbit-nav{position:static;translate:none;width:100%;margin-top:22px;padding:16px 12px;border-radius:24px;gap:8px}
-  .orbit-node{min-height:44px;font-size:12.5px;padding:9px 11px}
+  .orbit-nav{position:static;translate:none;width:100%;aspect-ratio:auto;margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 12px;border-radius:24px;pointer-events:auto;
+    border:1px dashed rgb(103 232 249/.28);background:radial-gradient(closest-side,rgb(34 211 238/.07),transparent 72%)}
+  .orbit-nav::before,.orbit-nav::after{display:none}
+  .orbit-node,.orbit-node[data-orb]{position:relative;left:auto;top:auto;translate:none;min-height:44px;font-size:12.5px;padding:9px 11px;white-space:normal}
 }
 @media (max-width:560px){
   .orbit-nav{padding:14px 10px}
   .orbit-node{font-size:12px;padding:9px 10px;gap:6px}
   .orb-badge{min-width:18px;padding:1px 5px}
   .dock-row{flex-wrap:wrap;padding:16px}
+  .dock-ring{display:none}
   .dock-cta{width:100%;justify-content:center}
 }
 
 /* SplitText wraps words in inline-block divs; keep the clipped gradient on the word layer too (31 Dec 2026) */
-.hero h1 em div{background:linear-gradient(90deg,#67e8f9,#34d399,#67e8f9);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineMove 5s linear infinite}
+.hero h1 em div{background:linear-gradient(100deg,#67e8f9,#a78bfa 45%,#fbbf24);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineMove 5s linear infinite}

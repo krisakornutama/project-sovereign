@@ -654,6 +654,13 @@
   badge("harvest", s.harvest ? s.harvest : "");
   badge("land", s.land ? 1 : "");
 
+  /* concept-3 dock ring: percent = pending items (12% per item, cap 100%) */
+  const ringEl = document.getElementById("dockRing");
+  const pctEl = document.getElementById("dockPct");
+  const pct = total === 0 ? 0 : Math.max(12, Math.min(100, total * 12));
+  if (ringEl) ringEl.style.setProperty("--p", String(pct));
+  if (pctEl) pctEl.textContent = pct + "%";
+
   if (!total) return; /* สถานะยังไม่เริ่ม: คงข้อความเชิญในหน้าไว้ตามเดิม */
   const targets = [];
   if (s.bills) targets.push({ href: "pos.html", label: "ทำต่อที่ขายหน้าร้าน", part: "ขายหน้าร้าน " + s.bills + " บิล" });
