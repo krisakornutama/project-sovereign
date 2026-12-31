@@ -30,6 +30,7 @@ const CARDS = [
   ['for-retail.html', 'for-retail.jpg'],
   ['en.html', 'en.jpg'],
   ['tools.html', 'tools.jpg'],
+  ['my.html', 'my.jpg'],
 ];
 /* เลือกเฉพาะบางหน้าได้: node scripts/gen-og-cards.mjs tools.html (ไม่ระบุ = สร้างทั้งหมด + orb poster) */
 const ONLY = process.argv.slice(2).map((s) => s.replace(/^\/+/, '').replace(/\.html$/, '') + '.html');
