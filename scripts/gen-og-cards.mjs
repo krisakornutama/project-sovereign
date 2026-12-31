@@ -58,17 +58,49 @@ const browser = await chromium.launch({
 });
 try {
   for (const [page, file] of CARDS) {
-    const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+    /* ไม่ตั้ง reducedMotion: reduce — ไม่งั้นหน้าทีมีฉาก WebGL (index) จะข้ามฉากทั้งหมด
+       แล้วการ์ดได้พื้นหลังดำเปล่า ๆ ไม่มีวงโคจร/ดาวเทียม (PLAN-006 fix 2026-12-31) */
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     const p = await ctx.newPage();
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(`http://127.0.0.1:${PORT}/${page}`, { waitUntil: 'networkidle', timeout: 45000 });
     await p.evaluate(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 8000))]));
-    await p.waitForTimeout(900);
+    if (page === 'index.html') {
+      /* รอให้ฉาก three.js โหลดจริง (lazy หลัง idle) → class gl-ready → fade opacity 1.4s จบ */
+      await p.waitForFunction(() => document.documentElement.classList.contains('gl-ready'), null, { timeout: 25000 }).catch(() => {});
+      await p.waitForTimeout(2600);
+    } else {
+      await p.waitForTimeout(900);
+    }
     const out = path.join(OUT, file);
     await p.screenshot({ path: out, type: 'jpeg', quality: 80, clip: { x: 0, y: 0, width: W, height: H } });
     const kb = Math.round(fs.statSync(out).size / 1024);
     console.log(`OK ${file} <- ${page} (${kb} KB, ${W}x${H})${errs.length ? ' pageerrors=' + errs.length : ''}`);
+    await ctx.close();
+  }
+
+  /* Static orb poster (media/orb-poster.jpg) — the background picture shown on the home page whenever
+     the WebGL scene is skipped (prefers-reduced-motion, no WebGL, or a failed/slow boot). Real render of
+     the same scene with the page chrome hidden, NOT AI art. Viewport 1440x900, JPEG q60, kept under
+     ~150KB so the reduced-motion page stays inside the 650KB PLAN-001 budget. */
+  {
+    const PW = 1440, PH = 900;
+    const ctx = await browser.newContext({ viewport: { width: PW, height: PH }, deviceScaleFactor: 1 });
+    const p = await ctx.newPage();
+    await p.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle', timeout: 45000 });
+    await p.waitForFunction(() => document.documentElement.classList.contains('gl-ready'), null, { timeout: 25000 }).catch(() => {});
+    await p.evaluate(() => {
+      for (const el of document.querySelectorAll('body > *')) {
+        if (el.id !== 'gl' && el.tagName !== 'SCRIPT') el.style.display = 'none';
+      }
+      document.documentElement.style.background = '#04060b';
+      document.body.style.background = '#04060b';
+    });
+    await p.waitForTimeout(3200);
+    const out = path.join(ROOT, 'media', 'orb-poster.jpg');
+    await p.screenshot({ path: out, type: 'jpeg', quality: 60 });
+    console.log(`OK orb-poster.jpg (${Math.round(fs.statSync(out).size / 1024)} KB, ${PW}x${PH})`);
     await ctx.close();
   }
 } finally {

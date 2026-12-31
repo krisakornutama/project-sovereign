@@ -1897,6 +1897,10 @@ async function main() {
           three: res.some((x) => /three\.module\.js/.test(x.name)),
           external: res.filter((x) => { try { return new URL(x.name).hostname !== location.hostname; } catch (e) { return false; } }).length,
           track: typeof window.__track, events, cookieCount: document.cookie ? document.cookie.split(';').filter(Boolean).length : 0,
+          glFallback: document.documentElement.classList.contains('gl-fallback'),
+          orbFallbackDisplay: (() => { const el = document.querySelector('.orb-fallback'); return el ? getComputedStyle(el).display : 'missing'; })(),
+          orbFallbackBg: (() => { const el = document.querySelector('.orb-fallback'); return el ? getComputedStyle(el).backgroundImage : ''; })(),
+          posterKB: Math.round(((res.find((x) => /orb-poster\.jpg/.test(x.name)) || {}).encodedBodySize || 0) / 1024),
         };
       });
       await c.close();
@@ -1909,6 +1913,10 @@ async function main() {
       'PLAN-001 analytics: __track records pageview in sessionStorage with zero cookies and zero third-party requests', `events=${reduced.events} cookies=${reduced.cookieCount} external=${reduced.external}`);
     const normal = await measure('no-preference');
     report(normal.three && normal.totalKB <= 2300 && normal.external === 0, 'PLAN-001 budget: index with WebGL scene stays under total budget (<= 2300KB) and loads zero third-party hosts', `total=${normal.totalKB}KB js=${normal.jsKB}KB three=${normal.three} ext=${normal.external}`);
+    report(reduced.glFallback && reduced.orbFallbackDisplay === 'block' && /orb-poster\.jpg/.test(reduced.orbFallbackBg) && reduced.posterKB > 0 &&
+      !normal.glFallback && normal.orbFallbackDisplay === 'none',
+      'PLAN-006 fix: reduced-motion (or no-WebGL) users see the static orb poster in the hero — never an empty background — while normal motion keeps the live scene',
+      `reduce: class=${reduced.glFallback} display=${reduced.orbFallbackDisplay} poster=${reduced.posterKB}KB · normal: class=${normal.glFallback} display=${normal.orbFallbackDisplay}`);
   }
 
   // ── PLAN-002: legal pages · FAQ/HowTo schema · segment landings · real screenshots ──
@@ -2247,6 +2255,18 @@ async function main() {
     report(cardBad.length === 0 && genOk,
       'PLAN-006 share cards: key pages each carry their own real-screenshot 1200x630 card under media/og/ (distinct files) and scripts/gen-og-cards.mjs regenerates them',
       (cardBad.length ? cardBad.slice(0, 5).join(', ') : `${seenCard.size} distinct cards`) + (genOk ? ' + generator' : ' ; generator missing'));
+
+    /* PLAN-006 fix: static orb poster — the home hero keeps its satellite scene even when WebGL is skipped */
+    const indexSrc6 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const homeCss6 = fs.readFileSync(path.join(ROOT, 'future-home.css'), 'utf8');
+    const homeJs6 = fs.readFileSync(path.join(ROOT, 'future-home.js'), 'utf8');
+    const posterFile = path.join(ROOT, 'media', 'orb-poster.jpg');
+    const posterOk = fs.existsSync(posterFile) && fs.statSync(posterFile).size > 15000 && fs.statSync(posterFile).size < 200 * 1024;
+    const posterWired = indexSrc6.includes('<div class="orb-fallback" aria-hidden="true"></div>') &&
+      /\.gl-fallback \.orb-fallback\{[^}]*orb-poster\.jpg/.test(homeCss6) && /gl-fallback/.test(homeJs6);
+    report(posterOk && posterWired,
+      'PLAN-006 fix source: home ships a static orb poster (media/orb-poster.jpg) toggled by future-home.js when the WebGL scene is skipped',
+      `poster=${posterOk ? Math.round(fs.statSync(posterFile).size / 1024) + 'KB' : 'missing/too big'} wired=${posterWired}`);
   }
 
   await ctx.close();

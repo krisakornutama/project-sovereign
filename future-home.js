@@ -8,6 +8,17 @@
   const GL = () => window.LUMEN && window.LUMEN.S;
   const setS = (k, v) => { const S = GL(); if (S) S[k] = v; };
 
+  /* ---------- Orb poster fallback (PLAN-006 fix) ----------
+     reduced-motion users and devices without WebGL (or where the scene fails to boot) get the static
+     render media/orb-poster.jpg instead of an empty dark hero. Normal mode fetches nothing: the class
+     is only added if the scene has not signalled gl-ready within 7s. */
+  const orbCanvas = document.getElementById('gl');
+  const showOrbPoster = () => document.documentElement.classList.add('gl-fallback');
+  if (orbCanvas) {
+    if (reduce) showOrbPoster();
+    else setTimeout(() => { if (!document.documentElement.classList.contains('gl-ready')) showOrbPoster(); }, 7000);
+  }
+
   /* ---------- Smooth scroll ---------- */
   /**
    * Initializes Lenis inertial scrolling engine synchronized with GSAP ScrollTrigger ticker.
