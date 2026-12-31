@@ -82,6 +82,7 @@
 <link rel="alternate" hreflang="th" href="https://sovereignoriginshop.dpdns.org/index.html">
 <link rel="alternate" hreflang="en" href="https://sovereignoriginshop.dpdns.org/en.html">
 <link rel="alternate" hreflang="x-default" href="https://sovereignoriginshop.dpdns.org/index.html">
+<link rel="stylesheet" href="living.css">
 </head>
 <body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
@@ -140,12 +141,17 @@
       <div><span>ข้อมูลออกนอกเครื่อง</span><b>0<small> รายการ</small></b></div>
     </div>
     <nav class="orbit-nav" aria-label="เครื่องมือในแผงควบคุม">
+      <span class="orb-core" aria-hidden="true"></span>
+      <span class="orb-sweep" aria-hidden="true"></span>
+      <span class="orb-sat orb-sat-a" aria-hidden="true"></span>
+      <span class="orb-sat orb-sat-b" aria-hidden="true"></span>
       <a class="orbit-node" data-orb="harvest" href="demo.html"><i aria-hidden="true"></i>Harvest Ledger <span class="orb-badge" data-orb-badge="harvest" hidden></span></a>
       <a class="orbit-node" data-orb="land" href="land-design.html"><i aria-hidden="true"></i>ออกแบบที่ดิน 8 ทิศ <span class="orb-badge" data-orb-badge="land" hidden></span></a>
       <a class="orbit-node" data-orb="seal" href="seal.html"><i aria-hidden="true"></i>ตราประทับไฟล์</a>
       <a class="orbit-node" data-orb="pos" href="pos.html"><i aria-hidden="true"></i>ขายหน้าร้าน <span class="orb-badge" data-orb-badge="pos" hidden></span></a>
       <a class="orbit-node" data-orb="order" href="order.html"><i aria-hidden="true"></i>เลขที่เอกสาร</a>
       <a class="orbit-node" data-orb="backup" href="backup.html"><i aria-hidden="true"></i>สำรอง FB/IG</a>
+      <button class="orb-pause" type="button" aria-pressed="false" aria-label="หยุดการหมุนวงโคจร">หยุด</button>
     </nav>
   </div>
   <div class="scroll-cue" aria-hidden="true"><i></i>เลื่อนลง</div>
@@ -652,7 +658,7 @@
         <figcaption style="font-size:13px;color:var(--fg-50);margin-top:8px">แผงควบคุม — ยอดขาย สต็อก และรายการล่าสุดในหน้าเดียว</figcaption>
       </figure>
     </div>
-    <p class="lead" style="font-size:14px">หลักฐานการพัฒนา: <a href="changelog.html">บันทึกการเปลี่ยนแปลง</a> · ด่านตรวจอัตโนมัติ 286 ข้อผ่านครบก่อนส่ง · <a href="https://github.com/krisakornutama/project-sovereign/actions" rel="noopener">ผลรัน CI สาธารณะ</a> · <a href="privacy.html">ความเป็นส่วนตัว</a> · <a href="refund.html">คืนเงินได้ภายใน 7 วัน</a></p>
+    <p class="lead" style="font-size:14px">หลักฐานการพัฒนา: <a href="changelog.html">บันทึกการเปลี่ยนแปลง</a> · ด่านตรวจอัตโนมัติ 288 ข้อผ่านครบก่อนส่ง · <a href="https://github.com/krisakornutama/project-sovereign/actions" rel="noopener">ผลรัน CI สาธารณะ</a> · <a href="privacy.html">ความเป็นส่วนตัว</a> · <a href="refund.html">คืนเงินได้ภายใน 7 วัน</a></p>
   </div>
 </section>
 
@@ -765,5 +771,6 @@
 <script src="future-extras.js"></script>
 <script src="track.js" defer></script>
 <script src="pwa.js" defer></script>
+<script src="living.js" defer></script>
 </body>
 </html>

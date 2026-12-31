@@ -1,0 +1,35 @@
+/* living.css — PLAN-008 (1 Jan 2027): shared "Living Interface" layer for every page.
+   Only adds fixed, pointer-transparent overlays and native-control polish — it never changes layout.
+   Everything respects prefers-reduced-motion. */
+#livingProgress{position:fixed;left:0;top:0;width:100%;height:2px;z-index:2147483000;pointer-events:none;
+  transform:scaleX(0);transform-origin:0 50%;opacity:.95;
+  background:linear-gradient(90deg,#5eead4,#22d3ee 42%,#a78bfa 72%,#fbbf24);
+  box-shadow:0 0 14px rgb(34 211 238/.55)}
+
+.living-aura{position:fixed;inset:0;z-index:2147482000;pointer-events:none;opacity:.6;mix-blend-mode:screen;
+  background:
+    radial-gradient(46% 42% at 16% 12%,rgb(34 211 238/.10),transparent 70%),
+    radial-gradient(40% 38% at 86% 8%,rgb(167 139 250/.09),transparent 72%),
+    radial-gradient(46% 44% at 62% 96%,rgb(251 191 36/.06),transparent 74%);
+  background-size:180% 180%;background-position:0% 0%;
+  animation:livingDrift 26s ease-in-out infinite alternate}
+@keyframes livingDrift{0%{background-position:0% 0%}50%{background-position:70% 40%}100%{background-position:100% 80%}}
+
+.living-glow{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;
+  z-index:2147482500;pointer-events:none;opacity:0;mix-blend-mode:screen;will-change:transform,opacity;
+  background:radial-gradient(closest-side,rgb(103 232 249/.11),rgb(167 139 250/.05) 46%,transparent 72%);
+  transition:opacity .5s ease}
+.living-glow.on{opacity:1}
+
+/* native scrollbars + selection, modern and consistent across dark pages */
+html.living{scrollbar-color:rgb(103 232 249/.55) rgb(3 7 18/.6);scrollbar-width:thin}
+html.living ::-webkit-scrollbar{width:11px;height:11px}
+html.living ::-webkit-scrollbar-track{background:rgb(3 7 18/.55)}
+html.living ::-webkit-scrollbar-thumb{border-radius:999px;border:3px solid rgb(3 7 18/.75);
+  background:linear-gradient(180deg,#22d3ee,#a78bfa)}
+html.living ::selection{background:rgb(34 211 238/.35);color:#f0fdff}
+
+@media (prefers-reduced-motion:reduce){
+  .living-aura{animation:none!important}
+  .living-glow{display:none!important}
+}

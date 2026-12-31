@@ -251,7 +251,37 @@ footer{max-width:1360px;margin:10px auto 0;padding:18px 22px 34px;border-top:1px
   .two{grid-template-columns:1fr}
   .dc-card{padding:14px}
 }
+
+/* ── PLAN-008 (1 Jan 2027): living polish — motion on the Continue ring, device orb, cards and CTA ── */
+.cont{position:relative;overflow:hidden}
+.cont::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 38%,rgba(103,232,249,.10) 50%,transparent 62%);
+  background-size:220% 100%;animation:mySweep 7.5s linear infinite}
+@keyframes mySweep{0%{background-position:120% 0}100%{background-position:-120% 0}}
+.cont-ring{box-shadow:0 0 0 1px rgba(103,232,249,.22),0 0 34px rgba(34,211,238,.18);
+  animation:myRingPulse 4.6s ease-in-out infinite}
+@keyframes myRingPulse{0%,100%{box-shadow:0 0 0 1px rgba(103,232,249,.20),0 0 26px rgba(34,211,238,.14)}
+  50%{box-shadow:0 0 0 1px rgba(103,232,249,.48),0 0 46px rgba(34,211,238,.34)}}
+.ph-orb::before{animation:myOrbSpin 16s linear infinite}
+@keyframes myOrbSpin{to{rotate:360deg}}
+.ph-orb::after{animation:myOrbBreathe 5.4s ease-in-out infinite}
+@keyframes myOrbBreathe{0%,100%{box-shadow:inset 0 0 30px rgba(34,211,238,.18)}50%{box-shadow:inset 0 0 44px rgba(34,211,238,.38)}}
+.dc-rail a{transition:color .2s ease,background .2s ease,box-shadow .2s ease}
+.dc-rail a:hover{box-shadow:0 0 16px rgba(34,211,238,.22)}
+.pill-ok i{animation:myBlink 2.6s ease-in-out infinite}
+@keyframes myBlink{0%,100%{opacity:1}50%{opacity:.45}}
+.btn-grad{background-size:180% 100%;transition:background-position .5s ease,box-shadow .25s ease}
+.btn-grad:hover{background-position:100% 0;box-shadow:0 10px 34px rgba(251,191,36,.4)}
+.qtool,.stat,.tool,.dc-card{transition:border-color .22s ease,background .22s ease,box-shadow .22s ease,transform .22s ease}
+.qtool:hover,.tool:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(2,6,23,.5)}
+.qtool:hover .qi{box-shadow:0 0 18px rgba(34,211,238,.35)}
+.qtool .qi{transition:box-shadow .22s ease}
+.dc-card:hover,.stat:hover{border-color:var(--line2)}
+@media (prefers-reduced-motion:reduce){
+  .cont::after,.cont-ring,.ph-orb::before,.ph-orb::after,.pill-ok i{animation:none!important}
+}
 </style>
+<link rel="stylesheet" href="living.css">
 </head>
 <body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
@@ -703,5 +733,6 @@ footer{max-width:1360px;margin:10px auto 0;padding:18px 22px 34px;border-top:1px
   render();
 })();
 </script>
+<script src="living.js" defer></script>
 </body>
 </html>

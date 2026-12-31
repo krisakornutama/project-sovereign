@@ -2562,7 +2562,8 @@ async function main() {
       title: document.getElementById('contTitle') ? document.getElementById('contTitle').textContent : '',
       cta: document.getElementById('contGo') ? document.getElementById('contGo').getAttribute('href') : '',
       p: document.getElementById('contRing') ? document.getElementById('contRing').style.getPropertyValue('--p') : '',
-      k: window.__today__ ? window.__today__.date : ''
+      k: window.__today__ ? window.__today__.date : '',
+      by: String(new Date().getFullYear() + 543)
     }));
     await tp.evaluate(() => {
       localStorage.setItem('sovereign_harvest_free_v1', JSON.stringify([
@@ -2582,9 +2583,9 @@ async function main() {
     }));
     await tctx.close();
     report(tClean.pending === 0 && tClean.count === '0' && /ยังไม่มีงานค้าง/.test(tClean.title) && tClean.cta === 'tools.html' &&
-      /2569/.test(tClean.k) && tSeed.pending === 3 && tSeed.count === '3' && /ทำต่อจาก/.test(tSeed.title) &&
+      tClean.k.includes(tClean.by) && tSeed.pending === 3 && tSeed.count === '3' && /ทำต่อจาก/.test(tSeed.title) &&
       tSeed.cta === 'demo.html#ledger' && tSeed.p > 0 && tSeed.bills === '1' && terrs.length === 0,
-      'PLAN-007 today behavior: the Continue ring reads real localStorage only — a clean browser shows 0 pending, the honest invite title and a CTA to tools.html; seeding 2 Harvest rows + 1 bill shows 3 pending, a live conic ring, a continue title and a CTA to the newest work (demo.html#ledger), with the Thai date (Buddhist year 2569) and zero console errors',
+      'PLAN-007 today behavior: the Continue ring reads real localStorage only — a clean browser shows 0 pending, the honest invite title and a CTA to tools.html; seeding 2 Harvest rows + 1 bill shows 3 pending, a live conic ring, a continue title and a CTA to the newest work (demo.html#ledger), with the Thai date in the current Buddhist year (CE+543) and zero console errors',
       `clean pending=${tClean.pending} count=${tClean.count} title="${tClean.title}" cta=${tClean.cta} date="${tClean.k}" · seeded pending=${tSeed.pending} count=${tSeed.count} title="${tSeed.title}" cta=${tSeed.cta} ring=${tSeed.p}% bills=${tSeed.bills} errs=${terrs.length}`);
 
     const zctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'America/Los_Angeles' });
@@ -2596,12 +2597,13 @@ async function main() {
     const tz = await zp.evaluate(() => ({
       txt: document.getElementById('todayDate') ? document.getElementById('todayDate').textContent : '',
       api: window.__today__ || null,
-      pending: document.getElementById('contCount') ? document.getElementById('contCount').textContent : ''
+      pending: document.getElementById('contCount') ? document.getElementById('contCount').textContent : '',
+      by: String(new Date().getFullYear() + 543)
     }));
     await zctx.close();
-    report(zerrs.length === 0 && tz.txt.length >= 6 && /2569/.test(tz.txt) && !/Invalid|NaN|undefined/.test(tz.txt) &&
+    report(zerrs.length === 0 && tz.txt.length >= 6 && tz.txt.includes(tz.by) && !/Invalid|NaN|undefined/.test(tz.txt) &&
       !!tz.api && tz.api.date === tz.txt && tz.pending === '0',
-      'PLAN-007 today timezone: with the browser set to America/Los_Angeles the Thai date still renders (Buddhist year 2569, no Invalid/NaN/undefined) and the page throws no errors',
+      'PLAN-007 today timezone: with the browser set to America/Los_Angeles the Thai date still renders in the browser\'s own Buddhist year (CE+543, no Invalid/NaN/undefined) and the page throws no errors',
       `date="${tz.txt}" api=${!!tz.api} pending=${tz.pending} errs=${zerrs.length}`);
 
     const mctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
@@ -2632,6 +2634,186 @@ async function main() {
       tMob.qs.every((q) => q.h >= 40 && q.l >= 0 && q.r <= 390) && tMob.count === '2',
       'PLAN-007 today mobile 390px: the Continue ring fits inside the screen, the continue button and 4 quick-tool cards are tappable (>= 40px), the privacy bar fits, the ring shows the seeded count, and zero horizontal overflow or console errors',
       JSON.stringify({ ...tMob, errs: merrs3.slice(0, 2) }));
+  }
+
+  // ── PLAN-008: living interface — a real revolving Orbit Nav + the whole-site living layer ──
+  {
+    const idxLive = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const homeJsLive = fs.readFileSync(path.join(ROOT, 'future-home.js'), 'utf8');
+    const hasCore = /class="orb-core"/.test(idxLive) && /class="orb-sweep"/.test(idxLive) && /class="orb-sat /.test(idxLive);
+    const hasPause = /class="orb-pause"[^>]*aria-pressed="false"/.test(idxLive) && /class="orb-pause"[^>]*>หยุด</.test(idxLive);
+    const hasEngine = /__orbit__/.test(homeJsLive) && /requestAnimationFrame/.test(homeJsLive) && /prefers-reduced-motion/.test(homeJsLive);
+
+    const octx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const op = await octx.newPage();
+    const oerrs = [];
+    op.on('console', (m) => { if (m.type() === 'error') oerrs.push(m.text()); });
+    op.on('pageerror', (e) => oerrs.push('pageerror: ' + e.message));
+    await op.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
+    await op.waitForTimeout(700);
+    const snapOrbit = () => op.evaluate(() => [...document.querySelectorAll('.orbit-nav a.orbit-node')].map((a) => {
+      const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)];
+    }));
+    const movedBy = (a, b) => a.some((p, i) => b[i] && Math.hypot(b[i][0] - p[0], b[i][1] - p[1]) >= 3);
+    const stillBy = (a, b) => a.every((p, i) => b[i] && Math.hypot(b[i][0] - p[0], b[i][1] - p[1]) <= 1);
+    const o0 = await snapOrbit();
+    await op.waitForTimeout(800);
+    const o1 = await snapOrbit();
+    const moved = movedBy(o0, o1);
+    const geo = await op.evaluate(() => {
+      const nav = document.querySelector('.orbit-nav');
+      const copy = document.querySelector('.hero-copy');
+      const topNav = document.querySelector('.nav');
+      const tele = document.querySelector('.telemetry');
+      const O = window.__orbit__ || {};
+      if (!nav || !copy || !topNav || !tele) return { missing: true };
+      const nb = nav.getBoundingClientRect(); const cb = copy.getBoundingClientRect();
+      const tnb = topNav.getBoundingClientRect(); const tb = tele.getBoundingClientRect();
+      const nodes = [...document.querySelectorAll('.orbit-nav a.orbit-node')];
+      const halfW = Math.max(...nodes.map((a) => a.getBoundingClientRect().width / 2));
+      const halfH = Math.max(...nodes.map((a) => a.getBoundingClientRect().height / 2));
+      const R = typeof O.radius === 'number' ? O.radius : -1;
+      const cx = nb.left + nb.width / 2, cy = nb.top + nb.height / 2;
+      return {
+        R, active: !!O.active, reduced: !!O.reduced, halfW: Math.round(halfW),
+        left: Math.round(cx - R - halfW - cb.right), right: Math.round(innerWidth - (cx + R + halfW)),
+        top: Math.round(cy - R - halfH - tnb.bottom), teleGap: Math.round(tb.top - (cy + R + halfH))
+      };
+    });
+    await op.evaluate(() => { const b = document.querySelector('.orb-pause'); if (b) b.click(); });
+    await op.waitForTimeout(160);
+    const paused0 = await snapOrbit();
+    const pressed = await op.evaluate(() => {
+      const b = document.querySelector('.orb-pause');
+      return b ? b.getAttribute('aria-pressed') + ':' + b.textContent.trim() : '';
+    });
+    await op.waitForTimeout(700);
+    const paused1 = await snapOrbit();
+    const pausedStill = paused0.length === 6 && stillBy(paused0, paused1);
+    await op.evaluate(() => { const b = document.querySelector('.orb-pause'); if (b) b.click(); });
+    await op.waitForTimeout(160);
+    const res0 = await snapOrbit();
+    await op.waitForTimeout(700);
+    const res1 = await snapOrbit();
+    const resumed = movedBy(res0, res1);
+    await op.evaluate(() => { const a = document.querySelector('.orbit-node'); if (a) a.focus(); });
+    await op.waitForTimeout(160);
+    const foc0 = await snapOrbit();
+    await op.waitForTimeout(600);
+    const foc1 = await snapOrbit();
+    const focusStill = stillBy(foc0, foc1);
+    await op.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await op.waitForTimeout(160);
+    const blur0 = await snapOrbit();
+    await op.waitForTimeout(550);
+    const blur1 = await snapOrbit();
+    const blurMoves = movedBy(blur0, blur1);
+    await octx.close();
+
+    const rctx8 = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const rp8 = await rctx8.newPage();
+    const rerrs8 = [];
+    rp8.on('console', (m) => { if (m.type() === 'error') rerrs8.push(m.text()); });
+    rp8.on('pageerror', (e) => rerrs8.push('pageerror: ' + e.message));
+    await rp8.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
+    await rp8.waitForTimeout(400);
+    const rs0 = await rp8.evaluate(() => [...document.querySelectorAll('.orbit-nav a.orbit-node')].map((a) => {
+      const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)];
+    }));
+    await rp8.waitForTimeout(650);
+    const rState = await rp8.evaluate(() => {
+      const navEl = document.querySelector('.orbit-nav');
+      const sweepEl = document.querySelector('.orb-sweep');
+      return {
+        pos: [...document.querySelectorAll('.orbit-nav a.orbit-node')].map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }),
+        reduced: !!(window.__orbit__ && window.__orbit__.reduced), active: !!(window.__orbit__ && window.__orbit__.active),
+        tickAnim: navEl ? getComputedStyle(navEl, '::before').animationName : 'n/a',
+        sweepAnim: sweepEl ? getComputedStyle(sweepEl).animationName : 'n/a'
+      };
+    });
+    await rctx8.close();
+
+    report(hasCore && hasPause && hasEngine && moved && !geo.missing && geo.active && geo.R >= 120 &&
+      geo.left >= 4 && geo.right >= 0 && geo.top >= 0 && geo.teleGap >= 0 &&
+      pressed === 'true:เล่น' && pausedStill && resumed && focusStill && blurMoves &&
+      oerrs.length === 0 && rerrs8.length === 0 && rState.reduced && !rState.active &&
+      rState.pos.length === 6 && stillBy(rs0, rState.pos) && rState.tickAnim === 'none' && rState.sweepAnim === 'none',
+      'PLAN-008 orbit motion: the 6 Orbit Nav links really revolve around a glowing core on desktop (rAF engine with a real radius clamp), pause when the user presses the pause button or focuses a link so every tool stays clickable, keep the whole circle clear of the hero copy, navbar and telemetry strip, and reduced-motion users get a still ring with no tick/sweep animation',
+      `core=${hasCore} pause=${hasPause} engine=${hasEngine} moved=${moved} R=${geo.R} clear(l=${geo.left},r=${geo.right},t=${geo.top},tele=${geo.teleGap}) btn=${pressed} paused=${pausedStill} resumed=${resumed} focusStill=${focusStill} blurMoves=${blurMoves} reduced=${rState.reduced}/${rState.active}/${rState.tickAnim}/${rState.sweepAnim} errs=${oerrs.length + rerrs8.length}`);
+  }
+  {
+    const htmlPages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+    const missingLiving = htmlPages.filter((f) => {
+      const h = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      return !/href="\/?living\.css"/.test(h) || !/src="\/?living\.js"/.test(h);
+    });
+    const filesOk = fs.existsSync(path.join(ROOT, 'living.css')) && fs.existsSync(path.join(ROOT, 'living.js'));
+    const swLive = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const swOk = /living\.css/.test(swLive) && /living\.js/.test(swLive) && !/sovereign-offline-v19/.test(swLive);
+
+    const lctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const lp = await lctx.newPage();
+    const lerrs = [];
+    lp.on('console', (m) => { if (m.type() === 'error') lerrs.push(m.text()); });
+    lp.on('pageerror', (e) => lerrs.push('pageerror: ' + e.message));
+    await lp.goto('http://127.0.0.1:4919/tools.html', { waitUntil: 'networkidle', timeout: 30000 });
+    await lp.waitForTimeout(500);
+    const l0 = await lp.evaluate(() => {
+      const bar = document.getElementById('livingProgress');
+      const aura = document.querySelector('.living-aura');
+      return {
+        api: !!(window.__living__ && window.__living__.aura && window.__living__.progress),
+        bar: !!bar, aura: !!aura,
+        sc0: bar ? getComputedStyle(bar).transform : '',
+        auraAnim: aura ? getComputedStyle(aura).animationName : '',
+        h: document.documentElement.scrollHeight
+      };
+    });
+    await lp.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, document.documentElement.scrollHeight); });
+    await lp.waitForTimeout(350);
+    const l1 = await lp.evaluate(() => {
+      const bar = document.getElementById('livingProgress');
+      return {
+        sc: bar ? getComputedStyle(bar).transform : '', y: Math.round(window.scrollY),
+        over: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      };
+    });
+    await lctx.close();
+
+    const ldctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const ldp = await ldctx.newPage();
+    await ldp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
+    await ldp.waitForTimeout(400);
+    const idxGlow = await ldp.evaluate(() => ({
+      glow: document.querySelectorAll('#cursorGlow, .living-glow').length,
+      bar: document.querySelectorAll('#scrollProg, #livingProgress').length,
+      aura: document.querySelectorAll('.living-aura').length
+    }));
+    await ldctx.close();
+
+    const lrctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const lrp = await lrctx.newPage();
+    const lrerrs = [];
+    lrp.on('console', (m) => { if (m.type() === 'error') lrerrs.push(m.text()); });
+    lrp.on('pageerror', (e) => lrerrs.push('pageerror: ' + e.message));
+    await lrp.goto('http://127.0.0.1:4919/pos.html', { waitUntil: 'networkidle', timeout: 30000 });
+    await lrp.waitForTimeout(350);
+    const lrm = await lrp.evaluate(() => {
+      const aura = document.querySelector('.living-aura');
+      return {
+        reduced: !!(window.__living__ && window.__living__.reduced), glow: !!document.querySelector('.living-glow'),
+        auraAnim: aura ? getComputedStyle(aura).animationName : '',
+        over: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      };
+    });
+    await lrctx.close();
+
+    report(filesOk && missingLiving.length === 0 && swOk && l0.api && l0.bar && l0.aura && l0.sc0 && l0.auraAnim !== 'none' &&
+      l0.h > 900 && l1.y > 0 && l1.sc !== l0.sc0 && l1.over === 0 && lerrs.length === 0 &&
+      idxGlow.glow === 1 && idxGlow.bar === 1 && idxGlow.aura === 1 &&
+      lrm.reduced && !lrm.glow && lrm.auraAnim === 'none' && lrm.over === 0 && lrerrs.length === 0,
+      'PLAN-008 living layer: every page on the site ships the shared living.css/living.js (precached by a bumped service worker) — a real scroll-progress bar and drifting aurora on any page, a single pointer spotlight that never doubles the home hero\'s own scroll/cursor effects, no added overflow, only tools.html proves the bar tracks real scroll, and reduced-motion users get no cursor glow and no aurora animation',
+      `files=${filesOk} missing=${missingLiving.length}${missingLiving.length ? ':' + missingLiving.slice(0, 4).join(',') : ''} sw=${swOk} bar=${l0.bar} aura=${l0.aura}/${l0.auraAnim} scroll=${l1.y}px h=${l0.h} moved=${l1.sc !== l0.sc0} idx=${idxGlow.glow}/${idxGlow.bar}/${idxGlow.aura} reduced=${lrm.reduced}/${lrm.glow}/${lrm.auraAnim} errs=${lerrs.length + lrerrs.length}`);
   }
 
   // ── PLAN-007 deck gate: the "N ข้อ" number printed on the home page must equal the real audit total (this check included) ──

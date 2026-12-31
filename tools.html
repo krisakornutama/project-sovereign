@@ -171,10 +171,34 @@ footer a{color:var(--dim)}
   .card{padding:16px}
   .topbar{padding:10px 14px}
 }
+/* ── PLAN-008 (1 Jan 2027): living polish — drifting headline light, breathing HUD, lift on cards/chips ── */
+.grad{background-size:200% 100%;animation:tlGrad 9s linear infinite}
+@keyframes tlGrad{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.hud{border-color:rgba(34,211,238,.28);box-shadow:0 0 0 1px rgba(34,211,238,.06),0 14px 40px rgba(2,6,23,.4);animation:tlHud 6.4s ease-in-out infinite}
+@keyframes tlHud{0%,100%{box-shadow:0 0 0 1px rgba(34,211,238,.06),0 14px 40px rgba(2,6,23,.4)}
+  50%{box-shadow:0 0 0 1px rgba(34,211,238,.28),0 16px 46px rgba(2,6,23,.5)}}
+.hud-row i{animation:tlPulse 2.4s ease-in-out infinite}
+@keyframes tlPulse{0%,100%{box-shadow:0 0 8px rgba(34,211,238,.8);opacity:1}50%{box-shadow:0 0 14px rgba(34,211,238,1);opacity:.6}}
+.tool-card{transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease,background .22s ease}
+.tool-card:hover{transform:translateY(-2px);background:rgba(17,24,39,.72);
+  box-shadow:0 0 0 1px rgba(34,211,238,.22),0 16px 40px rgba(2,6,23,.5)}
+.tool-card .ico{transition:box-shadow .22s ease,background .22s ease}
+.tool-card:hover .ico{box-shadow:0 0 18px rgba(34,211,238,.32);background:rgba(34,211,238,.13)}
+.searchbox input{transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.searchbox input:focus{box-shadow:0 0 0 3px rgba(34,211,238,.18),0 0 26px rgba(34,211,238,.22)}
+.chip{transition:color .18s ease,border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
+.chip:hover{transform:translateY(-1px)}
+.chip[aria-pressed="true"]{background:linear-gradient(100deg,#5eead4,#22d3ee 55%,#38bdf8);box-shadow:0 0 18px rgba(34,211,238,.35)}
+.resume-item{transition:border-color .2s ease,background .2s ease,transform .2s ease,box-shadow .2s ease}
+.resume-item:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(2,6,23,.4)}
+.go{transition:gap .2s ease,color .2s ease}
+.tool-card:hover .go{gap:10px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .tool-card:hover,.chip:hover,.resume-item:hover{transform:none!important}
 }
 </style>
+<link rel="stylesheet" href="living.css">
 </head>
 <body class="shell">
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
@@ -580,5 +604,6 @@ footer a{color:var(--dim)}
   };
 })();
 </script>
+<script src="living.js" defer></script>
 </body>
 </html>

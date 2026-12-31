@@ -722,31 +722,61 @@ body{font-family:var(--font)}
 .tool .btn{margin-top:auto;align-self:flex-start}
 .tool .btn svg{width:14px;height:14px}
 
-/* ===== PLAN-007 P2: Sovereign Deck — Orbit Nav ring + Continuity Dock (31 Dec 2026, concept-3 redesign) ===== */
+/* ===== PLAN-007 P2 + PLAN-008 Living Orbit — Orbit Nav ring + Continuity Dock (1 Jan 2027) ===== */
 .orbit-nav{position:absolute;right:-1%;top:50%;translate:0 -50%;width:min(44%,540px);aspect-ratio:1/1;display:block;z-index:3;pointer-events:none}
-/* tick ring: fine radial ticks masked to a thin circular band, like ORBIT NAV in concept-3 */
+/* tick ring: fine radial ticks masked to a thin circular band, slowly revolving like an instrument dial */
 .orbit-nav::before{content:"";position:absolute;inset:3%;border-radius:50%;pointer-events:none;
   background:repeating-conic-gradient(from 0deg,rgb(160 172 196/.38) 0 .7deg,transparent .7deg 3deg);
   -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 11px));
-  mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 11px))}
-/* inner dashed orbit + soft cyan glow */
+  mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 11px));
+  animation:orbTick 90s linear infinite}
+/* inner dashed orbit + soft cyan glow, counter-rotating */
 .orbit-nav::after{content:"";position:absolute;inset:13%;border-radius:50%;pointer-events:none;
-  border:1px dashed rgb(103 232 249/.34);box-shadow:0 0 90px rgb(34 211 238/.12) inset,0 0 60px rgb(34 211 238/.08)}
-.orbit-node{position:absolute;translate:-50% -50%;display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:10px 14px;border-radius:999px;white-space:nowrap;
-  font-size:12.5px;line-height:1.25;color:var(--fg-80);background:rgb(10 12 16/.86);border:1px solid rgb(103 232 249/.3);text-decoration:none;pointer-events:auto;
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px dashed rgb(103 232 249/.34);box-shadow:0 0 90px rgb(34 211 238/.12) inset,0 0 60px rgb(34 211 238/.08);
+  animation:orbTick 54s linear infinite reverse}
+@keyframes orbTick{to{transform:rotate(360deg)}}
+/* live nucleus + radar sweep + orbiting satellites (decorative only — layering under the links) */
+.orb-core{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1/1;translate:-50% -50%;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 50% 42%,rgb(103 232 249/.34),rgb(34 211 238/.10) 42%,transparent 70%);
+  box-shadow:0 0 0 1px rgb(103 232 249/.28),0 0 46px rgb(34 211 238/.22),inset 0 0 26px rgb(34 211 238/.28);
+  animation:orbCore 5.2s ease-in-out infinite}
+.orb-core::before,.orb-core::after{content:"";position:absolute;border-radius:50%;inset:18%;border:1px solid rgb(103 232 249/.30)}
+.orb-core::after{inset:34%;border-color:rgb(251 191 36/.34);background:radial-gradient(circle,rgb(251 191 36/.35),transparent 70%)}
+@keyframes orbCore{0%,100%{box-shadow:0 0 0 1px rgb(103 232 249/.26),0 0 38px rgb(34 211 238/.18),inset 0 0 22px rgb(34 211 238/.24)}
+  50%{box-shadow:0 0 0 1px rgb(103 232 249/.5),0 0 68px rgb(34 211 238/.36),inset 0 0 34px rgb(34 211 238/.36)}}
+.orb-sweep{position:absolute;inset:11%;border-radius:50%;pointer-events:none;z-index:0;opacity:.85;
+  background:conic-gradient(from 0deg,transparent 0 72%,rgb(34 211 238/.22) 88%,rgb(103 232 249/.42) 96%,transparent 100%);
+  -webkit-mask:radial-gradient(closest-side,transparent 42%,#000 44%,#000 99%,transparent 100%);
+  mask:radial-gradient(closest-side,transparent 42%,#000 44%,#000 99%,transparent 100%);
+  animation:orbSweep 11s linear infinite}
+@keyframes orbSweep{to{transform:rotate(360deg)}}
+.orb-sat{position:absolute;left:50%;top:50%;width:7px;height:7px;translate:-50% -50%;border-radius:50%;pointer-events:none;z-index:1;
+  background:#67e8f9;box-shadow:0 0 12px 2px rgb(34 211 238/.75)}
+.orb-sat-b{width:5px;height:5px;background:#fbbf24;box-shadow:0 0 10px 2px rgb(251 191 36/.7)}
+.orbit-node{position:absolute;left:50%;top:50%;translate:-50% -50%;display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:10px 14px;border-radius:999px;white-space:nowrap;
+  font-size:12.5px;line-height:1.25;color:var(--fg-80);background:rgb(10 12 16/.82);border:1px solid rgb(103 232 249/.3);text-decoration:none;pointer-events:auto;z-index:2;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   transition:border-color .25s var(--ease),background .25s,color .25s,box-shadow .25s}
-.orbit-node:hover{border-color:rgb(103 232 249/.7);background:rgb(16 30 40/.92);color:var(--fg);box-shadow:0 0 24px rgb(34 211 238/.25)}
+.orbit-node:hover{border-color:rgb(103 232 249/.7);background:rgb(16 30 40/.92);color:var(--fg);box-shadow:0 0 26px rgb(34 211 238/.28)}
 .orbit-node:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
 .orbit-node i{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:linear-gradient(180deg,#67e8f9,#a78bfa);box-shadow:0 0 10px rgb(34 211 238/.7)}
-.orbit-node[data-orb="harvest"]{left:65%;top:7%}
 .orbit-node[data-orb="harvest"] i{background:linear-gradient(180deg,#fbbf24,#f59e0b);box-shadow:0 0 10px rgb(251 191 36/.7)}
 .orbit-node[data-orb="harvest"]{border-color:rgb(251 191 36/.45)}
-.orbit-node[data-orb="land"]{left:22%;top:23%}
-.orbit-node[data-orb="pos"]{left:15%;top:59%}
-.orbit-node[data-orb="seal"]{left:80%;top:49%}
-.orbit-node[data-orb="order"]{left:72%;top:83%}
-.orbit-node[data-orb="backup"]{left:34%;top:88%}
+/* static ring positions (first paint / no-JS): 6 anchors 60° apart at 34% radius of the square stage */
+.orbit-node[data-orb="harvest"]{left:50%;top:16%}
+.orbit-node[data-orb="land"]{left:79.4%;top:33%}
+.orbit-node[data-orb="seal"]{left:79.4%;top:67%}
+.orbit-node[data-orb="pos"]{left:50%;top:84%}
+.orbit-node[data-orb="order"]{left:20.6%;top:67%}
+.orbit-node[data-orb="backup"]{left:20.6%;top:33%}
+.orb-pause{position:absolute;left:50%;bottom:4px;translate:-50% 0;z-index:6;pointer-events:auto;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 14px;border-radius:999px;
+  font-family:var(--mono,"JetBrains Mono",monospace);font-size:10.5px;letter-spacing:.08em;color:var(--fg-60);
+  background:rgb(8 12 18/.72);border:1px solid rgb(103 232 249/.26);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:color .2s,border-color .2s,background .2s}
+.orb-pause:hover{color:#ecfeff;border-color:rgb(103 232 249/.6);background:rgb(14 24 34/.9)}
+.orb-pause:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.orb-pause[aria-pressed="true"]{color:#04121c;background:linear-gradient(100deg,#5eead4,#22d3ee 50%,#fbbf24);border-color:transparent}
 .orb-badge{flex:0 0 auto;margin-left:2px;min-width:20px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:600;text-align:center;color:#2a1a00;background:#fbbf24}
 .orb-badge[hidden]{display:none}
 .dock{position:relative;z-index:3;padding:0 0 clamp(28px,4vw,48px)}
@@ -773,11 +803,11 @@ body{font-family:var(--font)}
 .dock-cta:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
 .dock-note{margin:0;font-size:12.5px;color:var(--fg-50)}
 .dock-note a{color:#67e8f9}
-@media (max-width:1080px){
+@media (max-width:1259px){
   .orbit-nav{position:static;translate:none;width:100%;aspect-ratio:auto;margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 12px;border-radius:24px;pointer-events:auto;
     border:1px dashed rgb(103 232 249/.28);background:radial-gradient(closest-side,rgb(34 211 238/.07),transparent 72%)}
-  .orbit-nav::before,.orbit-nav::after{display:none}
-  .orbit-node,.orbit-node[data-orb]{position:relative;left:auto;top:auto;translate:none;min-height:44px;font-size:12.5px;padding:9px 11px;white-space:normal}
+  .orbit-nav::before,.orbit-nav::after,.orb-core,.orb-sweep,.orb-sat,.orb-pause{display:none}
+  .orbit-node,.orbit-node[data-orb]{position:relative;left:auto;top:auto;translate:none;transform:none;min-height:44px;font-size:12.5px;padding:9px 11px;white-space:normal}
 }
 @media (max-width:560px){
   .orbit-nav{padding:14px 10px}
@@ -786,6 +816,10 @@ body{font-family:var(--font)}
   .dock-row{flex-wrap:wrap;padding:16px}
   .dock-ring{display:none}
   .dock-cta{width:100%;justify-content:center}
+}
+/* PLAN-008: reduced-motion gets a still ring — no tick, sweep, core pulse or satellite drift */
+@media (prefers-reduced-motion:reduce){
+  .orbit-nav::before,.orbit-nav::after,.orb-core,.orb-sweep{animation:none!important}
 }
 
 /* SplitText wraps words in inline-block divs; keep the clipped gradient on the word layer too (31 Dec 2026) */

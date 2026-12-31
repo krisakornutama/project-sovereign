@@ -678,3 +678,109 @@
     ctaEl.appendChild(sp);
   }
 })();
+
+/* PLAN-008 (1 Jan 2027): Living Orbit — the 6 Orbit Nav links really revolve around the core.
+   Real geometry: the radius is clamped at runtime so the full circle + pill half-width never crosses
+   the hero copy, the fixed navbar or the telemetry strip. Pauses while a pill is hovered, while a
+   link holds keyboard focus, when the user presses pause, or when the tab is hidden. Prefers-reduced-
+   motion gets the same ring, laid out once, with no animation loop. */
+(() => {
+  const nav = document.querySelector(".orbit-nav");
+  if (!nav) return;
+  const nodes = [...nav.querySelectorAll("a.orbit-node")];
+  if (nodes.length !== 6) return;
+  const sats = [...nav.querySelectorAll(".orb-sat")];
+  const btn = nav.querySelector(".orb-pause");
+  const mq = matchMedia("(min-width:1260px)");
+  const reduceMq = matchMedia("(prefers-reduced-motion: reduce)");
+  const api = { active: false, reduced: false, paused: false, radius: 0, cx: 0, cy: 0, angle: (i) => angles[i] || 0 };
+  window.__orbit__ = api;
+
+  const TAU = Math.PI * 2;
+  const SPEED = TAU / 44000; /* one quiet revolution every 44 seconds */
+  const START = -Math.PI / 2;
+  const angles = nodes.map((_, i) => START + (i * TAU) / 6);
+  let radius = 0, cx = 0, cy = 0, raf = 0, last = 0, clock = 0;
+  let userPaused = false, hoverPaused = false, focusPaused = false;
+
+  const place = () => {
+    for (let i = 0; i < nodes.length; i++) {
+      const a = angles[i] + clock;
+      const x = Math.cos(a) * radius, y = Math.sin(a) * radius;
+      nodes[i].style.transform = "translate(-50%,-50%) translate(" + x.toFixed(2) + "px," + y.toFixed(2) + "px)";
+    }
+    for (let i = 0; i < sats.length; i++) {
+      const k = i === 0 ? -1.35 : 0.72;
+      const a = clock * k + (i === 0 ? Math.PI * 0.35 : Math.PI * 1.15);
+      const rr = radius * (i === 0 ? 0.82 : 0.6);
+      sats[i].style.transform = "translate(-50%,-50%) translate(" + (Math.cos(a) * rr).toFixed(2) + "px," + (Math.sin(a) * rr).toFixed(2) + "px)";
+    }
+  };
+
+  const shouldPause = () => userPaused || hoverPaused || focusPaused || document.hidden;
+  const frame = (t) => {
+    raf = 0;
+    if (!api.active) return;
+    if (!last) last = t;
+    const dt = Math.max(0, Math.min(80, t - last));
+    last = t;
+    api.paused = shouldPause();
+    if (!api.paused) { clock += dt * SPEED; place(); }
+    raf = requestAnimationFrame(frame);
+  };
+  const start = () => { if (!raf && api.active) { last = 0; raf = requestAnimationFrame(frame); } };
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; };
+
+  const layout = () => {
+    const desktop = mq.matches;
+    api.reduced = reduceMq.matches;
+    if (!desktop) {
+      for (const a of nodes) { a.style.left = ""; a.style.top = ""; a.style.translate = ""; a.style.transform = ""; }
+      for (const s of sats) s.style.transform = "";
+      api.active = false; api.paused = false; api.radius = 0;
+      stop();
+      return;
+    }
+    const nb = nav.getBoundingClientRect();
+    const cb = document.querySelector(".hero-copy") ? document.querySelector(".hero-copy").getBoundingClientRect() : null;
+    const topNav = document.querySelector(".nav") ? document.querySelector(".nav").getBoundingClientRect() : null;
+    const tele = document.querySelector(".telemetry") ? document.querySelector(".telemetry").getBoundingClientRect() : null;
+    cx = nb.width / 2; cy = nb.height / 2;
+    for (const a of nodes) { a.style.left = "50%"; a.style.top = "50%"; a.style.translate = "none"; }
+    const halfW = Math.max(...nodes.map((a) => a.offsetWidth / 2));
+    const halfH = Math.max(...nodes.map((a) => a.offsetHeight / 2));
+    let r = nb.width * 0.34;
+    if (cb) r = Math.min(r, cx + nb.left - cb.right - halfW - 12);
+    r = Math.min(r, innerWidth - (nb.left + cx) - halfW - 10);
+    if (topNav) r = Math.min(r, cy + nb.top - topNav.bottom - halfH - 14);
+    if (tele) r = Math.min(r, tele.top - (nb.top + cy) - halfH - 12);
+    radius = Math.max(120, Math.floor(r));
+    api.radius = radius; api.cx = cx; api.cy = cy;
+    place();
+    if (reduceMq.matches) { api.active = false; api.paused = false; stop(); return; }
+    api.active = true;
+    start();
+  };
+
+  for (const a of nodes) {
+    a.addEventListener("pointerenter", () => { hoverPaused = true; });
+    a.addEventListener("pointerleave", () => { hoverPaused = false; });
+    a.addEventListener("pointercancel", () => { hoverPaused = false; });
+  }
+  nav.addEventListener("focusin", (e) => { if (e.target && e.target.closest && e.target.closest(".orbit-node")) focusPaused = true; });
+  nav.addEventListener("focusout", (e) => { if (e.target && e.target.closest && e.target.closest(".orbit-node")) focusPaused = false; });
+  if (btn) {
+    btn.addEventListener("click", () => {
+      userPaused = !userPaused;
+      btn.setAttribute("aria-pressed", String(userPaused));
+      btn.textContent = userPaused ? "เล่น" : "หยุด";
+      btn.setAttribute("aria-label", userPaused ? "เล่นการหมุนวงโคจรต่อ" : "หยุดการหมุนวงโคจร");
+    });
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = 0; } });
+  mq.addEventListener("change", layout);
+  reduceMq.addEventListener("change", layout);
+  addEventListener("resize", () => { if (mq.matches) layout(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());
+  layout();
+})();
