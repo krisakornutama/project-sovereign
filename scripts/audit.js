@@ -1901,6 +1901,13 @@ async function main() {
           orbFallbackDisplay: (() => { const el = document.querySelector('.orb-fallback'); return el ? getComputedStyle(el).display : 'missing'; })(),
           orbFallbackBg: (() => { const el = document.querySelector('.orb-fallback'); return el ? getComputedStyle(el).backgroundImage : ''; })(),
           posterKB: Math.round(((res.find((x) => /orb-poster\.jpg/.test(x.name)) || {}).encodedBodySize || 0) / 1024),
+          satsBlank: (() => {
+            const cv = document.querySelector('.orb-sats');
+            if (!cv || !cv.width || !cv.height) return true;
+            const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+            for (let i = 3; i < d.length; i += 64) if (d[i] > 0) return false;
+            return true;
+          })(),
         };
       });
       await c.close();
@@ -1917,6 +1924,34 @@ async function main() {
       !normal.glFallback && normal.orbFallbackDisplay === 'none',
       'PLAN-006 fix: reduced-motion (or no-WebGL) users see the static orb poster in the hero — never an empty background — while normal motion keeps the live scene',
       `reduce: class=${reduced.glFallback} display=${reduced.orbFallbackDisplay} poster=${reduced.posterKB}KB · normal: class=${normal.glFallback} display=${normal.orbFallbackDisplay}`);
+
+    /* PLAN-006 fix (motion): when WebGL cannot boot, the poster fallback must still animate — two glowing
+       satellite beads circling on a 2D canvas (no WebGL needed). Under reduced-motion the canvas stays blank. */
+    const simNoWebgl = async () => {
+      const c = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const p = await c.newPage();
+      await p.route(/three\.module\.js/, (r) => r.abort());
+      await p.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'domcontentloaded' });
+      await p.waitForFunction(() => document.documentElement.classList.contains('gl-fallback'), null, { timeout: 12000 }).catch(() => {});
+      await p.waitForTimeout(600);
+      const frame = () => p.evaluate(() => {
+        const cv = document.querySelector('.orb-sats');
+        if (!cv || !cv.width || !cv.height) return { painted: 0, sum: 0 };
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        let s = 0, painted = 0;
+        for (let i = 3; i < d.length; i += 16) { if (d[i] > 0) { painted++; s += i * d[i]; } }
+        return { painted, sum: s };
+      });
+      const f1 = await frame();
+      await p.waitForTimeout(450);
+      const f2 = await frame();
+      await c.close();
+      return { f1, f2 };
+    };
+    const sim = await simNoWebgl();
+    report(sim.f1.painted > 10 && sim.f2.painted > 10 && sim.f1.sum !== sim.f2.sum && reduced.satsBlank,
+      'PLAN-006 fix motion: without WebGL the poster stays alive — satellites orbit on a 2D canvas (no WebGL needed) — and under reduced-motion the canvas is not animated',
+      `no-WebGL frames painted=${sim.f1.painted}/${sim.f2.painted} moving=${sim.f1.sum !== sim.f2.sum} · reduce canvasBlank=${reduced.satsBlank}`);
   }
 
   // ── PLAN-002: legal pages · FAQ/HowTo schema · segment landings · real screenshots ──
@@ -2262,10 +2297,11 @@ async function main() {
     const homeJs6 = fs.readFileSync(path.join(ROOT, 'future-home.js'), 'utf8');
     const posterFile = path.join(ROOT, 'media', 'orb-poster.jpg');
     const posterOk = fs.existsSync(posterFile) && fs.statSync(posterFile).size > 15000 && fs.statSync(posterFile).size < 200 * 1024;
-    const posterWired = indexSrc6.includes('<div class="orb-fallback" aria-hidden="true"></div>') &&
-      /\.gl-fallback \.orb-fallback\{[^}]*orb-poster\.jpg/.test(homeCss6) && /gl-fallback/.test(homeJs6);
+    const posterWired = indexSrc6.includes('<div class="orb-fallback" aria-hidden="true"><canvas class="orb-sats" aria-hidden="true"></canvas></div>') &&
+      /\.gl-fallback \.orb-fallback\{[^}]*orb-poster\.jpg/.test(homeCss6) && /\.orb-sats\{/.test(homeCss6) &&
+      /gl-fallback/.test(homeJs6) && /orb-sats/.test(homeJs6);
     report(posterOk && posterWired,
-      'PLAN-006 fix source: home ships a static orb poster (media/orb-poster.jpg) toggled by future-home.js when the WebGL scene is skipped',
+      'PLAN-006 fix source: home ships a static orb poster (media/orb-poster.jpg) + 2D satellite canvas toggled by future-home.js when the WebGL scene is skipped',
       `poster=${posterOk ? Math.round(fs.statSync(posterFile).size / 1024) + 'KB' : 'missing/too big'} wired=${posterWired}`);
   }
 

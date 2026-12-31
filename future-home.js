@@ -9,14 +9,74 @@
   const setS = (k, v) => { const S = GL(); if (S) S[k] = v; };
 
   /* ---------- Orb poster fallback (PLAN-006 fix) ----------
-     reduced-motion users and devices without WebGL (or where the scene fails to boot) get the static
-     render media/orb-poster.jpg instead of an empty dark hero. Normal mode fetches nothing: the class
-     is only added if the scene has not signalled gl-ready within 7s. */
+     Reduced-motion users and devices without WebGL (or where the scene fails to boot) get the real
+     render media/orb-poster.jpg instead of an empty dark hero. Devices that allow motion but not WebGL
+     also get the satellites circling again: two glowing beads drawn on a tiny 2D canvas (no WebGL),
+     following elliptical paths that line up with the thin orbit rings baked into the poster.
+     Normal mode fetches nothing: the class is only added if the scene has not signalled gl-ready
+     within 8s, and it is dropped again if the scene shows up late. */
   const orbCanvas = document.getElementById('gl');
-  const showOrbPoster = () => document.documentElement.classList.add('gl-fallback');
+  const orbSats = document.querySelector('.orb-sats');
+  let satRaf = 0;
+  /* poster is 1440x900 with the orb centred at (764, 420); ring A carries the top-right bead, ring B the bottom-right one */
+  const SAT_RINGS = [
+    { cx: 764, cy: 420, rx: 380, ry: 180, rot: -0.279, period: 30, dir: 1, phase: -0.39, color: '165,243,252' },
+    { cx: 764, cy: 420, rx: 375, ry: 150, rot: 0.436, period: 42, dir: -1, phase: 0.02, color: '255,255,255' },
+  ];
+  const drawOrbSats = (now) => {
+    const W = orbSats.clientWidth, H = orbSats.clientHeight;
+    if (!W || !H) { satRaf = requestAnimationFrame(drawOrbSats); return; }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (orbSats.width !== Math.round(W * dpr) || orbSats.height !== Math.round(H * dpr)) {
+      orbSats.width = Math.round(W * dpr); orbSats.height = Math.round(H * dpr);
+    }
+    const g = orbSats.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, orbSats.width, orbSats.height);
+    /* background-size: cover mapping of the 1440x900 poster onto the canvas */
+    const sc = Math.max(W / 1440, H / 900) * dpr;
+    g.setTransform(sc, 0, 0, sc, (W * dpr - 1440 * sc) / 2, (H * dpr - 900 * sc) / 2);
+    const t = now / 1000;
+    for (const o of SAT_RINGS) {
+      const a = o.phase + o.dir * (t * Math.PI * 2) / o.period;
+      const ex = Math.cos(a) * o.rx, ey = Math.sin(a) * o.ry;
+      const x = o.cx + ex * Math.cos(o.rot) - ey * Math.sin(o.rot);
+      const y = o.cy + ex * Math.sin(o.rot) + ey * Math.cos(o.rot);
+      const glow = g.createRadialGradient(x, y, 0, x, y, 30);
+      glow.addColorStop(0, `rgba(${o.color},.95)`);
+      glow.addColorStop(0.16, `rgba(${o.color},.5)`);
+      glow.addColorStop(1, `rgba(${o.color},0)`);
+      g.fillStyle = glow;
+      g.beginPath(); g.arc(x, y, 30, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.96)';
+      g.beginPath(); g.arc(x, y, 3.2, 0, Math.PI * 2); g.fill();
+    }
+    satRaf = requestAnimationFrame(drawOrbSats);
+  };
+  const startOrbSats = () => {
+    if (!orbSats || reduce || satRaf) return;
+    satRaf = requestAnimationFrame(drawOrbSats);
+  };
+  const stopOrbSats = () => {
+    if (satRaf) cancelAnimationFrame(satRaf);
+    satRaf = 0;
+    if (orbSats && orbSats.width) orbSats.getContext('2d').clearRect(0, 0, orbSats.width, orbSats.height);
+  };
+  const showOrbPoster = () => {
+    document.documentElement.classList.add('gl-fallback');
+    startOrbSats();                     // no-op under reduced-motion: the poster stays still by design
+  };
   if (orbCanvas) {
     if (reduce) showOrbPoster();
-    else setTimeout(() => { if (!document.documentElement.classList.contains('gl-ready')) showOrbPoster(); }, 7000);
+    else {
+      setTimeout(() => { if (!document.documentElement.classList.contains('gl-ready')) showOrbPoster(); }, 8000);
+      /* if the scene arrives late (slow device) drop the poster class and stop the 2D satellites —
+         the live canvas covers it anyway, and normal mode should not look like it is in fallback */
+      window.addEventListener('lumen:ready', () => {
+        document.documentElement.classList.remove('gl-fallback');
+        stopOrbSats();
+      }, { once: true });
+    }
   }
 
   /* ---------- Smooth scroll ---------- */
