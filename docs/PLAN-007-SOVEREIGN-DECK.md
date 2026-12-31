@@ -40,9 +40,9 @@
 |---|---|---|---|
 | P0 | แผน + ภาพเป้าหมาย + คิว | done 2026-12-31 | commit แผนนี้ (ดูหัวข้อ 5) |
 | P1 | `tools.html` — Tools Hub (จาก concept-1/2/4) + ลิงก์เมนู | done 2026-12-31 | tools.html 9 การ์ด + 5 ชิป + resume จาก localStorage จริง + OG card `media/og/tools.jpg` + rail ทุกหน้า (20 หน้า) + audit 278 checks (`SITE-RETURN-014`) |
-| P2 | หน้าแรก Sovereign Deck (จาก concept-3) — Continuity Dock + ทางเลือก 3 ใบ + แถบนำทางใหม่ | done 2026-12-31 | Orbit Nav 6 ลิงก์จริง + headline ใหม่ + Continuity Dock อ่าน localStorage (อ่านอย่างเดียว) + OG/poster ถ่ายใหม่ + SW v16 + audit 282 checks (`SITE-RETURN-015`) |
-| P3 | "วันนี้" Today Deck (`my.html`) — วันที่ไทย, Continue ring, เครื่องมือด่วน 4 ใบ, มีอะไรใหม่, แถบความเป็นส่วนตัว | done 2026-12-31 | h1 "วันนี้" + `#todayDate` + `#contRing/#contCount/#contGo` (นับ pending จาก localStorage จริง) + `#quick a.qtool` 4 ลิงก์จริง + `#whatsnew` 3 รายการ + `#privacyBar` · audit 286 checks · SW v17 |
-| P4 | Polish — OG cards, sitemap, SW, README, คิว, ตรวจเว็บสด | done 2026-12-31 | `media/og/my.jpg` (1200×630) + `gen-og-cards.mjs` เพิ่ม my.html + `sitemap.xml` 52 urls lastmod 2026-12-31 + changelog 31 ธ.ค. 2026 + README + SW v17 |
+| P2 | หน้าแรก Sovereign Deck (จาก concept-3) — Continuity Dock + ทางเลือก 3 ใบ + แถบนำทางใหม่ | done 2026-12-31 · **redesign ตาม concept-3** 2026-12-31 | เดิม `0eddc79` (audit 282, `SITE-RETURN-015`) → **รื้อตามภาพเป้าหมาย `e2588e0`** (`SITE-RETURN-019`): Orbit Nav เป็น**วงแหวนพร้อมขีด ticks** (`repeating-conic-gradient` + dashed inner orbit) รอบออร์, ดาวเทียม 6 ลิงก์วางรายดวง, ปุ่มหลักไล่สี cyan→amber, headline `โคจรรอบคุณ` ไล่สี cyan→violet→amber, Continuity Dock การ์ดขอบบาง + แถบไล่สีซ้าย + วงแหวนเปอร์เซ็นต์ `#dockRing/#dockPct` + ปุ่ม "ทำต่อ" ไล่สี · จอ <1080px การ์ด 2 คอลัมน์ · OG `media/og/index.jpg` + `orb-poster.jpg` ถ่ายใหม่ · SW v19 · audit 286 checks · CI `52929848000` success · live errs=[] |
+| P3 | "วันนี้" Today Deck (`my.html`) — วันที่ไทย, Continue ring, เครื่องมือด่วน 4 ใบ, มีอะไรใหม่, แถบความเป็นส่วนตัว | done 2026-12-31 · **redesign ตาม concept-4** 2026-12-31 | เดิม `0d72d83` (audit 286, `SITE-RETURN-016`) → **รื้อตามภาพเป้าหมาย `67c7401`** (`SITE-RETURN-018`): แถบบนแบรนด์ Sovereign Origin + ช่องค้นหา (⌘K → `search.html`) + ป้าย "โหมดในเครื่อง" + ปุ่ม "ติดตั้งแอป" · rail ไอคอนแนวตั้ง 5 ลิงก์ · หัว "วันนี้" + วันที่ไทย (`#todayDate`) · การ์ด Continue ขอบอำพัน + วงแหวน conic (`#contRing/#contCount/#contGo`) · เครื่องมือด่วน 4 ใบมีการ์ดไอคอนสี (`#quick a.qtool`) · สองคอลัมน์ "ล่าสุดในเครื่อง" / "มีอะไรใหม่" · แผงขวาแบบอุปกรณ์ (`#phCount/#phTitle/#phCta`) · แถบ `#privacyBar` "0 คำขอออกนอกเครื่อง · 0 คุกกี้" + "ลบข้อมูลทั้งหมด" · id เดิมทุกตัวคงไว้ · SW v18 · audit 286 checks · CI `52923812544` success |
+| P4 | Polish — OG cards, sitemap, SW, README, คิว, ตรวจเว็บสด | done 2026-12-31 | `media/og/my.jpg` (1200×630, ถ่ายใหม่หลัง redesign `67c7401`) + `gen-og-cards.mjs` เพิ่ม my.html + `sitemap.xml` 52 urls lastmod 2026-12-31 + changelog 31 ธ.ค. 2026 + README + SW v17→v19 |
 
 > ทุกเฟสต้อง **commit + push ขึ้น GitHub ทันทีที่เขียว** (branch `ai/land-design-tool` และ `origin HEAD:main`) แล้ว **append entry ใหม่ใน `docs/LIVING-QUEUE.md` ของ repo หลัก** (ห้ามแก้ entry เก่า) + อัปเดตตารางนี้ใน commit ถัดไป
 
@@ -139,7 +139,35 @@ gh run list --repo krisakornutama/project-sovereign --limit 6
 - `index.html`, `future-home.css`, `future-home.js`, `future-scene.js` — หน้าแรก + ฉากออร์ (PLAN-006b/c อยู่ที่นี่)
 - `my.html`, `pos.html`, `demo.html`, `land-design.html`, `seal.html`, `backup.html`, `order.html`, `procurement.html`, `release-verify.html`, `search.html` — เครื่องมือ
 - `nav.css`, `nav.js`, `pwa.js`, `sw.js`, `manifest.webmanifest`, `fonts/fonts.css` — โครงเว็บ
-- `scripts/audit.js` — ด่านตรวจหลัก (272 checks ก่อนเริ่ม PLAN-007) · `scripts/check-copy.mjs` — ตรวจภาษาไทย/มาร์กอัป
+- `scripts/audit.js` — ด่านตรวจหลัก (272 checks ก่อนเริ่ม PLAN-007 → ปัจจุบัน 286 checks) · `scripts/check-copy.mjs` — ตรวจภาษาไทย/มาร์กอัป
 - `scripts/gen-sitemap.mjs`, `scripts/gen-og-cards.mjs`, `scripts/serve.mjs`
 - `docs/PLAN-007-SOVEREIGN-DECK.md` (ไฟล์นี้), `docs/plan-007/*.jpg` (ภาพเป้าหมาย)
 - `README.md` — สรุปฟีเจอร์และประวัติ PLAN
+
+---
+
+## 7. ความคืบหน้า (progress log — อัปเดต 2026-12-31)
+
+### เป้าหมายที่ตกลงกัน (จากภาพอ้างอิง 4 ใบใน `docs/plan-007/`)
+
+| # | เป้าหมาย | สถานะ | หลักฐาน |
+|---|---|---|---|
+| G1 | หน้าแรกเป็น Sovereign Deck **ตรงภาพ concept-3** — Orbit Nav วงแหวน + ขีด ticks รอบออร์, headline ไล่สี, Continuity Dock ด้านล่าง, ปุ่มไล่สี cyan→amber | ✅ done | `e2588e0` · audit 286 · CI `52929848000` · live `index-deck-live.jpg` |
+| G2 | `my.html` เป็น Today Deck **ตรงภาพ concept-4** — แถบบนแบรนด์+ค้นหา, rail ไอคอน, การ์ด Continue + วงแหวน, เครื่องมือด่วน 4 ใบ, สองคอลัมน์ล่าสุด/มีอะไรใหม่, แผงขวาแบบอุปกรณ์, แถบความเป็นส่วนตัว | ✅ done | `67c7401` · audit 286 · CI `52923812544` · live `my-new.jpg` |
+| G3 | `tools.html` Tools Hub (Tools / concept-2) ใช้งานได้จริง — 9 การ์ด, ค้นหา+ชิป, resume จาก localStorage, ติดตั้ง PWA แบบซื่อสัตย์ | ✅ done (ฟังก์ชัน) · ⬜ ยังไม่รื้อดีไซน์ตาม concept-2 | `7dc9360` · audit 278 ณ ตอนนั้น (รวมใน 286 ปัจจุบัน) |
+| G4 | งบน้ำหนัก/ความปลอดภัย/ความเป็นส่วนตัว — external host 0, ไม่มี analytics/คุกกี้, มือถือ overflow 0, ปุ่ม ≥ 40px | ✅ done | audit กลุ่ม PLAN-006/PLAN-007 ทุกครั้งเขียว |
+| G5 | หลักฐานครบทุกเฟส — commit + CI + live + ภาพ + คิว `docs/LIVING-QUEUE.md` | ✅ done | SITE-RETURN-003, 015, 016, 017, 018, 019 |
+
+### บันทึกเหตุการณ์
+
+- **2026-12-31 · P0–P1** — แผน + ภาพเป้าหมาย (`da53f42`, `SITE-RETURN-013`) · `tools.html` 9 การ์ด (`7dc9360`, `SITE-RETURN-014`, audit 278)
+- **2026-12-31 · P2 รอบแรก** — Orbit Nav 6 ลิงก์ + Continuity Dock (`0eddc79`, `SITE-RETURN-015`, audit 282, SW v16)
+- **2026-12-31 · P3 รอบแรก + P4** — `my.html` เพิ่มส่วน Today Deck (`0d72d83`, `SITE-RETURN-016`, audit 286) · OG card `my.jpg` + sitemap + changelog (`17c1409`, `SITE-RETURN-017`)
+- **2026-12-31 · ทบทวนการออกแบบ** — เจ้าของทักว่า "การออกแบบไม่ตรงกับที่วางแผนไว้" → รื้อ `my.html` ตามภาพ concept-4 (`67c7401`, `SITE-RETURN-018`, audit 286, CI `52923812544`, SW v18) → รื้อ `index.html` ตามภาพ concept-3 (`e2588e0`, `SITE-RETURN-019`, audit 286, CI `52929848000`, SW v19)
+- **2026-12-31 · สถานะปัจจุบัน** — หน้าแรก + `my.html` ตรงภาพเป้าหมายทั้งคู่ · audit **286 checks เขียวทุกครั้ง** · `check-copy` PASS 54 ไฟล์ · sitemap 52 urls · SW v19
+
+### งานที่ยังเหลือ / ทางเลือกถัดไป
+
+- ⬜ **รื้อ `tools.html` ตามภาพ concept-2** (ถ้าเจ้าของต้องการ): แถบบนแบรนด์ + ช่องค้นหา, การ์ดเครื่องมือ 6+ ใบพร้อมไอคอน, คอลัมน์ "มีอะไรใหม่" + "ติดตั้งไว้ใช้ซ้ำ", แถบความเป็นส่วนตัวล่าง — ฟังก์ชันเดิมครบแล้ว เหลือแค่จัดวาง/สีให้ตรงภาพ
+- ⬜ อัปเดตภาพ `concept-*.jpg` ใน `docs/plan-007/` ให้ตรงกับของจริงหลัง redesign (ถ้าต้องการให้ภาพเป้าหมายกับหน้าจริงเป็นชุดเดียวกัน)
+- ✅ ไม่มีงานค้างอื่นใน PLAN-007
