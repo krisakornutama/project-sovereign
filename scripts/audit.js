@@ -12,9 +12,10 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 let failures = 0;
+let passes = 0;
 function report(ok, label, detail) {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${detail ? ' — ' + detail : ''}`);
-  if (!ok) failures++;
+  if (!ok) failures++; else passes++;
 }
 
 /* ───────── part 1: static link & anchor graph ───────── */
@@ -2410,6 +2411,131 @@ async function main() {
       LBL_RESUME,
       `fresh=${fresh.items} "${fresh.txt}" seeded.harvest=${seeded.api && seeded.api.harvest} seeded.bills=${seeded.api && seeded.api.bills} total=${seeded.total} items=${seeded.items.join('+')} badgeH=${seeded.badgeHarvest}`);
     }
+  }
+
+  // ── PLAN-007 P2: Sovereign Deck homepage — Orbit Nav + Continuity Dock + new headline ──
+  {
+    const idxDeck = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const homeCssDeck = fs.readFileSync(path.join(ROOT, 'future-home.css'), 'utf8');
+    const homeJsDeck = fs.readFileSync(path.join(ROOT, 'future-home.js'), 'utf8');
+    const orbitBlock = (idxDeck.match(/<nav class="orbit-nav"[^>]*>[\s\S]*?<\/nav>/) || [''])[0];
+    const orbitLinks = [...orbitBlock.matchAll(/<a class="orbit-node"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+    const orbitWant = ['pos.html', 'land-design.html', 'demo.html', 'seal.html', 'order.html', 'backup.html'];
+    const orbitOk = orbitBlock.length > 0 && orbitLinks.length === 6 && orbitWant.every((h) => orbitLinks.includes(h)) &&
+      new Set(orbitLinks).size === 6 && orbitLinks.every((h) => fs.existsSync(path.join(ROOT, h)));
+    const h1Ok = /<h1[^>]*>[\s\S]*?ทุกงานของร้าน[\s\S]*?<em[^>]*>โคจรรอบคุณ<\/em>[\s\S]*?<\/h1>/.test(idxDeck);
+    const dockOk = /<section class="dock" id="dock"/.test(idxDeck) && /id="dockName"/.test(idxDeck) && /id="dockSub"/.test(idxDeck) && /id="dockCta"/.test(idxDeck);
+    const keysOk = ['sovereign_pos_bills', 'sovereign_harvest_free_v1', 'sovereign_land_autosave', 'sovereign_bk_check'].every((k) => homeJsDeck.includes(k));
+    const gradOk = /\.hero h1 em[^{]*\{[^}]*linear-gradient\([^}]*background-clip:text/.test(homeCssDeck) &&
+      /\.hero h1 em div\{[^}]*linear-gradient\([^}]*background-clip:text/.test(homeCssDeck);
+    const srcBad = [];
+    if (!orbitOk) srcBad.push(`orbit=${orbitLinks.length}:[${orbitLinks.join(',')}]`);
+    if (!h1Ok) srcBad.push('h1');
+    if (!dockOk) srcBad.push('dock');
+    if (!keysOk) srcBad.push('localStorage keys');
+    if (!gradOk) srcBad.push('gradient css');
+    report(srcBad.length === 0,
+      'PLAN-007 deck source: the home page ships an Orbit Nav with 6 real tool links (every href exists on disk, all unique), the new headline "ทุกงานของร้าน โคจรรอบคุณ", a Continuity Dock fed by the same real localStorage keys as the tools page, and an iridescent gradient rule for the headline',
+      srcBad.length ? srcBad.join(' ; ') : `6 orbit links (${orbitLinks.join(',')}) + headline + dock + 4 localStorage keys + gradient`);
+
+    const dctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const dp2 = await dctx.newPage();
+    const derrs = [];
+    dp2.on('console', (m) => { if (m.type() === 'error') derrs.push(m.text()); });
+    dp2.on('pageerror', (e) => derrs.push('pageerror: ' + e.message));
+    await dp2.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
+    await dp2.evaluate(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 8000))]));
+    await dp2.waitForTimeout(1900);
+    const orbitDesk = await dp2.evaluate(async () => {
+      const nodes = [...document.querySelectorAll('.orbit-nav a.orbit-node')];
+      const copy = document.querySelector('.hero-copy').getBoundingClientRect();
+      const info = nodes.map((a) => {
+        const r = a.getBoundingClientRect();
+        const cs = getComputedStyle(a);
+        a.focus();
+        const focused = document.activeElement === a;
+        return { href: a.getAttribute('href'), text: a.innerText.trim(), vis: cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0,
+          focused, r: { l: r.left, t: r.top, rt: r.right, b: r.bottom } };
+      });
+      const overlap = info.filter((n) => n.vis && !(n.r.rt <= copy.left || n.r.l >= copy.right || n.r.b <= copy.top || n.r.t >= copy.bottom)).map((n) => n.href);
+      const em = document.querySelector('.hero h1 em');
+      const cs = em ? getComputedStyle(em) : null;
+      const h1Txt = (document.querySelector('.hero h1') || {}).innerText || '';
+      const img = cs ? (cs.backgroundImage || '') : '';
+      return { n: info.length, allVis: info.every((i) => i.vis), allFocus: info.every((i) => i.focused), allText: info.every((i) => i.text.length >= 2),
+        hrefs: info.map((i) => i.href), overlap, h1: h1Txt.replace(/\s+/g, ' ').trim(),
+        headOk: /ทุกงานของร้าน/.test(h1Txt) && /โคจรรอบคุณ/.test(h1Txt),
+        grad: /linear-gradient/.test(img) && (img.match(/rgb\(/g) || []).length >= 3 && ((cs.webkitBackgroundClip === 'text') || (cs.backgroundClip === 'text')) };
+    });
+    await dctx.close();
+
+    const mctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const mp2 = await mctx.newPage();
+    const merrs = [];
+    mp2.on('console', (m) => { if (m.type() === 'error') merrs.push(m.text()); });
+    mp2.on('pageerror', (e) => merrs.push('pageerror: ' + e.message));
+    await mp2.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
+    await mp2.evaluate(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 8000))]));
+    await mp2.waitForTimeout(1200);
+    const orbitMob = await mp2.evaluate(() => {
+      const nodes = [...document.querySelectorAll('.orbit-nav a.orbit-node')];
+      const copy = document.querySelector('.hero-copy').getBoundingClientRect();
+      const info = nodes.map((a) => { const r = a.getBoundingClientRect(); const cs = getComputedStyle(a); return { w: r.width, h: r.height, vis: cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0, r: { l: r.left, t: r.top, rt: r.right, b: r.bottom } }; });
+      const overlap = info.filter((n) => n.vis && !(n.r.rt <= copy.left || n.r.l >= copy.right || n.r.b <= copy.top || n.r.t >= copy.bottom)).length;
+      const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      const minH = Math.min(...info.map((i) => i.h));
+      const within = info.every((n) => n.r.l >= -1 && n.r.rt <= innerWidth + 1);
+      return { n: info.length, allVis: info.every((i) => i.vis), minH: Math.round(minH), overlap, over, within };
+    });
+    await mctx.close();
+
+    report(derrs.length === 0 && merrs.length === 0 && orbitDesk.n === 6 && orbitDesk.allVis && orbitDesk.allFocus && orbitDesk.allText &&
+      orbitDesk.overlap.length === 0 && orbitDesk.headOk && orbitDesk.grad &&
+      orbitMob.n === 6 && orbitMob.allVis && orbitMob.minH >= 40 && orbitMob.overlap === 0 && orbitMob.over === 0 && orbitMob.within,
+      'PLAN-007 deck behavior: the 6 Orbit Nav links are real visible anchors that take keyboard focus on desktop and never overlap the hero copy; on a 390px phone they reflow into tappable cards (>= 40px, inside the screen, no overflow) — and the headline carries an iridescent clipped gradient, zero console errors',
+      `desktop nodes=${orbitDesk.n} vis=${orbitDesk.allVis} focus=${orbitDesk.allFocus} overlap=${orbitDesk.overlap.join('+') || 'none'} h1="${orbitDesk.h1}" grad=${orbitDesk.grad} errs=${derrs.length} · mobile nodes=${orbitMob.n} minH=${orbitMob.minH} overlap=${orbitMob.overlap} overflow=${orbitMob.over} within=${orbitMob.within} errs=${merrs.length}`);
+
+    const cctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const cp2 = await cctx.newPage();
+    await cp2.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
+    await cp2.waitForTimeout(500);
+    const cleanDock = await cp2.evaluate(() => ({
+      name: document.getElementById('dockName') ? document.getElementById('dockName').textContent : '',
+      cta: document.getElementById('dockCta') ? document.getElementById('dockCta').getAttribute('href') : '',
+      total: window.__deck__ ? window.__deck__.total : -1,
+      badgeHidden: (() => { const b = document.querySelector('[data-orb-badge="harvest"]'); return b ? b.hidden : false; })()
+    }));
+    await cp2.evaluate(() => {
+      localStorage.setItem('sovereign_harvest_free_v1', JSON.stringify([
+        { title: 'บทความหนึ่ง', words: 120, fetchedAt: '2026-12-30T10:00:00.000Z' },
+        { title: 'บทความสอง', words: 80, fetchedAt: '2026-12-30T11:00:00.000Z' }
+      ]));
+    });
+    await cp2.reload({ waitUntil: 'networkidle' });
+    await cp2.waitForTimeout(500);
+    const seedDock = await cp2.evaluate(() => ({
+      name: document.getElementById('dockName') ? document.getElementById('dockName').textContent : '',
+      sub: document.getElementById('dockSub') ? document.getElementById('dockSub').textContent : '',
+      cta: document.getElementById('dockCta') ? document.getElementById('dockCta').getAttribute('href') : '',
+      total: window.__deck__ ? window.__deck__.total : -1,
+      badge: (() => { const b = document.querySelector('[data-orb-badge="harvest"]'); return b && !b.hidden ? b.textContent : ''; })()
+    }));
+    await cctx.close();
+    report(/ยังไม่เริ่ม/.test(cleanDock.name) && cleanDock.cta === 'tools.html' && cleanDock.total === 0 && cleanDock.badgeHidden &&
+      /2 รายการค้าง/.test(seedDock.name) && /รวม 2 รายการค้าง/.test(seedDock.sub) && seedDock.cta === 'demo.html' && seedDock.total === 2 && seedDock.badge === '2',
+      'PLAN-007 deck continuity: the Continuity Dock reads real localStorage only — a clean browser shows the honest invite state (ยังไม่เริ่ม, CTA to tools.html, no fake rows); seeding 2 Harvest Ledger rows shows "2 รายการค้าง", a continue CTA to demo.html, and the count badge on the Harvest orbit node',
+      `clean="${cleanDock.name}" cta=${cleanDock.cta} total=${cleanDock.total} · seeded="${seedDock.name}" sub="${seedDock.sub}" cta=${seedDock.cta} total=${seedDock.total} badge=${seedDock.badge}`);
+  }
+
+  // ── PLAN-007 deck gate: the "N ข้อ" number printed on the home page must equal the real audit total (this check included) ──
+  {
+    const idxGate = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const m = idxGate.match(/ด่านตรวจอัตโนมัติ\s*(\d+)\s*ข้อ/);
+    /* จำนวน "ข้อ" ที่พิมพ์ออก log = report() ทุกครั้ง + 1 บรรทัด "PASS copy: …" ที่ check-copy พิมพ์เอง (runCheck) + 1 = ข้อนี้เอง */
+    const expected = passes + failures + 2;
+    report(!!m && Number(m[1]) === expected,
+      'PLAN-007 deck gate: the check count shown on the home page ("ด่านตรวจอัตโนมัติ N ข้อ") equals the real number of audit checks',
+      `page=${m ? m[1] : 'missing'} actual=${expected} (passes=${passes} failures=${failures})`);
   }
 
   await ctx.close();
