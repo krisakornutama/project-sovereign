@@ -2527,6 +2527,113 @@ async function main() {
       `clean="${cleanDock.name}" cta=${cleanDock.cta} total=${cleanDock.total} · seeded="${seedDock.name}" sub="${seedDock.sub}" cta=${seedDock.cta} total=${seedDock.total} badge=${seedDock.badge}`);
   }
 
+  // ── PLAN-007 P3: Today Deck (my.html) — date, Continue ring, quick tools, what's new, privacy bar ──
+  {
+    const myDeck = fs.readFileSync(path.join(ROOT, 'my.html'), 'utf8');
+    const quickBlock = (myDeck.match(/<div class="quick" id="quick">[\s\S]*?<\/div>/) || [''])[0];
+    const quickLinks = [...quickBlock.matchAll(/<a class="qtool"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+    const quickWant = ['pos.html', 'land-design.html', 'demo.html#ledger', 'verify.html'];
+    const quickOk = quickLinks.length === 4 && quickWant.every((h) => quickLinks.includes(h)) &&
+      quickLinks.every((h) => fs.existsSync(path.join(ROOT, h.split('#')[0])));
+    const newsBlock = (myDeck.match(/<ul class="news">[\s\S]*?<\/ul>/) || [''])[0];
+    const newsOk = (newsBlock.match(/<li>/g) || []).length === 3 && /changelog\.html/.test(newsBlock);
+    const privBlock = (myDeck.match(/<div class="privbar" id="privacyBar">[\s\S]*?<\/div>/) || [''])[0];
+    const privOk = /0 คำขอออกนอกเครื่อง/.test(privBlock) && /0 คุกกี้/.test(privBlock) && /href="#backup"/.test(privBlock) && /ลบข้อมูลทั้งหมด/.test(privBlock);
+    const srcOk = /<h1[^>]*>วันนี้/.test(myDeck) && /id="todayDate"/.test(myDeck) && /id="contRing"/.test(myDeck) &&
+      /id="contCount"/.test(myDeck) && /id="contGo"/.test(myDeck) && /toLocaleDateString\('th-TH'/.test(myDeck);
+    const srcBad = [];
+    if (!srcOk) srcBad.push('h1/date/ring');
+    if (!quickOk) srcBad.push(`quick=${quickLinks.length}:[${quickLinks.join(',')}]`);
+    if (!newsOk) srcBad.push('whatsnew');
+    if (!privOk) srcBad.push('privacyBar');
+    report(srcBad.length === 0,
+      'PLAN-007 today source: my.html is the Today Deck — h1 "วันนี้" with a client-built Thai date (#todayDate), a Continue card with a conic ring (#contRing/#contCount/#contGo), 4 real quick-tool links (pos, land-design, demo ledger, verify), a 3-item "มีอะไรใหม่" list from the changelog, and a privacy bar "0 คำขอออกนอกเครื่อง · 0 คุกกี้" with a delete-data link to #backup',
+      srcBad.length ? srcBad.join(' ; ') : `4 quick links (${quickLinks.join(',')}) + newsx3 + privacyBar + ring`);
+
+    const tctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const tp = await tctx.newPage();
+    const terrs = [];
+    tp.on('console', (m) => { if (m.type() === 'error') terrs.push(m.text()); });
+    tp.on('pageerror', (e) => terrs.push('pageerror: ' + e.message));
+    await tp.goto('http://127.0.0.1:4919/my.html', { waitUntil: 'networkidle', timeout: 30000 });
+    const tClean = await tp.evaluate(() => ({
+      pending: window.__today__ ? window.__today__.pending : -1,
+      count: document.getElementById('contCount') ? document.getElementById('contCount').textContent : '',
+      title: document.getElementById('contTitle') ? document.getElementById('contTitle').textContent : '',
+      cta: document.getElementById('contGo') ? document.getElementById('contGo').getAttribute('href') : '',
+      p: document.getElementById('contRing') ? document.getElementById('contRing').style.getPropertyValue('--p') : '',
+      k: window.__today__ ? window.__today__.date : ''
+    }));
+    await tp.evaluate(() => {
+      localStorage.setItem('sovereign_harvest_free_v1', JSON.stringify([
+        { title: 'บทความหนึ่ง', words: 120, fetchedAt: '2026-12-30T10:00:00.000Z' },
+        { title: 'บทความสอง', words: 80, fetchedAt: '2026-12-30T11:00:00.000Z' }
+      ]));
+      localStorage.setItem('sovereign_pos_bills', JSON.stringify([{ id: 'B9', ts: '2026-12-29T09:00:00.000Z', lines: [{ name: 'ชา', price: 35, qty: 1 }], total: 35 }]));
+    });
+    await tp.reload({ waitUntil: 'networkidle' });
+    const tSeed = await tp.evaluate(() => ({
+      pending: window.__today__ ? window.__today__.pending : -1,
+      count: document.getElementById('contCount') ? document.getElementById('contCount').textContent : '',
+      title: document.getElementById('contTitle') ? document.getElementById('contTitle').textContent : '',
+      cta: document.getElementById('contGo') ? document.getElementById('contGo').getAttribute('href') : '',
+      p: Number(document.getElementById('contRing') ? document.getElementById('contRing').style.getPropertyValue('--p') : 0),
+      bills: document.getElementById('stBills') ? document.getElementById('stBills').textContent : ''
+    }));
+    await tctx.close();
+    report(tClean.pending === 0 && tClean.count === '0' && /ยังไม่มีงานค้าง/.test(tClean.title) && tClean.cta === 'tools.html' &&
+      /2569/.test(tClean.k) && tSeed.pending === 3 && tSeed.count === '3' && /ทำต่อจาก/.test(tSeed.title) &&
+      tSeed.cta === 'demo.html#ledger' && tSeed.p > 0 && tSeed.bills === '1' && terrs.length === 0,
+      'PLAN-007 today behavior: the Continue ring reads real localStorage only — a clean browser shows 0 pending, the honest invite title and a CTA to tools.html; seeding 2 Harvest rows + 1 bill shows 3 pending, a live conic ring, a continue title and a CTA to the newest work (demo.html#ledger), with the Thai date (Buddhist year 2569) and zero console errors',
+      `clean pending=${tClean.pending} count=${tClean.count} title="${tClean.title}" cta=${tClean.cta} date="${tClean.k}" · seeded pending=${tSeed.pending} count=${tSeed.count} title="${tSeed.title}" cta=${tSeed.cta} ring=${tSeed.p}% bills=${tSeed.bills} errs=${terrs.length}`);
+
+    const zctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'America/Los_Angeles' });
+    const zp = await zctx.newPage();
+    const zerrs = [];
+    zp.on('console', (m) => { if (m.type() === 'error') zerrs.push(m.text()); });
+    zp.on('pageerror', (e) => zerrs.push('pageerror: ' + e.message));
+    await zp.goto('http://127.0.0.1:4919/my.html', { waitUntil: 'networkidle', timeout: 30000 });
+    const tz = await zp.evaluate(() => ({
+      txt: document.getElementById('todayDate') ? document.getElementById('todayDate').textContent : '',
+      api: window.__today__ || null,
+      pending: document.getElementById('contCount') ? document.getElementById('contCount').textContent : ''
+    }));
+    await zctx.close();
+    report(zerrs.length === 0 && tz.txt.length >= 6 && /2569/.test(tz.txt) && !/Invalid|NaN|undefined/.test(tz.txt) &&
+      !!tz.api && tz.api.date === tz.txt && tz.pending === '0',
+      'PLAN-007 today timezone: with the browser set to America/Los_Angeles the Thai date still renders (Buddhist year 2569, no Invalid/NaN/undefined) and the page throws no errors',
+      `date="${tz.txt}" api=${!!tz.api} pending=${tz.pending} errs=${zerrs.length}`);
+
+    const mctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    const mp3 = await mctx3.newPage();
+    const merrs3 = [];
+    mp3.on('console', (m) => { if (m.type() === 'error') merrs3.push(m.text()); });
+    mp3.on('pageerror', (e) => merrs3.push('pageerror: ' + e.message));
+    await mp3.goto('http://127.0.0.1:4919/my.html', { waitUntil: 'networkidle', timeout: 30000 });
+    await mp3.evaluate(() => {
+      localStorage.setItem('sovereign_harvest_free_v1', JSON.stringify([
+        { title: 'บทความหนึ่ง', words: 120, fetchedAt: '2026-12-30T10:00:00.000Z' },
+        { title: 'บทความสอง', words: 80, fetchedAt: '2026-12-30T11:00:00.000Z' }
+      ]));
+    });
+    await mp3.reload({ waitUntil: 'networkidle' });
+    const tMob = await mp3.evaluate(() => {
+      const box = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) }; };
+      const qs = [...document.querySelectorAll('#quick a.qtool')].map((a) => { const r = a.getBoundingClientRect(); return { h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right) }; });
+      return {
+        over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ring: box('#contRing'), go: box('#contGo'), priv: box('#privacyBar'), qs,
+        count: document.getElementById('contCount') ? document.getElementById('contCount').textContent : ''
+      };
+    });
+    await mctx3.close();
+    report(merrs3.length === 0 && tMob.over <= 0 && tMob.ring && tMob.ring.l >= 0 && tMob.ring.r <= 390 && tMob.ring.h >= 80 &&
+      tMob.go && tMob.go.h >= 40 && tMob.go.r <= 390 && tMob.priv && tMob.priv.r <= 390 && tMob.qs.length === 4 &&
+      tMob.qs.every((q) => q.h >= 40 && q.l >= 0 && q.r <= 390) && tMob.count === '2',
+      'PLAN-007 today mobile 390px: the Continue ring fits inside the screen, the continue button and 4 quick-tool cards are tappable (>= 40px), the privacy bar fits, the ring shows the seeded count, and zero horizontal overflow or console errors',
+      JSON.stringify({ ...tMob, errs: merrs3.slice(0, 2) }));
+  }
+
   // ── PLAN-007 deck gate: the "N ข้อ" number printed on the home page must equal the real audit total (this check included) ──
   {
     const idxGate = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');

@@ -118,6 +118,34 @@ h3{font-size:1rem;font-weight:600;margin:0 0 6px}
 .fb p{margin:0;flex:1 1 320px}
 footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px solid var(--line);
   font-family:var(--mono);font-size:.68rem;color:var(--faint);line-height:1.9}
+/* PLAN-007 P3: Today Deck */
+.today-date{margin:0 0 10px;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--cyan)}
+.cont{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;border:1px solid rgba(251,191,36,.3);border-radius:18px;padding:20px 22px;background:linear-gradient(180deg,rgba(251,191,36,.07),rgba(17,24,39,.62) 46%)}
+.cont-ring{--p:0;position:relative;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:conic-gradient(var(--warn) calc(var(--p)*1%),rgba(148,163,184,.16) 0)}
+.cont-ring::before{content:'';position:absolute;inset:9px;border-radius:50%;background:#0a101c}
+.cont-ring .rin{position:relative;display:grid;place-items:center;text-align:center}
+.cont-ring b{font-size:1.9rem;font-weight:700;color:#fde68a;line-height:1.1;font-variant-numeric:tabular-nums}
+.cont-ring small{display:block;font-size:.62rem;color:var(--dim)}
+.cont-txt h2{margin:0 0 4px}
+.cont-txt p{margin:0 0 12px;color:var(--dim);font-size:.9rem;overflow-wrap:anywhere}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.qtool{display:flex;flex-direction:column;gap:6px;min-height:112px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);text-decoration:none;color:inherit;transition:border-color .15s ease,background .15s ease}
+.qtool:hover{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.06)}
+.qtool .qk{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;color:var(--cyan)}
+.qtool b{font-size:.95rem;color:#ecfdf5;line-height:1.4}
+.qtool span{font-size:.78rem;color:var(--dim);line-height:1.6}
+.qtool i{margin-top:auto;font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--green)}
+.news{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.news li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:.88rem}
+.news li span{font-family:var(--mono);font-size:.66rem;color:var(--cyan);white-space:nowrap}
+.news li a{color:var(--txt);text-decoration:none}
+.news li a:hover{color:var(--green);text-decoration:underline}
+.privbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:18px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(3,7,18,.6);font-family:var(--mono);font-size:.72rem;color:var(--dim)}
+.privbar a{color:var(--green)}
+@media (max-width:900px){
+  .quick{grid-template-columns:1fr 1fr}
+  .cont{grid-template-columns:1fr;justify-items:start}
+}
 
 @media (max-width:900px){
   .stats{grid-template-columns:1fr 1fr}
@@ -184,12 +212,25 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
 <main id="main">
 <section class="hero">
   <p class="eyebrow">SOVEREIGN · งานของฉัน</p>
-  <h1>งานของคุณ <em>อยู่ที่เดียว</em></h1>
+  <h1>วันนี้ <em>งานของคุณอยู่ที่เดียว</em></h1>
+  <p class="today-date" id="todayDate">วันนี้</p>
   <p class="lede">หน้านี้รวมงานที่คุณทำในเครื่องมือของเว็บนี้ — บิลขายออฟไลน์ ผังออกแบบที่ดิน และเช็กลิสต์สำรองข้อมูล — ไว้ในหน้าเดียว เปิดต่อจากจุดที่ค้างได้ทันที และสำรองทุกอย่างออกเป็นไฟล์เดียวได้</p>
   <p class="meta-line">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่มีการส่งออกไปเซิร์ฟเวอร์</p>
   <div class="cta">
     <a class="btn btn-primary" href="land-design.html">เริ่มออกแบบที่ดิน →</a>
     <a class="btn btn-ghost" href="pos.html">เปิดขายออฟไลน์</a>
+  </div>
+</section>
+
+<section id="today">
+  <p class="k-ch">// วันนี้ · <b>ทำต่อจากที่ค้าง</b></p>
+  <div class="cont" id="contCard">
+    <div class="cont-ring" id="contRing" role="img" aria-label="จำนวนรายการค้างในเครื่อง"><span class="rin"><b id="contCount">0</b><small>รายการค้าง</small></span></div>
+    <div class="cont-txt">
+      <h2 id="contTitle">ยังไม่มีงานค้างในเครื่องนี้</h2>
+      <p id="contSub">เริ่มจากเครื่องมือฟรี แล้วงานจะถูกเก็บไว้ในเครื่องคุณ — กลับมาทำต่อได้ทุกเมื่อ</p>
+      <a class="btn btn-primary" id="contGo" href="tools.html">เปิดเครื่องมือฟรี →</a>
+    </div>
   </div>
 </section>
 
@@ -233,6 +274,28 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
   </div>
 </section>
 
+<section id="quickTools">
+  <p class="k-ch">// เครื่องมือด่วน · <b>4 อย่างที่ใช้บ่อย</b></p>
+  <h2>เปิดทำงานต่อได้ทันที</h2>
+  <div class="quick" id="quick">
+    <a class="qtool" href="pos.html"><span class="qk">ขายหน้าร้าน</span><b>ขายออฟไลน์</b><span>สมุดบิลเงินสดในเครื่อง เน็ตตัดก็ขายต่อได้</span><i>เปิดหน้าขาย →</i></a>
+    <a class="qtool" href="land-design.html"><span class="qk">ออกแบบ</span><b>ออกแบบที่ดิน 8 ทิศ</b><span>วางผังแปลงและภูมิประเทศ 3D บันทึกไว้ในเครื่อง</span><i>เปิดเครื่องมือ →</i></a>
+    <a class="qtool" href="demo.html#ledger"><span class="qk">บัญชี</span><b>Harvest Ledger</b><span>บัญชีบทความที่เก็บในเบราว์เซอร์นี้ แก้และส่งออก CSV ได้</span><i>เปิดบัญชี Harvest →</i></a>
+    <a class="qtool" href="verify.html"><span class="qk">ตรวจสอบ</span><b>ตรวจใบเสร็จ</b><span>ตรวจความถูกต้องของยอดในใบเสร็จก่อนบันทึกบัญชี</span><i>เปิดหน้าตรวจ →</i></a>
+  </div>
+</section>
+
+<section id="whatsnew">
+  <p class="k-ch">// มีอะไรใหม่ · <b>จากบันทึกการเปลี่ยนแปลง</b></p>
+  <h2>อัปเดตล่าสุดของเว็บ</h2>
+  <ul class="news">
+    <li><span>29 ธ.ค. 2026</span><a href="changelog.html">เว็บไซต์</a></li>
+    <li><span>28 ธ.ค. 2026</span><a href="changelog.html">Harvest Ledger และหน้าแรก</a></li>
+    <li><span>14 พ.ย. 2026</span><a href="changelog.html">Sovereign OS v1.3.10</a></li>
+  </ul>
+  <div class="privbar" id="privacyBar"><span>0 คำขอออกนอกเครื่อง · 0 คุกกี้</span><a href="#backup">ลบข้อมูลทั้งหมด</a></div>
+</section>
+
 <section id="tools">
   <p class="k-ch">// ทำงานต่อ · <b>เลือกเครื่องมือ</b></p>
   <h2>เครื่องมือที่ทำงานกับข้อมูลชุดนี้</h2>
@@ -271,6 +334,14 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
   var K_POS = 'sovereign_pos_bills', K_PPOS = 'sovereign_pos_products', K_ORD = 'demo_os_orders_v1', K_PROD = 'demo_os_products_v1', K_CART = 'demo_os_cart_v1', K_BK = 'sovereign_bk_check', K_LAND = 'sovereign_land_autosave', K_HARVEST = 'sovereign_harvest_free_v1', K_META = 'sovereign_my_backup_meta';
   var ALL_KEYS = [K_POS, K_PPOS, K_ORD, K_PROD, K_CART, K_BK, K_LAND, K_HARVEST, K_META];
   var DAY_MS = 86400000;
+  var todayText = '';
+  (function(){
+    var dateEl = document.getElementById('todayDate');
+    if (!dateEl) return;
+    try { todayText = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch (e) { todayText = new Date().toLocaleDateString(); }
+    dateEl.textContent = todayText;
+  })();
 
   function getRaw(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
   function putRaw(k, v){ try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -449,6 +520,30 @@ footer{max-width:1080px;margin:20px auto 0;padding:26px 24px 40px;border-top:1px
     /* หมายเหตุสินค้าประจำร้าน — แสดงในสรุปด้านบนเป็นข้อความสั้น ๆ */
     var prodCard = document.getElementById('stBillsSum');
     if (products.length && prodCard && bills.length === 0) prodCard.textContent = 'ยังไม่มีบิล · จำสินค้าไว้ ' + products.length + ' รายการ';
+
+    /* PLAN-007 P3: Today Deck — Continue ring + CTA from the same real localStorage data */
+    var pending = bills.length + harvest.length + (landMods ? 1 : 0) + (bkDone > 0 && bkDone < 8 ? 1 : 0);
+    var ringEl = document.getElementById('contRing');
+    var countEl = document.getElementById('contCount');
+    if (countEl) countEl.textContent = String(pending);
+    if (ringEl) ringEl.style.setProperty('--p', String(pending === 0 ? 0 : Math.max(12, Math.min(100, pending * 12))));
+    var contTitle = document.getElementById('contTitle');
+    var contSub = document.getElementById('contSub');
+    var contGo = document.getElementById('contGo');
+    if (contTitle && contSub && contGo){
+      if (rows.length){
+        contTitle.textContent = 'ทำต่อจาก ' + rows[0].name;
+        contSub.textContent = 'งานล่าสุด: ' + rows[0].kind + (rows[0].meta ? ' · ' + rows[0].meta : '');
+        contGo.setAttribute('href', rows[0].href);
+        contGo.textContent = 'ทำต่อ →';
+      } else {
+        contTitle.textContent = 'ยังไม่มีงานค้างในเครื่องนี้';
+        contSub.textContent = 'เริ่มจากเครื่องมือฟรี แล้วงานจะถูกเก็บไว้ในเครื่องคุณ — กลับมาทำต่อได้ทุกเมื่อ';
+        contGo.setAttribute('href', 'tools.html');
+        contGo.textContent = 'เปิดเครื่องมือฟรี →';
+      }
+    }
+    window.__today__ = { pending: pending, cta: contGo ? contGo.getAttribute('href') : '', date: todayText };
   }
 
   function buildBackup(){
