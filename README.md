@@ -64,6 +64,12 @@ node tools/publish-portfolio.mjs --watch        # --watch = รอ CI จนจ�
 
 - ทุกหน้าเป็น static HTML ไฟล์เดียวจบในตัวเอง: CSS/JS ฝังในไฟล์นั้น ๆ อยู่แล้ว (ไม่มี build step ไม่มี dependency), **ฟอนต์ self-hosted** ที่ `/fonts/fonts.css` (ดูหัวข้อ PLAN-001 — ไม่มี request ไป Google CDN แล้ว)
 
+## PLAN-007 · Sovereign Deck — เครื่องมือทุกตัวอยู่ที่เดียว
+
+- **แผน + ภาพเป้าหมาย**: [`docs/PLAN-007-SOVEREIGN-DECK.md`](docs/PLAN-007-SOVEREIGN-DECK.md) · ภาพคอนเซ็ปต์ 4 ใบ [`docs/plan-007/`](docs/plan-007/) (สกรีนช็อตจาก HTML/CSS จริง) — P1 Tools Hub · P2 หน้าแรก Sovereign Deck · P3 Today Deck (`my.html`) · P4 polish
+- **P1 `tools.html` (Tools Hub)**: หน้าเดียวรวมเครื่องมือฟรี **9 ใบ** (ขายออฟไลน์ · ออกแบบที่ดิน 8 ทิศ · Harvest Ledger · ตราประทับไฟล์ · เลขที่คำสั่งซื้อ · ชุดเอกสารจัดซื้อ · ตรวจไฟล์ที่ดาวน์โหลด · สำรองข้อมูล Facebook และ Instagram · ค้นหาทั้งเว็บ) — การ์ดทุกใบลิงก์หน้าจริง (audit ตรวจว่า href มีไฟล์อยู่จริงและไม่ซ้ำ) · ช่องค้นหา + ชิปกรอง 5 หมวด (ทั้งหมด / ขายหน้าร้าน / ที่ดิน &amp; ฟาร์ม / เอกสาร / ยูทิลิตี้) ทำงานด้วย `hidden` ล้วน · **การ์ด "ทำต่อจากที่ค้าง"** อ่านค่าจริงจาก `localStorage` เท่านั้น (`sovereign_pos_bills`, `sovereign_harvest_free_v1`, `sovereign_land_autosave`, `sovereign_bk_check`) → แสดงจำนวนงานค้าง + ลิงก์ไปทำงานต่อ + ป้ายบนการ์ดที่เกี่ยวข้อง โดยไม่เขียนทับข้อมูลของเครื่องมืออื่น (ถ้าในเครื่องว่างแสดงสถานะเชิญชวน ไม่สร้างข้อมูลตัวอย่าง) · คอลัมน์ขวา "มีอะไรใหม่" (วันที่จริงจาก `changelog.html`) + "ติดตั้งไว้ใช้ซ้ำ" (ปุ่มติดตั้งโผล่เฉพาะเมื่อเบราว์เซอร์ยิง `beforeinstallprompt` จริง ไม่มีปุ่มหลอก + วิธีติดตั้งเอง) · ลิงก์เข้าเมนูจาก rail ของ `my.html`/`search.html`, ส่วนเครื่องมือฟรีของ `index.html`, เพิ่มในดัชนี `search.html`, `sitemap.xml` (52 urls), SW v15 precache `/tools.html`
+- audit กลุ่ม `PLAN-007` ระยะ P1 เพิ่ม 4 checks (source 9 การ์ด+5 หมวด+ไม่มีทรัพยากรนอกเว็บ · behavior ค้น/กรอง · resume จาก localStorage จริง · งบ ≤ 450KB + ปุ่มติดตั้งไม่หลอก) รวมเป็น **278 checks**
+
 ## PLAN-006 · Accessibility baseline + share cards จริงรายหน้า
 
 - **skip link ทุกหน้า**: `<a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>` (EN: `Skip to main content`) เป็น focusable ตัวแรกของหน้า ซ่อนไว้จนกด Tab (CSS ใน `legal.css`, `future-home.css`, `nav.css` + inline ของหน้าที่ไม่มี shared CSS) — audit วัดจริงในเบราว์เซอร์ว่าโฟกัสแล้วลอยขึ้นมาเห็นได้ + ชี้เป้า `<main id="main">` เดียว

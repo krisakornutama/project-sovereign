@@ -29,7 +29,10 @@ const CARDS = [
   ['for-farm.html', 'for-farm.jpg'],
   ['for-retail.html', 'for-retail.jpg'],
   ['en.html', 'en.jpg'],
+  ['tools.html', 'tools.jpg'],
 ];
+/* เลือกเฉพาะบางหน้าได้: node scripts/gen-og-cards.mjs tools.html (ไม่ระบุ = สร้างทั้งหมด + orb poster) */
+const ONLY = process.argv.slice(2).map((s) => s.replace(/^\/+/, '').replace(/\.html$/, '') + '.html');
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -57,7 +60,7 @@ const browser = await chromium.launch({
   ...(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {}),
 });
 try {
-  for (const [page, file] of CARDS) {
+  for (const [page, file] of CARDS.filter(([page]) => ONLY.length === 0 || ONLY.includes(page))) {
     /* ไม่ตั้ง reducedMotion: reduce — ไม่งั้นหน้าทีมีฉาก WebGL (index) จะข้ามฉากทั้งหมด
        แล้วการ์ดได้พื้นหลังดำเปล่า ๆ ไม่มีวงโคจร/ดาวเทียม (PLAN-006 fix 2026-12-31) */
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
@@ -84,7 +87,9 @@ try {
      the WebGL scene is skipped (prefers-reduced-motion, no WebGL, or a failed/slow boot). Real render of
      the same scene with the page chrome hidden, NOT AI art. Viewport 1440x900, JPEG q60, kept under
      ~150KB so the reduced-motion page stays inside the 650KB PLAN-001 budget. */
-  {
+  if (ONLY.length > 0 && !ONLY.includes('index.html')) {
+    /* โหมดเลือกบางหน้า: ไม่แตะ orb poster / การ์ดหน้าอื่น */
+  } else {
     const PW = 1440, PH = 900;
     const ctx = await browser.newContext({ viewport: { width: PW, height: PH }, deviceScaleFactor: 1 });
     const p = await ctx.newPage();

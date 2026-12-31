@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เครื่องมือทั้งหมด — เครื่องมือฟรีในเบราว์เซอร์ | Project Sovereign</title>
+<meta name="description" content="รวมเครื่องมือฟรีของ Project Sovereign ไว้ที่เดียว: ขายออฟไลน์, ออกแบบที่ดิน 8 ทิศ, Harvest Ledger, ตราประทับไฟล์, เลขที่คำสั่งซื้อ, ชุดเอกสารจัดซื้อ, ตรวจไฟล์ที่ดาวน์โหลด, สำรองข้อมูล และค้นหาทั้งเว็บ — ทำงานในเบราว์เซอร์ ข้อมูลอยู่ในเครื่องคุณ">
+<meta name="theme-color" content="#030712">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23030712'/%3E%3Ccircle cx='8' cy='8' r='4.6' fill='none' stroke='%2322d3ee' stroke-width='1.4'/%3E%3Ccircle cx='8' cy='8' r='1.4' fill='%2322d3ee'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://sovereignoriginshop.dpdns.org/tools.html">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Project Sovereign">
+<meta property="og:locale" content="th_TH">
+<meta property="og:title" content="เครื่องมือทั้งหมด — เครื่องมือฟรีในเบราว์เซอร์">
+<meta property="og:description" content="รวมเครื่องมือฟรีไว้ที่เดียว: ขายออฟไลน์, ออกแบบที่ดิน 8 ทิศ, Harvest Ledger, ตราประทับไฟล์, สำรองข้อมูล และอีกหลายอย่าง — ทำงานในเบราว์เซอร์ ข้อมูลอยู่ในเครื่องคุณ">
+<meta property="og:url" content="https://sovereignoriginshop.dpdns.org/tools.html">
+<meta property="og:image" content="https://sovereignoriginshop.dpdns.org/media/og/tools.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Project Sovereign — เครื่องมือฟรีที่ทำงานในเบราว์เซอร์">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="เครื่องมือทั้งหมด — เครื่องมือฟรีในเบราว์เซอร์">
+<meta name="twitter:description" content="รวมเครื่องมือฟรีไว้ที่เดียว: ขายออฟไลน์, ออกแบบที่ดิน 8 ทิศ, Harvest Ledger, ตราประทับไฟล์, สำรองข้อมูล และอีกหลายอย่าง">
+<meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/media/og/tools.jpg">
+
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="nav.css">
+<style>
+:root{
+  --bg:#030712; --panel:rgba(17,24,39,.55); --panel2:rgba(13,19,32,.78); --line:rgba(52,211,153,.16);
+  --green:#34d399; --cyan:#22d3ee; --violet:#a78bfa; --amber:#fbbf24; --txt:#e5e7eb; --dim:#9ca3af; --faint:#6b7280;
+  --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
+  --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--thai);line-height:1.65;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(1100px 620px at 8% -12%,rgba(52,211,153,.12),transparent 62%),
+  radial-gradient(1000px 600px at 92% -8%,rgba(34,211,238,.11),transparent 64%),
+  radial-gradient(900px 620px at 50% 112%,rgba(167,139,250,.09),transparent 66%)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px);
+  background-size:68px 68px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 25%,transparent 78%);
+  mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 25%,transparent 78%)}
+::selection{background:rgba(52,211,153,.35);color:#ecfdf5}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+a{color:var(--green)}
+
+.topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:13px 24px;border-bottom:1px solid var(--line);background:rgba(3,7,18,.86);backdrop-filter:blur(8px)}
+.topnav{display:flex;gap:15px;font-family:var(--mono);font-size:.72rem;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{color:var(--dim);text-decoration:none}
+.topnav a:hover{color:var(--green)}
+.topnav a[aria-current="page"]{color:var(--cyan);border-bottom:1px solid var(--cyan)}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.85rem;text-decoration:none;padding:9px 16px;border-radius:999px;transition:box-shadow .15s ease,background .15s ease,border-color .15s ease;cursor:pointer;border:none;font-family:inherit;white-space:nowrap}
+.btn-primary{background:var(--green);color:#030712}
+.btn-primary:hover{box-shadow:0 0 24px rgba(52,211,153,.4)}
+.btn-ghost{border:1px solid rgba(52,211,153,.4);color:var(--green);background:transparent}
+.btn-ghost:hover{border-color:var(--green);background:rgba(52,211,153,.08)}
+.btn-sm{font-size:.75rem;padding:6px 12px}
+
+main{max-width:1140px;margin:0 auto;padding:0 24px 64px}
+.hero{padding:58px 0 18px}
+.hero-inner{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:30px;align-items:center}
+.hud{border:1px solid rgba(34,211,238,.24);border-radius:16px;background:rgba(8,13,24,.72);padding:14px 16px;display:grid;gap:8px}
+.hud-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:var(--mono);font-size:.68rem;color:var(--dim);letter-spacing:.04em}
+.hud-row b{color:var(--cyan);font-weight:700}
+.hud-row b.ok{color:var(--green)}
+.hud-row i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cyan);margin-right:6px;box-shadow:0 0 8px rgba(34,211,238,.8)}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;color:var(--cyan);margin:0 0 14px}
+h1{font-size:clamp(1.9rem,5vw,3.05rem);font-weight:700;line-height:1.32;margin:0 0 16px;max-width:860px}
+.grad{background:linear-gradient(100deg,#67e8f9,#a7f3d0 45%,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--dim);font-size:1.02rem;max-width:720px;margin:0 0 18px}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.searchbox{position:relative;flex:1 1 340px;max-width:560px}
+.searchbox input{width:100%;background:rgba(17,24,39,.7);border:1px solid rgba(52,211,153,.35);border-radius:12px;
+  color:#ecfdf5;font-family:var(--thai);font-size:1rem;padding:13px 44px 13px 16px;outline:none}
+.searchbox input::placeholder{color:var(--faint)}
+.searchbox input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.searchbox button{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;
+  color:var(--dim);font-size:.95rem;cursor:pointer;padding:4px 8px;border-radius:6px}
+.searchbox button:hover{color:#ecfdf5;background:rgba(156,163,175,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.chip{font-family:var(--mono);font-size:.7rem;letter-spacing:.04em;color:var(--dim);background:transparent;
+  border:1px solid rgba(156,163,175,.3);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:36px;
+  transition:color .15s ease,border-color .15s ease,background .15s ease}
+.chip span{opacity:.65;margin-left:2px}
+.chip:hover{color:#ecfdf5;border-color:rgba(52,211,153,.5)}
+.chip[aria-pressed="true"]{color:#030712;background:var(--cyan);border-color:var(--cyan);font-weight:700}
+.hint{font-family:var(--mono);font-size:.68rem;color:var(--faint);margin:12px 0 0}
+
+.k-ch{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;color:var(--cyan);margin:0 0 8px}
+.card{border:1px solid var(--line);border-radius:18px;background:var(--panel2);padding:20px 22px;
+  box-shadow:0 18px 50px rgba(2,6,23,.35)}
+.resume{margin:26px 0 0;border-color:rgba(251,191,36,.3);background:
+  linear-gradient(180deg,rgba(251,191,36,.07),rgba(13,19,32,.82) 46%)}
+.resume-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.resume h2{font-size:1.25rem;font-weight:600;margin:0 0 4px;color:#f8fafc}
+.resume-count{font-family:var(--mono);font-size:.76rem;color:var(--amber);margin:0}
+.resume-count.zero{color:var(--dim)}
+.resume-list{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.resume-item{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(52,211,153,.3);border-radius:12px;
+  background:rgba(3,7,18,.5);padding:10px 14px;text-decoration:none;color:inherit;min-height:44px}
+.resume-item:hover{border-color:var(--green);background:rgba(52,211,153,.08)}
+.resume-item .rk{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;color:var(--cyan)}
+.resume-item .rn{font-size:.86rem;color:#ecfdf5}
+.resume-item .ra{font-family:var(--mono);font-size:.72rem;color:var(--amber);white-space:nowrap}
+.resume-empty{margin:12px 0 0;font-size:.86rem;color:var(--dim)}
+
+.hub{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;margin:30px 0 0;align-items:start}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.sec-head h2{font-size:1.2rem;font-weight:600;margin:0;color:#f8fafc}
+.sec-head .sub{font-size:.8rem;color:var(--dim);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tool-card{position:relative;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:18px;
+  display:flex;flex-direction:column;gap:8px;transition:border-color .15s ease,box-shadow .15s ease}
+.tool-card:hover{border-color:rgba(34,211,238,.5);box-shadow:0 0 0 1px rgba(34,211,238,.15),0 14px 38px rgba(2,6,23,.45)}
+.tc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;
+  border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.08);color:var(--cyan);flex:0 0 auto}
+.ico svg{width:22px;height:22px}
+.tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;color:var(--green);
+  border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.tool-card h3{font-size:1rem;font-weight:600;margin:4px 0 0;color:#f8fafc;line-height:1.4;overflow-wrap:anywhere}
+.tool-card p{margin:0;font-size:.83rem;color:var(--dim);line-height:1.7;overflow-wrap:anywhere}
+.badge{margin-top:2px!important;font-family:var(--mono);font-size:.68rem!important;color:#fde68a!important;
+  border:1px solid rgba(251,191,36,.4);border-radius:10px;padding:6px 10px;background:rgba(251,191,36,.08)}
+.go{margin-top:auto;padding-top:8px;font-family:var(--mono);font-size:.76rem;color:var(--green);text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.go:hover{text-decoration:underline}
+.empty{border:1px dashed rgba(251,191,36,.4);border-radius:14px;padding:22px;text-align:center;color:var(--dim);font-size:.86rem;margin:12px 0 0}
+
+.railcol{display:grid;gap:14px}
+.side-card{border:1px solid var(--line);border-radius:18px;background:var(--panel2);padding:18px}
+.side-card h2{font-size:.95rem;font-weight:600;margin:0 0 10px;color:#f8fafc}
+.side-card p{margin:0 0 10px;font-size:.82rem;color:var(--dim);line-height:1.7}
+.news{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.news li{display:grid;gap:2px}
+.news span{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--faint)}
+.news a{color:#d1fae5;text-decoration:none;font-size:.82rem;line-height:1.55}
+.news a:hover{color:var(--green);text-decoration:underline}
+.more{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:.72rem;color:var(--cyan);text-decoration:none}
+.more:hover{text-decoration:underline}
+.sbtn{font-family:var(--mono);font-size:.74rem;padding:10px 14px;border-radius:999px;cursor:pointer;min-height:40px;
+  border:1px solid rgba(52,211,153,.4);background:transparent;color:var(--green);display:inline-flex;align-items:center;gap:6px}
+.sbtn:hover{background:rgba(52,211,153,.08)}
+.sbtn.solid{background:var(--green);color:#030712;border-color:var(--green);font-weight:700}
+.howto{margin-top:10px;font-size:.8rem;color:var(--dim)}
+.howto summary{cursor:pointer;color:var(--cyan);font-family:var(--mono);font-size:.72rem;padding:6px 0;min-height:32px}
+.howto ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.privacy{margin:30px 0 0;border-top:1px solid var(--line);padding-top:16px;font-size:.82rem;color:var(--dim);line-height:1.8}
+.privacy b{color:#ecfdf5;font-weight:600}
+
+footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px;
+  font-family:var(--mono);font-size:.7rem;color:var(--faint);line-height:2}
+footer a{color:var(--dim)}
+
+@media (max-width:980px){
+  .hub{grid-template-columns:minmax(0,1fr)}
+  .hero-inner{grid-template-columns:minmax(0,1fr)}
+  .hud{display:none}
+}
+@media (max-width:600px){
+  main{padding:0 18px 54px}
+  .hero{padding:42px 0 14px}
+  .card{padding:16px}
+  .topbar{padding:10px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body class="shell">
+<a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+<button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">&#9788;</button>
+<aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
+  <a class="spine" href="index.html" aria-label="กลับหน้าภาพรวม (PROJECT SOVEREIGN)"><span class="spine-t">PROJECT SOVEREIGN</span></a>
+  <p class="seclab">ของฉัน</p>
+  <a href="tools.html" aria-current="page">เครื่องมือทั้งหมด</a>
+  <a href="my.html">งานของฉัน</a>
+  <p class="seclab">เครื่องมือฟรี</p>
+  <a href="land-design.html">ออกแบบที่ดิน 8 ทิศ</a>
+  <a href="pos.html">ขายออฟไลน์</a>
+  <a href="demo-os.html">ทดลองใช้ Sovereign OS</a>
+  <a href="demo.html">ทดลองใช้ Harvest Ledger</a>
+  <a href="verify.html">ตรวจใบเสร็จ</a>
+  <a href="backup.html">สำรองข้อมูล</a>
+  <a href="media.html">คลังสื่อ</a>
+  <a href="seal.html">ตราประทับไฟล์</a>
+  <a href="shop.html">ร้านค้า</a>
+  <p class="seclab">หน้าเว็บ</p>
+  <a href="index.html">ภาพรวม</a>
+  <a href="projects.html">ผลงาน</a>
+  <a href="farm.html">เกษตร &amp; สมุนไพร</a>
+  <a href="livestock.html">ปศุสัตว์</a>
+  <a href="fishery.html">การประมง</a>
+  <a href="water.html">ชัยภูมิน้ำ</a>
+  <a href="iot.html">บ้าน IoT</a>
+  <a href="education.html">AI สอนลูก</a>
+  <a href="books.html">คลังหนังสือ</a>
+  <a href="guardmini.html">SovereignGuardMini</a>
+  <a href="search.html">ค้นหา</a>
+  <a href="me.html">ผู้เขียน</a>
+  <a href="en.html">EN</a>
+</aside>
+
+<header class="topbar">
+  <nav class="topnav" aria-label="เมนูหลัก">
+    <a href="index.html">ภาพรวม</a>
+    <a href="tools.html" aria-current="page">เครื่องมือทั้งหมด</a>
+    <a href="my.html">งานของฉัน</a>
+    <a href="land-design.html">ออกแบบที่ดิน</a>
+    <a href="pos.html">ขายออฟไลน์</a>
+    <a href="demo.html">Harvest Ledger</a>
+    <a href="buy.html">ราคา</a>
+  </nav>
+  <div class="topbar-actions">
+    <a href="buy.html" class="btn btn-primary btn-sm">ดูราคา</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+ <div class="hero-inner">
+  <div>
+  <p class="eyebrow">PROJECT SOVEREIGN · TOOLS HUB</p>
+  <h1>ทุกเครื่องมือของร้าน <span class="grad">อยู่ในที่เดียว</span></h1>
+  <p class="lede">เครื่องมือฟรีทั้งหมดที่ทำงานในเบราว์เซอร์คุณ — ไม่ต้องสมัคร ไม่ต้องล็อกอิน ไม่มีเซิร์ฟเวอร์ เปิดอันไหนก็ทำงานต่อจากที่ค้างในเครื่องได้ทันที</p>
+  </div>
+  <div class="hud" role="group" aria-label="สรุปเครื่องมือ">
+    <p class="hud-row"><span><i></i>เครื่องมือ</span><b>09</b></p>
+    <p class="hud-row"><span><i></i>ฟรีทุกใบ</span><b class="ok">100%</b></p>
+    <p class="hud-row"><span><i></i>ข้อมูลออกนอกเครื่อง</span><b class="ok">00</b></p>
+    <p class="hud-row"><span><i></i>คุกกี้</span><b class="ok">00</b></p>
+  </div>
+ </div>
+  <div class="searchrow">
+    <div class="searchbox">
+      <input id="toolSearch" type="search" placeholder="ค้นหาเครื่องมือ เช่น ที่ดิน, ใบเสร็จ, สำรอง… (กด /)" aria-label="ค้นหาเครื่องมือ (กดปุ่ม / เพื่อโฟกัส)" autocomplete="off">
+      <button id="clearSearch" type="button" hidden aria-label="ล้างคำค้นหา">✕</button>
+    </div>
+  </div>
+  <div class="chips" id="catChips" role="group" aria-label="กรองตามหมวด">
+    <button class="chip" type="button" data-cat="all" aria-pressed="true">ทั้งหมด <span>9</span></button>
+    <button class="chip" type="button" data-cat="sell" aria-pressed="false">ขายหน้าร้าน <span>1</span></button>
+    <button class="chip" type="button" data-cat="land" aria-pressed="false">ที่ดิน &amp; ฟาร์ม <span>2</span></button>
+    <button class="chip" type="button" data-cat="docs" aria-pressed="false">เอกสาร <span>4</span></button>
+    <button class="chip" type="button" data-cat="util" aria-pressed="false">ยูทิลิตี้ <span>2</span></button>
+  </div>
+  <p class="hint" id="toolCount" role="status" aria-live="polite">แสดง 9 จาก 9 เครื่องมือ</p>
+  <noscript><p class="hint">การค้นหาและการกรองต้องใช้ JavaScript — เครื่องมือทั้ง 9 รายการด้านล่างยังเปิดใช้ได้ตามปกติ</p></noscript>
+</section>
+
+<section class="card resume" id="resume" aria-labelledby="resumeH">
+  <div class="resume-head">
+    <div>
+      <p class="k-ch">// ทำต่อจากที่ค้าง</p>
+      <h2 id="resumeH">งานที่ค้างอยู่ในเครื่องคุณ</h2>
+      <p class="resume-count" id="resumeCount">กำลังอ่านข้อมูลในเครื่อง…</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="my.html">ดูงานทั้งหมดในหน้า “งานของฉัน” →</a>
+  </div>
+  <div class="resume-list" id="resumeList"></div>
+  <p class="resume-empty" id="resumeEmpty">เลือกเครื่องมือด้านล่างได้เลย ทุกเครื่องมือฟรี และข้อมูลเก็บไว้ในเครื่องคุณเท่านั้น — งานที่คุณทำจะมาปรากฏตรงนี้ทุกครั้งที่กลับมา</p>
+</section>
+
+<div class="hub">
+  <section class="tools" aria-labelledby="toolsH">
+    <div class="sec-head">
+      <h2 id="toolsH">เครื่องมือทั้งหมด 9 รายการ</h2>
+      <p class="sub">กด “เปิดเครื่องมือ” เพื่อเข้าใช้ — ทุกใบฟรี ไม่มีเพย์วอลล์</p>
+    </div>
+    <div class="grid" id="toolGrid">
+
+      <article class="tool-card" data-cat="sell" data-key="pos" data-tags="บิล เงินสด หน้าร้าน ขาย pos offline">
+        <div class="tc-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+          <span class="tag">ฟรี</span>
+        </div>
+        <h3>ขายออฟไลน์</h3>
+        <p>สมุดบิลเงินสดในเครื่อง: เลือกสินค้า บันทึกบิลได้ทันทีแม้เน็ตตัด แล้วส่งออก CSV หรือ JSON ไปทำบัญชี</p>
+        <p class="badge" data-badge="pos" hidden></p>
+        <a class="go" href="pos.html">เปิดเครื่องมือ <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card" data-cat="land" data-key="land" data-tags="ที่ดิน ค่ายกล 8 ทิศ ผัง โมดูล แปลน">
+        <div class="tc-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 9 4l6 10 3-5 3 11H3Z"/><path d="M9 4v16"/></svg></span>
+          <span class="tag">ฟรี</span>
+        </div>
+        <h3>ออกแบบที่ดิน 8 ทิศ</h3>
+        <p>แบ่งพื้นที่ตามค่ายกล 8 ทิศ วางโมดูลบนผัง 3D บันทึกเป็นไฟล์แบบแปลนหรือลิงก์แชร์</p>
+        <p class="badge" data-badge="land" hidden></p>
+        <a class="go" href="land-design.html">เปิดเครื่องมือ <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card" data-cat="land" data-key="harvest" data-tags="บทความ seo เนื้อหา บัญชี harvest ledger">
+        <div class="tc-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>
+          <span class="tag">ฟรี</span>
+        </div>
+        <h3>Harvest Ledger</h3>
+        <p>ดึงหัวข้อ คำอธิบาย จำนวนคำ ของบทความจากลิงก์หรือ HTML มาเก็บเป็นบัญชีในเครื่อง แก้ไข เรียง ลบเป็นชุด และส่งออก CSV หรือ Markdown</p>
+        <p class="badge" data-badge="harvest" hidden></p>
+        <a class="go" href="demo.html">เปิดเครื่องมือ <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card" data-cat="docs" data-key="seal" data-tags="ตรา ลายเซ็น ตรวจไฟล์ sha256 ed25519 seal">
+        <div class="tc-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="tag">ฟรี</span>
+        </div>
+        <h3>ตราประทับไฟล์</h3>
+        <p>ลากไฟล์ใดก็ได้ ได้ลายนิ้วมือ SHA-256 และตราที่เซ็นด้วย Ed25519 — ตรวจได้ว่าไฟล์ถูกแก้หรือไม่</p>
+        <a class="go" href="seal.html">เปิดเครื่องมือ <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card" data-cat="docs" data-key="order" data-tags="สั่งซื้อ โอนเงิน ใบเสร็จ เลขที่ order">
+        <div class="tc-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span>
+          <span class="tag">ฟรี</span>
+        </div>
+        <h3>เลขที่คำสั่งซื้อและใบเสร็จ</h3>
+        <p>สำหรับสั่งซื้อ Sovereign OS แบบโอนเงิน: เลือกแพ็กเกจ รับเลขที่คำสั่งซื้อก่อนโอน แล้วส่งสลิปเพื่อรับไฟล์และไลเซนส์</p>
+        <a class="go" href="order.html">เปิดเครื่องมือ <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card" data-cat="docs" data-key="procurement" data-tags="จัดซื้อ ใบเสนอราคา ใบสั่งซื้อ โรงเรียน สหกรณ์ เอกสาร">
+        <div class="tc-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 11h18"/></svg></span>
+          <span class="tag">ฟรี</span>
+        </div>
+        <h3>ชุดเอกสารจัดซื้อ</h3>
+        <p>ใบเสนอราคา ใบสั่งซื้อ และหนังสือรับรองสำหรับโรงเรียน สหกรณ์ และหน่วยงานที่จ่ายด้วยบัตรไม่ได้</p>
+        <a class="go" href="procurement.html">เปิดเครื่องมือ <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card" data-cat="docs" data-key="release-verify" data-tags="ตรวจ verification กุญแจ release sha256">
+        <div class="tc-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>
+          <span class="tag">ฟรี</span>
+        </div>
+        <h3>ตรวจไฟล์ที่ดาวน์โหลด</h3>
+        <p>กุญแจสาธารณะและคำสั่งตรวจว่าไฟล์ที่ดาวน์โหลดเป็นไบต์เดียวกันกับที่ผู้พัฒนาลงนามไว้ — ไม่ต้องเชื่อ GitHub</p>
+        <a class="go" href="release-verify.html">เปิดเครื่องมือ <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card" data-cat="util" data-key="backup" data-tags="สำรอง backup facebook instagram fb ig เช็กลิสต์">
+        <div class="tc-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17.4 9 4 4 0 0 1 18 18H7Z"/><path d="M12 16v-5m0 0-2 2m2-2 2 2"/></svg></span>
+          <span class="tag">ฟรี</span>
+        </div>
+        <h3>สำรองข้อมูล Facebook และ Instagram</h3>
+        <p>เส้นทาง Export ทางการของ Meta พร้อมเช็กลิสต์กันข้อมูลหายทีละขั้น — เก็บสำเนาโพสต์ รูป และความจำไว้ในมือ</p>
+        <p class="badge" data-badge="backup" hidden></p>
+        <a class="go" href="backup.html">เปิดเครื่องมือ <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tool-card" data-cat="util" data-key="search" data-tags="ค้นหา search ค้น">
+        <div class="tc-top">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg></span>
+          <span class="tag">ฟรี</span>
+        </div>
+        <h3>ค้นหาทั้งเว็บ</h3>
+        <p>ค้นหาทุกหน้าจากช่องเดียว: ผลงาน ฟาร์ม หนังสือ แนวคิด และเครื่องมือ — พร้อมลิงก์ตรงถึงหัวข้อย่อย</p>
+        <a class="go" href="search.html">เปิดเครื่องมือ <span aria-hidden="true">→</span></a>
+      </article>
+
+    </div>
+    <p class="empty" id="toolEmpty" hidden>ยังไม่พบเครื่องมือที่ตรงกับคำค้น — ลองคำสั้นลง หรือกดชิป “ทั้งหมด”</p>
+  </section>
+
+  <aside class="railcol" aria-label="ข้อมูลเพิ่มเติม">
+    <section class="side-card" aria-labelledby="newsH">
+      <h2 id="newsH">มีอะไรใหม่</h2>
+      <ul class="news">
+        <li><span>29 ธ.ค. 2026</span><a href="changelog.html">ฟอนต์เก็บในเว็บเอง — ไม่มีคำขอออกนอกเว็บ</a></li>
+        <li><span>29 ธ.ค. 2026</span><a href="changelog.html">หน้ากฎหมายครบชุด: ความเป็นส่วนตัว คืนเงิน ข้อกำหนด</a></li>
+        <li><span>28 ธ.ค. 2026</span><a href="changelog.html">Harvest Ledger Phase 1 — แก้ไข เรียง และส่งออก CSV ในเครื่อง</a></li>
+      </ul>
+      <a class="more" href="changelog.html">ดูบันทึกทั้งหมด →</a>
+    </section>
+
+    <section class="side-card" aria-labelledby="installH">
+      <h2 id="installH">ติดตั้งไว้ใช้ซ้ำ</h2>
+      <p>เพิ่มหน้านี้ไว้บนหน้าจอโฮม แล้วเปิดใช้ได้แม้ไม่มีเน็ต — ทุกอย่างทำงานในเครื่องคุณ</p>
+      <button id="installBtn" class="sbtn solid" type="button" hidden>ติดตั้งแอป</button>
+      <details class="howto">
+        <summary>วิธีติดตั้งด้วยตัวเอง</summary>
+        <ul>
+          <li>Chrome หรือ Edge (คอมพิวเตอร์): เมนู ⋮ → ส่งไปยังอุปกรณ์ → ติดตั้งแอป</li>
+          <li>Android (Chrome): เมนู ⋮ → เพิ่มไปที่หน้าจอโฮม</li>
+          <li>iPhone หรือ iPad (Safari): ปุ่มแชร์ → เพิ่มไปที่หน้าจอโฮม</li>
+        </ul>
+      </details>
+    </section>
+  </aside>
+</div>
+
+<section class="privacy" aria-label="ความเป็นส่วนตัว">
+  <p><b>ข้อมูลอยู่ในเครื่องคุณ</b> · ทุกเครื่องมือทำงานในเบราว์เซอร์ล้วน · ไม่มีข้อมูลออกจากเครื่อง · ไม่มีคุกกี้ · <a href="my.html">ลบข้อมูลทั้งหมดได้ในคลิกเดียว</a></p>
+</section>
+</main>
+
+<footer>
+  PROJECT SOVEREIGN · เครื่องมือทั้งหมด · ข้อมูลอยู่ใน localStorage ของเบราว์เซอร์เครื่องนี้เท่านั้น<br>
+  หน้านี้ทำงานในเบราว์เซอร์ล้วน ไม่มีข้อมูลออกจากเครื่อง · โฮสต์ฟรีด้วย GitHub Pages
+</footer>
+
+<script src="track.js" defer></script>
+<script src="nav.js" defer></script>
+<script src="pwa.js" defer></script>
+<script>
+(function(){
+  'use strict';
+  var K_POS = 'sovereign_pos_bills', K_LAND = 'sovereign_land_autosave', K_HARVEST = 'sovereign_harvest_free_v1', K_BK = 'sovereign_bk_check';
+
+  function getRaw(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function parse(v, fb){ try { var x = JSON.parse(v); return x == null ? fb : x; } catch (e) { return fb; } }
+
+  /* อ่านสถานะจริงในเครื่อง (อ่านอย่างเดียว ไม่เขียนทับข้อมูลของเครื่องมืออื่น) */
+  function readState(){
+    var bills = parse(getRaw(K_POS), []);
+    if (!Array.isArray(bills)) bills = [];
+    var harvest = parse(getRaw(K_HARVEST), []);
+    if (!Array.isArray(harvest)) harvest = [];
+    harvest = harvest.filter(function (h) { return h && typeof h === 'object' && typeof h.title === 'string'; });
+    var land = parse(getRaw(K_LAND), null);
+    if (!land || typeof land !== 'object' || !Array.isArray(land.modules)) land = null;
+    var bk = parse(getRaw(K_BK), {});
+    if (!bk || typeof bk !== 'object') bk = {};
+    var bkDone = 0;
+    Object.keys(bk).forEach(function (k) { if (bk[k]) bkDone++; });
+    return { bills: bills.length, harvest: harvest.length, land: land ? land.modules.length + 1 : 0, landModules: land ? land.modules.length : 0, bkDone: bkDone };
+  }
+
+  function pendingTotal(s){
+    return s.bills + s.harvest + (s.land > 0 ? 1 : 0) + (s.bkDone > 0 && s.bkDone < 8 ? 1 : 0);
+  }
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function setBadge(key, text){
+    var b = document.querySelector('[data-badge="' + key + '"]');
+    if (!b) return;
+    if (text) { b.textContent = text; b.hidden = false; } else { b.textContent = ''; b.hidden = true; }
+  }
+
+  function renderResume(){
+    var s = readState();
+    var total = pendingTotal(s);
+    var countEl = document.getElementById('resumeCount');
+    var listEl = document.getElementById('resumeList');
+    var emptyEl = document.getElementById('resumeEmpty');
+    if (countEl) {
+      countEl.textContent = total ? ('มี ' + total + ' รายการค้างในเครื่อง') : 'ยังไม่มีงานค้างในเครื่อง';
+      countEl.className = 'resume-count' + (total ? '' : ' zero');
+    }
+    if (listEl) {
+      listEl.textContent = '';
+      function add(href, kind, name, act){
+        var a = el('a', 'resume-item');
+        a.href = href;
+        a.appendChild(el('span', 'rk', kind));
+        a.appendChild(el('span', 'rn', name));
+        a.appendChild(el('span', 'ra', act));
+        listEl.appendChild(a);
+      }
+      if (s.bills) add('pos.html', 'ขายออฟไลน์', s.bills + ' บิลในเครื่อง', 'ทำต่อ →');
+      if (s.harvest) add('demo.html', 'HARVEST LEDGER', s.harvest + ' รายการในบัญชี', 'ทำต่อ →');
+      if (s.land) add('land-design.html', 'ออกแบบที่ดิน', s.landModules ? ('ผังล่าสุด ' + s.landModules + ' โมดูล') : 'มีผังที่บันทึกไว้', 'ทำต่อ →');
+      if (s.bkDone > 0 && s.bkDone < 8) add('backup.html#check', 'สำรองข้อมูล', 'เช็กลิสต์แล้ว ' + s.bkDone + '/8 ข้อ', 'ทำต่อ →');
+    }
+    if (emptyEl) emptyEl.hidden = total > 0;
+    setBadge('pos', s.bills ? (s.bills + ' บิลค้างส่งออก · ทำต่อ') : '');
+    setBadge('harvest', s.harvest ? (s.harvest + ' รายการค้าง · ทำต่อ') : '');
+    setBadge('land', s.land ? 'มีผังล่าสุดบันทึกไว้ · ทำต่อ' : '');
+    setBadge('backup', (s.bkDone > 0 && s.bkDone < 8) ? ('เช็กลิสต์แล้ว ' + s.bkDone + '/8 ข้อ' + (s.bkDone === 0 ? '' : ' · ทำต่อ')) : '');
+    return { state: s, total: total };
+  }
+
+  /* ค้นหา + กรองหมวด */
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.tool-card'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-cat]'));
+  var input = document.getElementById('toolSearch');
+  var clearBtn = document.getElementById('clearSearch');
+  var countOut = document.getElementById('toolCount');
+  var emptyOut = document.getElementById('toolEmpty');
+  var curCat = 'all';
+
+  function apply(){
+    var q = (input && input.value ? input.value : '').trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var okCat = curCat === 'all' || c.getAttribute('data-cat') === curCat;
+      var hay = ((c.textContent || '') + ' ' + (c.getAttribute('data-tags') || '')).toLowerCase();
+      var okQ = !q || hay.indexOf(q) >= 0;
+      var ok = okCat && okQ;
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (countOut) countOut.textContent = 'แสดง ' + shown + ' จาก ' + cards.length + ' เครื่องมือ';
+    if (emptyOut) emptyOut.hidden = shown !== 0;
+    if (clearBtn) clearBtn.hidden = !(input && input.value);
+    return shown;
+  }
+
+  if (input) {
+    input.addEventListener('input', apply);
+  }
+  if (clearBtn && input) {
+    clearBtn.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
+  }
+  /* คีย์ลัด: "/" หรือ Ctrl/⌘+K โฟกัสช่องค้นหา (ไม่แย่งตอนพิมพ์อยู่ในช่อง/ปุ่มอื่น) */
+  document.addEventListener('keydown', function (e) {
+    if (!input) return;
+    var t = e.target || {};
+    var tag = (t.tagName || '').toUpperCase();
+    var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable;
+    var slash = e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
+    var cmdK = (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K');
+    if (slash || cmdK) {
+      e.preventDefault();
+      input.focus();
+      if (input.select) input.select();
+    }
+  });
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      curCat = chip.getAttribute('data-cat') || 'all';
+      chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === chip)); });
+      apply();
+    });
+  });
+
+  /* ติดตั้งแอป: แสดงปุ่มเมื่อเบราว์เซอร์ยอมให้ติดตั้งจริงเท่านั้น (ไม่มีปุ่มหลอก) */
+  var installEvt = null;
+  var installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installEvt = e;
+    if (installBtn) installBtn.hidden = false;
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', function () {
+      if (!installEvt) return;
+      var p = installEvt;
+      installEvt = null;
+      installBtn.hidden = true;
+      try {
+        p.prompt();
+        if (p.userChoice && p.userChoice.then) p.userChoice.then(function () {}, function () {});
+      } catch (e) { /* เบราว์เซอร์ไม่รองรับ: ผู้ใช้ติดตั้งเองได้ตามวิธีด้านบน */ }
+    });
+  }
+  window.addEventListener('appinstalled', function () { if (installBtn) installBtn.hidden = true; });
+
+  var st = renderResume();
+  apply();
+
+  /* console API (เล่น/ทดสอบ): window.__tools__ */
+  window.__tools__ = {
+    version: 1,
+    state: readState,
+    total: function () { return pendingTotal(readState()); },
+    apply: apply,
+    cardKeys: function () { return cards.filter(function (c) { return !c.hidden; }).map(function (c) { return c.getAttribute('data-key'); }); },
+    initial: st
+  };
+})();
+</script>
+</body>
+</html>

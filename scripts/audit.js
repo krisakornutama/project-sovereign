@@ -2305,6 +2305,113 @@ async function main() {
       `poster=${posterOk ? Math.round(fs.statSync(posterFile).size / 1024) + 'KB' : 'missing/too big'} wired=${posterWired}`);
   }
 
+  // ── PLAN-007 P1: Tools Hub (tools.html) — every free tool in one place, resume from real localStorage ──
+  {
+    const toolsPath = path.join(ROOT, 'tools.html');
+    const toolsSrc = fs.existsSync(toolsPath) ? fs.readFileSync(toolsPath, 'utf8') : '';
+    const cards = [...toolsSrc.matchAll(/<article class="tool-card" data-cat="([a-z]+)" data-key="([a-z0-9-]+)" data-tags="([^"]*)">([\s\S]*?)<\/article>/g)]
+      .map((m) => ({ cat: m[1], key: m[2], href: (m[4].match(/<a class="go" href="([^"]+)"/) || [])[1] || '' }));
+    const chipCats = [...toolsSrc.matchAll(/<button class="chip" type="button" data-cat="([a-z]+)"/g)].map((m) => m[1]);
+    const hrefsOk = cards.length > 0 && cards.every((c) => c.href && fs.existsSync(path.join(ROOT, c.href)));
+    const uniqCards = new Set(cards.map((c) => c.key)).size === cards.length && new Set(cards.map((c) => c.href)).size === cards.length;
+    const noExtHost = toolsSrc.length > 0 && [...toolsSrc.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)].every((m) => m[1].startsWith('https://sovereignoriginshop.dpdns.org/'));
+    const noHeavy = toolsSrc.length > 0 && !/<script[^>]+src="[^"]*(three|gsap|lenis)/i.test(toolsSrc) && !/three\.module|gsap/i.test(toolsSrc);
+    const wired = /class="skip-link" href="#main"/.test(toolsSrc) && /<main\b[^>]*\bid="main"/.test(toolsSrc) &&
+      /track\.js/.test(toolsSrc) && /nav\.js/.test(toolsSrc) && /pwa\.js/.test(toolsSrc) &&
+      /beforeinstallprompt/.test(toolsSrc) && /sovereign_harvest_free_v1/.test(toolsSrc) && /sovereign_pos_bills/.test(toolsSrc);
+    report(cards.length === 9 && hrefsOk && uniqCards && chipCats.length === 5 &&
+      ['all', 'sell', 'land', 'docs', 'util'].every((c) => chipCats.includes(c)) && noExtHost && noHeavy && wired,
+      'PLAN-007 tools source: tools.html ships 9 real tool cards (every href resolves to a page on disk, all unique) + 5 category filters, stays self-contained (no three/gsap, zero off-site resources) and reads the real localStorage keys for resume',
+      `cards=${cards.length} hrefs=${hrefsOk} unique=${uniqCards} chips=${chipCats.join('/')} ext=${noExtHost} heavy=${!noHeavy} wired=${wired}`);
+
+    const LBL_BEHAVIOR = 'PLAN-007 tools behavior: typing "ที่ดิน" narrows the grid to the land tool (every other card is display:none), clearing restores 9, the เอกสาร chip shows exactly its 4 cards with aria-pressed set, zero console errors';
+    const LBL_BUDGET = 'PLAN-007 tools budget: page loads zero third-party resources and stays under 450KB (no three.js/GSAP), and the install button stays hidden unless the browser fires a real beforeinstallprompt event (no fake install button)';
+    const LBL_RESUME = 'PLAN-007 tools resume: pending work is read from real localStorage — a clean browser shows the empty state; seeding 2 Harvest rows + 1 POS bill shows "3 รายการค้าง" with continue links to demo.html/pos.html and per-card badges';
+    if (!toolsSrc) {
+      report(false, LBL_BEHAVIOR, 'tools.html missing — page cannot be exercised');
+      report(false, LBL_BUDGET, 'tools.html missing');
+      report(false, LBL_RESUME, 'tools.html missing');
+    } else {
+
+    const tctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const tp = await tctx.newPage();
+    const terr = [];
+    tp.on('console', (m) => { if (m.type() === 'error') terr.push(m.text()); });
+    tp.on('pageerror', (e) => terr.push('pageerror: ' + e.message));
+    await tp.goto('http://127.0.0.1:4919/tools.html', { waitUntil: 'networkidle', timeout: 30000 });
+    const viewKeys = () => tp.evaluate(() => [...document.querySelectorAll('.tool-card')].filter((c) => !c.hidden).map((c) => c.getAttribute('data-key')));
+    const all9 = await viewKeys();
+    const countTxt = await tp.locator('#toolCount').innerText();
+    await tp.fill('#toolSearch', 'ที่ดิน');
+    const landHits = await viewKeys();
+    const landCount = await tp.locator('#toolCount').innerText();
+    const hiddenNone = await tp.evaluate(() => [...document.querySelectorAll('.tool-card')].filter((c) => c.hidden).every((c) => getComputedStyle(c).display === 'none'));
+    await tp.fill('#toolSearch', '');
+    const back9 = await viewKeys();
+    await tp.click('.chip[data-cat="docs"]');
+    const docsHits = await viewKeys();
+    const docsCount = await tp.locator('#toolCount').innerText();
+    const docsCatsOk = await tp.evaluate(() => [...document.querySelectorAll('.tool-card')].filter((c) => !c.hidden).every((c) => c.getAttribute('data-cat') === 'docs'));
+    const pressed = await tp.evaluate(() => [...document.querySelectorAll('.chip[data-cat]')].filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.getAttribute('data-cat')));
+    await tp.click('.chip[data-cat="all"]');
+    const restored = await viewKeys();
+    const perf = await tp.evaluate(() => {
+      const res = performance.getEntriesByType('resource');
+      const nav = performance.getEntriesByType('navigation')[0] || {};
+      const sum = res.reduce((n, e) => n + (e.encodedBodySize || e.decodedBodySize || 0), 0) + (nav.encodedBodySize || 0);
+      return { kb: Math.round(sum / 1024), ext: res.filter((e) => !e.name.startsWith(location.origin)).map((e) => e.name) };
+    });
+    const install = await tp.evaluate(() => {
+      const b = document.getElementById('installBtn');
+      return { exists: !!b, hiddenAtLoad: b ? b.hidden : false, api: !!(window.__tools__ && typeof window.__tools__.total === 'function') };
+    });
+    report(terr.length === 0 && all9.length === 9 && landHits.join() === 'land' && hiddenNone && back9.length === 9 &&
+      docsHits.length === 4 && docsCatsOk && pressed.join() === 'docs' && restored.length === 9 &&
+      /9 จาก 9/.test(countTxt) && /1 จาก 9/.test(landCount) && /4 จาก 9/.test(docsCount),
+      LBL_BEHAVIOR,
+      `all=${all9.length} land=${landHits.join('+')} docs=${docsHits.length} pressed=${pressed.join('+')} restored=${restored.length} errs=${terr.length} count="${countTxt.trim()}"→"${landCount.trim()}"→"${docsCount.trim()}"`);
+    report(perf.ext.length === 0 && perf.kb > 0 && perf.kb <= 450 && install.exists && install.hiddenAtLoad && install.api,
+      LBL_BUDGET,
+      `total=${perf.kb}KB ext=${perf.ext.length}${perf.ext.length ? ' ' + perf.ext.slice(0, 2).join(',') : ''} installHidden=${install.hiddenAtLoad} api=${install.api}`);
+    await tctx.close();
+
+    const rctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const rp = await rctx.newPage();
+    await rp.goto('http://127.0.0.1:4919/tools.html', { waitUntil: 'networkidle' });
+    const fresh = await rp.evaluate(() => ({
+      txt: document.getElementById('resumeCount').textContent,
+      emptyShown: !document.getElementById('resumeEmpty').hidden,
+      items: document.querySelectorAll('#resumeList .resume-item').length
+    }));
+    await rp.evaluate(() => {
+      localStorage.setItem('sovereign_harvest_free_v1', JSON.stringify([
+        { title: 'บทความหนึ่ง', words: 120, fetchedAt: '2026-12-30T10:00:00.000Z' },
+        { title: 'บทความสอง', words: 80, fetchedAt: '2026-12-30T11:00:00.000Z' }
+      ]));
+      localStorage.setItem('sovereign_pos_bills', JSON.stringify([{ total: 120, items: [] }]));
+    });
+    await rp.reload({ waitUntil: 'networkidle' });
+    const seeded = await rp.evaluate(() => {
+      const badge = (k) => { const b = document.querySelector('[data-badge="' + k + '"]'); return b ? (b.hidden ? '' : b.textContent) : 'missing'; };
+      return {
+        txt: document.getElementById('resumeCount').textContent,
+        api: window.__tools__ ? window.__tools__.state() : null,
+        total: window.__tools__ ? window.__tools__.total() : -1,
+        items: [...document.querySelectorAll('#resumeList .resume-item')].map((a) => a.getAttribute('href')),
+        badgePos: badge('pos'), badgeHarvest: badge('harvest'),
+        emptyShown: !document.getElementById('resumeEmpty').hidden
+      };
+    });
+    await rctx.close();
+    report(fresh.items === 0 && /ยังไม่มีงานค้าง/.test(fresh.txt) && fresh.emptyShown &&
+      !!seeded.api && seeded.api.harvest === 2 && seeded.api.bills === 1 && seeded.total === 3 && /3 รายการค้าง/.test(seeded.txt) &&
+      seeded.items.includes('demo.html') && seeded.items.includes('pos.html') && seeded.items.length === 2 && !seeded.emptyShown &&
+      /2 รายการ/.test(seeded.badgeHarvest) && /1 บิล/.test(seeded.badgePos),
+      LBL_RESUME,
+      `fresh=${fresh.items} "${fresh.txt}" seeded.harvest=${seeded.api && seeded.api.harvest} seeded.bills=${seeded.api && seeded.api.bills} total=${seeded.total} items=${seeded.items.join('+')} badgeH=${seeded.badgeHarvest}`);
+    }
+  }
+
   await ctx.close();
   await browser.close();
   finish();
