@@ -721,3 +721,46 @@ body{font-family:var(--font)}
 .tool .txt{margin-top:0}
 .tool .btn{margin-top:auto;align-self:flex-start}
 .tool .btn svg{width:14px;height:14px}
+
+/* ===== PLAN-007 P2: Sovereign Deck — Orbit Nav + Continuity Dock (31 Dec 2026) ===== */
+.orbit-nav{position:absolute;right:0;top:50%;translate:0 -58%;width:min(38%,440px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:34px 22px;border-radius:44px;z-index:3}
+.orbit-nav::before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px dashed rgb(103 232 249/.28);background:radial-gradient(closest-side,rgb(34 211 238/.07),transparent 72%);pointer-events:none}
+.orbit-node{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:10px 12px;border-radius:999px;
+  font-size:12.5px;line-height:1.25;color:var(--fg-80);background:rgb(10 12 16/.78);border:1px solid var(--line-2);text-decoration:none;
+  transition:border-color .25s var(--ease),background .25s,color .25s,transform .35s var(--ease)}
+.orbit-node:hover{border-color:rgb(103 232 249/.55);background:rgb(34 211 238/.08);color:var(--fg);transform:translateY(-2px)}
+.orbit-node:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
+.orbit-node i{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:linear-gradient(180deg,#67e8f9,#34d399);box-shadow:0 0 10px rgb(34 211 238/.7)}
+.orb-badge{flex:0 0 auto;margin-left:auto;min-width:20px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:600;text-align:center;color:#06210f;background:#34d399}
+.orb-badge[hidden]{display:none}
+.dock{position:relative;z-index:3;padding:0 0 clamp(28px,4vw,48px)}
+.dock-inner{display:grid;gap:14px}
+.dock-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.dock-k{font-family:var(--mono,"JetBrains Mono",monospace);font-size:11.5px;letter-spacing:.16em;color:#67e8f9}
+.dock-head h2{font-size:clamp(22px,2.4vw,30px);font-weight:600;margin:0;letter-spacing:-.01em}
+.dock-row{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;border:1px solid rgb(103 232 249/.28);
+  background:linear-gradient(120deg,rgb(34 211 238/.10),rgb(52 211 153/.05) 45%,rgb(10 12 16/.72));box-shadow:inset 0 1px 0 rgb(255 255 255/.06)}
+.dock-ico{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:#67e8f9;background:rgb(34 211 238/.10);border:1px solid rgb(34 211 238/.25)}
+.dock-ico svg{width:22px;height:22px}
+.dock-txt{display:grid;gap:3px;min-width:0;flex:1 1 auto}
+.dock-txt b{font-size:15.5px;font-weight:600;color:var(--fg)}
+.dock-txt span{font-size:13px;color:var(--fg-60);line-height:1.45}
+.dock-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;color:#04121a;background:linear-gradient(180deg,#67e8f9,#22d3ee);text-decoration:none;white-space:nowrap}
+.dock-cta:hover{filter:brightness(1.08)}
+.dock-cta:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
+.dock-note{margin:0;font-size:12.5px;color:var(--fg-50)}
+.dock-note a{color:#67e8f9}
+@media (max-width:1080px){
+  .orbit-nav{position:static;translate:none;width:100%;margin-top:22px;padding:16px 12px;border-radius:24px;gap:8px}
+  .orbit-node{min-height:44px;font-size:12.5px;padding:9px 11px}
+}
+@media (max-width:560px){
+  .orbit-nav{padding:14px 10px}
+  .orbit-node{font-size:12px;padding:9px 10px;gap:6px}
+  .orb-badge{min-width:18px;padding:1px 5px}
+  .dock-row{flex-wrap:wrap;padding:16px}
+  .dock-cta{width:100%;justify-content:center}
+}
+
+/* SplitText wraps words in inline-block divs; keep the clipped gradient on the word layer too (31 Dec 2026) */
+.hero h1 em div{background:linear-gradient(90deg,#67e8f9,#34d399,#67e8f9);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineMove 5s linear infinite}

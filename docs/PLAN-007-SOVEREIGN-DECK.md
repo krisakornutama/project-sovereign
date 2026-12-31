@@ -40,7 +40,7 @@
 |---|---|---|---|
 | P0 | แผน + ภาพเป้าหมาย + คิว | done 2026-12-31 | commit แผนนี้ (ดูหัวข้อ 5) |
 | P1 | `tools.html` — Tools Hub (จาก concept-1/2/4) + ลิงก์เมนู | done 2026-12-31 | tools.html 9 การ์ด + 5 ชิป + resume จาก localStorage จริง + OG card `media/og/tools.jpg` + rail ทุกหน้า (20 หน้า) + audit 278 checks (`SITE-RETURN-014`) |
-| P2 | หน้าแรก Sovereign Deck (จาก concept-3) — Continuity Dock + ทางเลือก 3 ใบ + แถบนำทางใหม่ | todo | — |
+| P2 | หน้าแรก Sovereign Deck (จาก concept-3) — Continuity Dock + ทางเลือก 3 ใบ + แถบนำทางใหม่ | done 2026-12-31 | Orbit Nav 6 ลิงก์จริง + headline ใหม่ + Continuity Dock อ่าน localStorage (อ่านอย่างเดียว) + OG/poster ถ่ายใหม่ + SW v16 + audit 282 checks (`SITE-RETURN-015`) |
 | P3 | "วันนี้" Today Deck (`my.html` จาก concept-4) + ลูปกลับมาใช้ซ้ำ | todo | — |
 | P4 | Polish — OG cards, sitemap, SW, README, คิว, ตรวจเว็บสด | todo | — |
 

@@ -123,12 +123,13 @@
     <div class="hero-copy">
       <a href="#platform" class="launch" data-hero-fade><b>ใหม่</b> ซิงก์ Shopee/Lazada เข้าระบบเดียวกับหน้าร้าน
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3.5 10.5 8 6 12.5"/></svg></a>
-      <h1 class="display">ขาย รับเงิน ทำบัญชี <em>จบในเครื่องเดียว</em></h1>
-      <p class="lead" data-hero-fade>ระบบหลังบ้านสำหรับร้านค้า ร้านอาหาร และฟาร์มปศุสัตว์ ลูกค้าสั่งและจ่ายเอง ระบบแยก VAT ออกใบกำกับ ลงบัญชีให้พร้อมส่งต่อนักบัญชี — ข้อมูลอยู่ในเครื่องคุณ ไม่ต้องฝากใคร</p>
+      <h1 class="display">ทุกงานของร้าน <em>โคจรรอบคุณ</em></h1>
+      <p class="lead" data-hero-fade>แผงควบคุมเดียวสำหรับขาย รับเงิน ทำบัญชี และเอกสาร — เปิดในเบราว์เซอร์แล้วลงมือได้ทันที ไม่ต้องสมัคร ไม่ต้องต่อเน็ต ข้อมูลอยู่ในเครื่องคุณ</p>
       <div class="hero-ctas" data-hero-fade>
-        <a href="buy.html" class="btn btn-primary btn-lg magnetic">ดูราคาและสั่งซื้อ
+        <a href="tools.html" class="btn btn-primary btn-lg magnetic">เปิดแผงควบคุม
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-        <a href="my.html" class="btn btn-ghost btn-lg">เริ่มด้วยเครื่องมือฟรี</a>
+        <a href="buy.html" class="btn btn-ghost btn-lg">ดูราคา Sovereign OS</a>
+        <a href="my.html" class="btn btn-ghost btn-lg">งานของฉัน</a>
         <a href="#console" class="btn btn-ghost btn-lg">ดูหน้าร้านตัวอย่าง</a>
       </div>
     </div>
@@ -138,8 +139,34 @@
       <div><span>ติดตั้งเอง</span><b>3<small> ขั้นตอน</small></b></div>
       <div><span>ข้อมูลออกนอกเครื่อง</span><b>0<small> รายการ</small></b></div>
     </div>
+    <nav class="orbit-nav" aria-label="เครื่องมือในแผงควบคุม">
+      <a class="orbit-node" data-orb="harvest" href="demo.html"><i aria-hidden="true"></i>Harvest Ledger <span class="orb-badge" data-orb-badge="harvest" hidden></span></a>
+      <a class="orbit-node" data-orb="land" href="land-design.html"><i aria-hidden="true"></i>ออกแบบที่ดิน 8 ทิศ <span class="orb-badge" data-orb-badge="land" hidden></span></a>
+      <a class="orbit-node" data-orb="seal" href="seal.html"><i aria-hidden="true"></i>ตราประทับไฟล์</a>
+      <a class="orbit-node" data-orb="pos" href="pos.html"><i aria-hidden="true"></i>ขายหน้าร้าน <span class="orb-badge" data-orb-badge="pos" hidden></span></a>
+      <a class="orbit-node" data-orb="order" href="order.html"><i aria-hidden="true"></i>เลขที่เอกสาร</a>
+      <a class="orbit-node" data-orb="backup" href="backup.html"><i aria-hidden="true"></i>สำรอง FB/IG</a>
+    </nav>
   </div>
   <div class="scroll-cue" aria-hidden="true"><i></i>เลื่อนลง</div>
+</section>
+
+<section class="dock" id="dock" aria-labelledby="dockTitle">
+  <div class="wrap dock-inner">
+    <div class="dock-head">
+      <span class="dock-k">CONTINUITY DOCK</span>
+      <h2 id="dockTitle">ทำต่อจากเมื่อวาน</h2>
+    </div>
+    <div class="dock-row">
+      <span class="dock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 12h8M8 16h5"/></svg></span>
+      <div class="dock-txt">
+        <b id="dockName">ยังไม่เริ่ม — เปิดเครื่องมือฟรี</b>
+        <span id="dockSub">ทุกเครื่องมือทำงานในเบราว์เซอร์ งานที่ทำจะแสดงตรงนี้ทุกครั้งที่กลับมา</span>
+      </div>
+      <a class="dock-cta" id="dockCta" href="tools.html">เปิดแผงควบคุม <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="dock-note">เก็บในเครื่องคุณเท่านั้น · ไม่มีคุกกี้ · <a href="my.html">ลบข้อมูลทั้งหมดได้ในคลิกเดียว</a></p>
+  </div>
 </section>
 
 <section class="logos" data-gl aria-label="ประเภทผู้ใช้งาน">
@@ -624,7 +651,7 @@
         <figcaption style="font-size:13px;color:var(--fg-50);margin-top:8px">แผงควบคุม — ยอดขาย สต็อก และรายการล่าสุดในหน้าเดียว</figcaption>
       </figure>
     </div>
-    <p class="lead" style="font-size:14px">หลักฐานการพัฒนา: <a href="changelog.html">บันทึกการเปลี่ยนแปลง</a> · ด่านตรวจอัตโนมัติ 278 ข้อผ่านครบก่อนส่ง · <a href="https://github.com/krisakornutama/project-sovereign/actions" rel="noopener">ผลรัน CI สาธารณะ</a> · <a href="privacy.html">ความเป็นส่วนตัว</a> · <a href="refund.html">คืนเงินได้ภายใน 7 วัน</a></p>
+    <p class="lead" style="font-size:14px">หลักฐานการพัฒนา: <a href="changelog.html">บันทึกการเปลี่ยนแปลง</a> · ด่านตรวจอัตโนมัติ 282 ข้อผ่านครบก่อนส่ง · <a href="https://github.com/krisakornutama/project-sovereign/actions" rel="noopener">ผลรัน CI สาธารณะ</a> · <a href="privacy.html">ความเป็นส่วนตัว</a> · <a href="refund.html">คืนเงินได้ภายใน 7 วัน</a></p>
   </div>
 </section>
 

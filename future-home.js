@@ -620,3 +620,54 @@
   const desk = matchMedia("(min-width:1081px)");
   desk.addEventListener("change", (e) => { if (e.matches) setOpen(false); });
 })();
+
+/* PLAN-007 P2: Continuity Dock + orbit badges — อ่าน localStorage จริงของเครื่องมือ (อ่านอย่างเดียว ไม่เขียนทับ) */
+(() => {
+  const K_POS = "sovereign_pos_bills", K_LAND = "sovereign_land_autosave", K_HARVEST = "sovereign_harvest_free_v1", K_BK = "sovereign_bk_check";
+  const nameEl = document.getElementById("dockName");
+  if (!nameEl) return;
+  const subEl = document.getElementById("dockSub");
+  const ctaEl = document.getElementById("dockCta");
+  const raw = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const parse = (v, fb) => { try { const x = JSON.parse(v); return x == null ? fb : x; } catch (e) { return fb; } };
+  let bills = parse(raw(K_POS), []);
+  if (!Array.isArray(bills)) bills = [];
+  let harvest = parse(raw(K_HARVEST), []);
+  if (!Array.isArray(harvest)) harvest = [];
+  harvest = harvest.filter((h) => h && typeof h === "object" && typeof h.title === "string");
+  let land = parse(raw(K_LAND), null);
+  if (!land || typeof land !== "object" || !Array.isArray(land.modules)) land = null;
+  let bk = parse(raw(K_BK), {});
+  if (!bk || typeof bk !== "object") bk = {};
+  const bkDone = Object.keys(bk).filter((k) => bk[k]).length;
+  const s = { bills: bills.length, harvest: harvest.length, land: land ? land.modules.length + 1 : 0, bkDone };
+  const bkPending = bkDone > 0 && bkDone < 8;
+  const total = s.bills + s.harvest + (s.land > 0 ? 1 : 0) + (bkPending ? 1 : 0);
+  window.__deck__ = { total, bills: s.bills, harvest: s.harvest, land: s.land, bk: bkDone };
+
+  const badge = (key, text) => {
+    const b = document.querySelector('[data-orb-badge="' + key + '"]');
+    if (!b) return;
+    if (text) { b.textContent = String(text); b.hidden = false; } else { b.textContent = ""; b.hidden = true; }
+  };
+  badge("pos", s.bills ? s.bills : "");
+  badge("harvest", s.harvest ? s.harvest : "");
+  badge("land", s.land ? 1 : "");
+
+  if (!total) return; /* สถานะยังไม่เริ่ม: คงข้อความเชิญในหน้าไว้ตามเดิม */
+  const targets = [];
+  if (s.bills) targets.push({ href: "pos.html", label: "ทำต่อที่ขายหน้าร้าน", part: "ขายหน้าร้าน " + s.bills + " บิล" });
+  if (s.harvest) targets.push({ href: "demo.html", label: "ทำต่อที่ Harvest Ledger", part: "Harvest Ledger " + s.harvest + " รายการ" });
+  if (s.land > 0) targets.push({ href: "land-design.html", label: "ทำต่อที่ออกแบบที่ดิน", part: "ผังที่ดินล่าสุด 1 งาน" });
+  if (bkPending) targets.push({ href: "backup.html#check", label: "ทำต่อเช็กลิสต์สำรอง", part: "เช็กลิสต์สำรอง " + bkDone + "/8" });
+  nameEl.textContent = total + " รายการค้างในเครื่อง";
+  if (subEl) subEl.textContent = "รวม " + total + " รายการค้าง · " + targets.map((t) => t.part).join(" + ") + " — ข้อมูลอยู่ในเครื่องคุณเท่านั้น";
+  if (ctaEl) {
+    ctaEl.setAttribute("href", targets[0].href);
+    ctaEl.textContent = targets[0].label + " ";
+    const sp = document.createElement("span");
+    sp.setAttribute("aria-hidden", "true");
+    sp.textContent = "→";
+    ctaEl.appendChild(sp);
+  }
+})();
