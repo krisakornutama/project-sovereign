@@ -551,7 +551,7 @@ function frame() {
  * Samples mean frame duration over 1.5-second evaluation windows.
  * If frame processing exceeds 20ms (>50fps drop), progressively reduces DPR before shedding bloom.
  */
-let acc = 0, frames = 0, settle = 3, lowStreak = 0; /* 3s boot warm-up: shader compile stalls are not a slow GPU */
+let acc = 0, frames = 0, settle = 0, lowStreak = 0;
 function adapt(dt) {
   if (settle > 0) { settle -= dt; return; }
   acc += dt; frames++;
@@ -563,7 +563,9 @@ function adapt(dt) {
        level 1 (drop the nav blur)        below ~38fps (avg > 1/38)
        level 2 (trim static decorations)  below ~22fps (avg > 1/22)
      The old thresholds (2 at <50fps, 1 at <45fps) made level 1 unreachable and put every ordinary
-     laptop at level 2, where the spinning overlay was hidden — reported 1 Jan 2027 as "it used to spin". */
+     laptop at level 2, where the spinning overlay was hidden — reported 1 Jan 2027 as "it used to spin".
+     NOTE: no boot warm-up here — delaying the whole adapt() also delays the scene's own quality drop and
+     stalls software-GL first frames (broke the overlay budget check on CI, run 53091760569). */
   const trim = avg > 1 / 22 ? 2 : avg > 1 / 38 ? 1 : 0;
   if (trim > governor) { governor = trim; lowStreak = 0; applyGovernor(); }
   else if (trim < governor) { if (++lowStreak >= 2) { governor--; lowStreak = 0; applyGovernor(); } }

@@ -2880,7 +2880,8 @@ async function main() {
     /* check 2 — overlay GPU budget: hiding .orbit-nav may speed the page up by at most ~22% (was 44%+28%) */
     const measureFps = (ms) => sp.evaluate((wait) => new Promise((res) => {
       let n = 0; const t0 = performance.now();
-      const tick = () => { n++; if (performance.now() - t0 < wait) requestAnimationFrame(tick); else res(Math.round(n / wait * 100) / 100); };
+      /* fps with 2 decimals: wait is in ms, so n / wait * 1000 is fps (the old n / wait * 100 rounded to ~25-frame steps) */
+      const tick = () => { n++; if (performance.now() - t0 < wait) requestAnimationFrame(tick); else res(Math.round(n / wait * 100000) / 100); };
       requestAnimationFrame(tick);
     }), ms);
     /* warm-up: software-GL machines stall while shaders compile — wait for the frame counter to be running before measuring */
