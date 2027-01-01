@@ -135,9 +135,10 @@ function applyGovernor() {
   el.classList.toggle('perf-min', governor >= 2);
 }
 ```
-- `level 1` (`html.perf-lite`): ปิด `backdrop-filter` ของ `.orbit-node/.orb-pause/.nav`, หยุด `orbCore` pulse, หยุด tick ring หมุน
-- `level 2` (`html.perf-min`): เพิ่ม — ซ่อน `.orb-sweep`, ซ่อน `.orbit-nav::before` (tick ring), ลด `quality` ต่อ
+- `level 1` (`html.perf-lite`): ปิด `backdrop-filter` ของ `.nav` เท่านั้น — **ห้ามหยุด/ซ่อนวงที่หมุนได้** (มติเจ้าของ 1 ม.ค. 2027: "แต่ก่อนมันหมุนได้ ทำให้มันหมุนได้")
+- `level 2` (`html.perf-min`): เพิ่ม — ซ่อนเฉพาะของตกแต่งนิ่ง (tick ring `.orbit-nav::before` = 120 ขีดเท่ากันทุก 3° จึงดูนิ่งเมื่อหมุน · dashed halo `.orbit-nav::after` · แกน CSS `.orb-core`) — **`.orb-sweep` ปุ่ม 6 ใบ และฉาก 3D ต้องหมุนต่อทุกระดับ**
 - ต้องลบ `perf-lite/perf-min` ออกตอน `forceGovernor(0)` / ตอนโหลดหน้าใหม่
+- **แก้ 1 ม.ค. 2027 (หลังรายงานเจ้าของ)**: threshold เดิม (`avg > 1/50` → 2, `else if avg > 1/45` → 1) ทำให้ level 1 เข้าไม่ถึงเลย และเครื่อง 40–50fps ทุกเครื่องตกไป level 2 ที่ซ่อนวงหมุนทั้งหมด → ใหม่: `trim = avg > 1/22 ? 2 : avg > 1/38 ? 1 : 0` + warm-up 3 วิหลังบูต (shader compile ไม่ใช่เครื่องช้า)
 
 **P0.3 — ตัดงาน raster ออกจากชั้นทับถาวร (`future-home.css`)**
 1. `.orbit-node` (บรรทัด ~756) และ `.orb-pause` (~772): **เอา `backdrop-filter` ออก** → ใช้พื้นทึบแสงเกือบ (`background: rgb(10 12 16/.92)` / `rgb(8 12 18/.9)`) + `box-shadow: inset 0 1px 0 rgb(255 255 255/.06)` (ยังดูเป็นแคปซูลแก้วเหมือนเดิม แต่ cheap)
@@ -155,12 +156,14 @@ function applyGovernor() {
 **P0.5 — ด่านตรวจใหม่ 3 ข้อ (`scripts/audit.js`, เขียนก่อนแก้ให้ FAIL ก่อน)**
 1. `PLAN-009 scene motion: the WebGL satellites really orbit` — เปิด index 1280×800 · รอ `gl-ready` ≤ 6 วิ · อ่าน `__scene__.beads()` 2 ครั้งห่างกัน 1.2 วิ → อย่างน้อยหนึ่งดาวเทียมขยับ ≥ 18px · `frames` เพิ่มขึ้น · `fps ≥ 12` (ใน headless ต้องผ่อน) · ไม่มี pageerror
 2. `PLAN-009 scene overlay budget` — วัด rAF เฉลี่ย 2.5 วิ ปกติ vs ซ่อน `.orbit-nav{display:none}` → ratio ≥ 0.78 (ปัจจุบัน 13.9/24.9 = 0.56 = FAIL ก่อนแก้) · source: `.orbit-node`/`.orb-pause` ไม่มี `backdrop-filter:` · ไม่มี `@keyframes` ที่แอนิเมต `box-shadow` ใน future-home.css · ไม่มี `repeating-conic-gradient` บน `.orbit-nav::before`
-3. `PLAN-009 scene governor` — เรียก `__scene__.forceGovernor(1)` → `html.perf-lite` จริง, computed `backdrop-filter` ของ `.orbit-node` = `none`, tick ring `animation-name` = `none` · `forceGovernor(2)` → `html.perf-min` · `forceGovernor(0)` → ล้างออก · หลังล้าง class ต้องกลับมาเหมือนก่อน
+3. `PLAN-009 scene governor` — เรียก `__scene__.forceGovernor(1)` → `html.perf-lite` จริง, computed `backdrop-filter` ของ `.orbit-node` = `none`, **sweep/tick ยังแสดงและ `animation-name` = `orbSweep`** · `forceGovernor(2)` → `html.perf-min` (ห้ามมี `.perf-*` rule ที่ `animation:none` หรือซ่อน `.orb-sweep`/`.orbit-node`) + sweep ยังขยับจริง (transform เปลี่ยนใน 600ms) และปุ่มยังโคจร · `forceGovernor(0)` → คลาสหาย + วงกลับมาหมุน · (มติ 1 ม.ค. 2027: ห้ามหยุดวงที่หมุนได้)
 - เพิ่ม check อีก 1 (ถ้าทำได้ใน audit เดียว): `PLAN-009 orbit-nav centre aligns with the 3D core` — projected orb ↔ orbit-nav center ≤ 40px (1280 และ 1440)
 
 **เกณฑ์ผ่าน P0:** audit PASS หมด + 3–4 check ใหม่ · fps ปกติ ≥ 24 (ปัจจุบัน 13.9) · canvas ไม่ลดต่ำกว่า 1024×640 ใน 10 วิแรก (ปัจจุบัน 768×480) · push/CI เขียว/ตรวจ live (`__scene__.beads()` ขยับ ≥ 18px/วิ, `.orbit-nav` ปุ่มยังหมุนและหยุด/เล่นได้)
 
 > **หมายเหตุการวัด (บันทึกหลังทำจริง 1 ม.ค. 2027):** เครื่องทดสอบและ CI ใช้ **software-GL (SwiftShader)** — shader compile ทำให้ช่วงบูตค้าง และ composite ของปุ่ม 6 ใบเหนือ canvas ที่ raster ด้วย CPU มีต้นทุนคงที่ ~14ms ที่ CSS ใดก็ตัดไม่ได้ ดังนั้นด่าน audit ใช้ **floor ตามชนิด GPU**: fps ≥ 4 บน software / ≥ 12 บนการ์ดจอจริง และ ratio ≥ 0.55 บน software / ≥ 0.78 บนจริง (ตัวจับ regression หลักคือ source checks ที่ deterministic) — ตัวเลขเป้าหมาย fps ≥ 24 กับ canvas ≥ 1024×640 เป็นของเครื่องการ์ดจอจริง (บน SwiftShader วัดได้ fps 25 หลังแก้ จากเดิม 13.9 · canvas ยังถูกบีบถึง floor 0.6 ของ SwiftShader เอง)
+
+> **หมายเหตุแก้ตามรายงานเจ้าของ (1 ม.ค. 2027 — "แต่ก่อนมันหมุนได้ ทำให้มันหมุนได้"):** ตรวจแล้วพบว่า `adapt()` เขียน `if (avg > 1/50) level = 2; else if (avg > 1/45) level = 1;` → เงื่อนไข level 1 **เป็นไปไม่ได้เลย** และเครื่องใดก็ตามที่เฟรมต่ำกว่า 50fps (เช่น 37–45fps) จะได้ `html.perf-min` ที่ `display:none` วง tick / dashed halo / radar sweep / แกน CSS ทั้งหมด → เห็นเป็นหน้า "นิ่ง". reproduce ได้ที่ steady state บน SwiftShader: `gov=2`, `tick/dash/sweep/core = none`, `sweepRotates=false` (`.freebuff/logs/gov-repro-before.log`) · แก้: threshold ใหม่ `> 1/22 → 2`, `> 1/38 → 1` + warm-up 3 วิ · CSS: `.perf-lite` ตัดแค่ blur ของ `.nav`, `.perf-min` ซ่อนแค่ของตกแต่งนิ่ง (tick/halo/CSS core) — sweep + ปุ่ม + ฉาก 3D หมุนทุก כאשר · red-first: focused `red-gov.mjs` **2 FAIL / 0 PASS exit 1** (`plan-009-p0-gov-red.log`) → หลังแก้ **2 PASS exit 0** (`plan-009-p0-gov-green.log`) · steady state หลังแก้: `gov=1`, ทุกวงแสดง+หมุน (`plan-009-p0-gov-after.log`)
 
 **ไฟล์:** `future-scene.js`, `future-home.css`, `future-home.js`, `media/orbit-ticks.svg` + `media/orbit-sweep.svg` (ใหม่), `scripts/audit.js`, `index.html` (ตัวเลขด่าน), `sw.js` (bump + precache ไฟล์ใหม่), `README.md`, `changelog.html` + `changelog-en.html`
 

@@ -812,10 +812,13 @@ body{font-family:var(--font)}
   .orbit-nav::before,.orbit-nav::after,.orb-core,.orb-sweep{animation:none!important}
 }
 /* PLAN-009: scene governor — the WebGL scene steps this overlay down before it degrades itself
-   (html.perf-lite = level 1, html.perf-min = level 2; classes are applied by future-scene.js) */
+   (html.perf-lite = level 1, html.perf-min = level 2; classes are applied by future-scene.js).
+   Neither level may stop or hide a layer that visibly spins (owner report 1 Jan 2027: "it used to spin — make it spin"):
+   level 1 drops the nav blur, level 2 trims static decorations only (the tick ring is 120 identical ticks every 3°, so its
+   rotation reads as a still image; the dashed halo and the CSS core are static look-alikes of the 3D core).
+   The radar sweep, the six revolving pills and the 3D scene keep moving at every level. */
 .perf-lite .nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgb(12 14 19/.88)}
-.perf-lite .orbit-nav::before,.perf-lite .orbit-nav::after{animation:none!important;will-change:auto}
-.perf-min .orbit-nav::before,.perf-min .orbit-nav::after,.perf-min .orb-sweep,.perf-min .orb-core{display:none!important}
+.perf-min .orbit-nav::before,.perf-min .orbit-nav::after,.perf-min .orb-core{display:none!important}
 
 /* SplitText wraps words in inline-block divs; keep the clipped gradient on the word layer too (31 Dec 2026) */
 .hero h1 em div{background:linear-gradient(100deg,#67e8f9,#a78bfa 45%,#fbbf24);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineMove 5s linear infinite}

@@ -2906,7 +2906,14 @@ async function main() {
       `blur=${noBlurPills} pulse=${noCorePulse} tick=${tickIsImage} sweep=${sweepIsImage} sat=${noSatDots} fb=${fallbackWired} fps=${fpsA}->${fpsB} ratio=${ratio} floor=${ratioFloor} soft=${soft}`);
     await sctx.close();
 
-    /* check 3 — the scene governor must be able to step the DOM overlay down (and back) */
+    /* check 3 — the scene governor must step the DOM overlay down (and back) WITHOUT ever hiding or stopping
+       a layer that visibly spins (owner report 1 Jan 2027: "it used to spin — make it spin").
+       Level 1 = drop the nav blur only. Level 2 = trim static decorations only (tick ring is 120 identical ticks
+       every 3° so its rotation reads as a still image; dashed halo + CSS core are static look-alikes).
+       The radar sweep, the six revolving pills and the 3D scene must keep moving at every level. */
+    const perfRules = (sceneCss.match(/\.perf-(?:lite|min)[^{]*\{[^}]*\}/g) || []).join('\n');
+    const perfRuleOk = perfRules.trim() !== '' && !/animation\s*:\s*none/.test(perfRules) &&
+      !/(\.orb-sweep|\.orbit-node|\.orb-pause)[^{]*\{[^}]*display\s*:\s*none/.test(perfRules);
     let gov = null;
     if (hasWebGL) {
       const gctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -2916,38 +2923,53 @@ async function main() {
       await gp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
       const gbooted = await gp.waitForFunction(() => !!window.__scene__, null, { timeout: 25000 }).then(() => true).catch(() => false);
       if (gbooted) {
-        gov = await gp.evaluate(() => {
+        gov = await gp.evaluate(async () => {
+          const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          const nav = document.querySelector('.orbit-nav');
+          const sweep = document.querySelector('.orb-sweep');
+          const core = document.querySelector('.orb-core');
+          const pill = document.querySelector('.orbit-node');
+          const cs = (el, ps) => getComputedStyle(el, ps);
+          const st = () => ({
+            lite: document.documentElement.classList.contains('perf-lite'),
+            min: document.documentElement.classList.contains('perf-min'),
+            nodeBlur: cs(pill).backdropFilter,
+            tick: cs(nav, '::before').display,
+            dash: cs(nav, '::after').display,
+            core: cs(core).display,
+            sweep: cs(sweep).display,
+            sweepAnim: cs(sweep).animationName,
+            sweepTf: cs(sweep).transform,
+            pillTf: pill.style.transform || ''
+          });
           const out = {};
-          const tickAnim = () => getComputedStyle(document.querySelector('.orbit-nav'), '::before').animationName;
-          window.__scene__.forceGovernor(1);
-          out.l1 = {
-            lite: document.documentElement.classList.contains('perf-lite'),
-            min: document.documentElement.classList.contains('perf-min'),
-            tick: tickAnim(),
-            nodeBlur: getComputedStyle(document.querySelector('.orbit-node')).backdropFilter
-          };
-          window.__scene__.forceGovernor(2);
-          out.l2 = {
-            lite: document.documentElement.classList.contains('perf-lite'),
-            min: document.documentElement.classList.contains('perf-min'),
-            sweep: getComputedStyle(document.querySelector('.orb-sweep')).display
-          };
-          window.__scene__.forceGovernor(0);
-          out.l0 = {
-            lite: document.documentElement.classList.contains('perf-lite'),
-            min: document.documentElement.classList.contains('perf-min'),
-            tick: tickAnim()
-          };
+          window.__scene__.forceGovernor(0); out.l0 = st();
+          window.__scene__.forceGovernor(1); out.l1 = st();
+          window.__scene__.forceGovernor(2); out.l2a = st();
+          await wait(600);
+          out.l2b = st();
+          window.__scene__.forceGovernor(0); out.l0b = st();
           return out;
         });
       }
-      report(!!gov && gov.l1.lite && !gov.l1.min && gov.l1.tick === 'none' && gov.l1.nodeBlur === 'none' &&
-        gov.l2.min && gov.l2.sweep === 'none' && gov.l0 && !gov.l0.lite && !gov.l0.min && gov.l0.tick !== 'none' && gerrs.length === 0,
-        'PLAN-009 scene governor: forceGovernor(1) adds html.perf-lite (pill backdrop-filter gone, tick ring animation stopped), (2) adds html.perf-min (radar sweep hidden), (0) removes both and restores the tick ring',
-        `gov=${gov ? JSON.stringify(gov) : 'missing'} errs=${gerrs.length}`);
+      const govOk = perfRuleOk && !!gov &&
+        gov.l1.lite && !gov.l1.min && gov.l1.nodeBlur === 'none' &&
+        gov.l1.tick !== 'none' && gov.l1.sweep !== 'none' && gov.l1.sweepAnim === 'orbSweep' &&
+        gov.l2a.min && gov.l2b.min && gov.l2b.sweep !== 'none' && gov.l2b.sweepAnim === 'orbSweep' &&
+        gov.l2a.sweepTf !== gov.l2b.sweepTf && gov.l2a.pillTf !== gov.l2b.pillTf &&
+        gov.l0b && !gov.l0b.lite && !gov.l0b.min && gov.l0b.tick !== 'none' && gov.l0b.sweepAnim === 'orbSweep' &&
+        gerrs.length === 0;
+      const govBrief = gov ? {
+        l1: { lite: gov.l1.lite, min: gov.l1.min, blur: gov.l1.nodeBlur, tick: gov.l1.tick, sweep: gov.l1.sweep, anim: gov.l1.sweepAnim },
+        l2: { min: gov.l2a.min, sweep: gov.l2b.sweep, anim: gov.l2b.sweepAnim, tick: gov.l2a.tick, dash: gov.l2a.dash, core: gov.l2a.core, sweepMoved: gov.l2a.sweepTf !== gov.l2b.sweepTf, pillMoved: gov.l2a.pillTf !== gov.l2b.pillTf },
+        l0b: { lite: gov.l0b.lite, min: gov.l0b.min, tick: gov.l0b.tick, anim: gov.l0b.sweepAnim }
+      } : 'missing';
+      report(govOk,
+        'PLAN-009 scene governor: forceGovernor(1) adds html.perf-lite (nav backdrop-filter gone, rings keep spinning), (2) adds html.perf-min (static tick/halo/CSS core trimmed, radar sweep + revolving pills keep moving), (0) restores everything — and no .perf-* rule ever stops or hides a spinning layer',
+        `src=${perfRuleOk} gov=${JSON.stringify(govBrief)} errs=${gerrs.length}`);
       await gctx.close();
     } else {
-      report(true, 'PLAN-009 scene governor (no-WebGL device): the governor belongs to the WebGL scene — skipped on this device, the fallback path is asserted by the motion check instead', 'webgl=none');
+      report(perfRuleOk, 'PLAN-009 scene governor (no-WebGL device): the governor belongs to the WebGL scene — source contract still asserted (no .perf-* rule stops or hides a spinning layer)', `src=${perfRuleOk} webgl=none`);
     }
 
     /* check 4 — the visible core is the real 3D core: projected world origin sits at the Orbit Nav centre */

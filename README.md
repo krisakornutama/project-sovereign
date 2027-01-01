@@ -67,7 +67,7 @@ node tools/publish-portfolio.mjs --watch        # --watch = รอ CI จนจ�
 ## PLAN-009 · Living Site 2.0 — P0: ฉาก 3D วิ่งลื่น + เทสต์เฝ้าฉาก
 
 - **แผน**: [`docs/PLAN-009-LIVING-SITE.md`](docs/PLAN-009-LIVING-SITE.md) — วินิจฉัย "ดาวเทียมไม่ขยับ" (ชั้น CSS ทับฉากกินเฟรม ~44% + blur ~28% จนตัวคุมคุณภาพลดจนสุด) + แผน 7 เฟส P0→P6
-- **P0 ทำแล้ว**: `window.__scene__` (fps/quality/beads/core วัดได้จากเทสต์) · แกน 3D จริงอยู่กลางวง Orbit Nav (≤ 40px ที่ 1280/1440) · ตัด `backdrop-filter` ปุ่มโคจร · แกน CSS นิ่งเป็นวงบาง · tick ring/sweep เป็น SVG หมุนด้วย transform ล้วน · ตัวคุมคุณภาพสั่ง `html.perf-lite/perf-min` ถอยของตกแต่งก่อนลดความคมฉาก · fallback poster 8s → 3.5s + `__orbFallback__`
+- **P0 ทำแล้ว**: `window.__scene__` (fps/quality/beads/core วัดได้จากเทสต์) · แกน 3D จริงอยู่กลางวง Orbit Nav (≤ 40px ที่ 1280/1440) · ตัด `backdrop-filter` ปุ่มโคจร · แกน CSS นิ่งเป็นวงบาง · tick ring/sweep เป็น SVG หมุนด้วย transform ล้วน · ตัวคุมคุณภาพสั่ง `html.perf-lite` (level 1 = ตัด blur ของ `.nav` · ต่ำกว่า ~38fps) / `html.perf-min` (level 2 = ตัดของตกแต่งนิ่ง tick/halo/แกน CSS · ต่ำกว่า ~22fps) — **ไม่แตะวงที่หมุนได้ (sweep, ปุ่ม 6 ใบ) และฉาก 3D** + warm-up 3 วิกัน shader-compile หลอก · fallback poster 8s → 3.5s + `__orbFallback__`
 - audit กลุ่ม `PLAN-009` เพิ่ม 4 checks (scene motion ≥ 18px/1.2s + fps ตามชนิด GPU · overlay budget + source ไร้ blur/box-shadow-keyframes/conic/mask · governor force 1/2/0 · core align) — รวม **292 ด่าน**
 - **หมายเหตุ**: ด่านเดิม `PLAN-008 orbit motion` ปรับเงื่อนไข hasCore ตามมติเจ้าของ (ห้ามมี `.orb-sat` ซ้อนทับดาวเทียม 3D) · บนเครื่อง software-GL (SwiftShader/CI) ด่าน budget ใช้ floor 0.55 (composite ของปุ่มเหนือ canvas มีต้นทุนคงที่) ส่วนการ์ดจอจริงใช้ 0.78
 
