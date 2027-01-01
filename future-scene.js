@@ -1,5 +1,6 @@
 // PLAN-001: three.module.js (~1.28MB) เป็นตัวหนักสุดของหน้าแรก — ย้ายมาโหลดแบบ lazy หลังหน้าพร้อม (idle)
-// ผู้ใช้ที่ตั้ง reduced-motion จะไม่โหลดเลย (canvas ซ่อน — พื้นหลัง CSS ยังวาดอยู่)
+// PLAN-009 (มติเจ้าของ 1 ม.ค. 2027 "สีขาว ๆ ยังไม่หมุนตามเมาส์"): ฉาก 3D โหลดและหมุนเสมอ แม้ OS ตั้ง reduced-motion
+// (เครื่องเจ้าของปิด Animation effects ของ Windows → Chrome ส่ง reduce → เดิมเห็นโปสเตอร์นิ่ง)
 const bootScene = async () => {
   const THREE = await import('three');
   const { EffectComposer } = await import('three/addons/postprocessing/EffectComposer.js');
@@ -10,7 +11,8 @@ const bootScene = async () => {
 // Liquid chrome core + glass halo ring + chrome orbits + 3-stage morphing particle field.
 
 const canvas = document.getElementById('gl');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* PLAN-009 owner decision 1 Jan 2027: the home hero core/satellites always move — ignore OS reduced-motion here */
+const reduce = false;
 const isMobile = () => innerWidth < 900;
 
 const ACCENT = new THREE.Color('#22d3ee');
@@ -401,6 +403,8 @@ window.__scene__ = {
   get governor() { return governor; },
   beads: () => ({ a: projectPx(beadA), b: projectPx(beadB) }),
   core: () => projectPx(coreGroup),
+  /* camera + core rotation — proves the scene answers the mouse (owner decision 1 Jan 2027) */
+  pose: () => ({ cx: camera.position.x, cy: camera.position.y, ry: coreGroup.rotation.y, rx: coreGroup.rotation.x }),
   /* test hook: force a governor level without waiting for a slow GPU (0 = back to auto) */
   forceGovernor: (n) => { governor = n; applyGovernor(); },
 };
@@ -598,7 +602,7 @@ window.dispatchEvent(new Event('lumen:ready'));
 
 };
 
-if (document.getElementById('gl') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (document.getElementById('gl')) {
   (window.requestIdleCallback || ((fn) => setTimeout(fn, 600)))(() => {
     bootScene().catch((err) => { try { console.warn("scene skipped:", err && err.message); } catch (e) {} });
   });

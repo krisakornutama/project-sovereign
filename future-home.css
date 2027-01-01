@@ -815,9 +815,14 @@ body{font-family:var(--font)}
   .dock-ring{display:none}
   .dock-cta{width:100%;justify-content:center}
 }
-/* PLAN-008: reduced-motion gets a still ring — no tick, sweep, core pulse or satellite drift */
+/* PLAN-009 (owner decision 1 Jan 2027: the white core, satellites and ring must spin even when Windows
+   animation effects are off): the global reduced-motion rule above zeroes CSS animations, so re-enable
+   the home hero's ring + headline shine here (JS scene and pill engine also ignore reduce) */
 @media (prefers-reduced-motion:reduce){
-  .orbit-nav::before,.orbit-nav::after,.orb-core,.orb-sweep{animation:none!important}
+  .orbit-nav::before{animation:orbTick 90s linear infinite!important}
+  .orbit-nav::after{animation:orbTick 54s linear infinite reverse!important}
+  .orb-sweep{animation:orbSweep 11s linear infinite!important}
+  .hero h1 em,.hero h1 em div,.h2 em{animation:shineMove 5s linear infinite!important}
 }
 /* PLAN-009: scene governor — the WebGL scene steps this overlay down before it degrades itself
    (html.perf-lite = level 1, html.perf-min = level 2; classes are applied by future-scene.js).

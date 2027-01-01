@@ -54,7 +54,7 @@
     satRaf = requestAnimationFrame(drawOrbSats);
   };
   const startOrbSats = () => {
-    if (!orbSats || reduce || satRaf) return;
+    if (!orbSats || satRaf) return; /* PLAN-009 owner decision 1 Jan 2027: satellites orbit even under OS reduced-motion */
     satRaf = requestAnimationFrame(drawOrbSats);
   };
   const stopOrbSats = () => {
@@ -64,23 +64,21 @@
   };
   const showOrbPoster = () => {
     document.documentElement.classList.add('gl-fallback');
-    startOrbSats();                     // no-op under reduced-motion: the poster stays still by design
+    startOrbSats();                     /* PLAN-009 owner decision 1 Jan 2027: 2D satellites orbit for everyone */
     /* PLAN-009: observable fallback state for the audit (poster shown + whether the 2D sats loop runs) */
     window.__orbFallback__ = { poster: true, sats: satRaf > 0 };
   };
   if (orbCanvas) {
-    if (reduce) showOrbPoster();
-    else {
-      /* PLAN-009: 3.5s instead of 8s — a stalled scene must not hold the hero hostage */
-      setTimeout(() => { if (!document.documentElement.classList.contains('gl-ready')) showOrbPoster(); }, 3500);
-      /* if the scene arrives late (slow device) drop the poster class and stop the 2D satellites —
-         the live canvas covers it anyway, and normal mode should not look like it is in fallback */
-      window.addEventListener('lumen:ready', () => {
-        document.documentElement.classList.remove('gl-fallback');
-        window.__orbFallback__ = { poster: false, sats: false };
-        stopOrbSats();
-      }, { once: true });
-    }
+    /* PLAN-009 owner decision 1 Jan 2027: no instant poster for reduced-motion — the live scene boots for everyone;
+       the poster only shows if the scene has not signalled gl-ready within 3.5s (no WebGL / slow boot) */
+    setTimeout(() => { if (!document.documentElement.classList.contains('gl-ready')) showOrbPoster(); }, 3500);
+    /* if the scene arrives late (slow device) drop the poster class and stop the 2D satellites —
+       the live canvas covers it anyway, and normal mode should not look like it is in fallback */
+    window.addEventListener('lumen:ready', () => {
+      document.documentElement.classList.remove('gl-fallback');
+      window.__orbFallback__ = { poster: false, sats: false };
+      stopOrbSats();
+    }, { once: true });
   }
 
   /* ---------- Smooth scroll ---------- */
@@ -687,8 +685,9 @@
    Real geometry: the radius is clamped at runtime so the full circle + pill half-width never crosses
    the hero copy, the fixed navbar or the telemetry strip. It stops only when the user presses pause
    or when the tab is hidden — never on hover or focus (owner report 1 Jan 2027: a resting cursor
-   over the ring froze the orbit under a passing pill). Prefers-reduced-motion gets the same ring,
-   laid out once, with no animation loop. */
+   over the ring froze the orbit under a passing pill). PLAN-009 owner decision 1 Jan 2027: the ring also
+   revolves when the OS asks for reduced motion (the owner's PC turns Windows animation effects off and
+   the white satellites must still spin). */
 (() => {
   const nav = document.querySelector(".orbit-nav");
   if (!nav) return;
@@ -753,7 +752,6 @@
       radius = Math.max(60, Math.floor(nbM.width / 2 - 24));
       api.radius = radius; api.cx = cx; api.cy = cy;
       place();
-      if (reduceMq.matches) { api.active = false; api.paused = false; stop(); return; }
       api.active = true;
       start();
       return;
@@ -774,7 +772,6 @@
     radius = Math.max(120, Math.floor(r));
     api.radius = radius; api.cx = cx; api.cy = cy;
     place();
-    if (reduceMq.matches) { api.active = false; api.paused = false; stop(); return; }
     api.active = true;
     start();
   };

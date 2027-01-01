@@ -1878,14 +1878,17 @@ async function main() {
     const trackPages = htmlFiles.filter((f) => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('track.js'));
     report(trackPages.length === htmlFiles.length, 'PLAN-001 analytics: track.js present on every page (first-party, cookieless)', `${trackPages.length}/${htmlFiles.length}`);
 
-    const measure = async (reducedMotion) => {
+    const measure = async (reducedMotion, blockThree = false) => {
       const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion });
       const mp = await c.newPage();
+      if (blockThree) await mp.route(/three\.module\.js/, (r) => r.abort());
       await mp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle' });
-      if (reducedMotion !== 'reduce') {
+      if (!blockThree) {
         /* requestIdleCallback can fire late on a busy headless runner — wait until the lazy scene
            actually starts (still fails the check below if it never loads within 5s) */
         await mp.waitForFunction(() => performance.getEntriesByType('resource').some((x) => /three\.module\.js/.test(x.name)), null, { timeout: 5000 }).catch(() => {});
+      } else {
+        await mp.waitForFunction(() => document.documentElement.classList.contains('gl-fallback'), null, { timeout: 9000 }).catch(() => {});
       }
       await mp.waitForTimeout(900);
       const r = await mp.evaluate(() => {
@@ -1896,6 +1899,7 @@ async function main() {
         return {
           totalKB: sum(() => true), jsKB: sum((x) => /\.m?js$/.test(x.name)),
           three: res.some((x) => /three\.module\.js/.test(x.name)),
+          scene: !!window.__scene__,
           external: res.filter((x) => { try { return new URL(x.name).hostname !== location.hostname; } catch (e) { return false; } }).length,
           track: typeof window.__track, events, cookieCount: document.cookie ? document.cookie.split(';').filter(Boolean).length : 0,
           glFallback: document.documentElement.classList.contains('gl-fallback'),
@@ -1915,21 +1919,25 @@ async function main() {
       return r;
     };
     const reduced = await measure('reduce');
-    report(!reduced.three, 'PLAN-001 perf: reduced-motion users never download three.js', JSON.stringify(reduced));
-    report(reduced.totalKB <= 650 && reduced.jsKB <= 300, 'PLAN-001 budget: index without WebGL scene stays under budget (JS <= 300KB, total <= 650KB)', `total=${reduced.totalKB}KB js=${reduced.jsKB}KB`);
+    const noGl = await measure('no-preference', true);
+    /* PLAN-009 owner decision 1 Jan 2027 ("สีขาว ๆ ยังไม่หมุนตามเมาส์"): the home hero is live for everyone —
+       reduced-motion no longer swaps the 3D scene for the still poster, and the no-WebGL path keeps the light budget */
+    report(reduced.three && reduced.external === 0 && reduced.totalKB <= 2300,
+      'PLAN-001 perf: reduced-motion users also load the live 3D hero scene (owner decision 1 Jan 2027) within the <= 2300KB total budget and with zero third-party hosts',
+      `reduce: three=${reduced.three} total=${reduced.totalKB}KB js=${reduced.jsKB}KB ext=${reduced.external}`);
+    report(!noGl.scene && noGl.totalKB <= 650 && noGl.jsKB <= 300, 'PLAN-001 budget: index without WebGL scene stays under budget (JS <= 300KB, total <= 650KB)', `no-WebGL: scene=${noGl.scene} total=${noGl.totalKB}KB js=${noGl.jsKB}KB`);
     report(reduced.track === 'function' && reduced.events >= 1 && reduced.cookieCount === 0 && reduced.external === 0,
       'PLAN-001 analytics: __track records pageview in sessionStorage with zero cookies and zero third-party requests', `events=${reduced.events} cookies=${reduced.cookieCount} external=${reduced.external}`);
     const normal = await measure('no-preference');
     report(normal.three && normal.totalKB <= 2300 && normal.external === 0, 'PLAN-001 budget: index with WebGL scene stays under total budget (<= 2300KB) and loads zero third-party hosts', `total=${normal.totalKB}KB js=${normal.jsKB}KB three=${normal.three} ext=${normal.external}`);
-    report(reduced.glFallback && reduced.orbFallbackDisplay === 'block' && /orb-poster\.jpg/.test(reduced.orbFallbackBg) && reduced.posterKB > 0 &&
-      !normal.glFallback && normal.orbFallbackDisplay === 'none',
-      'PLAN-006 fix: reduced-motion (or no-WebGL) users see the static orb poster in the hero — never an empty background — while normal motion keeps the live scene',
-      `reduce: class=${reduced.glFallback} display=${reduced.orbFallbackDisplay} poster=${reduced.posterKB}KB · normal: class=${normal.glFallback} display=${normal.orbFallbackDisplay}`);
+    report(reduced.three && !reduced.glFallback && !normal.glFallback && noGl.glFallback && noGl.orbFallbackDisplay === 'block' && /orb-poster\.jpg/.test(noGl.orbFallbackBg) && noGl.posterKB > 0,
+      'PLAN-006 fix: the hero shows the live scene for everyone (normal and reduced-motion — owner decision 1 Jan 2027), and a device without WebGL still gets the orb poster — never an empty background',
+      `reduce: scene=${reduced.three} fallback=${reduced.glFallback} · normal: fallback=${normal.glFallback} · no-WebGL: class=${noGl.glFallback} display=${noGl.orbFallbackDisplay} poster=${noGl.posterKB}KB`);
 
     /* PLAN-006 fix (motion): when WebGL cannot boot, the poster fallback must still animate — two glowing
        satellite beads circling on a 2D canvas (no WebGL needed). Under reduced-motion the canvas stays blank. */
-    const simNoWebgl = async () => {
-      const c = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const simNoWebgl = async (reducedMotion = 'no-preference') => {
+      const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion });
       const p = await c.newPage();
       await p.route(/three\.module\.js/, (r) => r.abort());
       await p.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'domcontentloaded' });
@@ -1950,9 +1958,11 @@ async function main() {
       return { f1, f2 };
     };
     const sim = await simNoWebgl();
-    report(sim.f1.painted > 10 && sim.f2.painted > 10 && sim.f1.sum !== sim.f2.sum && reduced.satsBlank,
-      'PLAN-006 fix motion: without WebGL the poster stays alive — satellites orbit on a 2D canvas (no WebGL needed) — and under reduced-motion the canvas is not animated',
-      `no-WebGL frames painted=${sim.f1.painted}/${sim.f2.painted} moving=${sim.f1.sum !== sim.f2.sum} · reduce canvasBlank=${reduced.satsBlank}`);
+    const simRed = await simNoWebgl('reduce');
+    report(sim.f1.painted > 10 && sim.f2.painted > 10 && sim.f1.sum !== sim.f2.sum &&
+      simRed.f1.painted > 10 && simRed.f2.painted > 10 && simRed.f1.sum !== simRed.f2.sum,
+      'PLAN-006 fix motion: without WebGL the poster stays alive — satellites orbit on a 2D canvas for everyone, including reduced-motion (owner decision 1 Jan 2027)',
+      `no-WebGL frames painted=${sim.f1.painted}/${sim.f2.painted} moving=${sim.f1.sum !== sim.f2.sum} · reduce frames painted=${simRed.f1.painted}/${simRed.f2.painted} moving=${simRed.f1.sum !== simRed.f2.sum}`);
   }
 
   // ── PLAN-002: legal pages · FAQ/HowTo schema · segment landings · real screenshots ──
@@ -2759,9 +2769,9 @@ async function main() {
     report(hasCore && hasPause && hasEngine && moved && !geo.missing && geo.active && geo.R >= 120 &&
       geo.left >= 4 && geo.right >= 0 && geo.top >= 0 && geo.teleGap >= 0 &&
       pressed === 'true:เล่น' && pausedStill && resumed && focusMoves && blurMoves &&
-      oerrs.length === 0 && rerrs8.length === 0 && rState.reduced && !rState.active &&
-      rState.pos.length === 6 && stillBy(rs0, rState.pos) && rState.tickAnim === 'none' && rState.sweepAnim === 'none',
-      'PLAN-008 orbit motion: the 6 Orbit Nav links really revolve around a glowing core on desktop (rAF engine with a real radius clamp), pause when the user presses the pause button (a focused link keeps revolving so the orbit never stalls), keep the whole circle clear of the hero copy, navbar and telemetry strip, and reduced-motion users get a still ring with no tick/sweep animation',
+      oerrs.length === 0 && rerrs8.length === 0 && rState.reduced && rState.active &&
+      rState.pos.length === 6 && movedBy(rs0, rState.pos) && rState.tickAnim !== 'none' && rState.sweepAnim !== 'none',
+      'PLAN-008 orbit motion: the 6 Orbit Nav links really revolve around a glowing core on desktop (rAF engine with a real radius clamp), pause when the user presses the pause button (a focused link keeps revolving so the orbit never stalls), keep the whole circle clear of the hero copy, navbar and telemetry strip, and even when the OS asks for reduced motion the orbit keeps revolving with live tick/sweep animations (owner decision 1 Jan 2027)',
       `core=${hasCore} pause=${hasPause} engine=${hasEngine} moved=${moved} R=${geo.R} clear(l=${geo.left},r=${geo.right},t=${geo.top},tele=${geo.teleGap}) btn=${pressed} paused=${pausedStill} resumed=${resumed} focusMoves=${focusMoves} blurMoves=${blurMoves} reduced=${rState.reduced}/${rState.active}/${rState.tickAnim}/${rState.sweepAnim} errs=${oerrs.length + rerrs8.length}`);
   }
   {
@@ -3098,18 +3108,18 @@ async function main() {
       await rp.waitForTimeout(600);
       const rs2 = await rp.evaluate(() => [...document.querySelectorAll('.orbit-nav a.orbit-node')].map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
       await rc.close();
-      const rStill = rs.pos.every((p, i) => Math.hypot(rs2[i][0] - p[0], rs2[i][1] - p[1]) <= 1);
-      return { geo, move: Math.round(move), focusInfo, focusMoves, pauseInfo, pauseStill, resumed, reduced: { ...rs, still: rStill }, errs: me.length + re.length };
+      const rMoved = rs.pos.some((p, i) => Math.hypot(rs2[i][0] - p[0], rs2[i][1] - p[1]) >= 4);
+      return { geo, move: Math.round(move), focusInfo, focusMoves, pauseInfo, pauseStill, resumed, reduced: { ...rs, moved: rMoved }, errs: me.length + re.length };
     })();
     const moOk = mobOrbit.geo.nodes.length === 6 && mobOrbit.geo.nodes.every((n) => n.w >= 44 && n.h >= 44 && n.round && n.txtHidden && /"/.test(n.abbr)) &&
       mobOrbit.geo.capDisplay !== 'none' && mobOrbit.geo.pauseDisplay !== 'none' && mobOrbit.geo.pauseH >= 44 &&
       mobOrbit.geo.over <= 0 && mobOrbit.geo.navLeft >= 0 && mobOrbit.geo.navRight <= 390 && Math.abs(mobOrbit.geo.navW - mobOrbit.geo.navH) <= 2 &&
       mobOrbit.geo.orbit && mobOrbit.geo.orbit.active && mobOrbit.geo.orbit.radius >= 100 &&
       mobOrbit.move >= 10 && mobOrbit.focusInfo.ok && mobOrbit.focusMoves && mobOrbit.pauseInfo.pressed && mobOrbit.pauseStill && mobOrbit.resumed &&
-      mobOrbit.reduced.n === 6 && mobOrbit.reduced.reduced && !mobOrbit.reduced.active && mobOrbit.reduced.still && mobOrbit.errs === 0;
+      mobOrbit.reduced.n === 6 && mobOrbit.reduced.reduced && mobOrbit.reduced.active && mobOrbit.reduced.moved && mobOrbit.errs === 0;
     report(moOk,
-      'PLAN-009 mobile orbit: on a 390px phone the 6 Orbit Nav links are round 44px satellites riding a small ring (min(86vw,360px)) that really revolves (>= 10px in 0.9s), focus shows the full tool name in the centre caption and the ring keeps revolving, the pause/play button works, reduced-motion gets a still ring, with no overflow or errors',
-      `nav=${mobOrbit.geo.navW}x${mobOrbit.geo.navH} left=${mobOrbit.geo.navLeft} right=${mobOrbit.geo.navRight} nodes=${mobOrbit.geo.nodes.map((n) => n.w + 'x' + n.h + (n.round ? 'o' : '')).join(',')} abbr=${mobOrbit.geo.nodes.map((n) => n.abbr).join('/')} move=${mobOrbit.move}px cap="${mobOrbit.focusInfo.text}" focusMoves=${mobOrbit.focusMoves} pause=${mobOrbit.pauseInfo.pressed}/${mobOrbit.pauseInfo.label} pauseStill=${mobOrbit.pauseStill} resumed=${mobOrbit.resumed} reduced=${mobOrbit.reduced.reduced}/${mobOrbit.reduced.active}/${mobOrbit.reduced.still} over=${mobOrbit.geo.over} errs=${mobOrbit.errs}`);
+      'PLAN-009 mobile orbit: on a 390px phone the 6 Orbit Nav links are round 44px satellites riding a small ring (min(86vw,360px)) that really revolves (>= 10px in 0.9s), focus shows the full tool name in the centre caption and the ring keeps revolving, the pause/play button works, even reduced-motion gets the revolving ring (owner decision 1 Jan 2027), with no overflow or errors',
+      `nav=${mobOrbit.geo.navW}x${mobOrbit.geo.navH} left=${mobOrbit.geo.navLeft} right=${mobOrbit.geo.navRight} nodes=${mobOrbit.geo.nodes.map((n) => n.w + 'x' + n.h + (n.round ? 'o' : '')).join(',')} abbr=${mobOrbit.geo.nodes.map((n) => n.abbr).join('/')} move=${mobOrbit.move}px cap="${mobOrbit.focusInfo.text}" focusMoves=${mobOrbit.focusMoves} pause=${mobOrbit.pauseInfo.pressed}/${mobOrbit.pauseInfo.label} pauseStill=${mobOrbit.pauseStill} resumed=${mobOrbit.resumed} reduced=${mobOrbit.reduced.reduced}/${mobOrbit.reduced.active}/${mobOrbit.reduced.moved} over=${mobOrbit.geo.over} errs=${mobOrbit.errs}`);
 
     /* check 6 (PLAN-009, owner report 1 Jan 2027): a resting pointer over the ring must never freeze the orbit */
     const stall = await (async () => {
@@ -3148,6 +3158,61 @@ async function main() {
     report(stall.under && !stall.pausedAtHover && stall.hoverMove >= 5 && stall.focusMove >= 5 && stall.errs === 0,
       'PLAN-009 orbit never stalls: with the pointer resting on the ring, a passing satellite keeps revolving (never freezes under the cursor) and a focused link keeps revolving too — only the pause button, a hidden tab or reduced-motion stops the orbit',
       `under=${stall.under}@${stall.waited}ms paused=${stall.pausedAtHover} hoverMove=${stall.hoverMove}px focusMove=${stall.focusMove}px errs=${stall.errs}`);
+
+    /* check 7 (PLAN-009, owner decision 1 Jan 2027: "สีขาว ๆ ยังไม่หมุนตามเมาส์") — the white core, satellites and pills
+       stay live under reduced-motion, and moving the mouse turns the camera and the core with it */
+    const mouseScene = await (async () => {
+      const mc = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+      const mp = await mc.newPage();
+      const me = [];
+      mp.on('console', (m) => { if (m.type() === 'error') me.push(m.text()); });
+      mp.on('pageerror', (e) => me.push('pageerror: ' + e.message));
+      await mp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await mp.waitForFunction(() => window.__scene__ && window.__scene__.frames > 20, null, { timeout: 15000 }).catch(() => {});
+      const state = await mp.evaluate(() => ({
+        reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        scene: !!window.__scene__, glFallback: document.documentElement.classList.contains('gl-fallback'),
+        tickAnim: getComputedStyle(document.querySelector('.orbit-nav'), '::before').animationName,
+        sweepAnim: getComputedStyle(document.querySelector('.orb-sweep')).animationName,
+        orbit: window.__orbit__ ? { active: !!window.__orbit__.active, radius: window.__orbit__.radius, paused: !!window.__orbit__.paused } : null
+      }));
+      const snapPills = () => mp.evaluate(() => [...document.querySelectorAll('.orbit-nav a.orbit-node')].map((a) => { const r = a.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
+      const p0 = await snapPills();
+      await mp.waitForTimeout(800);
+      const p1 = await snapPills();
+      const pillMove = Math.round(Math.max(...p0.map((p, i) => Math.hypot(p1[i][0] - p[0], p1[i][1] - p[1]))));
+      const readPose = () => mp.evaluate(() => { const s = window.__scene__; if (!s || !s.pose) return null; const q = s.pose(); return { cx: q.cx, cy: q.cy, ry: q.ry, rx: q.rx, frames: s.frames, t: s.t }; });
+      /* slow software-GL frames make the pointer easing take a few seconds — wait until the camera settles */
+      const settle = async () => {
+        let prev = null;
+        for (let i = 0; i < 30; i++) {
+          await mp.waitForTimeout(150);
+          const q = await readPose();
+          if (q && prev && Math.abs(q.cx - prev.cx) < 0.002 && Math.abs(q.cy - prev.cy) < 0.002) return q;
+          prev = q;
+        }
+        return prev;
+      };
+      await mp.mouse.move(120, 450);
+      const left = await settle();
+      await mp.mouse.move(1320, 450);
+      const right = await settle();
+      await mp.mouse.move(720, 720);
+      const down = await settle();
+      await mc.close();
+      return { state, pillMove, left, right, down, errs: me.length };
+    })();
+    const ms = mouseScene;
+    const camTurns = ms.left && ms.right ? ms.right.cx - ms.left.cx : 0;
+    const coreTurns = ms.left && ms.right ? ms.right.ry - ms.left.ry : 0;
+    const camTilts = ms.left && ms.down ? ms.down.cy - ms.left.cy : 0;
+    report(ms.state.reduced && ms.state.scene && !ms.state.glFallback &&
+      ms.state.tickAnim !== 'none' && ms.state.sweepAnim !== 'none' &&
+      ms.state.orbit && ms.state.orbit.active && !ms.state.orbit.paused && ms.state.orbit.radius >= 120 &&
+      ms.pillMove >= 5 && ms.left && ms.right && ms.down &&
+      Math.abs(camTurns) >= 0.15 && Math.abs(coreTurns) >= 0.12 && Math.abs(camTilts) >= 0.04 && ms.errs === 0,
+      'PLAN-009 hero answers the mouse: even when the OS asks for reduced motion, the white 3D core, the orbiting satellites and the 6 tool pills stay live (no still poster), the ring decorations spin, and moving the mouse turns the camera and the core with it (owner decision 1 Jan 2027)',
+      `reduced=${ms.state.reduced} scene=${ms.state.scene} poster=${ms.state.glFallback} tick=${ms.state.tickAnim} sweep=${ms.state.sweepAnim} orbit=${ms.state.orbit ? ms.state.orbit.active + '/' + ms.state.orbit.radius : 'none'} pills=${ms.pillMove}px camX=${camTurns.toFixed(2)} coreY=${coreTurns.toFixed(2)}rad camY=${camTilts.toFixed(2)} errs=${ms.errs}`);
 
   }
 
