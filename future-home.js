@@ -722,7 +722,7 @@
     raf = 0;
     if (!api.active) return;
     if (!last) last = t;
-    const dt = Math.max(0, Math.min(80, t - last));
+    const dt = Math.max(0, Math.min(250, t - last));
     last = t;
     api.paused = shouldPause();
     if (!api.paused) { clock += dt * SPEED; place(); }

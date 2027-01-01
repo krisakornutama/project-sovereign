@@ -6,7 +6,7 @@
    - ตัดสิน "สำเร็จ" ที่ตอบ 2xx เท่านั้น — คำตอบอื่น (404/502 จาก proxy กลางฯ) ต้องตกลงแคช ไม่งั้นออฟไลน์พัง
    - install ตั้งล่วงหน้าเฉพาะไฟล์ชื่อคงที่ — เจอ 404 ที่รายการไหนก็ข้าม (ไม่ทำ install พังทั้ง sw)
    - bump VERSION เมื่อเปลี่ยนรายการเริ่มต้นใหญ่ ๆ (เก่าจะถูกลบเมื่อ activate) */
-const VERSION = 'sovereign-offline-v20';
+const VERSION = 'sovereign-offline-v21';
 const PAGES_CACHE = VERSION + '-pages';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -95,6 +95,23 @@ async function cacheFirst(req) {
   } catch (err) { return Response.error(); }
 }
 
+/* Non-hashed JS/CSS: network-first so a deploy is visible on the next visit (never a stale cached
+   script running against fresh HTML). Offline falls back to whatever the caches already hold. */
+async function freshFirst(req) {
+  try {
+    const fresh = await fetch(req);
+    if (fresh && fresh.ok) {
+      const cache = await caches.open(RUNTIME_CACHE);
+      cache.put(req, fresh.clone()).catch(function () {});
+      return fresh;
+    }
+    if (fresh) return fresh;
+  } catch (err) { /* offline → fall through to the cache */ }
+  const hit = await caches.match(req);
+  if (hit) return hit;
+  return Response.error();
+}
+
 async function dataHandler(req) {
   let fresh = null;
   try { fresh = await fetch(req); } catch (e) { fresh = null; }
@@ -120,8 +137,15 @@ self.addEventListener('fetch', function (event) {
     event.respondWith(navHandler(req));
     return;
   }
-  if (url.pathname.indexOf('/_astro/') !== -1 ||
-      /\.(css|js|mjs|jpg|jpeg|png|webp|gif|svg|ico|woff2?|ttf)$/.test(url.pathname)) {
+  if (url.pathname.indexOf('/_astro/') !== -1) {             // content-hashed build output: immutable
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+  if (/\.(css|js|mjs)$/.test(url.pathname)) {                // hand-edited scripts/styles: always try network first
+    event.respondWith(freshFirst(req));
+    return;
+  }
+  if (/\.(jpg|jpeg|png|webp|gif|svg|ico|woff2?|ttf)$/.test(url.pathname)) {
     event.respondWith(cacheFirst(req));
     return;
   }

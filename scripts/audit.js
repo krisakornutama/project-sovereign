@@ -2748,6 +2748,15 @@ async function main() {
       return !/href="\/?living\.css"/.test(h) || !/src="\/?living\.js"/.test(h);
     });
     const filesOk = fs.existsSync(path.join(ROOT, 'living.css')) && fs.existsSync(path.join(ROOT, 'living.js'));
+    const livingCssRaw = filesOk ? fs.readFileSync(path.join(ROOT, 'living.css'), 'utf8') : '';
+    const livingCssSrc = livingCssRaw.replace(/\/\*[\s\S]*?\*\//g, '');
+    const livingJsSrc = filesOk ? fs.readFileSync(path.join(ROOT, 'living.js'), 'utf8') : '';
+    /* PLAN-008b: the living layer must stay off the GPU path of the WebGL hero — no blend modes,
+       composited transform-only drift, and the home page (#gl) is skipped altogether */
+    const perfOk = livingCssSrc.length > 0 && !/mix-blend-mode\s*:/.test(livingCssSrc) &&
+      /@keyframes\s+livingDrift\{[^}]*transform:translate3d/.test(livingCssSrc) &&
+      !/background-position\s*:/.test(livingCssSrc) &&
+      /getElementById\("gl"\)/.test(livingJsSrc) && /hasScene/.test(livingJsSrc);
     const swLive = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     const swOk = /living\.css/.test(swLive) && /living\.js/.test(swLive) && !/sovereign-offline-v19/.test(swLive);
 
@@ -2808,12 +2817,12 @@ async function main() {
     });
     await lrctx.close();
 
-    report(filesOk && missingLiving.length === 0 && swOk && l0.api && l0.bar && l0.aura && l0.sc0 && l0.auraAnim !== 'none' &&
+    report(filesOk && perfOk && missingLiving.length === 0 && swOk && l0.api && l0.bar && l0.aura && l0.sc0 && l0.auraAnim !== 'none' &&
       l0.h > 900 && l1.y > 0 && l1.sc !== l0.sc0 && l1.over === 0 && lerrs.length === 0 &&
-      idxGlow.glow === 1 && idxGlow.bar === 1 && idxGlow.aura === 1 &&
+      idxGlow.glow === 1 && idxGlow.bar === 1 && idxGlow.aura === 0 &&
       lrm.reduced && !lrm.glow && lrm.auraAnim === 'none' && lrm.over === 0 && lrerrs.length === 0,
-      'PLAN-008 living layer: every page on the site ships the shared living.css/living.js (precached by a bumped service worker) — a real scroll-progress bar and drifting aurora on any page, a single pointer spotlight that never doubles the home hero\'s own scroll/cursor effects, no added overflow, only tools.html proves the bar tracks real scroll, and reduced-motion users get no cursor glow and no aurora animation',
-      `files=${filesOk} missing=${missingLiving.length}${missingLiving.length ? ':' + missingLiving.slice(0, 4).join(',') : ''} sw=${swOk} bar=${l0.bar} aura=${l0.aura}/${l0.auraAnim} scroll=${l1.y}px h=${l0.h} moved=${l1.sc !== l0.sc0} idx=${idxGlow.glow}/${idxGlow.bar}/${idxGlow.aura} reduced=${lrm.reduced}/${lrm.glow}/${lrm.auraAnim} errs=${lerrs.length + lrerrs.length}`);
+      'PLAN-008 living layer: every page on the site ships the shared living.css/living.js (precached by a bumped service worker) — a real scroll-progress bar and drifting aurora on any page, a single pointer spotlight that never doubles the home hero\'s own scroll/cursor effects, no added overflow, only tools.html proves the bar tracks real scroll, and reduced-motion users get no cursor glow and no aurora animation — and the whole layer stays off the GPU path of the WebGL home page (no blend modes, composited transform-only drift, #gl pages get no living overlays at all)',
+      `files=${filesOk} perf=${perfOk} missing=${missingLiving.length}${missingLiving.length ? ':' + missingLiving.slice(0, 4).join(',') : ''} sw=${swOk} bar=${l0.bar} aura=${l0.aura}/${l0.auraAnim} scroll=${l1.y}px h=${l0.h} moved=${l1.sc !== l0.sc0} idx=${idxGlow.glow}/${idxGlow.bar}/${idxGlow.aura} reduced=${lrm.reduced}/${lrm.glow}/${lrm.auraAnim} errs=${lerrs.length + lrerrs.length}`);
   }
 
   // ── PLAN-007 deck gate: the "N ข้อ" number printed on the home page must equal the real audit total (this check included) ──

@@ -3,6 +3,8 @@
      1) a 2px scroll-progress bar (skipped where the page already draws its own #scrollProg)
      2) a slow drifting aurora wash (CSS disables it under prefers-reduced-motion)
      3) a pointer spotlight on fine pointers (skipped on the home hero, which has its own #cursorGlow)
+   Performance rule (PLAN-008b): pages that boot the WebGL hero scene (#gl — the home page) get NO
+   living overlays at all; the scene is the living layer there and must keep every frame it can.
    No text nodes, no controls, no layout changes. */
 (function () {
   "use strict";
@@ -14,7 +16,8 @@
   try { fine = window.matchMedia("(pointer: fine)").matches; } catch (e) {}
   root.classList.add("living");
   var body = doc.body || root;
-  var api = { reduced: reduce, progress: false, aura: false, glow: false };
+  var hasScene = !!doc.getElementById("gl");
+  var api = { reduced: reduce, progress: false, aura: false, glow: false, scene: hasScene };
 
   /* 1) scroll progress */
   try {
@@ -41,18 +44,20 @@
     }
   } catch (e) {}
 
-  /* 2) drifting aurora wash */
-  try {
-    var aura = doc.createElement("div");
-    aura.className = "living-aura";
-    aura.setAttribute("aria-hidden", "true");
-    body.appendChild(aura);
-    api.aura = true;
-  } catch (e) {}
+  /* 2) drifting aurora wash — skipped on the WebGL home page so nothing is ever composited over the live scene */
+  if (!hasScene) {
+    try {
+      var aura = doc.createElement("div");
+      aura.className = "living-aura";
+      aura.setAttribute("aria-hidden", "true");
+      body.appendChild(aura);
+      api.aura = true;
+    } catch (e) {}
+  }
 
-  /* 3) pointer spotlight — fine pointers only, never doubles the home hero's own glow */
+  /* 3) pointer spotlight — fine pointers only, never on the WebGL page, never doubling the hero glow */
   try {
-    if (fine && !reduce && !doc.getElementById("cursorGlow")) {
+    if (fine && !reduce && !hasScene && !doc.getElementById("cursorGlow")) {
       var glow = doc.createElement("div");
       glow.className = "living-glow";
       glow.setAttribute("aria-hidden", "true");
