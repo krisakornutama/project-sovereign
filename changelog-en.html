@@ -50,6 +50,16 @@
   <p class="updated">Last updated 1 January 2027</p>
 
   <div class="card accent">
+    <h3>1 January 2027 — The satellite scene glides again (PLAN-009 P0)</h3>
+    <ul>
+      <li><strong>The core you see is the real 3D core</strong> — the background scene now sits with its core exactly at the centre of the orbit ring, and the CSS dots that doubled the satellites were removed.</li>
+      <li><strong>The orbit no longer fights the GPU</strong> — effects that repainted every frame above the scene (blur behind the pills, the pulsing core shadow, the conic-gradient tick ring) became static SVG images rotated by transform only. Measured fps on the test rig went from 13.9 to 25.</li>
+      <li><strong>Slow devices get the scene first</strong> — when frames drop, the system now trims the decoration around the scene automatically before it trims the scene itself.</li>
+      <li><strong>Tests guard the scene</strong> — 4 new automated checks measure real satellite motion, overlay cost, the quality governor and core alignment — 292 in total.</li>
+    </ul>
+  </div>
+
+  <div class="card">
     <h3>1 January 2027 — Living Interface (website)</h3>
     <ul>
       <li><strong>A real revolving orbit</strong> — the six Orbit Nav links on the home page circle a glowing core. They pause while hovered, while focused from the keyboard, or when you press the pause button, and stay perfectly still for reduced-motion users.</li>

@@ -384,6 +384,45 @@ addEventListener('pointermove', (e) => {
 let active = true;
 window.LUMEN = { S, setActive: (v) => { active = v; } };
 
+/* PLAN-009: observable scene — every motion claim is testable (scripts/audit.js reads this) */
+let framesTotal = 0, fpsEMA = 16, governor = 0;
+const _v = new THREE.Vector3();
+const projectPx = (obj) => {
+  obj.getWorldPosition(_v); _v.project(camera);
+  return { x: Math.round((_v.x * 0.5 + 0.5) * innerWidth), y: Math.round((-_v.y * 0.5 + 0.5) * innerHeight) };
+};
+window.__scene__ = {
+  get frames() { return framesTotal; },
+  get t() { return t; },
+  get fps() { return fpsEMA; },
+  get quality() { return quality; },
+  get bloom() { return useBloom; },
+  get active() { return active; },
+  get governor() { return governor; },
+  beads: () => ({ a: projectPx(beadA), b: projectPx(beadB) }),
+  core: () => projectPx(coreGroup),
+  /* test hook: force a governor level without waiting for a slow GPU (0 = back to auto) */
+  forceGovernor: (n) => { governor = n; applyGovernor(); },
+};
+
+/* PLAN-009 (มติเจ้าของ 1 ม.ค. 2027): the visible core is the real 3D core.
+   The DOM overlay steps down (html.perf-lite / html.perf-min) before the scene sheds more of itself,
+   and the world slides so the projected core sits at the Orbit Nav centre on desktop. */
+function applyGovernor() {
+  const el = document.documentElement;
+  el.classList.toggle('perf-lite', governor >= 1);
+  el.classList.toggle('perf-min', governor >= 2);
+}
+const orbitNavEl = document.querySelector('.orbit-nav');
+const navMq = matchMedia('(min-width: 1260px)');
+let navTarget = null, navScan = 0;
+function refreshNavTarget() {
+  if (!orbitNavEl || !navMq.matches) { navTarget = null; return; }
+  const r = orbitNavEl.getBoundingClientRect();
+  navTarget = r.width > 0 && r.height > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+}
+refreshNavTarget();
+
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 // Piecewise cubic ease-in-out curve: provides continuous acceleration and deceleration for camera poses
@@ -406,6 +445,7 @@ function resize() {
   camera.fov = w / h < 0.8 ? 46 : 32;
   camera.updateProjectionMatrix();
   pUniforms.uPx.value = renderer.getPixelRatio();
+  refreshNavTarget();
 }
 addEventListener('resize', resize);
 resize();
@@ -417,7 +457,9 @@ const cur = { x: 0, y: 0, s: 1, ry: 0, morph: 0, camY: 0, heat: 0 };
 function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05);
+  fpsEMA = fpsEMA * 0.9 + (1 / Math.max(dt, 1e-4)) * 0.1;
   if (!active) return;
+  framesTotal++;
   t += reduce ? dt * 0.15 : dt;
 
   const mob = isMobile();
@@ -444,6 +486,17 @@ function frame() {
   const fab = ease(clamp01(cur.morph - 1)) * mi;
   tx += fab * (mob ? 0 : -0.5); ty += fab * (mob ? 0.35 : 0.15); ts *= 1 - fab * (mob ? 0.1 : 0.14);
   tx = lerp(tx, 0, c); ty = lerp(ty, mob ? -2.75 : -3.05, c); ts = lerp(ts, mob ? 1.05 : 1.5, c);
+  /* PLAN-009: pin the projected core to the Orbit Nav centre while the hero is on screen
+     (fade out over the first bit of hero scroll so the scroll choreography takes over smoothly) */
+  if (!mob && ++navScan % 90 === 1 && S.hero < 0.05 && S.morphIn < 0.05 && S.cta < 0.05) refreshNavTarget();
+  if (navTarget && !mob) {
+    const wAlign = 1 - ease(clamp01(Math.max(h, mi, c) * 8));
+    if (wAlign > 0.002) {
+      const half = 11 * Math.tan(camera.fov * Math.PI / 360);
+      tx += (((navTarget.x / innerWidth) - 0.5) * 2 * half * camera.aspect - 2.35) * wAlign;
+      ty += ((0.5 - (navTarget.y / innerHeight)) * 2 * half - 0.05) * wAlign;
+    }
+  }
   ts *= lerp(0.6, 1, intro);
 
   const k = 0.06;
@@ -498,12 +551,20 @@ function frame() {
  * Samples mean frame duration over 1.5-second evaluation windows.
  * If frame processing exceeds 20ms (>50fps drop), progressively reduces DPR before shedding bloom.
  */
-let acc = 0, frames = 0, settle = 0;
+let acc = 0, frames = 0, settle = 0, lowStreak = 0;
 function adapt(dt) {
   if (settle > 0) { settle -= dt; return; }
   acc += dt; frames++;
   if (acc < 1.5) return;
   const avg = acc / frames; acc = 0; frames = 0;
+  /* PLAN-009 governor: step the DOM overlay down before the scene sheds more of itself
+     (level up immediately, step down only after two consecutive healthy windows) */
+  let level = governor;
+  if (avg > 1 / 50) level = 2;
+  else if (avg > 1 / 45) level = 1;
+  else if (governor > 0 && avg < 1 / 55) { if (++lowStreak >= 2) { level = governor - 1; lowStreak = 0; } }
+  else lowStreak = 0;
+  if (level !== governor) { governor = level; applyGovernor(); }
   if (avg > 1 / 50) {
     if (quality > 0.6) { quality = Math.max(0.6, quality * 0.8); resize(); }
     else if (useBloom) useBloom = false;

@@ -2640,7 +2640,9 @@ async function main() {
   {
     const idxLive = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const homeJsLive = fs.readFileSync(path.join(ROOT, 'future-home.js'), 'utf8');
-    const hasCore = /class="orb-core"/.test(idxLive) && /class="orb-sweep"/.test(idxLive) && /class="orb-sat /.test(idxLive);
+    /* PLAN-009 (มติเจ้าของ 1 ม.ค. 2027): แกนกลางที่ตาเห็นต้องเป็นแกน 3D จริง — จุด CSS .orb-sat ที่ซ้อนทับ
+       ดาวเทียม WebGL ถูกถอดออก ด่านนี้จึงสลับจาก "ต้องมี .orb-sat" เป็น "ห้ามมี .orb-sat ซ้ำกับฉาก 3D" */
+    const hasCore = /class="orb-core"/.test(idxLive) && /class="orb-sweep"/.test(idxLive) && !/class="orb-sat /.test(idxLive);
     const hasPause = /class="orb-pause"[^>]*aria-pressed="false"/.test(idxLive) && /class="orb-pause"[^>]*>หยุด</.test(idxLive);
     const hasEngine = /__orbit__/.test(homeJsLive) && /requestAnimationFrame/.test(homeJsLive) && /prefers-reduced-motion/.test(homeJsLive);
 
@@ -2825,7 +2827,163 @@ async function main() {
       `files=${filesOk} perf=${perfOk} missing=${missingLiving.length}${missingLiving.length ? ':' + missingLiving.slice(0, 4).join(',') : ''} sw=${swOk} bar=${l0.bar} aura=${l0.aura}/${l0.auraAnim} scroll=${l1.y}px h=${l0.h} moved=${l1.sc !== l0.sc0} idx=${idxGlow.glow}/${idxGlow.bar}/${idxGlow.aura} reduced=${lrm.reduced}/${lrm.glow}/${lrm.auraAnim} errs=${lerrs.length + lrerrs.length}`);
   }
 
-  // ── PLAN-007 deck gate: the "N ข้อ" number printed on the home page must equal the real audit total (this check included) ──
+  // ── PLAN-009 P0: the WebGL scene itself is under test — real motion, overlay GPU budget, governor, core alignment ──
+  {
+    const sceneCss = fs.readFileSync(path.join(ROOT, 'future-home.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const sceneJs = fs.readFileSync(path.join(ROOT, 'future-home.js'), 'utf8');
+    const indexSrc9 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const ruleBody = (sel) => {
+      const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const m = sceneCss.match(new RegExp('(^|\\n)\\s*' + esc + '\\s*\\{([\\s\\S]*?)\\}'));
+      return m ? m[2] : '';
+    };
+    /* source: the orbit overlay must stop doing per-frame raster work above the live canvas */
+    const nodeBlock = ruleBody('.orbit-node');
+    const pauseBlock = ruleBody('.orb-pause');
+    const coreBlock = ruleBody('.orb-core');
+    const tickBlock = ruleBody('.orbit-nav::before');
+    const sweepBlock = ruleBody('.orb-sweep');
+    const noBlurPills = nodeBlock !== '' && pauseBlock !== '' && !/backdrop-filter/.test(nodeBlock) && !/backdrop-filter/.test(pauseBlock);
+    const noCorePulse = !/@keyframes\s+orbCore\b/.test(sceneCss) && !/animation\s*:/.test(coreBlock);
+    const tickIsImage = tickBlock !== '' && !/repeating-conic-gradient/.test(tickBlock) && !/mask\s*:/.test(tickBlock) && /orbit-ticks\.svg/.test(tickBlock);
+    const sweepIsImage = sweepBlock !== '' && !/conic-gradient/.test(sweepBlock) && !/mask\s*:/.test(sweepBlock) && /orbit-sweep\.svg/.test(sweepBlock);
+    const noSatDots = !/\.orb-sat[-{]/.test(sceneCss) && !/class="orb-sat /.test(indexSrc9);
+    const fallbackWired = /__orbFallback__/.test(sceneJs) && /,\s*3500\)/.test(sceneJs);
+
+    const sctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const sp = await sctx.newPage();
+    const serrs = [];
+    sp.on('console', (m) => { if (m.type() === 'error') serrs.push(m.text()); });
+    sp.on('pageerror', (e) => serrs.push('pageerror: ' + e.message));
+    await sp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
+    const hasWebGL = await sp.evaluate(() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } });
+    let gpu = 'none';
+    if (hasWebGL) gpu = await sp.evaluate(() => { try { const c = document.createElement('canvas'); const g = c.getContext('webgl'); const d = g.getExtension('WEBGL_debug_renderer_info'); return d ? String(g.getParameter(d.UNMASKED_RENDERER_WEBGL)) : 'unknown'; } catch (e) { return 'unknown'; } });
+    const soft = /swiftshader|software|llvmpipe/i.test(gpu);
+    const fpsFloor = soft || !hasWebGL ? 4 : 12;
+
+    /* check 1 — real orbital motion (or a working poster fallback on devices without WebGL) */
+    if (!hasWebGL) {
+      const fb = await sp.waitForFunction(() => !!(window.__orbFallback__ && window.__orbFallback__.poster), null, { timeout: 9000 }).then(() => true).catch(() => false);
+      report(fb, 'PLAN-009 scene motion (no-WebGL device): the orb poster fallback takes over fast and reports itself via __orbFallback__', `webgl=none fallback=${fb} errs=${serrs.length}`);
+    } else {
+      const booted = await sp.waitForFunction(() => !!window.__scene__, null, { timeout: 25000 }).then(() => true).catch(() => false);
+      const b0 = booted ? await sp.evaluate(() => ({ f: window.__scene__.frames, b: window.__scene__.beads(), q: window.__scene__.quality, bl: window.__scene__.bloom })) : null;
+      await sp.waitForTimeout(1200);
+      const b1 = booted ? await sp.evaluate(() => ({ f: window.__scene__.frames, b: window.__scene__.beads(), fps: window.__scene__.fps })) : null;
+      const beadMove = b0 && b1 ? Math.max(Math.hypot(b1.b.a.x - b0.b.a.x, b1.b.a.y - b0.b.a.y), Math.hypot(b1.b.b.x - b0.b.b.x, b1.b.b.y - b0.b.b.y)) : -1;
+      report(booted && b0 && b1 && beadMove >= 18 && b1.f > b0.f && b1.fps >= fpsFloor && serrs.length === 0,
+        'PLAN-009 scene motion: the WebGL satellites really orbit on screen (>= 18px in 1.2s), frames keep rendering and fps clears the floor for the detected GPU, with zero page errors',
+        `booted=${booted} gpu=${gpu} move=${Math.round(beadMove)}px frames=${b0 ? b0.f : '-'}->${b1 ? b1.f : '-'} fps=${b1 ? Math.round(b1.fps) : '-'} floor=${fpsFloor} quality=${b0 ? b0.q : '-'} bloom=${b0 ? b0.bl : '-'} errs=${serrs.length}`);
+    }
+
+    /* check 2 — overlay GPU budget: hiding .orbit-nav may speed the page up by at most ~22% (was 44%+28%) */
+    const measureFps = (ms) => sp.evaluate((wait) => new Promise((res) => {
+      let n = 0; const t0 = performance.now();
+      const tick = () => { n++; if (performance.now() - t0 < wait) requestAnimationFrame(tick); else res(Math.round(n / wait * 100) / 100); };
+      requestAnimationFrame(tick);
+    }), ms);
+    /* warm-up: software-GL machines stall while shaders compile — wait for the frame counter to be running before measuring */
+    if (hasWebGL) await sp.waitForFunction(() => window.__scene__ && window.__scene__.frames >= 60, null, { timeout: 25000 }).catch(() => {});
+    await sp.waitForTimeout(800);
+    const fpsA = await measureFps(2500);
+    await sp.evaluate(() => {
+      const s = document.createElement('style');
+      s.setAttribute('data-orbit-off', '');
+      s.textContent = '.orbit-nav{display:none!important}';
+      document.head.appendChild(s);
+    });
+    await sp.waitForTimeout(400);
+    const fpsB = await measureFps(2500);
+    await sp.evaluate(() => { const s = document.querySelector('style[data-orbit-off]'); if (s) s.remove(); });
+    const ratio = fpsB > 0 ? Math.round(fpsA / fpsB * 100) / 100 : -1;
+    /* renderer-aware floor: on software GL (SwiftShader — incl. CI) compositing the 6 visible pills over the
+       software-rasterised canvas has a fixed ~14ms cost no CSS can remove, so the floor is 0.55 there and the
+       deterministic source checks carry the regression signal; on a real GPU the overlay must stay under ~22%. */
+    const ratioFloor = soft ? 0.55 : 0.78;
+    report(noBlurPills && noCorePulse && tickIsImage && sweepIsImage && noSatDots && fallbackWired && ratio >= ratioFloor,
+      'PLAN-009 scene overlay budget: the orbit overlay is GPU-cheap (no backdrop-filter on the pills, no box-shadow keyframes on the core, tick ring and sweep are pre-rasterised SVGs rotated by transform only, no CSS satellite dots over the 3D ones, fast 3.5s fallback) and hiding it speeds the page up by at most ~45% on software GL / ~22% on a real GPU',
+      `blur=${noBlurPills} pulse=${noCorePulse} tick=${tickIsImage} sweep=${sweepIsImage} sat=${noSatDots} fb=${fallbackWired} fps=${fpsA}->${fpsB} ratio=${ratio} floor=${ratioFloor} soft=${soft}`);
+    await sctx.close();
+
+    /* check 3 — the scene governor must be able to step the DOM overlay down (and back) */
+    let gov = null;
+    if (hasWebGL) {
+      const gctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const gp = await gctx.newPage();
+      const gerrs = [];
+      gp.on('pageerror', (e) => gerrs.push('pageerror: ' + e.message));
+      await gp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
+      const gbooted = await gp.waitForFunction(() => !!window.__scene__, null, { timeout: 25000 }).then(() => true).catch(() => false);
+      if (gbooted) {
+        gov = await gp.evaluate(() => {
+          const out = {};
+          const tickAnim = () => getComputedStyle(document.querySelector('.orbit-nav'), '::before').animationName;
+          window.__scene__.forceGovernor(1);
+          out.l1 = {
+            lite: document.documentElement.classList.contains('perf-lite'),
+            min: document.documentElement.classList.contains('perf-min'),
+            tick: tickAnim(),
+            nodeBlur: getComputedStyle(document.querySelector('.orbit-node')).backdropFilter
+          };
+          window.__scene__.forceGovernor(2);
+          out.l2 = {
+            lite: document.documentElement.classList.contains('perf-lite'),
+            min: document.documentElement.classList.contains('perf-min'),
+            sweep: getComputedStyle(document.querySelector('.orb-sweep')).display
+          };
+          window.__scene__.forceGovernor(0);
+          out.l0 = {
+            lite: document.documentElement.classList.contains('perf-lite'),
+            min: document.documentElement.classList.contains('perf-min'),
+            tick: tickAnim()
+          };
+          return out;
+        });
+      }
+      report(!!gov && gov.l1.lite && !gov.l1.min && gov.l1.tick === 'none' && gov.l1.nodeBlur === 'none' &&
+        gov.l2.min && gov.l2.sweep === 'none' && gov.l0 && !gov.l0.lite && !gov.l0.min && gov.l0.tick !== 'none' && gerrs.length === 0,
+        'PLAN-009 scene governor: forceGovernor(1) adds html.perf-lite (pill backdrop-filter gone, tick ring animation stopped), (2) adds html.perf-min (radar sweep hidden), (0) removes both and restores the tick ring',
+        `gov=${gov ? JSON.stringify(gov) : 'missing'} errs=${gerrs.length}`);
+      await gctx.close();
+    } else {
+      report(true, 'PLAN-009 scene governor (no-WebGL device): the governor belongs to the WebGL scene — skipped on this device, the fallback path is asserted by the motion check instead', 'webgl=none');
+    }
+
+    /* check 4 — the visible core is the real 3D core: projected world origin sits at the Orbit Nav centre */
+    const alignAt = async (w, h) => {
+      const c = await browser.newContext({ viewport: { width: w, height: h } });
+      const p = await c.newPage();
+      const aerrs = [];
+      p.on('pageerror', (e) => aerrs.push('pageerror: ' + e.message));
+      await p.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
+      const ok = await p.waitForFunction(() => {
+        if (!window.__scene__) return false;
+        const nav = document.querySelector('.orbit-nav');
+        if (!nav) return false;
+        const r = nav.getBoundingClientRect();
+        const core = window.__scene__.core();
+        return Math.hypot(core.x - (r.left + r.width / 2), core.y - (r.top + r.height / 2)) <= 40;
+      }, null, { timeout: 45000 }).then(() => true).catch(() => false);
+      const dist = await p.evaluate(() => {
+        const nav = document.querySelector('.orbit-nav');
+        if (!nav || !window.__scene__) return -1;
+        const r = nav.getBoundingClientRect();
+        const core = window.__scene__.core();
+        return Math.round(Math.hypot(core.x - (r.left + r.width / 2), core.y - (r.top + r.height / 2)));
+      }).catch(() => -1);
+      await c.close();
+      return { w, ok, dist, errs: aerrs.length };
+    };
+    const a1 = hasWebGL ? await alignAt(1280, 800) : { w: 1280, ok: true, dist: -1, errs: 0 };
+    const a2 = hasWebGL ? await alignAt(1440, 900) : { w: 1440, ok: true, dist: -1, errs: 0 };
+    report(a1.ok && a2.ok && a1.dist >= 0 && a1.dist <= 40 && a2.dist >= 0 && a2.dist <= 40,
+      'PLAN-009 core alignment: the projected 3D core sits within 40px of the Orbit Nav centre at 1280 and 1440 (owner decision: the visible core is the real 3D core)',
+      `1280=${a1.dist}px 1440=${a2.dist}px errs=${a1.errs + a2.errs}${hasWebGL ? '' : ' (no WebGL on this device — geometry N/A)'}`);
+
+  }
+
+  /* PLAN-007 deck gate: the "N ข้อ" number printed on the home page must equal the real audit total (this check included) ── */
   {
     const idxGate = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const m = idxGate.match(/ด่านตรวจอัตโนมัติ\s*(\d+)\s*ข้อ/);

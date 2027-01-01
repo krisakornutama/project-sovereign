@@ -64,6 +64,13 @@ node tools/publish-portfolio.mjs --watch        # --watch = รอ CI จนจ�
 
 - ทุกหน้าเป็น static HTML ไฟล์เดียวจบในตัวเอง: CSS/JS ฝังในไฟล์นั้น ๆ อยู่แล้ว (ไม่มี build step ไม่มี dependency), **ฟอนต์ self-hosted** ที่ `/fonts/fonts.css` (ดูหัวข้อ PLAN-001 — ไม่มี request ไป Google CDN แล้ว)
 
+## PLAN-009 · Living Site 2.0 — P0: ฉาก 3D วิ่งลื่น + เทสต์เฝ้าฉาก
+
+- **แผน**: [`docs/PLAN-009-LIVING-SITE.md`](docs/PLAN-009-LIVING-SITE.md) — วินิจฉัย "ดาวเทียมไม่ขยับ" (ชั้น CSS ทับฉากกินเฟรม ~44% + blur ~28% จนตัวคุมคุณภาพลดจนสุด) + แผน 7 เฟส P0→P6
+- **P0 ทำแล้ว**: `window.__scene__` (fps/quality/beads/core วัดได้จากเทสต์) · แกน 3D จริงอยู่กลางวง Orbit Nav (≤ 40px ที่ 1280/1440) · ตัด `backdrop-filter` ปุ่มโคจร · แกน CSS นิ่งเป็นวงบาง · tick ring/sweep เป็น SVG หมุนด้วย transform ล้วน · ตัวคุมคุณภาพสั่ง `html.perf-lite/perf-min` ถอยของตกแต่งก่อนลดความคมฉาก · fallback poster 8s → 3.5s + `__orbFallback__`
+- audit กลุ่ม `PLAN-009` เพิ่ม 4 checks (scene motion ≥ 18px/1.2s + fps ตามชนิด GPU · overlay budget + source ไร้ blur/box-shadow-keyframes/conic/mask · governor force 1/2/0 · core align) — รวม **292 ด่าน**
+- **หมายเหตุ**: ด่านเดิม `PLAN-008 orbit motion` ปรับเงื่อนไข hasCore ตามมติเจ้าของ (ห้ามมี `.orb-sat` ซ้อนทับดาวเทียม 3D) · บนเครื่อง software-GL (SwiftShader/CI) ด่าน budget ใช้ floor 0.55 (composite ของปุ่มเหนือ canvas มีต้นทุนคงที่) ส่วนการ์ดจอจริงใช้ 0.78
+
 ## PLAN-007 · Sovereign Deck — เครื่องมือทุกตัวอยู่ที่เดียว
 
 - **แผน + ภาพเป้าหมาย**: [`docs/PLAN-007-SOVEREIGN-DECK.md`](docs/PLAN-007-SOVEREIGN-DECK.md) · ภาพคอนเซ็ปต์ 4 ใบ [`docs/plan-007/`](docs/plan-007/) (สกรีนช็อตจาก HTML/CSS จริง) — P1 Tools Hub · P2 หน้าแรก Sovereign Deck · P3 Today Deck (`my.html`) · P4 polish

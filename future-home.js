@@ -65,15 +65,19 @@
   const showOrbPoster = () => {
     document.documentElement.classList.add('gl-fallback');
     startOrbSats();                     // no-op under reduced-motion: the poster stays still by design
+    /* PLAN-009: observable fallback state for the audit (poster shown + whether the 2D sats loop runs) */
+    window.__orbFallback__ = { poster: true, sats: satRaf > 0 };
   };
   if (orbCanvas) {
     if (reduce) showOrbPoster();
     else {
-      setTimeout(() => { if (!document.documentElement.classList.contains('gl-ready')) showOrbPoster(); }, 8000);
+      /* PLAN-009: 3.5s instead of 8s — a stalled scene must not hold the hero hostage */
+      setTimeout(() => { if (!document.documentElement.classList.contains('gl-ready')) showOrbPoster(); }, 3500);
       /* if the scene arrives late (slow device) drop the poster class and stop the 2D satellites —
          the live canvas covers it anyway, and normal mode should not look like it is in fallback */
       window.addEventListener('lumen:ready', () => {
         document.documentElement.classList.remove('gl-fallback');
+        window.__orbFallback__ = { poster: false, sats: false };
         stopOrbSats();
       }, { once: true });
     }

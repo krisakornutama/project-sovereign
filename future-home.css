@@ -722,40 +722,30 @@ body{font-family:var(--font)}
 .tool .btn{margin-top:auto;align-self:flex-start}
 .tool .btn svg{width:14px;height:14px}
 
-/* ===== PLAN-007 P2 + PLAN-008 Living Orbit — Orbit Nav ring + Continuity Dock (1 Jan 2027) ===== */
+/* ===== PLAN-007 P2 + PLAN-008/009 Living Orbit — Orbit Nav ring + Continuity Dock (1 Jan 2027) ===== */
 .orbit-nav{position:absolute;right:-1%;top:50%;translate:0 -50%;width:min(44%,540px);aspect-ratio:1/1;display:block;z-index:3;pointer-events:none}
-/* tick ring: fine radial ticks masked to a thin circular band, slowly revolving like an instrument dial */
+/* tick ring: PLAN-009 — pre-rasterised SVG rotated by transform only (the old repeating-conic-gradient + mask was repainted every frame above the live canvas) */
 .orbit-nav::before{content:"";position:absolute;inset:3%;border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,rgb(160 172 196/.38) 0 .7deg,transparent .7deg 3deg);
-  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 11px));
-  mask:radial-gradient(closest-side,transparent calc(100% - 12px),#000 calc(100% - 11px));
-  animation:orbTick 90s linear infinite}
-/* inner dashed orbit + soft cyan glow, counter-rotating */
+  background:url("media/orbit-ticks.svg") center/100% 100% no-repeat;
+  animation:orbTick 90s linear infinite;will-change:transform}
+/* inner dashed orbit + soft cyan glow, counter-rotating (composited transform — painted once) */
 .orbit-nav::after{content:"";position:absolute;inset:13%;border-radius:50%;pointer-events:none;
   border:1px dashed rgb(103 232 249/.34);box-shadow:0 0 90px rgb(34 211 238/.12) inset,0 0 60px rgb(34 211 238/.08);
-  animation:orbTick 54s linear infinite reverse}
+  animation:orbTick 54s linear infinite reverse;will-change:transform}
 @keyframes orbTick{to{transform:rotate(360deg)}}
-/* live nucleus + radar sweep + orbiting satellites (decorative only — layering under the links) */
+/* PLAN-009 (มติเจ้าของ 1 ม.ค. 2027): the visible core is the real 3D core — the CSS nucleus is reduced to a
+   thin 1px ring + small amber dot, fully static (the old pulsing box-shadow disc was repainted every frame) */
 .orb-core{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1/1;translate:-50% -50%;border-radius:50%;pointer-events:none;z-index:0;
-  background:radial-gradient(circle at 50% 42%,rgb(103 232 249/.34),rgb(34 211 238/.10) 42%,transparent 70%);
-  box-shadow:0 0 0 1px rgb(103 232 249/.28),0 0 46px rgb(34 211 238/.22),inset 0 0 26px rgb(34 211 238/.28);
-  animation:orbCore 5.2s ease-in-out infinite}
-.orb-core::before,.orb-core::after{content:"";position:absolute;border-radius:50%;inset:18%;border:1px solid rgb(103 232 249/.30)}
-.orb-core::after{inset:34%;border-color:rgb(251 191 36/.34);background:radial-gradient(circle,rgb(251 191 36/.35),transparent 70%)}
-@keyframes orbCore{0%,100%{box-shadow:0 0 0 1px rgb(103 232 249/.26),0 0 38px rgb(34 211 238/.18),inset 0 0 22px rgb(34 211 238/.24)}
-  50%{box-shadow:0 0 0 1px rgb(103 232 249/.5),0 0 68px rgb(34 211 238/.36),inset 0 0 34px rgb(34 211 238/.36)}}
+  box-shadow:0 0 0 1px rgb(103 232 249/.24)}
+.orb-core::before,.orb-core::after{content:"";position:absolute;border-radius:50%;inset:18%;border:1px solid rgb(103 232 249/.22)}
+.orb-core::after{inset:44%;border-color:rgb(251 191 36/.3);background:radial-gradient(circle,rgb(251 191 36/.4),transparent 72%)}
 .orb-sweep{position:absolute;inset:11%;border-radius:50%;pointer-events:none;z-index:0;opacity:.85;
-  background:conic-gradient(from 0deg,transparent 0 72%,rgb(34 211 238/.22) 88%,rgb(103 232 249/.42) 96%,transparent 100%);
-  -webkit-mask:radial-gradient(closest-side,transparent 42%,#000 44%,#000 99%,transparent 100%);
-  mask:radial-gradient(closest-side,transparent 42%,#000 44%,#000 99%,transparent 100%);
-  animation:orbSweep 11s linear infinite}
+  background:url("media/orbit-sweep.svg") center/100% 100% no-repeat;
+  animation:orbSweep 11s linear infinite;will-change:transform}
 @keyframes orbSweep{to{transform:rotate(360deg)}}
-.orb-sat{position:absolute;left:50%;top:50%;width:7px;height:7px;translate:-50% -50%;border-radius:50%;pointer-events:none;z-index:1;
-  background:#67e8f9;box-shadow:0 0 12px 2px rgb(34 211 238/.75)}
-.orb-sat-b{width:5px;height:5px;background:#fbbf24;box-shadow:0 0 10px 2px rgb(251 191 36/.7)}
 .orbit-node{position:absolute;left:50%;top:50%;translate:-50% -50%;display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:10px 14px;border-radius:999px;white-space:nowrap;
-  font-size:12.5px;line-height:1.25;color:var(--fg-80);background:rgb(10 12 16/.82);border:1px solid rgb(103 232 249/.3);text-decoration:none;pointer-events:auto;z-index:2;
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:12.5px;line-height:1.25;color:var(--fg-80);background:rgb(10 12 16/.92);border:1px solid rgb(103 232 249/.3);text-decoration:none;pointer-events:auto;z-index:2;
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.06);will-change:transform;
   transition:border-color .25s var(--ease),background .25s,color .25s,box-shadow .25s}
 .orbit-node:hover{border-color:rgb(103 232 249/.7);background:rgb(16 30 40/.92);color:var(--fg);box-shadow:0 0 26px rgb(34 211 238/.28)}
 .orbit-node:focus-visible{outline:2px solid #67e8f9;outline-offset:3px}
@@ -772,7 +762,7 @@ body{font-family:var(--font)}
 .orb-pause{position:absolute;left:50%;bottom:4px;translate:-50% 0;z-index:6;pointer-events:auto;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 14px;border-radius:999px;
   font-family:var(--mono,"JetBrains Mono",monospace);font-size:10.5px;letter-spacing:.08em;color:var(--fg-60);
-  background:rgb(8 12 18/.72);border:1px solid rgb(103 232 249/.26);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  background:rgb(8 12 18/.9);border:1px solid rgb(103 232 249/.26);
   transition:color .2s,border-color .2s,background .2s}
 .orb-pause:hover{color:#ecfeff;border-color:rgb(103 232 249/.6);background:rgb(14 24 34/.9)}
 .orb-pause:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
@@ -806,8 +796,8 @@ body{font-family:var(--font)}
 @media (max-width:1259px){
   .orbit-nav{position:static;translate:none;width:100%;aspect-ratio:auto;margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 12px;border-radius:24px;pointer-events:auto;
     border:1px dashed rgb(103 232 249/.28);background:radial-gradient(closest-side,rgb(34 211 238/.07),transparent 72%)}
-  .orbit-nav::before,.orbit-nav::after,.orb-core,.orb-sweep,.orb-sat,.orb-pause{display:none}
-  .orbit-node,.orbit-node[data-orb]{position:relative;left:auto;top:auto;translate:none;transform:none;min-height:44px;font-size:12.5px;padding:9px 11px;white-space:normal}
+  .orbit-nav::before,.orbit-nav::after,.orb-core,.orb-sweep,.orb-pause{display:none}
+  .orbit-node,.orbit-node[data-orb]{position:relative;left:auto;top:auto;translate:none;transform:none;min-height:44px;font-size:12.5px;padding:9px 11px;white-space:normal;will-change:auto}
 }
 @media (max-width:560px){
   .orbit-nav{padding:14px 10px}
@@ -821,6 +811,11 @@ body{font-family:var(--font)}
 @media (prefers-reduced-motion:reduce){
   .orbit-nav::before,.orbit-nav::after,.orb-core,.orb-sweep{animation:none!important}
 }
+/* PLAN-009: scene governor — the WebGL scene steps this overlay down before it degrades itself
+   (html.perf-lite = level 1, html.perf-min = level 2; classes are applied by future-scene.js) */
+.perf-lite .nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgb(12 14 19/.88)}
+.perf-lite .orbit-nav::before,.perf-lite .orbit-nav::after{animation:none!important;will-change:auto}
+.perf-min .orbit-nav::before,.perf-min .orbit-nav::after,.perf-min .orb-sweep,.perf-min .orb-core{display:none!important}
 
 /* SplitText wraps words in inline-block divs; keep the clipped gradient on the word layer too (31 Dec 2026) */
 .hero h1 em div{background:linear-gradient(100deg,#67e8f9,#a78bfa 45%,#fbbf24);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shineMove 5s linear infinite}

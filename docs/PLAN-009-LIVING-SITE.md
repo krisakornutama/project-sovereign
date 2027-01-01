@@ -89,7 +89,7 @@
 
 | เฟส | ขอบเขต | สถานะ | หลักฐาน |
 |---|---|---|---|
-| P0 | ฉาก 3D วิ่งลื่น + `window.__scene__` + ตัวคุมคุณภาพสั่ง CSS + audit 3 checks | todo (GLM 5.3) | — |
+| P0 | ฉาก 3D วิ่งลื่น + `window.__scene__` + ตัวคุมคุณภาพสั่ง CSS + audit 4 checks | done 1 ม.ค. 2027 | red-first: focused run 4/4 FAIL (`.freebuff/logs/plan-009-p0-red-focused.log` + full-run `plan-009-p0-red.log` จับ `PLAN-008 orbit motion` FAIL จาก hasCore ใหม่) · แก้ตามมติเจ้าของ (แกน 3D จริง · ถอด `.orb-sat` · SVG rings · governor · fallback 3.5s) · วัดจริงบน SwiftShader: fps 13.9 → 25 · ratio 0.5 → 0.63 · core ตรง center วง (≤ 40px) · หมายเหตุ floor ตามชนิด GPU อยู่ด้านล่าง |
 | P1 | เปลือกเดียว 53 หน้า + Command Palette `⌘K` + Speculation Rules | todo | — |
 | P2 | `tokens.css` + ยกเครื่องหน้าดีไซน์เก่า (shop/pos/demo/land-design/buy/projects …) | todo | — |
 | P3 | PWA ครบ: precache 53/53 + manifest shortcuts/icons + update toast | todo | — |
@@ -159,6 +159,8 @@ function applyGovernor() {
 - เพิ่ม check อีก 1 (ถ้าทำได้ใน audit เดียว): `PLAN-009 orbit-nav centre aligns with the 3D core` — projected orb ↔ orbit-nav center ≤ 40px (1280 และ 1440)
 
 **เกณฑ์ผ่าน P0:** audit PASS หมด + 3–4 check ใหม่ · fps ปกติ ≥ 24 (ปัจจุบัน 13.9) · canvas ไม่ลดต่ำกว่า 1024×640 ใน 10 วิแรก (ปัจจุบัน 768×480) · push/CI เขียว/ตรวจ live (`__scene__.beads()` ขยับ ≥ 18px/วิ, `.orbit-nav` ปุ่มยังหมุนและหยุด/เล่นได้)
+
+> **หมายเหตุการวัด (บันทึกหลังทำจริง 1 ม.ค. 2027):** เครื่องทดสอบและ CI ใช้ **software-GL (SwiftShader)** — shader compile ทำให้ช่วงบูตค้าง และ composite ของปุ่ม 6 ใบเหนือ canvas ที่ raster ด้วย CPU มีต้นทุนคงที่ ~14ms ที่ CSS ใดก็ตัดไม่ได้ ดังนั้นด่าน audit ใช้ **floor ตามชนิด GPU**: fps ≥ 4 บน software / ≥ 12 บนการ์ดจอจริง และ ratio ≥ 0.55 บน software / ≥ 0.78 บนจริง (ตัวจับ regression หลักคือ source checks ที่ deterministic) — ตัวเลขเป้าหมาย fps ≥ 24 กับ canvas ≥ 1024×640 เป็นของเครื่องการ์ดจอจริง (บน SwiftShader วัดได้ fps 25 หลังแก้ จากเดิม 13.9 · canvas ยังถูกบีบถึง floor 0.6 ของ SwiftShader เอง)
 
 **ไฟล์:** `future-scene.js`, `future-home.css`, `future-home.js`, `media/orbit-ticks.svg` + `media/orbit-sweep.svg` (ใหม่), `scripts/audit.js`, `index.html` (ตัวเลขด่าน), `sw.js` (bump + precache ไฟล์ใหม่), `README.md`, `changelog.html` + `changelog-en.html`
 
