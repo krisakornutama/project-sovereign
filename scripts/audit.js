@@ -2723,7 +2723,8 @@ async function main() {
     const foc0 = await snapOrbit();
     await op.waitForTimeout(600);
     const foc1 = await snapOrbit();
-    const focusStill = stillBy(foc0, foc1);
+    /* PLAN-009 (owner report 1 Jan 2027 "it still does not spin"): focus must NOT freeze the orbit — only the pause button does */
+    const focusMoves = movedBy(foc0, foc1);
     await op.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
     await op.waitForTimeout(160);
     const blur0 = await snapOrbit();
@@ -2757,11 +2758,11 @@ async function main() {
 
     report(hasCore && hasPause && hasEngine && moved && !geo.missing && geo.active && geo.R >= 120 &&
       geo.left >= 4 && geo.right >= 0 && geo.top >= 0 && geo.teleGap >= 0 &&
-      pressed === 'true:เล่น' && pausedStill && resumed && focusStill && blurMoves &&
+      pressed === 'true:เล่น' && pausedStill && resumed && focusMoves && blurMoves &&
       oerrs.length === 0 && rerrs8.length === 0 && rState.reduced && !rState.active &&
       rState.pos.length === 6 && stillBy(rs0, rState.pos) && rState.tickAnim === 'none' && rState.sweepAnim === 'none',
-      'PLAN-008 orbit motion: the 6 Orbit Nav links really revolve around a glowing core on desktop (rAF engine with a real radius clamp), pause when the user presses the pause button or focuses a link so every tool stays clickable, keep the whole circle clear of the hero copy, navbar and telemetry strip, and reduced-motion users get a still ring with no tick/sweep animation',
-      `core=${hasCore} pause=${hasPause} engine=${hasEngine} moved=${moved} R=${geo.R} clear(l=${geo.left},r=${geo.right},t=${geo.top},tele=${geo.teleGap}) btn=${pressed} paused=${pausedStill} resumed=${resumed} focusStill=${focusStill} blurMoves=${blurMoves} reduced=${rState.reduced}/${rState.active}/${rState.tickAnim}/${rState.sweepAnim} errs=${oerrs.length + rerrs8.length}`);
+      'PLAN-008 orbit motion: the 6 Orbit Nav links really revolve around a glowing core on desktop (rAF engine with a real radius clamp), pause when the user presses the pause button (a focused link keeps revolving so the orbit never stalls), keep the whole circle clear of the hero copy, navbar and telemetry strip, and reduced-motion users get a still ring with no tick/sweep animation',
+      `core=${hasCore} pause=${hasPause} engine=${hasEngine} moved=${moved} R=${geo.R} clear(l=${geo.left},r=${geo.right},t=${geo.top},tele=${geo.teleGap}) btn=${pressed} paused=${pausedStill} resumed=${resumed} focusMoves=${focusMoves} blurMoves=${blurMoves} reduced=${rState.reduced}/${rState.active}/${rState.tickAnim}/${rState.sweepAnim} errs=${oerrs.length + rerrs8.length}`);
   }
   {
     const htmlPages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
@@ -3062,7 +3063,7 @@ async function main() {
       const f0 = await snap();
       await mp.waitForTimeout(500);
       const f1 = await snap();
-      const focusStill = f0.every((p, i) => Math.hypot(f1[i][0] - p[0], f1[i][1] - p[1]) <= 1);
+      const focusMoves = f0.some((p, i) => Math.hypot(f1[i][0] - p[0], f1[i][1] - p[1]) >= 4);
       await mp.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
       await mp.waitForTimeout(150);
       const pauseInfo = await mp.evaluate(async () => {
@@ -3098,17 +3099,55 @@ async function main() {
       const rs2 = await rp.evaluate(() => [...document.querySelectorAll('.orbit-nav a.orbit-node')].map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
       await rc.close();
       const rStill = rs.pos.every((p, i) => Math.hypot(rs2[i][0] - p[0], rs2[i][1] - p[1]) <= 1);
-      return { geo, move: Math.round(move), focusInfo, focusStill, pauseInfo, pauseStill, resumed, reduced: { ...rs, still: rStill }, errs: me.length + re.length };
+      return { geo, move: Math.round(move), focusInfo, focusMoves, pauseInfo, pauseStill, resumed, reduced: { ...rs, still: rStill }, errs: me.length + re.length };
     })();
     const moOk = mobOrbit.geo.nodes.length === 6 && mobOrbit.geo.nodes.every((n) => n.w >= 44 && n.h >= 44 && n.round && n.txtHidden && /"/.test(n.abbr)) &&
       mobOrbit.geo.capDisplay !== 'none' && mobOrbit.geo.pauseDisplay !== 'none' && mobOrbit.geo.pauseH >= 44 &&
       mobOrbit.geo.over <= 0 && mobOrbit.geo.navLeft >= 0 && mobOrbit.geo.navRight <= 390 && Math.abs(mobOrbit.geo.navW - mobOrbit.geo.navH) <= 2 &&
       mobOrbit.geo.orbit && mobOrbit.geo.orbit.active && mobOrbit.geo.orbit.radius >= 100 &&
-      mobOrbit.move >= 10 && mobOrbit.focusInfo.ok && mobOrbit.focusStill && mobOrbit.pauseInfo.pressed && mobOrbit.pauseStill && mobOrbit.resumed &&
+      mobOrbit.move >= 10 && mobOrbit.focusInfo.ok && mobOrbit.focusMoves && mobOrbit.pauseInfo.pressed && mobOrbit.pauseStill && mobOrbit.resumed &&
       mobOrbit.reduced.n === 6 && mobOrbit.reduced.reduced && !mobOrbit.reduced.active && mobOrbit.reduced.still && mobOrbit.errs === 0;
     report(moOk,
-      'PLAN-009 mobile orbit: on a 390px phone the 6 Orbit Nav links are round 44px satellites riding a small ring (min(86vw,360px)) that really revolves (>= 10px in 0.9s), focus pauses the ring and shows the full tool name in the centre caption, the pause/play button works, reduced-motion gets a still ring, with no overflow or errors',
-      `nav=${mobOrbit.geo.navW}x${mobOrbit.geo.navH} left=${mobOrbit.geo.navLeft} right=${mobOrbit.geo.navRight} nodes=${mobOrbit.geo.nodes.map((n) => n.w + 'x' + n.h + (n.round ? 'o' : '')).join(',')} abbr=${mobOrbit.geo.nodes.map((n) => n.abbr).join('/')} move=${mobOrbit.move}px cap="${mobOrbit.focusInfo.text}" focusStill=${mobOrbit.focusStill} pause=${mobOrbit.pauseInfo.pressed}/${mobOrbit.pauseInfo.label} pauseStill=${mobOrbit.pauseStill} resumed=${mobOrbit.resumed} reduced=${mobOrbit.reduced.reduced}/${mobOrbit.reduced.active}/${mobOrbit.reduced.still} over=${mobOrbit.geo.over} errs=${mobOrbit.errs}`);
+      'PLAN-009 mobile orbit: on a 390px phone the 6 Orbit Nav links are round 44px satellites riding a small ring (min(86vw,360px)) that really revolves (>= 10px in 0.9s), focus shows the full tool name in the centre caption and the ring keeps revolving, the pause/play button works, reduced-motion gets a still ring, with no overflow or errors',
+      `nav=${mobOrbit.geo.navW}x${mobOrbit.geo.navH} left=${mobOrbit.geo.navLeft} right=${mobOrbit.geo.navRight} nodes=${mobOrbit.geo.nodes.map((n) => n.w + 'x' + n.h + (n.round ? 'o' : '')).join(',')} abbr=${mobOrbit.geo.nodes.map((n) => n.abbr).join('/')} move=${mobOrbit.move}px cap="${mobOrbit.focusInfo.text}" focusMoves=${mobOrbit.focusMoves} pause=${mobOrbit.pauseInfo.pressed}/${mobOrbit.pauseInfo.label} pauseStill=${mobOrbit.pauseStill} resumed=${mobOrbit.resumed} reduced=${mobOrbit.reduced.reduced}/${mobOrbit.reduced.active}/${mobOrbit.reduced.still} over=${mobOrbit.geo.over} errs=${mobOrbit.errs}`);
+
+    /* check 6 (PLAN-009, owner report 1 Jan 2027): a resting pointer over the ring must never freeze the orbit */
+    const stall = await (async () => {
+      const sc = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const sp2 = await sc.newPage();
+      const se = [];
+      sp2.on('console', (m) => { if (m.type() === 'error') se.push(m.text()); });
+      sp2.on('pageerror', (e) => se.push('pageerror: ' + e.message));
+      await sp2.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await sp2.waitForTimeout(1400);
+      const snap = () => sp2.evaluate(() => [...document.querySelectorAll('.orbit-nav a.orbit-node')].map((a) => { const r = a.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
+      const c = await sp2.evaluate(() => { const nb = document.querySelector('.orbit-nav').getBoundingClientRect(); const O = window.__orbit__ || {}; return { x: Math.round(nb.left + nb.width / 2), y: Math.round(nb.top + nb.height / 2), R: O.radius || 0 }; });
+      const px = c.x, py = Math.round(c.y - c.R);
+      await sp2.mouse.move(px, py);
+      let under = false, waited = 0;
+      for (let i = 0; i < 60 && !under; i++) {
+        await sp2.waitForTimeout(250);
+        waited += 250;
+        under = await sp2.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return !!(el && el.closest && el.closest('.orbit-node')); }, [px, py]);
+      }
+      await sp2.waitForTimeout(200);
+      const h0 = await snap();
+      const pausedAtHover = await sp2.evaluate(() => !!(window.__orbit__ && window.__orbit__.paused));
+      await sp2.waitForTimeout(900);
+      const h1 = await snap();
+      const hoverMove = Math.max(...h0.map((p, i) => Math.hypot(h1[i][0] - p[0], h1[i][1] - p[1])));
+      await sp2.evaluate(() => { const a = document.querySelector('.orbit-node'); if (a) a.focus(); });
+      await sp2.waitForTimeout(150);
+      const f0 = await snap();
+      await sp2.waitForTimeout(800);
+      const f1 = await snap();
+      const focusMove = Math.max(...f0.map((p, i) => Math.hypot(f1[i][0] - p[0], f1[i][1] - p[1])));
+      await sc.close();
+      return { under, waited, pausedAtHover, hoverMove: Math.round(hoverMove), focusMove: Math.round(focusMove), errs: se.length };
+    })();
+    report(stall.under && !stall.pausedAtHover && stall.hoverMove >= 5 && stall.focusMove >= 5 && stall.errs === 0,
+      'PLAN-009 orbit never stalls: with the pointer resting on the ring, a passing satellite keeps revolving (never freezes under the cursor) and a focused link keeps revolving too — only the pause button, a hidden tab or reduced-motion stops the orbit',
+      `under=${stall.under}@${stall.waited}ms paused=${stall.pausedAtHover} hoverMove=${stall.hoverMove}px focusMove=${stall.focusMove}px errs=${stall.errs}`);
 
   }
 

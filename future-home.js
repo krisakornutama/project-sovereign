@@ -685,9 +685,10 @@
 
 /* PLAN-008 (1 Jan 2027): Living Orbit — the 6 Orbit Nav links really revolve around the core.
    Real geometry: the radius is clamped at runtime so the full circle + pill half-width never crosses
-   the hero copy, the fixed navbar or the telemetry strip. Pauses while a pill is hovered, while a
-   link holds keyboard focus, when the user presses pause, or when the tab is hidden. Prefers-reduced-
-   motion gets the same ring, laid out once, with no animation loop. */
+   the hero copy, the fixed navbar or the telemetry strip. It stops only when the user presses pause
+   or when the tab is hidden — never on hover or focus (owner report 1 Jan 2027: a resting cursor
+   over the ring froze the orbit under a passing pill). Prefers-reduced-motion gets the same ring,
+   laid out once, with no animation loop. */
 (() => {
   const nav = document.querySelector(".orbit-nav");
   if (!nav) return;
@@ -709,7 +710,7 @@
   const START = -Math.PI / 2;
   const angles = nodes.map((_, i) => START + (i * TAU) / 6);
   let radius = 0, cx = 0, cy = 0, raf = 0, last = 0, clock = 0;
-  let userPaused = false, hoverPaused = false, focusPaused = false;
+  let userPaused = false;
 
   const place = () => {
     for (let i = 0; i < nodes.length; i++) {
@@ -725,7 +726,7 @@
     }
   };
 
-  const shouldPause = () => userPaused || hoverPaused || focusPaused || document.hidden;
+  const shouldPause = () => userPaused || document.hidden;
   const frame = (t) => {
     raf = 0;
     if (!api.active) return;
@@ -778,17 +779,19 @@
     start();
   };
 
+  let hovered = null;
+  const focusedNode = () => { const el = document.activeElement; return el && el.closest && el.closest(".orbit-node") ? el : null; };
   for (const a of nodes) {
-    a.addEventListener("pointerenter", () => { hoverPaused = true; setCaption(a); });
-    a.addEventListener("pointerleave", () => { hoverPaused = false; setCaption(null); });
-    a.addEventListener("pointercancel", () => { hoverPaused = false; setCaption(null); });
+    a.addEventListener("pointerenter", () => { hovered = a; setCaption(a); });
+    a.addEventListener("pointerleave", () => { if (hovered === a) hovered = null; if (!focusedNode()) setCaption(null); });
+    a.addEventListener("pointercancel", () => { if (hovered === a) hovered = null; if (!focusedNode()) setCaption(null); });
     a.addEventListener("touchstart", () => { setCaption(a); }, { passive: true });
   }
   nav.addEventListener("focusin", (e) => {
     const n = e.target && e.target.closest && e.target.closest(".orbit-node");
-    if (n) { focusPaused = true; setCaption(n); }
+    if (n) { setCaption(n); }
   });
-  nav.addEventListener("focusout", (e) => { if (e.target && e.target.closest && e.target.closest(".orbit-node")) { focusPaused = false; setCaption(null); } });
+  nav.addEventListener("focusout", (e) => { if (e.target && e.target.closest && e.target.closest(".orbit-node")) { setCaption(hovered); } });
   if (btn) {
     btn.addEventListener("click", () => {
       userPaused = !userPaused;

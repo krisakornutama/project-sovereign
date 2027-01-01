@@ -3,7 +3,7 @@
 > ที่มา: คำสั่งเจ้าของ 2027-01-01 — "ผมบอกให้แก้ทั้งเว็บเลย วางแผนมาสิ ว่าสิ่งไหนควรพัฒนาให้ดีขึ้น ล้ำขึ้นได้ อีกอย่างคุณเห็นภาพดาวเทียมด้านหลังมั้ย ปกติมันขยับได้ ตอนนี้มันดันขยับไม่ได้ ไม่รู้ไอโง่ตัวไหนมันไปเปลี่ยน วางแผนพัฒนามา ผมจะให้ agent อย่าง glm 5.3 ดำเนินการต่อ"
 > repo เว็บ: `krisakornutama/project-sovereign` (worktree `sovereign-site-wt`, branch `ai/land-design-tool` = `main`) · เว็บจริง <https://sovereignoriginshop.dpdns.org/>
 > ต่อจาก: PLAN-007 (Sovereign Deck, `e2588e0`) · PLAN-008 (Living Interface, `8fae385`) · PLAN-008b (ถอด living ออกจาก GPU path + SW network-first, `b990a50`)
-> สถานะ ณ 1 ม.ค. 2027: audit **293 ข้อ · PASS 293 / FAIL 0** · `sw.js` v23 · CI "Audit site" + "pages build and deployment" เขียว · live ยืนยันแล้ว (P0 และ P1.4 done)
+> สถานะ ณ 1 ม.ค. 2027: audit **294 ข้อ · PASS 294 / FAIL 0** · `sw.js` v24 · CI "Audit site" + "pages build and deployment" เขียว · live ยืนยันแล้ว (P0 และ P1.4 done)
 > **มติเจ้าของ 1 ม.ค. 2027 (ตอบครบแล้ว — ห้ามถามซ้ำ ดู §8):** แกนกลาง = **แกน 3D จริง** · มือถือ = **วงโคจรเล็กที่หมุนได้** · หน้าแรกเดสก์ท็อป pixel-diff < 2% · ไอคอนแอป 192/512 จาก `favicon.svg` · RUM เงียบไว้จนกว่าเจ้าของตั้ง endpoint · `demo.gif` เปลี่ยนเป็นวิดีโอได้
 > ผู้ลงมือ: **GLM 5.3** (ทำตามลำดับ P0 → P6 · ห้ามข้าม P0)
 
