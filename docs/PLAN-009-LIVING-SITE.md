@@ -89,7 +89,7 @@
 
 | เฟส | ขอบเขต | สถานะ | หลักฐาน |
 |---|---|---|---|
-| P0 | ฉาก 3D วิ่งลื่น + `window.__scene__` + ตัวคุมคุณภาพสั่ง CSS + audit 4 checks | done 1 ม.ค. 2027 | red-first: focused run 4/4 FAIL (`.freebuff/logs/plan-009-p0-red-focused.log` + full-run `plan-009-p0-red.log` จับ `PLAN-008 orbit motion` FAIL จาก hasCore ใหม่) · แก้ตามมติเจ้าของ (แกน 3D จริง · ถอด `.orb-sat` · SVG rings · governor · fallback 3.5s) · วัดจริงบน SwiftShader: fps 13.9 → 25 · ratio 0.5 → 0.63 · core ตรง center วง (≤ 40px) · หมายเหตุ floor ตามชนิด GPU อยู่ด้านล่าง |
+| P0 | ฉาก 3D วิ่งลื่น + `window.__scene__` + ตัวคุมคุณภาพสั่ง CSS + audit 4 checks | done 1 ม.ค. 2027 | commit `198990f` (push main + branch) · CI Audit site run `53075473409` ✅ + pages deploy `53075472021` ✅ · audit local **292/292 AUDIT CLEAN exit 0** (green log `.freebuff/logs/plan-009-p0-green.log` · red-first `.freebuff/logs/plan-009-p0-red-focused.log` 4/4 FAIL + `plan-009-p0-red.log`) · live verify: sw v22 · ด่าน 292 · ดาวเทียมขยับ 128px/1.2s · **core ตรง center วง 3px** · ปุ่มหยุด/เล่นทำงาน · reduced-motion = poster นิ่ง · 0 error · หมายเหตุ floor ตามชนิด GPU อยู่ด้านล่าง |
 | P1 | เปลือกเดียว 53 หน้า + Command Palette `⌘K` + Speculation Rules | todo | — |
 | P2 | `tokens.css` + ยกเครื่องหน้าดีไซน์เก่า (shop/pos/demo/land-design/buy/projects …) | todo | — |
 | P3 | PWA ครบ: precache 53/53 + manifest shortcuts/icons + update toast | todo | — |
