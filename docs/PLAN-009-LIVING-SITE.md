@@ -1,0 +1,373 @@
+# PLAN-009 · Living Site 2.0 — ฉาก 3D วิ่งลื่น · เปลือกเดียว 53 หน้า · Command Palette · ออฟไลน์ครบ
+
+> ที่มา: คำสั่งเจ้าของ 2027-01-01 — "ผมบอกให้แก้ทั้งเว็บเลย วางแผนมาสิ ว่าสิ่งไหนควรพัฒนาให้ดีขึ้น ล้ำขึ้นได้ อีกอย่างคุณเห็นภาพดาวเทียมด้านหลังมั้ย ปกติมันขยับได้ ตอนนี้มันดันขยับไม่ได้ ไม่รู้ไอโง่ตัวไหนมันไปเปลี่ยน วางแผนพัฒนามา ผมจะให้ agent อย่าง glm 5.3 ดำเนินการต่อ"
+> repo เว็บ: `krisakornutama/project-sovereign` (worktree `sovereign-site-wt`, branch `ai/land-design-tool` = `main`) · เว็บจริง <https://sovereignoriginshop.dpdns.org/>
+> ต่อจาก: PLAN-007 (Sovereign Deck, `e2588e0`) · PLAN-008 (Living Interface, `8fae385`) · PLAN-008b (ถอด living ออกจาก GPU path + SW network-first, `b990a50`)
+> สถานะ ณ 1 ม.ค. 2027: audit **288 ข้อ · PASS 286 / FAIL 0** · `sw.js` v21 · CI "Audit site" + "pages build and deployment" เขียว · live ยืนยันแล้ว
+> ผู้ลงมือ: **GLM 5.3** (ทำตามลำดับ P0 → P6 · ห้ามข้าม P0)
+
+---
+
+## 1. บทสรุปสำหรับเจ้าของ (อ่าน 60 วินาที)
+
+**เรื่อง "ดาวเทียมด้านหลังไม่ขยับ" — ไม่มีโค้ดฉาก 3D ตัวไหนถูกเปลี่ยนจนตาย** (พิสูจน์แล้ว: ฉากยังเรนเดอร์และดาวเทียมยังโคจร — ดู §2) สิ่งที่เปลี่ยนคือ **ชั้น CSS ที่วางทับอยู่บนฉาก** ตั้งแต่ PLAN-007 P2 แล้วซ้ำด้วย PLAN-008:
+
+1. วงโคจร CSS ขนาด 540×540 วางทับ "แกนกลาง" ของฉาก 3D ตรงจุดเป๊ะ (แกน CSS `.orb-core` + ดาวเทียม `.orb-sat` ทับแกนและดาวเทียม WebGL) → ที่ตาเห็นกลายเป็นวงโคจร CSS ไม่ใช่วงโคจร 3D
+2. ชั้นทับนี้กินเวลาเฟรมไป **~44%** (13.9 → 24.9 fps เมื่อซ่อน `.orbit-nav`) และ `backdrop-filter` กินเพิ่มอีก **~28%** (24.9 → 35.8 fps) → ตัวคุมคุณภาพของฉากลดความละเอียดลงจนสุด (1280×800 → 768×480) และปิด bloom → บนเครื่องช้ากว่าเครื่องทดสอบ ฉากกลายเป็นสไลด์โชว์ = "ไม่ขยับ"
+3. ไม่มีเทสต์ไหนเฝ้าฉาก 3D เลย — audit ตรวจแค่ตำแหน่งปุ่ม 6 วง (2D) ⇒ ของพังเงียบได้
+
+**แผน 7 เฟส (รายละเอียด §5):**
+
+| เฟส | ทำอะไร | ผลที่เจ้าของเห็น | เกณฑ์ผ่าน |
+|---|---|---|---|
+| **P0** | ปลุกฉาก 3D: เลิกทับแกน 3D ด้วย CSS, ตัด blur/box-shadow/conic-gradient ออกจากเส้น GPU, ตัวคุมคุณภาพสั่ง CSS ถอยเอง, เพิ่ม `window.__scene__` | ดาวเทียมหลังโคจรลื่นเหมือนก่อน + ปุ่มวงโคจรยังหมุน | fps กับฉาก ≥ 24 (ตอนนี้ 13.9) · overlay cost ≤ 20% · canvas ไม่ลดต่ำกว่า 1024×640 ใน 10 วิแรก · audit +3 checks |
+| **P1** | เปลือกเดียวทุกหน้า (`shell.js` + `shell.css`) + **Command Palette `⌘K / Ctrl+K`** ใช้ได้ทุกหน้า + Speculation Rules (เปลี่ยนหน้าทันที) | ทุกหน้ามีเมนู/ค้นหา/ปุ่มเดียวกัน กด `Ctrl+K` พิมพ์ชื่อเครื่องมือแล้วไปได้เลย | 53/53 หน้ามี shell · palette เปิด/ค้น/Enter/Esc ผ่าน Playwright · audit +2 |
+| **P2** | `tokens.css` (สี/ระยะ/รัศมี/ตัวอักษร/โฟกัส) + ยกเครื่องหน้าที่ยังเป็นดีไซน์เก่าทีละหน้า (เริ่มจากคนใช้บ่อย: shop → pos → demo → land-design → buy → projects) | หน้าตาเป็นภาษาเดียวกันทั้งเว็บ ไม่ใช่ 3 หน้าหลักสวยแล้วที่เหลือคนละรุ่น | ทุกหน้าอ้าง tokens · ไม่มี overflow · ภาพก่อน/หลังเก็บใน `evidence/` · audit +1 |
+| **P3** | PWA/ออฟไลน์ครบ: precache ครบ 53 หน้า (ขาดอยู่ 14), manifest มี shortcuts + ไอคอน 192/512, แจ้งเตือน "มีเวอร์ชันใหม่ — โหลดใหม่" | ปิดเน็ตแล้วเปิดหน้าไหนก็ได้ครบ · ติดตั้งเป็นแอปแล้วมีทางลัด · อัปเดตแล้วรู้ทันทีไม่ต้องเดา | precache 53/53 · manifest shortcuts ผ่าน · toast update ทำงาน · audit +3 |
+| **P4** | กวาด motion + a11y ทั้ง 53 หน้า: ทุกแอนิเมชันต้องมี `prefers-reduced-motion` counterpart, ปุ่ม ≥ 44px บนมือถือ, contrast ผ่าน, `forced-colors` | คนตั้งค่าลดการเคลื่อนไหว/ใช้คีย์บอร์ด/จอเล็ก ใช้ได้ครบทุกหน้า | audit +4 |
+| **P5** | งบน้ำหนักต่อหน้า + RUM first-party (LCP/CLS/INP เข้า endpoint เจ้าของ) + ตัดของหนัก (`demo.gif` 1MB, `land-design.js` 216KB, inline CSS 43KB) | หน้าเปิดเร็วขึ้น กลับมาดูตัวเลขจริงได้ว่าหน้าไหนช้า | งบผ่าน 8 หน้าหลัก · track.js ส่ง metric จริง · audit +2 |
+| **P6** | เอกสาร/คิว/เผยแพร่: README, changelog th/en, อัปเดตตัวเลข "ด่านตรวจอัตโนมัติ N ข้อ" หน้าแรก, คิว `SITE-RETURN-023+` | ประวัติครบ ทุกอย่างมีหลักฐาน | audit เขียว → CI เขียว → live ตรวจแล้ว → คิว append |
+
+> **หลักคิด 5 ข้อ (ห้ามหลุดทุกเฟส)**
+> 1. **ใช้งานง่ายก่อนล้ำ** — 1 งานหลักต่อหน้า, ปุ่มหลักปุ่มเดียวชัด, ไทย-first, คีย์บอร์ดใช้ได้, ป้ายบอกความจริง
+> 2. **ล้ำด้วยของจริง** — ทุก effect ต้องวัดได้ (fps/px/ms) และมีเทสต์ใน `scripts/audit.js` คุม (red-first เสมอ)
+> 3. **เปลือกเดียว** — เมนู/ค้นหา/สถานะ มาจาก `shell.js` ชุดเดียวทุกหน้า ไม่ copy ต่อหน้า
+> 4. **ของเดิมที่พิสูจน์แล้วห้ามพัง** — 288 ด่านเดิมต้อง PASS ครบ + เพิ่มด่านใหม่เท่านั้น ห้ามลบ/ผ่อนด่านเดิม
+> 5. **ไม่อวด** — ไม่มีรีวิว/ตัวเลขโซเชียลโพรฟ/streak/ข้อมูลปลอม · ตัวเลขหน้าแรกต้องเท่ากับจำนวนด่านจริงเสมอ
+
+---
+
+## 2. วินิจฉัย "ดาวเทียมด้านหลังไม่ขยับ" (หลักฐานจริง 1 ม.ค. 2027)
+
+### 2.1 สิ่งที่วัดได้ (live + Chromium headless 1280×800, `chrome-headless-shell-1255`)
+
+| ข้อสังเกต | หลักฐาน |
+|---|---|
+| ฉาก 3D **ยังบูตและยังเรนเดอร์** | `gl-ready` + `window.LUMEN` = true · canvas 1280×800 · `requestAnimationFrame` เดิน · uniform matrix เปลี่ยนทุกวินาที |
+| **ดาวเทียม WebGL ยังโคจรจริง** | ซ่อน DOM ทั้งหมดแล้วถ่าย `hero-gl-only-a/b.png` ห่างกัน 2.5 วิ — ดาวเทียมฟ้า (587,401)→(655,395) · ดาวเทียมขาว (955,242)→(838,627) |
+| **แต่ fps ต่ำมาก** | rAF เฉลี่ย: หน้าปกติ **13.9 fps** · ซ่อน `.orbit-nav` → **24.9** · ปิด `backdrop-filter` ด้วย → **35.8** · ซ่อน canvas → **60** |
+| **ตัวคุมคุณภาพลดจนสุดแล้ว** | canvas 1280×800 → 1024×640 → 819×512 → 768×480 ใน ~10 วิ (quality floor 0.6) และ `useBloom=false` |
+| **ชั้น CSS ทับแกน 3D ตรงเป๊ะ** | `.orbit-nav` 540×540 อยู่ที่ center x≈1023 · แกน WebGL อยู่ ~(950–1000, 390) · `.orb-core` (วงเรืองแสง 26% = 140px + จุดอำพัน) วาดทับแกน WebGL · `.orb-sat` (จุดฟ้า/อำพัน) ทับดาวเทียม WebGL |
+| **ชั้นทับมีงาน raster ทุกเฟรม** | `.orbit-node` 6 ปุ่ม + `.orb-pause` ใช้ `backdrop-filter: blur(10px/8px)` เหนือ canvas ที่ขยับทุกเฟรม · `.orb-core` แอนิเมต `box-shadow` (paint) · `::before` เป็น `repeating-conic-gradient` + `mask` หมุนทุกเฟรม · `.orb-sweep` เป็น `conic-gradient` + `mask` หมุน |
+| **ไม่มีเทสต์เฝ้าฉาก** | audit 288 ข้อ ตรวจ `.orbit-node` (2D) 6 ตัว แต่ไม่มี check ใดวัดว่าดาวเทียม WebGL ขยับ หรือ fps ต่ำแฟลก |
+
+ภาพหลักฐาน (ถ่ายจากเว็บสด 1 ม.ค. 2027 · 1280×800):
+
+- [`plan-009/before-hero.jpg`](plan-009/before-hero.jpg) — หน้าจริงตอนนี้: ฉาก 3D อยู่ข้างหลังวง Orbit Nav (ปุ่ม 6 ใบ + แกน CSS + วง ticks ทับอยู่)
+- [`plan-009/before-gl-only.jpg`](plan-009/before-gl-only.jpg) — ฉาก 3D ล้วน (ซ่อน DOM ทั้งหมด): เห็นวงโคจรและดาวเทียมของฉากจริงชัดเจน — แกนอยู่ที่ ~x930 ขณะที่ center ของ `.orbit-nav` อยู่ที่ ~x1023 (ไม่ตรงกัน ~90px) และ canvas ถูกบีบลงเหลือ 1024×640 ภายใน 8 วินาที
+
+### 2.2 ใครเปลี่ยนอะไร (git)
+
+- `0eddc79` / `e2588e0` **PLAN-007 P2** — สร้าง `Orbit Nav` 540×540 ทับแกน 3D (tick ring conic-gradient + dashed ring + 6 ปุ่ม + `backdrop-filter: blur(10px)`)
+- `8fae385` **PLAN-008** — เพิ่ม `.orb-core` (pulse `box-shadow`), `.orb-sweep`, `.orb-sat` ทับแกน/ดาวเทียม 3D + `.orb-pause` (`backdrop-filter: blur(8px)`)
+- `b990a50` **PLAN-008b** — ถอด living ออกจากหน้า `#gl` (ถูกทางแล้ว) แต่ **ไม่ได้แตะชั้น `.orbit-nav`** ที่ยังกิน 44% ของเฟรม
+
+**สรุป:** ไม่มีโค้ดฉาก 3D ถูกแก้ให้หยุด — โค้ดฉากยังหมุนเหมือนเดิม (พิสูจน์ §2.1) แต่ (ก) CSS วางทับจน "สิ่งที่ตาเห็น" ไม่ใช่ 3D และ (ข) ภาระ GPU จากชั้นทับทำให้ฉากถูกบีบลงเหลือ 0.6 + ไม่มี bloom — บนเครื่องที่ช้ากว่าเครื่องทดสอบก็กลายเป็นภาพนิ่งในความรู้สึก
+
+### 2.3 บทเรียนที่ต้องฝังเป็นด่าน
+
+- **ห้ามมี motion ที่ไม่มีเทสต์** — ทุกครั้งที่เพิ่มของขยับ ต้องมี check วัด `px`/`fps` ของของนั้น
+- **ห้ามวาง `backdrop-filter` / แอนิเมต `box-shadow` / gradient+mask หมุน ทับ WebGL canvas** — ตรวจด้วย source check ใน audit
+- **ตัวคุมคุณภาพต้องสั่ง DOM ถอยได้ ไม่ใช่ลดแค่ resolution ของตัวเอง** (`html.perf-lite`)
+
+---
+
+## 3. กติกาที่ผูกอยู่ (เหมือน PLAN-007 · อ่านซ้ำทุกครั้ง)
+
+- `AGENTS.md`: backup ก่อนแก้ (`git commit`), minimal change, ห้ามลบ/เปลี่ยน signature ฟังก์ชันเดิม, **ทุกไฟล์อยู่บน E: เท่านั้น**, ไม่ force push
+- Cold Soak: **ห้าม restart/deploy/migrate โปรเจ็กหลัก** (`sovereign-os`) · งานนี้แตะแค่ repo เว็บ static · **ห้ามแตะ `sovereign-os/infra/.env`**
+- ไม่เพิ่ม dependency ใหม่ (ถ้าจำเป็นต้องถามเจ้าของก่อน) · ไม่เพิ่ม third-party script/โฆษณา · ไม่เก็บคุกกี้/ส่งข้อมูลออกนอกเครื่องนอกจาก `track.js` first-party ที่มีอยู่
+- **ด่านตรวจ (`scripts/audit.js`) คือ test suite ของ repo นี้** — ทุกฟีเจอร์ใหม่ ต้องเขียน check ก่อนแก้ (red-first: เห็น FAIL ก่อน แล้วค่อยแก้จน PASS) · **ห้ามลบ/แก้ข้อความด่านเดิมให้อ่อนลง** (เพิ่มได้อย่างเดียว)
+- ตัวเลข `ด่านตรวจอัตโนมัติ N ข้อ` ใน `index.html` ต้องเท่ากับ `passes + failures + 2` เสมอ (audit ตรวจอยู่แล้ว) — อัปเดตทุกครั้งที่จำนวน check เปลี่ยน
+- `node scripts/check-copy.mjs` ต้อง PASS 54 ไฟล์ (ภาษาไทย/คำสะกด/ระยะห่าง)
+- ทุกเฟส: commit + push → CI เขียว → ตรวจเว็บสด → append entry ใหม่ `SITE-RETURN-02x` ใน `E:\My work\Project Sovereign Origin\docs\LIVING-QUEUE.md` (append-only)
+
+---
+
+## 4. สถานะเฟส (อัปเดตตารางนี้ทุกครั้งที่ push ขึ้น GitHub — ห้ามลบแถว)
+
+| เฟส | ขอบเขต | สถานะ | หลักฐาน |
+|---|---|---|---|
+| P0 | ฉาก 3D วิ่งลื่น + `window.__scene__` + ตัวคุมคุณภาพสั่ง CSS + audit 3 checks | todo (GLM 5.3) | — |
+| P1 | เปลือกเดียว 53 หน้า + Command Palette `⌘K` + Speculation Rules | todo | — |
+| P2 | `tokens.css` + ยกเครื่องหน้าดีไซน์เก่า (shop/pos/demo/land-design/buy/projects …) | todo | — |
+| P3 | PWA ครบ: precache 53/53 + manifest shortcuts/icons + update toast | todo | — |
+| P4 | Motion + a11y sweep ทั้ง 53 หน้า | todo | — |
+| P5 | งบน้ำหนักต่อหน้า + RUM first-party + ตัดของหนัก | todo | — |
+| P6 | เอกสาร/คิว/changelog/เผยแพร่ | todo | — |
+
+---
+
+## 5. รายละเอียดแต่ละเฟส (ทำตามลำดับ · แต่ละเฟส = 1 commit (+1 docs) + 1 คิว entry)
+
+### P0 — ปลุกฉาก 3D ให้วิ่งลื่นและมีเทสต์คุม (ทำก่อนทุกอย่าง)
+
+**เป้าหมาย:** ดาวเทียม WebGL โคจรลื่นและ **มองเห็นได้** · ปุ่ม Orbit Nav 6 ตัวยังหมุน/หยุด/เล่นได้เหมือนเดิม · fps กลับมา · มี API ให้เทสต์วัดฉากได้
+
+**P0.1 — เพิ่ม API วัดฉาก (`future-scene.js`, ต่อจาก `window.LUMEN = ...` บรรทัด ~385)**
+```js
+/* PLAN-009: observable scene — every motion claim is testable */
+let framesTotal = 0, fpsEMA = 16, governor = 0;
+const _v = new THREE.Vector3();
+const beadPx = (bead) => { bead.getWorldPosition(_v); _v.project(camera);
+  return { x: Math.round((_v.x * 0.5 + 0.5) * innerWidth), y: Math.round((-_v.y * 0.5 + 0.5) * innerHeight) }; };
+window.__scene__ = {
+  get frames() { return framesTotal; }, get t() { return t; }, get fps() { return fpsEMA; },
+  get quality() { return quality; }, get bloom() { return useBloom; }, get active() { return active; },
+  get governor() { return governor; },
+  beads: () => ({ a: beadPx(beadA), b: beadPx(beadB) }),
+  /* test hook: force a governor level without waiting for a slow GPU (0 = auto) */
+  forceGovernor: (n) => { governor = n; applyGovernor(); }
+};
+```
+ใน `frame()` ทันทีหลัง `const dt = ...`: `fpsEMA = fpsEMA * 0.9 + (1 / Math.max(dt, 1e-4)) * 0.1;` · และหลัง `if (!active) return;` เพิ่ม `framesTotal++;` (นับเฉพาะเฟรมที่เรนเดอร์จริง)
+ใน `adapt()`: คำนวณ `level = avg > 1/50 ? 2 : avg > 1/45 ? 1 : 0` (ขึ้นทันที · ลดลงเมื่อ `avg < 1/55` ติดกัน 2 หน้าต่าง) → `governor = level; applyGovernor()` — ต้องประกาศ `function applyGovernor()` ก่อน `frame()` เรียกใช้ (hoisted ได้ถ้าเป็น `function` declaration)
+
+**P0.2 — ตัวคุมคุณภาพสั่ง DOM ถอย (`applyGovernor()`)**
+```js
+function applyGovernor() {
+  const el = document.documentElement;
+  el.classList.toggle('perf-lite', governor >= 1);
+  el.classList.toggle('perf-min', governor >= 2);
+}
+```
+- `level 1` (`html.perf-lite`): ปิด `backdrop-filter` ของ `.orbit-node/.orb-pause/.nav`, หยุด `orbCore` pulse, หยุด tick ring หมุน
+- `level 2` (`html.perf-min`): เพิ่ม — ซ่อน `.orb-sweep`, ซ่อน `.orbit-nav::before` (tick ring), ลด `quality` ต่อ
+- ต้องลบ `perf-lite/perf-min` ออกตอน `forceGovernor(0)` / ตอนโหลดหน้าใหม่
+
+**P0.3 — ตัดงาน raster ออกจากชั้นทับถาวร (`future-home.css`)**
+1. `.orbit-node` (บรรทัด ~756) และ `.orb-pause` (~772): **เอา `backdrop-filter` ออก** → ใช้พื้นทึบแสงเกือบ (`background: rgb(10 12 16/.92)` / `rgb(8 12 18/.9)`) + `box-shadow: inset 0 1px 0 rgb(255 255 255/.06)` (ยังดูเป็นแคปซูลแก้วเหมือนเดิม แต่ cheap)
+2. `.orb-core` (~739): เลิกแอนิเมต `box-shadow` — แอนิเมต **`opacity`/`transform` ของ `::before`/`::after`** ที่มี box-shadow นิ่ง (composited, ไม่ paint)
+3. `.orbit-nav::before` tick ring (~728): เปลี่ยนจาก `repeating-conic-gradient` + `mask` ที่หมุน → **ภาพนิ่งที่ทำครั้งเดียว**: `<img src="media/orbit-ticks.svg" alt="" aria-hidden="true">` (หรือ CSS `background:url(...)`) แล้วหมุนด้วย `transform` อย่างเดียว + `will-change: transform` (raster ครั้งเดียว)
+4. `.orb-sweep` (~747): เหมือนกัน — ทำเป็น SVG/PNG นิ่ง (`media/orbit-sweep.svg`) หมุน transform (ถ้า `mask` ยังกิน เวลา ให้ใช้ radial-gradient จางขอบมาแล้วในภาพ)
+5. **เลิกทับแกน 3D ด้วยแกน CSS**: ตัดสินใจ (แนะนำ): เก็บ `.orb-core` ไว้แค่ "วงแหวนบาง 1px + จุดอำพันเล็ก" (ไม่ใช่จานเรืองแสงทึบ) แล้ว **เลื่อนฉาก 3D ให้แกนอยู่กลางวง Orbit Nav** — ใน `future-scene.js` ตอน desktop hero ตั้ง `tx` ให้ projected world(0,0,0) ตรงกับ center ของ `.orbit-nav` (คำนวณจาก `getBoundingClientRect` แบบเดียวกับที่ orbit engine ทำใน `future-home.js` บรรทัด ~744–758) — หรือกลับกัน: เก็บฉากไว้ที่เดิมแล้วเลื่อน `.orbit-nav` ให้ center ตรงกับ projected orb
+   - **ด่านตรวจต้องบังคับ**: projected แกน 3D (`__scene__`) ต้องอยู่ในรัศมี ≤ 40px ของ center `.orbit-nav` ที่ 1280/1440/1920 px
+
+**P0.4 — fallback (WebGL ไม่มี / reduced-motion)**
+- ลด timeout poster 8 s → **3.5 s** (`future-home.js` บรรทัด ~72) · เก็บ 2D satellite loop ไว้เหมือนเดิม · `showOrbPoster` เพิ่ม `window.__orbFallback__ = { poster: true, sats: satRaf > 0 }` เพื่อให้เทสต์ดูได้
+- `prefers-reduced-motion`: ยังเป็นภาพนิ่งตามเดิม (ห้ามเปลี่ยน)
+
+**P0.5 — ด่านตรวจใหม่ 3 ข้อ (`scripts/audit.js`, เขียนก่อนแก้ให้ FAIL ก่อน)**
+1. `PLAN-009 scene motion: the WebGL satellites really orbit` — เปิด index 1280×800 · รอ `gl-ready` ≤ 6 วิ · อ่าน `__scene__.beads()` 2 ครั้งห่างกัน 1.2 วิ → อย่างน้อยหนึ่งดาวเทียมขยับ ≥ 18px · `frames` เพิ่มขึ้น · `fps ≥ 12` (ใน headless ต้องผ่อน) · ไม่มี pageerror
+2. `PLAN-009 scene overlay budget` — วัด rAF เฉลี่ย 2.5 วิ ปกติ vs ซ่อน `.orbit-nav{display:none}` → ratio ≥ 0.78 (ปัจจุบัน 13.9/24.9 = 0.56 = FAIL ก่อนแก้) · source: `.orbit-node`/`.orb-pause` ไม่มี `backdrop-filter:` · ไม่มี `@keyframes` ที่แอนิเมต `box-shadow` ใน future-home.css · ไม่มี `repeating-conic-gradient` บน `.orbit-nav::before`
+3. `PLAN-009 scene governor` — เรียก `__scene__.forceGovernor(1)` → `html.perf-lite` จริง, computed `backdrop-filter` ของ `.orbit-node` = `none`, tick ring `animation-name` = `none` · `forceGovernor(2)` → `html.perf-min` · `forceGovernor(0)` → ล้างออก · หลังล้าง class ต้องกลับมาเหมือนก่อน
+- เพิ่ม check อีก 1 (ถ้าทำได้ใน audit เดียว): `PLAN-009 orbit-nav centre aligns with the 3D core` — projected orb ↔ orbit-nav center ≤ 40px (1280 และ 1440)
+
+**เกณฑ์ผ่าน P0:** audit PASS หมด + 3–4 check ใหม่ · fps ปกติ ≥ 24 (ปัจจุบัน 13.9) · canvas ไม่ลดต่ำกว่า 1024×640 ใน 10 วิแรก (ปัจจุบัน 768×480) · push/CI เขียว/ตรวจ live (`__scene__.beads()` ขยับ ≥ 18px/วิ, `.orbit-nav` ปุ่มยังหมุนและหยุด/เล่นได้)
+
+**ไฟล์:** `future-scene.js`, `future-home.css`, `future-home.js`, `media/orbit-ticks.svg` + `media/orbit-sweep.svg` (ใหม่), `scripts/audit.js`, `index.html` (ตัวเลขด่าน), `sw.js` (bump + precache ไฟล์ใหม่), `README.md`, `changelog.html` + `changelog-en.html`
+
+---
+
+### P1 — เปลือกเดียวทุกหน้า + Command Palette `⌘K`
+
+**เป้าหมาย:** เปิดหน้าไหนก็เจอเมนูและช่องค้นหาแบบเดียวกัน · พิมพ์ `Ctrl+K` (หรือ `⌘K`) → ค้นทั้งเว็บแล้วกระโดดไปได้ทันที · เปลี่ยนหน้ารู้สึกทันที (Speculation Rules)
+
+**P1.1 — `shell.css` + `shell.js` (ใหม่ ไม่มี dependency)**
+- แถบบน (`<header class="sh-bar">`): โลโก้ Sovereign Origin → `/` · ลิงก์หลัก 4: เครื่องมือ (`tools.html`) · งานของฉัน (`my.html`) · ค้นหา (`search.html`) · ราคา (`buy.html`) · ปุ่มขวา: **`⌘K` ค้นหา/คำสั่ง** + สลับภาษา (ถ้าหน้านั้นมีคู่ `-en`) + ปุ่ม "ติดตั้งแอป" (เรียก `pwa.js` ที่มีอยู่)
+- ห้ามสร้างซ้ำกับ `.rail` เดิม (19 หน้า) — บนหน้าที่ยังมี rail ให้ `shell.js` ต่อยอด: ปุ่ม ☰ เดิมเปิด drawer เดิม, shell เป็นแถบบนของหน้าเท่านั้น · หน้าที่ยังมี header เดิมของตัวเอง **ต้องลบ header เดิมใน commit เดียวกัน** (ทำทีละ 5–8 หน้า ต่อ commit ย่อย)
+- โครงเดิมทุกข้อ: skip link, `<main id="main">`, `h1` เดียว, `lang`, meta ครบ (audit เดิมบังคับอยู่)
+- ทุกหน้า `<link rel="stylesheet" href="/shell.css">` + `<script src="/shell.js" defer></script>` ต่อท้าย `living.js`
+
+**P1.2 — Command Palette (ใน `shell.js`)**
+- เปิดด้วย `Ctrl+K` / `⌘K` / `/` (เมื่อไม่ได้โฟกัส input) · ปุ่มในแถบบน · ปิด Esc/คลิกนอก · `<dialog>` หรือ `role="dialog" aria-modal="true"` + focus trap + คืน focus เดิม
+- แหล่งข้อมูล: **`/search-index.json`** (ใหม่ — สร้างด้วย `scripts/gen-search-index.mjs` จากทุกหน้า: title, h1, description, กลุ่ม (หน้า/เครื่องมือ/นโยบาย) — commit ไฟล์ + ใส่ PRECACHE) · ค้นแบบ substring ไทย/อังกฤษ ไม่สนตัวพิมพ์ · ลูกศรขึ้น/ลง + Enter ไป · แสดง 8 รายการแรก + "ดูทั้งหมดในหน้าค้นหา"
+- คำสั่งลัด (actions): ไปหน้าทั้ง 9 เครื่องมือ · เปิด/ปิดการเคลื่อนไหว (`localStorage` `sovereign_motion` → เพิ่มคลาส `reduce-motion` ที่ `<html>`; ต้องต่อเข้ากับ `living.js` และ orbit engine) · คัดลอกอีเมลซัพพอร์ต · ไปหน้าค้นหา
+- `search.html` ต้องใช้ index เดียวกันได้ (หรืออย่างน้อยต้องไม่พัง — audit เดิม `widget search: runtime index built from all pages` ต้อง PASS)
+- **Speculation Rules**: `shell.js` แทรก `<script type="speculationrules">` (prefetch `moderate` สำหรับลิงก์ในเว็บ, prerender เฉพาะ `tools.html`, `my.html`, `buy.html`) — ถ้าเบราว์เซอร์ไม่รองรับก็ข้าม
+
+**P1.3 — ด่านตรวจใหม่ 2 ข้อ**
+1. `PLAN-009 shell on every page` — 53/53 หน้ามี `/shell.css` + `/shell.js` · ทุกหน้ามี `<header class="sh-bar">` ที่มองเห็นได้ (ไม่ซ้อนกับ header เดิม) · ลิงก์ 4 หลักชี้ไฟล์จริง · ไม่มี overflow 390px · ไม่มี console/page error
+2. `PLAN-009 command palette` — `Ctrl+K` เปิด dialog · กด Esc ปิด · พิมพ์ "ที่ดิน" → เห็น `land-design.html` ในรายการ · Enter → ไปหน้านั้นจริง · ลูกศรเลือกได้ · คืน focus ตอนปิด · palette มี `aria-modal` · ไม่มี error
+
+**เกณฑ์ผ่าน P1:** audit PASS + 2 check · ทุกหน้าโหลดได้ 200 · `search.html` audit เดิม PASS · screenshot หน้าตัวอย่าง 4 หน้า (index/tools/my/shop) + มือถือ 390px · `gen-search-index.mjs` รันซ้ำแล้วไฟล์ไม่เปลี่ยน (deterministic)
+
+**ไฟล์:** `shell.css`, `shell.js`, `scripts/gen-search-index.mjs`, `search-index.json` (ใหม่), 53 `*.html`, `scripts/audit.js`, `sw.js`, `changelog*`, README
+
+---
+
+### P2 — Design tokens กลาง + ยกเครื่องหน้าดีไซน์เก่า
+
+**เป้าหมาย:** ตาข้างเดียวต้องรู้ว่าเป็นเว็บเดียวกัน — ทุกหน้าใช้สี/ระยะ/รัศมี/ตัวอักษร/โฟกัสจากชุดเดียว ไม่ใช่ CSS inline หลายสำเนา
+
+**P2.1 — `tokens.css` (ใหม่)**
+- ตัวแปร: `--bg:#04060b`, `--panel:rgb(17 20 27/.82)`, `--line:rgb(160 172 196/.14)`, `--fg`, `--fg-60`, `--fg-50`, `--cyan:#22d3ee`, `--amber:#fbbf24`, `--violet:#a78bfa`, `--green:#45d483`, `--r-card:18–22px`, `--r-pill:999px`, `--sp` 4/8/12/16/24/32/48, `--font`, `--mono` (`"JetBrains Mono","Noto Sans Thai Looped",monospace` — ห้ามลืม Noto), ฟอนต์สเกล `--fs-*`
+- component พื้นฐาน: `.sh-btn` (หลัก/รอง/ผี), `.sh-pill`, `.sh-card`, `.sh-kicker`, `.sh-head`, `:focus-visible` กลาง (`outline:2px solid #67e8f9; outline-offset:2px`)
+- **ห้ามเปลี่ยนค่าสี/ฟอนต์เดิม** — แค่ย้ายของเดิมใน `future-home.css` มาเป็นตัวแปร (หน้าแรกต้องดูเหมือนเดิมทุกพิกเซล)
+- หน้าแรก + tools + my: เปลี่ยนไปใช้ `var(--…)` ทีละจุด แบบ minimal
+
+**P2.2 — ยกเครื่องทีละหน้า (เรียงตามคนใช้จริง)**
+ลำดับ: `shop.html` → `pos.html` → `demo.html` → `land-design.html` → `buy.html` → `projects.html` → `demo-os.html` → `my.html` (polish) → `tools.html` (concept-2 ที่ค้างจาก PLAN-007) → ที่เหลือ (`books/water/farm/livestock/education/iot/guardmini/...`)
+- ต่อหน้า: ใช้ tokens + shell (P1) · ลด CSS inline ที่ซ้ำ (ย้ายเข้า tokens/shell ถ้าใช้ร่วม) · **id/คลาส/ฟังก์ชันเดิมที่ audit เรียกห้ามเปลี่ยน** · เก็บภาพก่อน/หลัง `evidence/plan-009/<หน้า>-{before,after}.png`
+- **หน้าหนัก:** `land-design.html` (inline CSS 43KB) → แยกเป็น `land-design.css` (cache ได้) · `demo.html` (inline JS 51KB) → แยกเป็นไฟล์ js ถ้าไม่พัง test
+
+**P2.3 — ด่านตรวจใหม่ 1 ข้อ**
+`PLAN-009 tokens: every page loads tokens.css and uses no raw duplicate palette` — 53/53 หน้ามี `tokens.css` (ก่อน `</head>` จริง) · ตัวแปรครบ 12 ตัว · หน้าเดโม 6 หน้าแรกใช้ `var(--` ใน CSS หลัก · ไม่มี overflow/ไม่มี error
+
+**เกณฑ์ผ่าน P2:** 6 หน้าหลักยกเครื่องเสร็จ + ภาพ evidence + audit PASS · หน้าแรก pixel-diff (screenshot เทียบก่อน/หลัง) ต้องต่าง < 2% (ต้องไม่เปลี่ยนดีไซน์หน้าแรก)
+
+---
+
+### P3 — PWA / ออฟไลน์ครบ 53 หน้า
+
+**P3.1** `sw.js` PRECACHE: เพิ่ม **14 หน้าที่ขาด** — `404.html`, `buy.html`, `buy-intl.html`, `launch.html`, `order.html`, `pay.html`, `pay-en.html`, `procurement.html`, `reel.html`, `release-verify.html`, `seal.html`, `seal-en.html`, `support.html`, `support-en.html` + `shell.css`, `shell.js`, `search-index.json`, `tokens.css`, `land-design.css`, `media/orbit-ticks.svg`, `media/orbit-sweep.svg` · bump `VERSION` → `sovereign-offline-v22`
+**P3.2** `manifest.webmanifest`: เพิ่ม `id: "/"`, `shortcuts` (เครื่องมือ → `/tools.html`, งานของฉัน → `/my.html`, ขายหน้าร้าน → `/pos.html`), `icons` 192×192 + 512×512 PNG (สร้างจาก `favicon.svg` ด้วยสคริปต์ `scripts/gen-pwa-icons.mjs` — ใช้ Playwright screenshot SVG พื้นหลังโปร่ง/ทึบ) + `screenshots` 2 ใบ (ใช้ภาพ `my.html` กับ `tools.html`)
+**P3.3** update toast: ใน `pwa.js` — `registration.addEventListener('updatefound')` / `navigator.serviceWorker.addEventListener('controllerchange')` → แสดงแท่งล่าง `มีเวอร์ชันใหม่ — โหลดใหม่` (role=status, ปุ่ม reload) · `sw.js` รับ `message {type:'SKIP_WAITING'}` → `self.skipWaiting()` · **ห้าม reload เอง** ต้องให้ผู้ใช้กด
+**P3.4** `offline.html` — หน้า static จริง (ไม่ใช่ string ใน sw.js) แทน `offlinePage()` เมื่อ offline และไม่เจอแคช (ถ้า fetch ไม่ได้จริง ๆ คง fallback เดิมไว้)
+
+**ด่านตรวจใหม่ 3 ข้อ:** `PLAN-009 pwa precache all pages` (53/53 อยู่ใน PRECACHE + ไฟล์ที่ precache มีจริงบน disk) · `PLAN-009 pwa manifest` (shortcuts ≥ 3 ชี้ไฟล์จริง, icons ≥ 2, preview) · `PLAN-009 pwa update toast` (จำลอง `updatefound` → toast ปรากฏ มีข้อความ reload, ไม่ reload เอง, ปิดได้)
+
+**เกณฑ์ผ่าน P3:** precache ครบ · ตัดเน็ต (context.setOffline) แล้วเปิด 6 หน้าตัวอย่างได้ · audit PASS + 3
+
+---
+
+### P4 — Motion + Accessibility sweep ทั้ง 53 หน้า
+
+**P4.1 reduced-motion ครบ:** ทุกหน้า (`<style>` และไฟล์ js/css) ที่มี `animation:`/`@keyframes` ต้องมี `@media (prefers-reduced-motion: reduce)` ปิดหรือลดการเคลื่อนไหว · `living.js` + orbit engine รับ `sovereign_motion` จาก palette (P1) ด้วย
+**P4.2 ปุ่ม/ลิงก์:** บน 390px ทุก `a`/`button`/`[role=button]` ที่มีขนาด ≥ 24px ต้องมี hit area ≥ 44×44 (ตรวจ bounding box)
+**P4.3 contrast:** ตรวจ computed color vs พื้นหลังของ element ข้อความใน `main` หน้าเดโม (index, tools, my, shop, pos, buy) ≥ 4.5:1 (ตัวอักษรใหญ่ ≥ 3:1) — ถ้าไม่ผ่านแก้ token `--fg-50`/`--fg-60`
+**P4.4 forced-colors / prefers-contrast:** `@media (forced-colors: active)` ให้ปุ่ม/ขอบยังเห็นได้ (`border:1px solid CanvasText`) · `prefers-contrast: more` เข้มเส้นขอบ
+**P4.5 keyboard:** skip link มีทุกหน้า (มี check เดิม), Tab ออกไม่ได้จาก dialog (ตรวจ P1), Orbit Nav มี focusable 6 + ปุ่มหยุด (มีแล้ว)
+
+**ด่านตรวจใหม่ 4 ข้อ:** `PLAN-009 motion: every animated page has a reduced-motion path` (static scan: หน้าไหนมี `@keyframes` ต้องมี `prefers-reduced-motion` ในหน้า/ไฟล์ที่โหลด) · `PLAN-009 touch targets ≥ 44px (390px)` · `PLAN-009 contrast main text` · `PLAN-009 forced-colors rules present`
+
+**เกณฑ์ผ่าน P4:** audit PASS + 4 · ไม่มีหน้าไหนมี animation โดยไม่มีทาง reduce
+
+---
+
+### P5 — งบน้ำหนักต่อหน้า + RUM first-party + ตัดของหนัก
+
+**P5.1 งบต่อหน้า:** ขยาย `PLAN-001 budget` ที่วันนี้ตรวจแค่ index → ตารางงบ 8 หน้าหลัก (JS ≤ 300KB, CSS ≤ 80KB, total ≤ 700KB, external host = 0, third-party = 0)
+**P5.2 ของหนัก:**
+- `media/demo.gif` (1,034KB) → `media/demo.mp4` + `media/demo.webm` + `media/demo-poster.jpg` (สร้างจาก GIF ด้วย ffmpeg ถ้ามี หรือ Playwright/`media/reel` ที่มี), `<video muted loop playsinline preload="none" poster>` + ปุ่มเล่น (ไม่ autoplay)
+- `land-design.js` 216KB → ตรวจว่าใช้ module ได้ไหม / lazy-load ส่วนที่ไม่ใช่ first paint (ห้ามเปลี่ยน signature/ฟังก์ชันที่ audit เรียก)
+- `land-design.html` inline CSS 43KB → `land-design.css` (อยู่แล้วใน P2)
+**P5.3 RUM first-party:** `track.js` เก็บ LCP/CLS/INP (PerformanceObserver, `buffered`) + ส่งเป็น beacon ไป endpoint เดียวกับที่ track.js ใช้อยู่ **เฉพาะเมื่อเจ้าของตั้งค่าไว้** (ค่าคงที่ในไฟล์) · ไม่มีคุกกี้/ไม่ระบุตัวตน · หน้า `privacy.html` + `privacy-en.html` ต้องอัปเดตข้อความให้ตรง (มี audit PLAN-002 legal อยู่ — อย่าให้หลุด)
+
+**ด่านตรวจใหม่ 2 ข้อ:** `PLAN-009 budget 8 key pages` · `PLAN-009 rum: track.js exposes lcp/cls/inp and privacy page states it`
+
+**เกณฑ์ผ่าน P5:** งบผ่าน 8 หน้า · `demo.gif` ไม่ถูกโหลดใน first view · audit PASS + 2
+
+---
+
+### P6 — เอกสาร/คิว/เผยแพร่ (ทำทุกเฟส แต่ปิดที่เฟสนี้)
+
+- อัปเดต `README.md` (+ PLAN-009 section), `changelog.html` + `changelog-en.html` (ทุกเฟส), ตัวเลขหน้าแรก
+- `sitemap.xml` ถ้ามีหน้าใหม่ (`node scripts/gen-sitemap.mjs`)
+- `docs/PLAN-009-LIVING-SITE.md` ตาราง §4 สถานะ+หลักฐานทุก commit
+- คิว `SITE-RETURN-023` (P0) … `SITE-RETURN-02x` ต่อ entry ทุกเฟส — append อย่างเดียว ห้ามแก้ของเก่า
+- ตรวจเว็บสดทุกเฟส: `sw.js` version ใหม่, ฟังก์ชันใหม่ทำงาน, ไม่มี error, มือถือ 390px
+
+---
+
+## 6. เทสต์ (audit) ที่ต้องเพิ่ม — สรุป
+
+| เฟส | check ใหม่ | จำนวน | เริ่มจาก |
+|---|---|---|---|
+| P0 | scene motion · overlay budget · governor · orb↔orbit-nav align | 3–4 | 288 → 291/292 |
+| P1 | shell 53 หน้า · command palette | 2 | |
+| P2 | tokens ทุกหน้า | 1 | |
+| P3 | precache ครบ · manifest · update toast | 3 | |
+| P4 | reduced-motion ครบ · touch 44 · contrast · forced-colors | 4 | |
+| P5 | budget 8 หน้า · rum | 2 | |
+
+**ลำดับที่ต้องทำทุก check:** เขียน check → รัน audit → เห็น **FAIL** (red) → แก้โค้ด → รันซ้ำจน **AUDIT CLEAN exit 0** → อัปเดต `ด่านตรวจอัตโนมัติ N ข้อ` ใน `index.html` ให้เท่ากับ `passes + failures + 2` → commit
+
+---
+
+## 7. กติกาการทำงาน (สำหรับ agent ที่ลงมือ)
+
+### 7.1 ลำดับคำสั่ง
+```powershell
+# 1) ทำงานที่ worktree เว็บ
+cd 'E:\My work\sovereign-site-wt'
+git status --short                      # ต้องสะอาด
+git log --oneline -1                    # ต้องเริ่มที่ b990a50 (หรือ commit ถัดไปของ PLAN-009)
+
+# 2) แก้ + ตรวจ
+node scripts/check-copy.mjs             # PASS 54 ไฟล์
+$env:PLAYWRIGHT_CHROMIUM_PATH = "C:\Users\com\AppData\Local\ms-playwright\chromium_headless_shell-1255\chrome-headless-shell-win64\chrome-headless-shell.exe"
+node scripts/audit.js *> .tmp-audit-p0.log   # ใช้เวลา ~10 นาที · ต้องได้ AUDIT CLEAN + exit 0
+Remove-Item .tmp-audit-p0.log           # ห้าม commit ไฟล์ .tmp-*
+
+# 3) commit + push (ทั้ง branch และ main)
+git add -A
+git commit -m "feat(site) PLAN-009 P0: ..."
+git push origin ai/land-design-tool
+git push origin HEAD:main
+
+# 4) ตาม CI
+gh run list -R krisakornutama/project-sovereign -L 4 --json databaseId,workflowName,headSha,status,conclusion
+gh run watch <run-id> -R krisakornutama/project-sovereign --exit-status --interval 15
+
+# 5) ตรวจเว็บสด (sovereignoriginshop.dpdns.org) ด้วย Playwright headless
+#    และบันทึกคิวที่ repo หลัก
+cd 'E:\My work\Project Sovereign Origin'
+git fetch origin
+git checkout -b docs/queue-site-return-023 origin/main
+# append entry ใหม่ใน docs/LIVING-QUEUE.md (ห้ามแก้ entry เก่า)
+git add docs/LIVING-QUEUE.md; git commit -m "docs(queue): SITE-RETURN-023 PLAN-009 P0 ..."
+git push origin HEAD:main
+git checkout ai/sec-deps-main
+git branch -D docs/queue-site-return-023
+```
+
+### 7.2 กับดักที่รู้แล้ว (อย่าเสียเวลาซ้ำ)
+- PowerShell: **ห้าม `node -e` ที่มี `"`/regex** — เขียน `.mjs` ไว้ใน `.freebuff\` แล้วรัน
+- `audit.js` เปิดเซิร์ฟเวอร์ของตัวเองที่พอร์ต **4919** — เช็คพอร์ตว่างก่อน (`Get-NetTCPConnection -LocalPort 4919 -State Listen`) · ฆ่า `chrome-headless-shell` ที่ค้าง
+- `audit.js` ใช้เวลานาน (ในเครื่อง ~10 นาที, CI ~10.5 นาที) — รันเป็น background แล้วรอ notify อย่า poll
+- การแทรก `<link>`/`<script>` ลง HTML: ใช้ `</head>` จริงก่อน `<body` แรก และ `</body>` ตัวสุดท้าย — `demo.html` มีตัวอย่าง HTML อยู่ใน JS string (อย่าใช้ lastIndexOf ตรง ๆ)
+- **SW**: ทุกครั้งที่เปลี่ยนรายการ PRECACHE → bump `VERSION` · JS/CSS ที่ไม่ถูกแฮชใช้ `freshFirst` (network-first) ห้ามเปลี่ยนกลับเป็น cache-first
+- `future-home.css` เป็นไฟล์ของหน้าแรก — อย่าให้ CSS ของหน้าอื่นไปอยู่ที่นี่
+- หน้าแรก `index.html` เป็นตัวเลขด่าน (`ด่านตรวจอัตโนมัติ N ข้อ`) — เปลี่ยนจำนวน check แล้วต้องแก้ตัวเลขใน commit เดียวกัน
+- Playwright: `executablePath: C:\Users\com\AppData\Local\ms-playwright\chromium_headless_shell-1255\chrome-headless-shell-win64\chrome-headless-shell.exe`
+- ทุกอย่างอยู่บน **E:** — `.freebuff\` เป็นที่เก็บ script ชั่วคราว (ไม่ commit) · ภาพ evidence เก็บใน `evidence/`
+
+### 7.3 ไฟล์สำคัญ (แผนที่)
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `index.html` | หน้าแรก: hero + Orbit Nav + Continuity Dock + ตัวเลขด่าน (288) |
+| `future-scene.js` | ฉาก WebGL: chrome core, glass ring, orbit A/B + beads (a/b), particle field, `window.LUMEN`, **จะเพิ่ม `window.__scene__`** |
+| `future-home.css` | CSS หน้าแรก (Orbit Nav, orb-*, dock, keyframes) — ต้นเหตุภาระ GPU |
+| `future-home.js` | GSAP/Lenis, orbit engine (`window.__orbit__`), poster fallback (`.orb-sats`), Continuity Dock |
+| `future-extras.js` | เอฟเฟกต์เสริมหน้าแรก |
+| `living.css` / `living.js` | ชั้น living ทุกหน้า (ข้ามหน้า `#gl` — ห้ามแก้) |
+| `nav.css` / `nav.js` | rail 19 หน้า (จะถูกรวมโดย `shell` P1) |
+| `shell.css` / `shell.js` | (ใหม่ P1) เปลือกเดียว + Command Palette |
+| `tokens.css` | (ใหม่ P2) ตัวแปรดีไซน์ |
+| `search.html` / `search-index.json` | ค้นหาเดิม / index กลาง (ใหม่ P1) |
+| `sw.js` | service worker (v21 · precache · freshFirst) |
+| `manifest.webmanifest` / `pwa.js` | PWA (จะขยาย P3) |
+| `scripts/audit.js` | **test suite ของเว็บ** (288 ข้อ) — เพิ่มเท่านั้น |
+| `scripts/check-copy.mjs` | ด่านภาษาไทย (54 ไฟล์) |
+| `scripts/gen-og-cards.mjs`, `gen-sitemap.mjs` | OG cards / sitemap |
+| `docs/PLAN-009-LIVING-SITE.md` | เอกสารนี้ — อัปเดตตาราง §4 ทุก commit |
+| `E:\My work\Project Sovereign Origin\docs\LIVING-QUEUE.md` | คิวถาวร (append-only) — entry `SITE-RETURN-02x` |
+
+### 7.4 Handoff — สิ่งที่ GLM 5.3 ต้องทำเป็นอย่างแรก
+1. อ่านเอกสารนี้ + `docs/PLAN-007-SOVEREIGN-DECK.md` §1 (หลักคิด) + `AGENTS.md`
+2. `cd 'E:\My work\sovereign-site-wt'; git status; git log --oneline -3` — ตรวจว่าเริ่มที่ `b990a50`
+3. เริ่ม **P0.5 ก่อน** — เขียนด่านตรวจ 3 ข้อใหม่ใน `scripts/audit.js` แล้วรันให้เห็น FAIL (red-first) · เก็บ log `.freebuff/logs/plan-009-p0-red.log`
+4. ทำ P0.1 → P0.2 → P0.3 → P0.4 → รัน audit จน `AUDIT CLEAN exit 0`
+5. วัดผลก่อน/หลัง (`fps`, `quality`, canvas size, bead px) เขียนลง §4 ตารางสถานะ + หลักฐาน
+6. commit + push (branch + main) → ตาม CI → ตรวจเว็บสด → append `SITE-RETURN-023` → **แล้วค่อยเริ่ม P1**
+
+---
+
+## 8. สิ่งที่ต้องถามเจ้าของก่อนตัดสินใจ (ห้ามเดาเอง)
+
+- **P0.3 ข้อ 5:** แกนกลางที่ตาเห็นจะให้เป็น "แกน 3D จริง" (แนะนำ) หรือคงวงเรืองแสง CSS ไว้เป็นป้ายเหนือฉาก? (แนะนำ: แกน 3D จริง + วง CSS บาง ๆ)
+- **P1:** บนมือถือ (≤900px) ให้ Orbit Nav เป็น **วงโคจรเล็กที่หมุนได้** ใต้ headline (แบบวงเล็ก) หรือคงเป็นกริด 6 ปุ่มเหมือนปัจจุบัน?
+- **P2:** หน้าแรกห้ามเปลี่ยนดีไซน์ (pixel-diff < 2%) — ใช่ไหม?
+- **P3:** ไอคอนแอป 192/512 ใช้จาก `favicon.svg` ได้ไหม หรือมีโลโก้ที่อยากใช้?
+- **P5:** RUM เก็บ LCP/CLS/INP ส่งเข้า endpoint ของเจ้าของ — ต้องมี endpoint URL (เจ้าของตั้งเท่านั้น) · ถ้ายังไม่มี ให้ `track.js` เงียบไว้ก่อน (ไม่ส่ง)
+- **P5:** เปลี่ยน `demo.gif` เป็นวิดีโอ — อนุญาตไหม (หรือคง GIF ไว้)
+
+---
+
+## 9. แนวคิดที่จองไว้ (ทำหลัง P6 ถ้าเจ้าของสั่ง)
+- View Transitions cross-document (`@view-transition { navigation: auto; }` + `view-transition-name` ที่โลโก้/หัวเรื่อง) — เปลี่ยนหน้าลื่นแบบแอป (progressive enhancement, reduced-motion ปิด)
+- Scroll-driven animations CSS (`animation-timeline: view()`) แทน GSAP ScrollTrigger บนหน้าอื่นที่ไม่ใช่หน้าแรก (ลด JS)
+- `@property` + gradient ที่ขยับได้สำหรับปุ่ม CTA
+- หน้าสถานะ "ของในเครื่อง" (หน้าเดียวรวม localStorage ทั้งหมด + ปุ่มลบทีละอย่าง)
+- โหมดสว่าง (ถ้าเจ้าของต้องการ) — ตอนนี้ dark-only
