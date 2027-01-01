@@ -4,6 +4,7 @@
 > repo เว็บ: `krisakornutama/project-sovereign` (worktree `sovereign-site-wt`, branch `ai/land-design-tool` = `main`) · เว็บจริง <https://sovereignoriginshop.dpdns.org/>
 > ต่อจาก: PLAN-007 (Sovereign Deck, `e2588e0`) · PLAN-008 (Living Interface, `8fae385`) · PLAN-008b (ถอด living ออกจาก GPU path + SW network-first, `b990a50`)
 > สถานะ ณ 1 ม.ค. 2027: audit **288 ข้อ · PASS 286 / FAIL 0** · `sw.js` v21 · CI "Audit site" + "pages build and deployment" เขียว · live ยืนยันแล้ว
+> **มติเจ้าของ 1 ม.ค. 2027 (ตอบครบแล้ว — ห้ามถามซ้ำ ดู §8):** แกนกลาง = **แกน 3D จริง** · มือถือ = **วงโคจรเล็กที่หมุนได้** · หน้าแรกเดสก์ท็อป pixel-diff < 2% · ไอคอนแอป 192/512 จาก `favicon.svg` · RUM เงียบไว้จนกว่าเจ้าของตั้ง endpoint · `demo.gif` เปลี่ยนเป็นวิดีโอได้
 > ผู้ลงมือ: **GLM 5.3** (ทำตามลำดับ P0 → P6 · ห้ามข้าม P0)
 
 ---
@@ -20,9 +21,9 @@
 
 | เฟส | ทำอะไร | ผลที่เจ้าของเห็น | เกณฑ์ผ่าน |
 |---|---|---|---|
-| **P0** | ปลุกฉาก 3D: เลิกทับแกน 3D ด้วย CSS, ตัด blur/box-shadow/conic-gradient ออกจากเส้น GPU, ตัวคุมคุณภาพสั่ง CSS ถอยเอง, เพิ่ม `window.__scene__` | ดาวเทียมหลังโคจรลื่นเหมือนก่อน + ปุ่มวงโคจรยังหมุน | fps กับฉาก ≥ 24 (ตอนนี้ 13.9) · overlay cost ≤ 20% · canvas ไม่ลดต่ำกว่า 1024×640 ใน 10 วิแรก · audit +3 checks |
-| **P1** | เปลือกเดียวทุกหน้า (`shell.js` + `shell.css`) + **Command Palette `⌘K / Ctrl+K`** ใช้ได้ทุกหน้า + Speculation Rules (เปลี่ยนหน้าทันที) | ทุกหน้ามีเมนู/ค้นหา/ปุ่มเดียวกัน กด `Ctrl+K` พิมพ์ชื่อเครื่องมือแล้วไปได้เลย | 53/53 หน้ามี shell · palette เปิด/ค้น/Enter/Esc ผ่าน Playwright · audit +2 |
-| **P2** | `tokens.css` (สี/ระยะ/รัศมี/ตัวอักษร/โฟกัส) + ยกเครื่องหน้าที่ยังเป็นดีไซน์เก่าทีละหน้า (เริ่มจากคนใช้บ่อย: shop → pos → demo → land-design → buy → projects) | หน้าตาเป็นภาษาเดียวกันทั้งเว็บ ไม่ใช่ 3 หน้าหลักสวยแล้วที่เหลือคนละรุ่น | ทุกหน้าอ้าง tokens · ไม่มี overflow · ภาพก่อน/หลังเก็บใน `evidence/` · audit +1 |
+| **P0** | ปลุกฉาก 3D: **แกน 3D จริงเป็นแกนกลาง** (เลิกทับด้วยแกน CSS), ตัด blur/box-shadow/conic-gradient ออกจากเส้น GPU, ตัวคุมคุณภาพสั่ง CSS ถอยเอง, เพิ่ม `window.__scene__` | ดาวเทียมหลังโคจรลื่นเหมือนก่อน + ปุ่มวงโคจรยังหมุน | fps กับฉาก ≥ 24 (ตอนนี้ 13.9) · overlay cost ≤ 20% · canvas ไม่ลดต่ำกว่า 1024×640 ใน 10 วิแรก · audit +3–4 checks |
+| **P1** | เปลือกเดียวทุกหน้า (`shell.js` + `shell.css`) + **Command Palette `⌘K / Ctrl+K`** ใช้ได้ทุกหน้า + Speculation Rules (เปลี่ยนหน้าทันที) + **วงโคจรเล็กหมุนได้บนมือถือ** | ทุกหน้ามีเมนู/ค้นหา/ปุ่มเดียวกัน กด `Ctrl+K` พิมพ์ชื่อเครื่องมือแล้วไปได้เลย · มือถือมีวงโคจรหมุนจริง | 53/53 หน้ามี shell · palette ผ่าน Playwright · mobile orbit หมุนในกรอบ 390px · audit +3 |
+| **P2** | `tokens.css` (สี/ระยะ/รัศมี/ตัวอักษร/โฟกัส) + ยกเครื่องหน้าที่ยังเป็นดีไซน์เก่าทีละหน้า (เริ่มจากคนใช้บ่อย: shop → pos → demo → land-design → buy → projects) | หน้าตาเป็นภาษาเดียวกันทั้งเว็บ ไม่ใช่ 3 หน้าหลักสวยแล้วที่เหลือคนละรุ่น | ทุกหน้าอ้าง tokens · ไม่มี overflow · ภาพก่อน/หลังเก็บใน `evidence/` · หน้าแรก desktop pixel-diff < 2% · audit +1 |
 | **P3** | PWA/ออฟไลน์ครบ: precache ครบ 53 หน้า (ขาดอยู่ 14), manifest มี shortcuts + ไอคอน 192/512, แจ้งเตือน "มีเวอร์ชันใหม่ — โหลดใหม่" | ปิดเน็ตแล้วเปิดหน้าไหนก็ได้ครบ · ติดตั้งเป็นแอปแล้วมีทางลัด · อัปเดตแล้วรู้ทันทีไม่ต้องเดา | precache 53/53 · manifest shortcuts ผ่าน · toast update ทำงาน · audit +3 |
 | **P4** | กวาด motion + a11y ทั้ง 53 หน้า: ทุกแอนิเมชันต้องมี `prefers-reduced-motion` counterpart, ปุ่ม ≥ 44px บนมือถือ, contrast ผ่าน, `forced-colors` | คนตั้งค่าลดการเคลื่อนไหว/ใช้คีย์บอร์ด/จอเล็ก ใช้ได้ครบทุกหน้า | audit +4 |
 | **P5** | งบน้ำหนักต่อหน้า + RUM first-party (LCP/CLS/INP เข้า endpoint เจ้าของ) + ตัดของหนัก (`demo.gif` 1MB, `land-design.js` 216KB, inline CSS 43KB) | หน้าเปิดเร็วขึ้น กลับมาดูตัวเลขจริงได้ว่าหน้าไหนช้า | งบผ่าน 8 หน้าหลัก · track.js ส่ง metric จริง · audit +2 |
@@ -116,6 +117,9 @@ window.__scene__ = {
   get quality() { return quality; }, get bloom() { return useBloom; }, get active() { return active; },
   get governor() { return governor; },
   beads: () => ({ a: beadPx(beadA), b: beadPx(beadB) }),
+  /* screen position of the 3D core (world origin of coreGroup) — proves it sits under the Orbit Nav centre */
+  core: () => { const v = new THREE.Vector3(); coreGroup.getWorldPosition(v); v.project(camera);
+    return { x: Math.round((v.x * 0.5 + 0.5) * innerWidth), y: Math.round((-v.y * 0.5 + 0.5) * innerHeight) }; },
   /* test hook: force a governor level without waiting for a slow GPU (0 = auto) */
   forceGovernor: (n) => { governor = n; applyGovernor(); }
 };
@@ -140,8 +144,9 @@ function applyGovernor() {
 2. `.orb-core` (~739): เลิกแอนิเมต `box-shadow` — แอนิเมต **`opacity`/`transform` ของ `::before`/`::after`** ที่มี box-shadow นิ่ง (composited, ไม่ paint)
 3. `.orbit-nav::before` tick ring (~728): เปลี่ยนจาก `repeating-conic-gradient` + `mask` ที่หมุน → **ภาพนิ่งที่ทำครั้งเดียว**: `<img src="media/orbit-ticks.svg" alt="" aria-hidden="true">` (หรือ CSS `background:url(...)`) แล้วหมุนด้วย `transform` อย่างเดียว + `will-change: transform` (raster ครั้งเดียว)
 4. `.orb-sweep` (~747): เหมือนกัน — ทำเป็น SVG/PNG นิ่ง (`media/orbit-sweep.svg`) หมุน transform (ถ้า `mask` ยังกิน เวลา ให้ใช้ radial-gradient จางขอบมาแล้วในภาพ)
-5. **เลิกทับแกน 3D ด้วยแกน CSS**: ตัดสินใจ (แนะนำ): เก็บ `.orb-core` ไว้แค่ "วงแหวนบาง 1px + จุดอำพันเล็ก" (ไม่ใช่จานเรืองแสงทึบ) แล้ว **เลื่อนฉาก 3D ให้แกนอยู่กลางวง Orbit Nav** — ใน `future-scene.js` ตอน desktop hero ตั้ง `tx` ให้ projected world(0,0,0) ตรงกับ center ของ `.orbit-nav` (คำนวณจาก `getBoundingClientRect` แบบเดียวกับที่ orbit engine ทำใน `future-home.js` บรรทัด ~744–758) — หรือกลับกัน: เก็บฉากไว้ที่เดิมแล้วเลื่อน `.orbit-nav` ให้ center ตรงกับ projected orb
-   - **ด่านตรวจต้องบังคับ**: projected แกน 3D (`__scene__`) ต้องอยู่ในรัศมี ≤ 40px ของ center `.orbit-nav` ที่ 1280/1440/1920 px
+5. **เลิกทับแกน 3D ด้วยแกน CSS — มติเจ้าของ: แกนกลางที่ตาเห็นคือแกน 3D จริง** — ลด `.orb-core` เหลือ "วงแหวนบาง 1px + จุดอำพันเล็ก" (ไม่ใช่จานเรืองแสงทึบ) หรือเอาออกทั้งชิ้นถ้าไม่จำเป็น แล้ว **เลื่อนฉาก 3D ให้แกนอยู่กลางวง Orbit Nav**: ใน `future-scene.js` ตอน desktop hero ตั้ง `tx`/`ty` ให้ projected world(0,0,0) ตรงกับ center ของ `.orbit-nav` (คำนวณจาก `getBoundingClientRect` แบบเดียวกับที่ orbit engine ทำใน `future-home.js` บรรทัด ~744–758 — ต้องคำนวณใหม่บน `resize` ด้วย) · `.orb-sat` (จุด CSS) ไม่ต้องมีถ้าดาวเทียม 3D มองเห็นได้ชัด
+   - **ด่านตรวจต้องบังคับ**: projected แกน 3D (`__scene__.beads()` + `__scene__.core()`) ต้องอยู่ในรัศมี ≤ 40px ของ center `.orbit-nav` ที่ 1280/1440/1920 px
+   - ห้ามป้าย/ปุ่มอื่นบังแกน 3D — ตรวจด้วย screenshot crop กลางวง: pixel กลางต้องไม่ใช่สีพื้นแบน
 
 **P0.4 — fallback (WebGL ไม่มี / reduced-motion)**
 - ลด timeout poster 8 s → **3.5 s** (`future-home.js` บรรทัด ~72) · เก็บ 2D satellite loop ไว้เหมือนเดิม · `showOrbPoster` เพิ่ม `window.__orbFallback__ = { poster: true, sats: satRaf > 0 }` เพื่อให้เทสต์ดูได้
@@ -176,13 +181,19 @@ function applyGovernor() {
 - `search.html` ต้องใช้ index เดียวกันได้ (หรืออย่างน้อยต้องไม่พัง — audit เดิม `widget search: runtime index built from all pages` ต้อง PASS)
 - **Speculation Rules**: `shell.js` แทรก `<script type="speculationrules">` (prefetch `moderate` สำหรับลิงก์ในเว็บ, prerender เฉพาะ `tools.html`, `my.html`, `buy.html`) — ถ้าเบราว์เซอร์ไม่รองรับก็ข้าม
 
-**P1.3 — ด่านตรวจใหม่ 2 ข้อ**
+**P1.4 — วงโคจรเล็กที่หมุนได้บนมือถือ (มติเจ้าของ 1 ม.ค. 2027)**
+- ปัจจุบัน `@media (max-width:1259px)` เปลี่ยน `.orbit-nav` เป็นกริด 6 ปุ่ม (`future-home.css` บรรทัด ~806–815) — เปลี่ยนเป็น **วงโคจรวงเล็ก**: วงกลม `width: min(86vw, 360px)` · แกนกลาง = แกน 3D จริง (ฉาก 3D ย่อ/เลื่อนมาใต้/กลางวงบนมือถือตามดีไซน์เดิม `isMobile`) · 6 ดาวเทียมเป็นปุ่มกลม 44×44 (ไอคอนเส้น SVG หรืออักษรย่อ 1 ตัว + `aria-label` ชื่อเต็มไทย) เกาะขอบวง 60° ห่างกัน หมุนช้า (~44 วิ/รอบ) ด้วยเอนจินเดิม (`window.__orbit__` — ใช้ได้ทั้ง `min-width` และ `max-width` แทนที่มีแค่ desktop)
+- แตะ/โฟกัสดาวเทียมดวงไหน → แสดงชื่อเต็มตรงกลางวง (caption) + หยุดหมุนชั่วคราวเหมือน desktop · ปุ่ม `หยุด/เล่น` ต้องมีบนมือถือด้วย
+- ปุ่มต้องอยู่ในจอ 390px (ไม่ล้นแนวนอน) · แตะได้ ≥ 44px · คีย์บอร์ด Tab ครบ 6 + ปุ่มหยุด · reduced-motion = วงนิ่ง
+- **อัปเดตด่านเดิม `PLAN-007 deck behavior`** (มติเจ้าของ = เปลี่ยนสเปก ไม่ใช่ผ่อนด่าน): เดสก์ท็อปคงเงื่อนไขเดิม · มือถือเปลี่ยนจาก "reflow เป็นการ์ด 2 คอลัมน์" → "6 ดาวเทียมเกาะวง อยู่ในจอ แตะ ≥ 44px ไม่ทับ hero copy ไม่มี overflow + วงขยับจริง (≥ 10px ใน 0.9 วิ) + ปุ่มหยุดทำงาน" — และเพิ่ม check ใหม่separate `PLAN-009 mobile orbit` (390×844: หมุนจริง · หยุด/เล่นได้ · caption เปลี่ยนตามดวงที่โฟกัส · reduced = นิ่ง · ไม่มี error)
+- **P1.3 — ด่านตรวจใหม่ 3 ข้อ**
 1. `PLAN-009 shell on every page` — 53/53 หน้ามี `/shell.css` + `/shell.js` · ทุกหน้ามี `<header class="sh-bar">` ที่มองเห็นได้ (ไม่ซ้อนกับ header เดิม) · ลิงก์ 4 หลักชี้ไฟล์จริง · ไม่มี overflow 390px · ไม่มี console/page error
 2. `PLAN-009 command palette` — `Ctrl+K` เปิด dialog · กด Esc ปิด · พิมพ์ "ที่ดิน" → เห็น `land-design.html` ในรายการ · Enter → ไปหน้านั้นจริง · ลูกศรเลือกได้ · คืน focus ตอนปิด · palette มี `aria-modal` · ไม่มี error
+3. `PLAN-009 mobile orbit` — ตามข้อ P1.4 ด้านบน
 
-**เกณฑ์ผ่าน P1:** audit PASS + 2 check · ทุกหน้าโหลดได้ 200 · `search.html` audit เดิม PASS · screenshot หน้าตัวอย่าง 4 หน้า (index/tools/my/shop) + มือถือ 390px · `gen-search-index.mjs` รันซ้ำแล้วไฟล์ไม่เปลี่ยน (deterministic)
+**เกณฑ์ผ่าน P1:** audit PASS + 3 check · ทุกหน้าโหลดได้ 200 · `search.html` audit เดิม PASS · screenshot หน้าตัวอย่าง 4 หน้า (index/tools/my/shop) + มือถือ 390px (มีวงโคจรเล็ก) · `gen-search-index.mjs` รันซ้ำแล้วไฟล์ไม่เปลี่ยน (deterministic) · **หน้าแรกเดสก์ท็อป 1280px ยังต่างจากเดิม < 2%** (วงโคจรมือถือเป็นดีไซน์ใหม่ตามมติ)
 
-**ไฟล์:** `shell.css`, `shell.js`, `scripts/gen-search-index.mjs`, `search-index.json` (ใหม่), 53 `*.html`, `scripts/audit.js`, `sw.js`, `changelog*`, README
+**ไฟล์:** `shell.css`, `shell.js`, `scripts/gen-search-index.mjs`, `search-index.json` (ใหม่), `future-home.css` + `future-home.js` (mobile orbit), 53 `*.html`, `scripts/audit.js`, `sw.js`, `changelog*`, README
 
 ---
 
@@ -204,14 +215,14 @@ function applyGovernor() {
 **P2.3 — ด่านตรวจใหม่ 1 ข้อ**
 `PLAN-009 tokens: every page loads tokens.css and uses no raw duplicate palette` — 53/53 หน้ามี `tokens.css` (ก่อน `</head>` จริง) · ตัวแปรครบ 12 ตัว · หน้าเดโม 6 หน้าแรกใช้ `var(--` ใน CSS หลัก · ไม่มี overflow/ไม่มี error
 
-**เกณฑ์ผ่าน P2:** 6 หน้าหลักยกเครื่องเสร็จ + ภาพ evidence + audit PASS · หน้าแรก pixel-diff (screenshot เทียบก่อน/หลัง) ต้องต่าง < 2% (ต้องไม่เปลี่ยนดีไซน์หน้าแรก)
+**เกณฑ์ผ่าน P2:** 6 หน้าหลักยกเครื่องเสร็จ + ภาพ evidence + audit PASS · หน้าแรก pixel-diff (screenshot เทียบก่อน/หลัง) ต้องต่าง < 2% — **มติเจ้าของ: ยืนยันกับหน้าแรกเดสก์ท็อป 1280px** (หน้าอื่นเปลี่ยนได้เต็มที่)
 
 ---
 
 ### P3 — PWA / ออฟไลน์ครบ 53 หน้า
 
 **P3.1** `sw.js` PRECACHE: เพิ่ม **14 หน้าที่ขาด** — `404.html`, `buy.html`, `buy-intl.html`, `launch.html`, `order.html`, `pay.html`, `pay-en.html`, `procurement.html`, `reel.html`, `release-verify.html`, `seal.html`, `seal-en.html`, `support.html`, `support-en.html` + `shell.css`, `shell.js`, `search-index.json`, `tokens.css`, `land-design.css`, `media/orbit-ticks.svg`, `media/orbit-sweep.svg` · bump `VERSION` → `sovereign-offline-v22`
-**P3.2** `manifest.webmanifest`: เพิ่ม `id: "/"`, `shortcuts` (เครื่องมือ → `/tools.html`, งานของฉัน → `/my.html`, ขายหน้าร้าน → `/pos.html`), `icons` 192×192 + 512×512 PNG (สร้างจาก `favicon.svg` ด้วยสคริปต์ `scripts/gen-pwa-icons.mjs` — ใช้ Playwright screenshot SVG พื้นหลังโปร่ง/ทึบ) + `screenshots` 2 ใบ (ใช้ภาพ `my.html` กับ `tools.html`)
+**P3.2** `manifest.webmanifest`: เพิ่ม `id: "/"`, `shortcuts` (เครื่องมือ → `/tools.html`, งานของฉัน → `/my.html`, ขายหน้าร้าน → `/pos.html`), `icons` 192×192 + 512×512 PNG (**มติเจ้าของ: สร้างจาก `favicon.svg`**) + `screenshots` 2 ใบ (ใช้ภาพ `my.html` กับ `tools.html`)
 **P3.3** update toast: ใน `pwa.js` — `registration.addEventListener('updatefound')` / `navigator.serviceWorker.addEventListener('controllerchange')` → แสดงแท่งล่าง `มีเวอร์ชันใหม่ — โหลดใหม่` (role=status, ปุ่ม reload) · `sw.js` รับ `message {type:'SKIP_WAITING'}` → `self.skipWaiting()` · **ห้าม reload เอง** ต้องให้ผู้ใช้กด
 **P3.4** `offline.html` — หน้า static จริง (ไม่ใช่ string ใน sw.js) แทน `offlinePage()` เมื่อ offline และไม่เจอแคช (ถ้า fetch ไม่ได้จริง ๆ คง fallback เดิมไว้)
 
@@ -239,10 +250,10 @@ function applyGovernor() {
 
 **P5.1 งบต่อหน้า:** ขยาย `PLAN-001 budget` ที่วันนี้ตรวจแค่ index → ตารางงบ 8 หน้าหลัก (JS ≤ 300KB, CSS ≤ 80KB, total ≤ 700KB, external host = 0, third-party = 0)
 **P5.2 ของหนัก:**
-- `media/demo.gif` (1,034KB) → `media/demo.mp4` + `media/demo.webm` + `media/demo-poster.jpg` (สร้างจาก GIF ด้วย ffmpeg ถ้ามี หรือ Playwright/`media/reel` ที่มี), `<video muted loop playsinline preload="none" poster>` + ปุ่มเล่น (ไม่ autoplay)
+- `media/demo.gif` (1,034KB) → `media/demo.mp4` + `media/demo.webm` + `media/demo-poster.jpg` (**มติเจ้าของ: เปลี่ยนเป็นวิดีโอได้**) — สร้างจาก GIF ด้วย ffmpeg ถ้ามี หรือ Playwright/`media/reel` ที่มี, `<video muted loop playsinline preload="none" poster>` + ปุ่มเล่น (ไม่ autoplay)
 - `land-design.js` 216KB → ตรวจว่าใช้ module ได้ไหม / lazy-load ส่วนที่ไม่ใช่ first paint (ห้ามเปลี่ยน signature/ฟังก์ชันที่ audit เรียก)
 - `land-design.html` inline CSS 43KB → `land-design.css` (อยู่แล้วใน P2)
-**P5.3 RUM first-party:** `track.js` เก็บ LCP/CLS/INP (PerformanceObserver, `buffered`) + ส่งเป็น beacon ไป endpoint เดียวกับที่ track.js ใช้อยู่ **เฉพาะเมื่อเจ้าของตั้งค่าไว้** (ค่าคงที่ในไฟล์) · ไม่มีคุกกี้/ไม่ระบุตัวตน · หน้า `privacy.html` + `privacy-en.html` ต้องอัปเดตข้อความให้ตรง (มี audit PLAN-002 legal อยู่ — อย่าให้หลุด)
+**P5.3 RUM first-party:** `track.js` เก็บ LCP/CLS/INP (PerformanceObserver, `buffered`) + ส่งเป็น beacon ไป endpoint เมื่อ **`RUM_ENDPOINT` ถูกตั้งค่าแล้วเท่านั้น** (**มติเจ้าของ: ยังไม่มี endpoint → เงียบไว้ก่อน = ไม่ส่งอะไรออกนอกเครื่อง**) · ไม่มีคุกกี้/ไม่ระบุตัวตน · เมื่อเจ้าของตั้ง endpoint วันหลัง ต้องอัปเดต `privacy.html` + `privacy-en.html` ใน commit เดียวกัน (มี audit PLAN-002 legal อยู่ — อย่าให้หลุด)
 
 **ด่านตรวจใหม่ 2 ข้อ:** `PLAN-009 budget 8 key pages` · `PLAN-009 rum: track.js exposes lcp/cls/inp and privacy page states it`
 
@@ -265,7 +276,7 @@ function applyGovernor() {
 | เฟส | check ใหม่ | จำนวน | เริ่มจาก |
 |---|---|---|---|
 | P0 | scene motion · overlay budget · governor · orb↔orbit-nav align | 3–4 | 288 → 291/292 |
-| P1 | shell 53 หน้า · command palette | 2 | |
+| P1 | shell 53 หน้า · command palette · mobile orbit | 3 (+ อัปเดตสเปกมือถือของ `PLAN-007 deck behavior`) | |
 | P2 | tokens ทุกหน้า | 1 | |
 | P3 | precache ครบ · manifest · update toast | 3 | |
 | P4 | reduced-motion ครบ · touch 44 · contrast · forced-colors | 4 | |
@@ -354,14 +365,18 @@ git branch -D docs/queue-site-return-023
 
 ---
 
-## 8. สิ่งที่ต้องถามเจ้าของก่อนตัดสินใจ (ห้ามเดาเอง)
+## 8. มติเจ้าของ (ตอบแล้ว 1 ม.ค. 2027 — ห้ามถามซ้ำ · ใช้ค่าตามนี้เท่านั้น)
 
-- **P0.3 ข้อ 5:** แกนกลางที่ตาเห็นจะให้เป็น "แกน 3D จริง" (แนะนำ) หรือคงวงเรืองแสง CSS ไว้เป็นป้ายเหนือฉาก? (แนะนำ: แกน 3D จริง + วง CSS บาง ๆ)
-- **P1:** บนมือถือ (≤900px) ให้ Orbit Nav เป็น **วงโคจรเล็กที่หมุนได้** ใต้ headline (แบบวงเล็ก) หรือคงเป็นกริด 6 ปุ่มเหมือนปัจจุบัน?
-- **P2:** หน้าแรกห้ามเปลี่ยนดีไซน์ (pixel-diff < 2%) — ใช่ไหม?
-- **P3:** ไอคอนแอป 192/512 ใช้จาก `favicon.svg` ได้ไหม หรือมีโลโก้ที่อยากใช้?
-- **P5:** RUM เก็บ LCP/CLS/INP ส่งเข้า endpoint ของเจ้าของ — ต้องมี endpoint URL (เจ้าของตั้งเท่านั้น) · ถ้ายังไม่มี ให้ `track.js` เงียบไว้ก่อน (ไม่ส่ง)
-- **P5:** เปลี่ยน `demo.gif` เป็นวิดีโอ — อนุญาตไหม (หรือคง GIF ไว้)
+| # | คำถาม | มติเจ้าของ | ผลต่อแผน |
+|---|---|---|---|
+| 1 | P0.3 ข้อ 5 — แกนกลางที่ตาเห็น | **แกน 3D จริง** | P0.3 ข้อ 5: ลด/เอาออก `.orb-core` ที่เป็นจานทึบ แล้วเลื่อนฉาก 3D ให้ projected world(0,0,0) ตรง center `.orbit-nav` (≤ 40px) — มีด่านตรวจ |
+| 2 | P1 — วงโคจรบนมือถือ | **วงโคจรเล็กที่หมุนได้** | เพิ่ม **P1.4 mobile orbit** (ปุ่มกลม 44×44 6 ดวงบนวง `min(86vw,360px)` หมุนด้วย `__orbit__`, caption ชื่อเต็มเมื่อแตะ/โฟกัส, ปุ่มหยุด/เล่น, reduced = นิ่ง) + check ใหม่ `PLAN-009 mobile orbit` + อัปเดตสเปกมือถือของ `PLAN-007 deck behavior` |
+| 3 | P2 — หน้าแรกห้ามเปลี่ยนดีไซน์ | **ใช่ (pixel-diff < 2%)** | ใช้กับหน้าแรก **เดสก์ท็อป 1280×800** · หน้าอื่น + วงโคจรมือถือเปลี่ยนได้ตามมติ #2 |
+| 4 | P3 — ไอคอนแอป 192/512 | **ใช้จาก `favicon.svg`** | `scripts/gen-pwa-icons.mjs` เรนเดอร์ `favicon.svg` เป็น PNG 192×192 + 512×512 (พื้นทึบ `#04060b` ตาม favicon) |
+| 5 | P5 — RUM endpoint | **ต้องมี endpoint ของเจ้าของ · ยังไม่มี = เงียบไว้ก่อน** | `track.js` เก็บ metric ได้ แต่ **ไม่ส่งออกนอกเครื่อง** จนกว่า `RUM_ENDPOINT` จะถูกตั้ง · ตอนตั้งค่อยแก้ `privacy*.html` ใน commit เดียวกัน |
+| 6 | P5 — `demo.gif` → วิดีโอ | **เปลี่ยนได้** | P5.2: `demo.mp4/webm` + poster + `<video preload="none">` + ปุ่มเล่น |
+
+> ถ้าเจอคำถามใหม่นอกตารางนี้ ให้ **หยุดถามเจ้าของก่อน** อย่าเดาเอง (โดยเฉพาะเรื่องดีไซน์หน้าแรก, ข้อมูลส่วนตัว, และ dependency ใหม่)
 
 ---
 
