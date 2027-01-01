@@ -2477,23 +2477,43 @@ async function main() {
     await mp2.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'networkidle', timeout: 30000 });
     await mp2.evaluate(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 8000))]));
     await mp2.waitForTimeout(1200);
-    const orbitMob = await mp2.evaluate(() => {
+    const orbitMob = await mp2.evaluate(async () => {
       const nodes = [...document.querySelectorAll('.orbit-nav a.orbit-node')];
       const copy = document.querySelector('.hero-copy').getBoundingClientRect();
       const info = nodes.map((a) => { const r = a.getBoundingClientRect(); const cs = getComputedStyle(a); return { w: r.width, h: r.height, vis: cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0, r: { l: r.left, t: r.top, rt: r.right, b: r.bottom } }; });
       const overlap = info.filter((n) => n.vis && !(n.r.rt <= copy.left || n.r.l >= copy.right || n.r.b <= copy.top || n.r.t >= copy.bottom)).length;
       const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
       const minH = Math.min(...info.map((i) => i.h));
+      const minW = Math.min(...info.map((i) => i.w));
       const within = info.every((n) => n.r.l >= -1 && n.r.rt <= innerWidth + 1);
-      return { n: info.length, allVis: info.every((i) => i.vis), minH: Math.round(minH), overlap, over, within };
+      /* PLAN-009 P1.4 (มติเจ้าของ 1 ม.ค. 2027): มือถือเป็นวงโคจรเล็กที่หมุนจริง + ปุ่มหยุดทำงาน */
+      const snap = () => nodes.map((a) => { const r = a.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      const s0 = snap();
+      await new Promise((r) => setTimeout(r, 900));
+      const s1 = snap();
+      const move = Math.max(...s0.map((p, i) => Math.hypot(s1[i][0] - p[0], s1[i][1] - p[1])));
+      const btn = document.querySelector('.orb-pause');
+      let pauseOk = false;
+      if (btn && getComputedStyle(btn).display !== 'none') {
+        btn.click();
+        const pressed = btn.getAttribute('aria-pressed') === 'true';
+        await new Promise((r) => setTimeout(r, 120));
+        const p0 = snap();
+        await new Promise((r) => setTimeout(r, 600));
+        const p1 = snap();
+        const still = p0.every((p, i) => Math.hypot(p1[i][0] - p[0], p1[i][1] - p[1]) <= 1);
+        btn.click();
+        pauseOk = pressed && still;
+      }
+      return { n: info.length, allVis: info.every((i) => i.vis), minH: Math.round(minH), minW: Math.round(minW), overlap, over, within, move: Math.round(move), pauseOk };
     });
     await mctx.close();
 
     report(derrs.length === 0 && merrs.length === 0 && orbitDesk.n === 6 && orbitDesk.allVis && orbitDesk.allFocus && orbitDesk.allText &&
       orbitDesk.overlap.length === 0 && orbitDesk.headOk && orbitDesk.grad &&
-      orbitMob.n === 6 && orbitMob.allVis && orbitMob.minH >= 40 && orbitMob.overlap === 0 && orbitMob.over === 0 && orbitMob.within,
-      'PLAN-007 deck behavior: the 6 Orbit Nav links are real visible anchors that take keyboard focus on desktop and never overlap the hero copy; on a 390px phone they reflow into tappable cards (>= 40px, inside the screen, no overflow) — and the headline carries an iridescent clipped gradient, zero console errors',
-      `desktop nodes=${orbitDesk.n} vis=${orbitDesk.allVis} focus=${orbitDesk.allFocus} overlap=${orbitDesk.overlap.join('+') || 'none'} h1="${orbitDesk.h1}" grad=${orbitDesk.grad} errs=${derrs.length} · mobile nodes=${orbitMob.n} minH=${orbitMob.minH} overlap=${orbitMob.overlap} overflow=${orbitMob.over} within=${orbitMob.within} errs=${merrs.length}`);
+      orbitMob.n === 6 && orbitMob.allVis && orbitMob.minH >= 44 && orbitMob.minW >= 44 && orbitMob.overlap === 0 && orbitMob.over <= 0 && orbitMob.within && orbitMob.move >= 10 && orbitMob.pauseOk,
+      'PLAN-007 deck behavior: the 6 Orbit Nav links are real visible anchors that take keyboard focus on desktop and never overlap the hero copy; on a 390px phone they are 6 round satellites (>= 44px, inside the screen, no overflow) that really revolve (>= 10px in 0.9s) around the hero and stop with the pause button — and the headline carries an iridescent clipped gradient, zero console errors',
+      `desktop nodes=${orbitDesk.n} vis=${orbitDesk.allVis} focus=${orbitDesk.allFocus} overlap=${orbitDesk.overlap.join('+') || 'none'} h1="${orbitDesk.h1}" grad=${orbitDesk.grad} errs=${derrs.length} · mobile nodes=${orbitMob.n} minW=${orbitMob.minW} minH=${orbitMob.minH} move=${orbitMob.move}px pause=${orbitMob.pauseOk} overlap=${orbitMob.overlap} overflow=${orbitMob.over} within=${orbitMob.within} errs=${merrs.length}`);
 
     const cctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const cp2 = await cctx.newPage();
@@ -3003,6 +3023,92 @@ async function main() {
     report(a1.ok && a2.ok && a1.dist >= 0 && a1.dist <= 40 && a2.dist >= 0 && a2.dist <= 40,
       'PLAN-009 core alignment: the projected 3D core sits within 40px of the Orbit Nav centre at 1280 and 1440 (owner decision: the visible core is the real 3D core)',
       `1280=${a1.dist}px 1440=${a2.dist}px errs=${a1.errs + a2.errs}${hasWebGL ? '' : ' (no WebGL on this device — geometry N/A)'}`);
+
+    /* check 5 (PLAN-009 P1.4, owner decision 1 Jan 2027) — a small revolving orbit on phones */
+    const mobOrbit = await (async () => {
+      const mc = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const mp = await mc.newPage();
+      const me = [];
+      mp.on('console', (m) => { if (m.type() === 'error') me.push(m.text()); });
+      mp.on('pageerror', (e) => me.push('pageerror: ' + e.message));
+      await mp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await mp.waitForTimeout(1400);
+      const snap = () => mp.evaluate(() => [...document.querySelectorAll('.orbit-nav a.orbit-node')].map((a) => { const r = a.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
+      const geo = await mp.evaluate(() => {
+        const nav = document.querySelector('.orbit-nav');
+        const nr = nav.getBoundingClientRect();
+        const cap = document.querySelector('.orb-caption');
+        const btn = document.querySelector('.orb-pause');
+        const nodes = [...document.querySelectorAll('.orbit-nav a.orbit-node')].map((a) => { const r = a.getBoundingClientRect(); const cs = getComputedStyle(a); return { w: Math.round(r.width), h: Math.round(r.height), round: parseFloat(cs.borderRadius) >= 20 || cs.borderRadius === '50%', txtHidden: a.querySelector('.orb-txt') ? getComputedStyle(a.querySelector('.orb-txt')).display === 'none' : false, abbr: getComputedStyle(a, '::before').content }; });
+        return {
+          navW: Math.round(nr.width), navH: Math.round(nr.height), navLeft: Math.round(nr.left), navRight: Math.round(nr.right),
+          nodes, capDisplay: cap ? getComputedStyle(cap).display : 'none', pauseDisplay: btn ? getComputedStyle(btn).display : 'none', pauseH: btn ? Math.round(btn.getBoundingClientRect().height) : 0,
+          over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          orbit: window.__orbit__ ? { active: !!window.__orbit__.active, radius: window.__orbit__.radius, reduced: !!window.__orbit__.reduced } : null
+        };
+      });
+      const m0 = await snap();
+      await mp.waitForTimeout(900);
+      const m1 = await snap();
+      const move = Math.max(...m0.map((p, i) => Math.hypot(m1[i][0] - p[0], m1[i][1] - p[1])));
+      const focusInfo = await mp.evaluate(async () => {
+        const a = document.querySelector('.orbit-nav a.orbit-node');
+        a.focus();
+        await new Promise((r) => setTimeout(r, 250));
+        const cap = document.querySelector('.orb-caption');
+        const text = cap ? cap.textContent : '';
+        return { text, ok: !!a.matches(':focus') && text.length >= 4 };
+      });
+      const f0 = await snap();
+      await mp.waitForTimeout(500);
+      const f1 = await snap();
+      const focusStill = f0.every((p, i) => Math.hypot(f1[i][0] - p[0], f1[i][1] - p[1]) <= 1);
+      await mp.evaluate(() => { if (document.activeElement) document.activeElement.blur(); });
+      await mp.waitForTimeout(150);
+      const pauseInfo = await mp.evaluate(async () => {
+        const btn = document.querySelector('.orb-pause');
+        if (!btn) return { ok: false, pressed: false, label: '' };
+        btn.click();
+        const pressed = btn.getAttribute('aria-pressed') === 'true';
+        await new Promise((r) => setTimeout(r, 100));
+        return { pressed, label: btn.textContent.trim() };
+      });
+      const p0 = await snap();
+      await mp.waitForTimeout(550);
+      const p1 = await snap();
+      const pauseStill = p0.every((p, i) => Math.hypot(p1[i][0] - p[0], p1[i][1] - p[1]) <= 1);
+      await mp.evaluate(() => { const b = document.querySelector('.orb-pause'); if (b) b.click(); });
+      await mp.waitForTimeout(120);
+      const r0 = await snap();
+      await mp.waitForTimeout(550);
+      const r1 = await snap();
+      const resumed = r0.some((p, i) => Math.hypot(r1[i][0] - p[0], r1[i][1] - p[1]) >= 4);
+      await mc.close();
+      const rc = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+      const rp = await rc.newPage();
+      const re = [];
+      rp.on('pageerror', (e) => re.push('pageerror: ' + e.message));
+      await rp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await rp.waitForTimeout(800);
+      const rs = await rp.evaluate(() => {
+        const nodes = [...document.querySelectorAll('.orbit-nav a.orbit-node')];
+        return { n: nodes.length, pos: nodes.map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }), reduced: !!(window.__orbit__ && window.__orbit__.reduced), active: !!(window.__orbit__ && window.__orbit__.active) };
+      });
+      await rp.waitForTimeout(600);
+      const rs2 = await rp.evaluate(() => [...document.querySelectorAll('.orbit-nav a.orbit-node')].map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
+      await rc.close();
+      const rStill = rs.pos.every((p, i) => Math.hypot(rs2[i][0] - p[0], rs2[i][1] - p[1]) <= 1);
+      return { geo, move: Math.round(move), focusInfo, focusStill, pauseInfo, pauseStill, resumed, reduced: { ...rs, still: rStill }, errs: me.length + re.length };
+    })();
+    const moOk = mobOrbit.geo.nodes.length === 6 && mobOrbit.geo.nodes.every((n) => n.w >= 44 && n.h >= 44 && n.round && n.txtHidden && /"/.test(n.abbr)) &&
+      mobOrbit.geo.capDisplay !== 'none' && mobOrbit.geo.pauseDisplay !== 'none' && mobOrbit.geo.pauseH >= 44 &&
+      mobOrbit.geo.over <= 0 && mobOrbit.geo.navLeft >= 0 && mobOrbit.geo.navRight <= 390 && Math.abs(mobOrbit.geo.navW - mobOrbit.geo.navH) <= 2 &&
+      mobOrbit.geo.orbit && mobOrbit.geo.orbit.active && mobOrbit.geo.orbit.radius >= 100 &&
+      mobOrbit.move >= 10 && mobOrbit.focusInfo.ok && mobOrbit.focusStill && mobOrbit.pauseInfo.pressed && mobOrbit.pauseStill && mobOrbit.resumed &&
+      mobOrbit.reduced.n === 6 && mobOrbit.reduced.reduced && !mobOrbit.reduced.active && mobOrbit.reduced.still && mobOrbit.errs === 0;
+    report(moOk,
+      'PLAN-009 mobile orbit: on a 390px phone the 6 Orbit Nav links are round 44px satellites riding a small ring (min(86vw,360px)) that really revolves (>= 10px in 0.9s), focus pauses the ring and shows the full tool name in the centre caption, the pause/play button works, reduced-motion gets a still ring, with no overflow or errors',
+      `nav=${mobOrbit.geo.navW}x${mobOrbit.geo.navH} left=${mobOrbit.geo.navLeft} right=${mobOrbit.geo.navRight} nodes=${mobOrbit.geo.nodes.map((n) => n.w + 'x' + n.h + (n.round ? 'o' : '')).join(',')} abbr=${mobOrbit.geo.nodes.map((n) => n.abbr).join('/')} move=${mobOrbit.move}px cap="${mobOrbit.focusInfo.text}" focusStill=${mobOrbit.focusStill} pause=${mobOrbit.pauseInfo.pressed}/${mobOrbit.pauseInfo.label} pauseStill=${mobOrbit.pauseStill} resumed=${mobOrbit.resumed} reduced=${mobOrbit.reduced.reduced}/${mobOrbit.reduced.active}/${mobOrbit.reduced.still} over=${mobOrbit.geo.over} errs=${mobOrbit.errs}`);
 
   }
 

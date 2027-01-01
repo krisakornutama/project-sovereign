@@ -695,6 +695,10 @@
   if (nodes.length !== 6) return;
   const sats = [...nav.querySelectorAll(".orb-sat")];
   const btn = nav.querySelector(".orb-pause");
+  /* PLAN-009 P1.4: full tool name shown in the middle of the mobile ring when a satellite is hovered/focused */
+  const cap = nav.querySelector(".orb-caption");
+  const capHint = cap ? (cap.getAttribute("data-hint") || cap.textContent) : "";
+  const setCaption = (el) => { if (cap) cap.textContent = el ? (el.getAttribute("aria-label") || el.textContent.trim()) : capHint; };
   const mq = matchMedia("(min-width:1260px)");
   const reduceMq = matchMedia("(prefers-reduced-motion: reduce)");
   const api = { active: false, reduced: false, paused: false, radius: 0, cx: 0, cy: 0, angle: (i) => angles[i] || 0 };
@@ -739,10 +743,18 @@
     const desktop = mq.matches;
     api.reduced = reduceMq.matches;
     if (!desktop) {
-      for (const a of nodes) { a.style.left = ""; a.style.top = ""; a.style.translate = ""; a.style.transform = ""; }
+      /* PLAN-009 P1.4: small revolving orbit on phones/tablets — six 44px satellites ride the ring edge */
+      for (const a of nodes) { a.style.left = "50%"; a.style.top = "50%"; a.style.translate = "none"; }
       for (const s of sats) s.style.transform = "";
-      api.active = false; api.paused = false; api.radius = 0;
-      stop();
+      const nbM = nav.getBoundingClientRect();
+      if (!nbM.width) { api.active = false; api.paused = false; api.radius = 0; stop(); return; }
+      cx = nbM.width / 2; cy = nbM.height / 2;
+      radius = Math.max(60, Math.floor(nbM.width / 2 - 24));
+      api.radius = radius; api.cx = cx; api.cy = cy;
+      place();
+      if (reduceMq.matches) { api.active = false; api.paused = false; stop(); return; }
+      api.active = true;
+      start();
       return;
     }
     const nb = nav.getBoundingClientRect();
@@ -767,12 +779,16 @@
   };
 
   for (const a of nodes) {
-    a.addEventListener("pointerenter", () => { hoverPaused = true; });
-    a.addEventListener("pointerleave", () => { hoverPaused = false; });
-    a.addEventListener("pointercancel", () => { hoverPaused = false; });
+    a.addEventListener("pointerenter", () => { hoverPaused = true; setCaption(a); });
+    a.addEventListener("pointerleave", () => { hoverPaused = false; setCaption(null); });
+    a.addEventListener("pointercancel", () => { hoverPaused = false; setCaption(null); });
+    a.addEventListener("touchstart", () => { setCaption(a); }, { passive: true });
   }
-  nav.addEventListener("focusin", (e) => { if (e.target && e.target.closest && e.target.closest(".orbit-node")) focusPaused = true; });
-  nav.addEventListener("focusout", (e) => { if (e.target && e.target.closest && e.target.closest(".orbit-node")) focusPaused = false; });
+  nav.addEventListener("focusin", (e) => {
+    const n = e.target && e.target.closest && e.target.closest(".orbit-node");
+    if (n) { focusPaused = true; setCaption(n); }
+  });
+  nav.addEventListener("focusout", (e) => { if (e.target && e.target.closest && e.target.closest(".orbit-node")) { focusPaused = false; setCaption(null); } });
   if (btn) {
     btn.addEventListener("click", () => {
       userPaused = !userPaused;
@@ -784,7 +800,7 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = 0; } });
   mq.addEventListener("change", layout);
   reduceMq.addEventListener("change", layout);
-  addEventListener("resize", () => { if (mq.matches) layout(); });
+  addEventListener("resize", layout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());
   layout();
 })();
