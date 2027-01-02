@@ -69,6 +69,111 @@ console.log(`INFO external links referenced (not fetched): ${external.size}`);
 for (const e of [...external].slice(0, 8)) console.log(`       ${e}`);
 if (external.size > 8) console.log(`       … and ${external.size - 8} more`);
 
+/* ───────── part 1.5: site contract (from check-site.mjs) ───────── */
+/* Pages with noindex — excluded from sitemap + OG/meta checks */
+const NOINDEX_PAGES = new Set(['404.html', 'offline.html', 'reel.html']);
+const contractPages = pages.filter((p) => !NOINDEX_PAGES.has(p));
+
+/* robots.txt + sitemap */
+const robots = fs.existsSync(path.join(ROOT, 'robots.txt')) ? fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8') : '';
+const sitemapRef = robots && (robots.match(/^Sitemap:\s*(\S+)/mi) || [])[1];
+const BASE = sitemapRef ? sitemapRef.replace(/\/sitemap\.xml$/, '') : '';
+report(!!sitemapRef, 'robots.txt declares a Sitemap', sitemapRef || 'no "Sitemap:" line');
+
+if (fs.existsSync(path.join(ROOT, 'sitemap.xml')) && BASE) {
+  const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  const files = locs.map((loc) => {
+    if (BASE && loc.startsWith(`${BASE}/`)) {
+      const rest = loc.slice(BASE.length + 1);
+      return rest === '' ? 'index.html' : rest.endsWith('/') ? `${rest}index.html` : rest;
+    }
+    return null;
+  });
+  const listed = new Set(files.filter(Boolean));
+  const missing = contractPages.filter((p) => !listed.has(p));
+  report(missing.length === 0, `sitemap lists all ${contractPages.length} non-noindex pages`,
+    missing.length ? `missing: ${missing.join(', ')}` : '');
+  const stale = locs.filter((_, i) => !files[i] || !fs.existsSync(path.join(ROOT, files[i])));
+  report(stale.length === 0, 'sitemap has no stale or out-of-base entries',
+    stale.length ? `unusable: ${stale.join(', ')}` : '');
+  const dupes = files.filter((f, i) => f && files.indexOf(f) !== i);
+  report(dupes.length === 0, 'sitemap has no duplicate entries',
+    dupes.length ? `duplicated: ${[...new Set(dupes)].join(', ')}` : '');
+  report(sitemapRef === `${BASE}/sitemap.xml` && !!robots && robots.includes(sitemapRef),
+    'robots.txt points at this sitemap', sitemapRef || '');
+}
+
+/* OG/meta + canonical consistency */
+function metaValue(html, attr, name) {
+  const tag = html.match(new RegExp(`<meta\\b[^>]*\\b${attr}="${name}"[^>]*>`, 'i'));
+  if (!tag) return null;
+  const content = tag[0].match(/\bcontent="([^"]*)"/i);
+  return content ? content[1].trim() : null;
+}
+function linkHref(html, rel) {
+  const tag = html.match(new RegExp(`<link\\b[^>]*\\brel="${rel}"[^>]*>`, 'i'));
+  if (!tag) return null;
+  const href = tag[0].match(/\bhref="([^"]*)"/i);
+  return href ? href[1].trim() : null;
+}
+const REQUIRED_OG = ['og:type', 'og:title', 'og:description', 'og:url', 'og:image'];
+for (const page of contractPages) {
+  const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+  const head = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
+  const canonical = linkHref(head, 'canonical');
+  const pageUrl = `${BASE}/${page === 'index.html' ? '' : page}`;
+  if (canonical) report(canonical === pageUrl, `canonical ${page}`, canonical === pageUrl ? '' : `expected ${pageUrl} got ${canonical}`);
+  for (const prop of REQUIRED_OG) {
+    const val = metaValue(head, 'property', prop);
+    report(!!val, `OG ${prop} ${page}`, val ? '' : 'missing');
+  }
+  report(!!metaValue(head, 'name', 'twitter:card'), `twitter:card ${page}`, '');
+  const ogImage = metaValue(head, 'property', 'og:image');
+  if (ogImage && BASE && ogImage.startsWith(`${BASE}/`)) {
+    const file = ogImage.slice(BASE.length + 1);
+    report(fs.existsSync(path.join(ROOT, file)), `og:image file exists ${page}`, file);
+  }
+  const ogUrl = metaValue(head, 'property', 'og:url');
+  if (ogUrl && canonical) report(ogUrl === canonical, `og:url matches canonical ${page}`, ogUrl === canonical ? '' : `${ogUrl} vs ${canonical}`);
+}
+
+/* IndexNow key */
+const keyFiles = fs.readdirSync(ROOT).filter((f) => /^[0-9a-f]{32}\.txt$/.test(f));
+report(keyFiles.length === 1, 'exactly one lowercase 32-hex IndexNow key file at the root',
+  keyFiles.length ? `found ${keyFiles.length}: ${keyFiles.join(', ')}` : 'none found');
+if (keyFiles.length === 1) {
+  const key = keyFiles[0].slice(0, -4);
+  const content = fs.readFileSync(path.join(ROOT, keyFiles[0]), 'utf8').trim();
+  report(content === key, 'IndexNow key file content equals its filename', content === key ? key : `content "${content}" ≠ filename "${key}"`);
+}
+
+/* Book covers — every listed book declares cover + size and file exists */
+const shelf = fs.existsSync(path.join(ROOT, 'books.html'))
+  ? (fs.readFileSync(path.join(ROOT, 'books.html'), 'utf8').match(/var BOOKS_PUBLISHED = \[([\s\S]*?)\];/) || [])[1] || ''
+  : '';
+const bookLines = shelf.split(/\r?\n/).filter((l) => /\btitle\s*:/.test(l));
+const sized = bookLines.filter((l) => /\bcover\s*:/.test(l) && /\bcoverW\s*:/.test(l) && /\bcoverH\s*:/.test(l));
+report(bookLines.length > 0 && sized.length === bookLines.length,
+  `every published book declares cover + coverW + coverH (${bookLines.length} books)`,
+  bookLines.length === 0 ? 'BOOKS_PUBLISHED block empty or unparsable'
+    : sized.length === bookLines.length ? `${bookLines.length}/${bookLines.length}`
+    : `incomplete`);
+const MAGIC = [[0xff, 0xd8, 0xff], [0x89, 0x50, 0x4e, 0x47], [0x47, 0x49, 0x46, 0x38]];
+const isImage = (buf) => MAGIC.some((m) => m.every((b, i) => buf[i] === b)) ||
+  (buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP');
+for (const line of sized) {
+  const cover = (line.match(/\bcover\s*:\s*'([^']+)'/) || [])[1];
+  if (cover) {
+    const file = path.join(ROOT, cover);
+    report(fs.existsSync(file), `book cover file exists ${cover}`, '');
+    if (fs.existsSync(file)) {
+      const buf = fs.readFileSync(file);
+      report(buf.length && isImage(buf), `book cover is real image ${cover}`, '');
+    }
+  }
+}
+
 /* ───────── part 2: headless browser (skipped if playwright absent) ───────── */
 let chromium = null;
 try { chromium = require('playwright').chromium; } catch { /* optional below */ }

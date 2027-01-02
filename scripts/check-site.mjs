@@ -33,7 +33,10 @@ function report(ok, label, detail) {
 }
 
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
-const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort();
+const ALL_PAGES = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort();
+/* Pages with noindex — excluded from sitemap + OG/meta checks */
+const NOINDEX_PAGES = new Set(['404.html', 'offline.html', 'reel.html']);
+const pages = ALL_PAGES.filter((p) => !NOINDEX_PAGES.has(p));
 
 /* Markup without <script>/<style>: search.html embeds a <meta name="description">
    pattern inside its own JS, which must not count as a real tag (same rule
@@ -78,7 +81,7 @@ if (fs.existsSync(path.join(ROOT, 'sitemap.xml'))) {
 
   const listed = new Set(files.filter(Boolean));
   const missing = pages.filter((p) => !listed.has(p));
-  report(missing.length === 0, `sitemap lists all ${pages.length} pages`,
+  report(missing.length === 0, `sitemap lists all ${pages.length} non-noindex pages`,
     missing.length ? `missing: ${missing.join(', ')}` : '');
 
   const stale = locs.filter((_, i) => !files[i] || !fs.existsSync(path.join(ROOT, files[i])));
