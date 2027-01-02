@@ -37,3 +37,18 @@
 .sh-kicker{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
 .sh-head{font-family:var(--font);font-weight:700;font-size:var(--fs-xl);line-height:1.15;letter-spacing:-.01em;color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.sh-btn{transition:none}.sh-btn:active{transform:none}}
+/* PLAN-009 P4.4 — forced colors + higher contrast (borders and focus stay visible when the OS overrides colours) */
+@media (forced-colors: active){
+  .sh-btn,.sh-pill,.sh-card,.sh-k,.sh-lang,.sh-install,button,input,select,textarea{border:1px solid CanvasText}
+  :focus-visible{outline:2px solid Highlight;outline-offset:2px}
+}
+@media (prefers-contrast: more){
+  :root{--line:rgb(160 172 196 /.5);--fg-60:rgb(244 245 247 /.86);--fg-50:rgb(244 245 247 /.8)}
+  .sh-btn,.sh-pill,.sh-card{border-width:2px;border-color:rgb(244 245 247 /.45)}
+  .sh-btn--ghost{border-color:rgb(244 245 247 /.6)}
+}
+/* PLAN-009 P4.2 — phone touch targets: every visible control clears 44×44 (inline prose anchors keep their line box
+   because min-width/min-height do not apply to non-replaced inline boxes) */
+@media (max-width:900px){
+  button, [role="button"], a[class]:not(.sh-brand):not(.skip-link), .sh-links a, nav a{min-height:44px!important;min-width:44px!important}
+}

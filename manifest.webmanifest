@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Sovereign — หลังบ้านร้านค้า/ร้านอาหาร/ฟาร์ม (self-hosted)",
   "short_name": "Sovereign",
   "description": "ระบบหลังบ้านธุรกิจ/ฟาร์มแบบ self-hosted — ใช้งานออฟไลน์ได้หลังเปิดครั้งแรก",
@@ -6,9 +7,83 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#0b1220",
+  "background_color": "#04060b",
+  "theme_color": "#04060b",
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "/media/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/media/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/media/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "เครื่องมือทั้งหมด",
+      "short_name": "เครื่องมือ",
+      "description": "เครื่องมือฟรีในเบราว์เซอร์ทั้ง 9 อย่าง",
+      "url": "/tools.html",
+      "icons": [
+        {
+          "src": "/media/pwa/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "งานของฉัน",
+      "short_name": "งานของฉัน",
+      "description": "งานค้างในเครื่องและทางลัดไปเครื่องมือ",
+      "url": "/my.html",
+      "icons": [
+        {
+          "src": "/media/pwa/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "ขายหน้าร้าน",
+      "short_name": "ขายหน้าร้าน",
+      "description": "คิดเงินและออกบิลออฟไลน์",
+      "url": "/pos.html",
+      "icons": [
+        {
+          "src": "/media/pwa/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/media/pwa/shot-my.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "งานของฉัน — งานค้างในเครื่องและการ์ดเครื่องมือด่วน"
+    },
+    {
+      "src": "/media/pwa/shot-tools.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "เครื่องมือทั้งหมด — รวมเครื่องมือฟรีไว้ที่เดียว"
+    }
   ]
 }

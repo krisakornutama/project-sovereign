@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* gen-search-index.mjs — PLAN-009 P1.2 (1 Jan 2027): builds /search-index.json for shell.js's Command Palette.
-   Reads every *.html page in the site root (53 pages): title, h1, meta description, group, lang.
+   Reads every *.html page in the site root (54 pages incl. offline.html): title, h1, meta description, group, lang.
    Deterministic: pages sorted by filename, one stable JSON layout, trailing newline. */
 import fs from 'node:fs';
 import path from 'node:path';

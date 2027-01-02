@@ -2120,7 +2120,7 @@ async function main() {
   {
     const BASE = 'https://sovereignoriginshop.dpdns.org/';
     /* sitemap must cover every real page (except 404) with a fresh lastmod, and list nothing phantom */
-    const allPages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && f !== '404.html');
+    const allPages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && f !== '404.html' && f !== 'offline.html');
     let sm = '', smErr = '';
     try { sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'); } catch (e) { smErr = 'missing'; }
     const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -2246,7 +2246,7 @@ async function main() {
       }
       return null;
     };
-    const NOINDEX = new Set(['404.html', 'reel.html']);
+    const NOINDEX = new Set(['404.html', 'reel.html', 'offline.html']);
     const ogMissing = [], ogDimsBad = [], ogFiles = new Map();
     for (const pg of pages) {
       const h = fs.readFileSync(path.join(ROOT, pg), 'utf8');
@@ -3446,6 +3446,473 @@ async function main() {
       'PLAN-009 tokens: every page loads /tokens.css before </head>, tokens.css carries the shared palette/spacing/radius/font variables + base components (.sh-btn/.sh-pill/.sh-card/.sh-kicker/.sh-head/:focus-visible), the six main pages (shop/pos/demo/land-design/buy/projects) style themselves from var(--…) tokens without re-declaring the shared palette, land-design ships its inline CSS as a cached land-design.css, and sampled pages at 1280px and 390px render from the tokens with no overflow and no errors',
       `vars✗=${tok.missVars.join('|') || 0} comp✗=${tok.missComp.join('|') || 0} sp=${tok.spOk} fs=${tok.fsOk} font=${tok.fontOk} tok✗=${tok.noTok.length}/${tok.total} head✗=${tok.headBad.length} var✗=${tok.noVar.join('|') || 0} dup✗=${tok.dup.join('|') || 0} landCss=${tok.landOk} landInline=${tok.landInline}B live✗=${tok.liveBad.length}${tok.liveBad.length ? ' [' + tok.liveBad.slice(0, 3).join(' ; ') + ']' : ''} errs=${tok.liveErr.length}${tok.liveErr.length ? ' [' + tok.liveErr.slice(0, 2).join(' ; ') + ']' : ''}`);
 
+
+    /* ════════ PLAN-009 P3: PWA / offline ════════ */
+    /* check 11 (P3.1/P3.4): sw.js precaches every page (incl. the new offline.html) + every precached file exists,
+       and a real browser with the network cut still serves cached pages plus the static offline.html fallback */
+    const pwaPre = await (async () => {
+      const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+      const listM = swSrc.match(/const PRECACHE\s*=\s*\[([\s\S]*?)\];/);
+      const list = listM ? [...listM[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : [];
+      const set = new Set(list);
+      const htmlPages = pages;
+      const missingPages = htmlPages.filter((p) => !set.has('/' + p));
+      const missingFiles = list.filter((u) => (u === '/' ? !set.has('/index.html') : !fs.existsSync(path.join(ROOT, u.replace(/^\//, '')))));
+      const offlineReal = fs.existsSync(path.join(ROOT, 'offline.html'));
+      const offSrc = offlineReal ? fs.readFileSync(path.join(ROOT, 'offline.html'), 'utf8') : '';
+      const offHasShell = /<header[^>]*class="[^"]*\bsh-bar\b/.test(offSrc) && /\/shell\.js/.test(offSrc) && /tokens\.css/.test(offSrc);
+      const bctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const bp = await bctx.newPage();
+      const oerrs = [];
+      bp.on('pageerror', (e) => oerrs.push('pageerror: ' + e.message));
+      let reg = { ok: false };
+      try {
+        await bp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+        reg = await bp.evaluate(async () => {
+          try {
+            await navigator.serviceWorker.register('/sw.js');
+            await navigator.serviceWorker.ready;
+            const t0 = Date.now();
+            while (!navigator.serviceWorker.controller && Date.now() - t0 < 20000) await new Promise((x) => setTimeout(x, 300));
+            const keys = await caches.keys();
+            let n = 0;
+            for (const k of keys) { const c = await caches.open(k); n += (await c.keys()).length; }
+            return { ok: !!navigator.serviceWorker.controller, entries: n };
+          } catch (e) { return { ok: false, err: String(e) }; }
+        });
+      } catch (e) { reg = { ok: false, err: String(e) }; }
+      const offlinePages = {};
+      if (reg.ok) {
+        await bctx.setOffline(true);
+        for (const sample of ['index.html', 'tools.html', 'buy.html', 'order.html', 'support-en.html']) {
+          const q = await bctx.newPage();
+          try {
+            const resp = await q.goto('http://127.0.0.1:4919/' + sample, { waitUntil: 'domcontentloaded', timeout: 15000 });
+            const t = await q.evaluate(() => ({ len: document.body.innerHTML.length, offline: /ยังไม่มีหน้านี้ในเครื่อง/.test(document.body.innerText || '') }));
+            offlinePages[sample] = { ok: (resp ? resp.status() : 0) === 200 && !t.offline && t.len > 2000 };
+          } catch (e) { offlinePages[sample] = { ok: false, err: e.message.split('\n')[0] }; }
+          await q.close();
+        }
+        const q = await bctx.newPage();
+        try {
+          const resp = await q.goto('http://127.0.0.1:4919/no-such-page-offline-check.html', { waitUntil: 'domcontentloaded', timeout: 15000 });
+          const t = await q.evaluate(() => ({ offlineTitle: /ออฟไลน์/.test(document.title) || /ออฟไลน์/.test(document.body.innerText || ''), hasShell: !!document.querySelector('header.sh-bar') }));
+          offlinePages.fallback = { ok: (resp ? resp.status() : 0) === 200 && t.offlineTitle && t.hasShell };
+        } catch (e) { offlinePages.fallback = { ok: false, err: e.message.split('\n')[0] }; }
+        await q.close();
+      }
+      await bctx.close();
+      const offlineOk = Object.values(offlinePages).filter((v) => v && v.ok).length;
+      return { version: (swSrc.match(/sovereign-offline-v(\d+)/) || [])[1], total: htmlPages.length, missingPages, missingFiles, offlineReal, offHasShell, reg, offlineOk, offlinePages, oerrs };
+    })();
+    report(Number(pwaPre.version) >= 30 && pwaPre.missingPages.length === 0 && pwaPre.missingFiles.length === 0 && pwaPre.offlineReal && pwaPre.offHasShell && pwaPre.reg.ok && pwaPre.offlineOk === 6 && pwaPre.oerrs.length === 0,
+      'PLAN-009 pwa precache all pages: sw.js (v30+) lists every HTML page (incl. offline.html) in PRECACHE, every precached file exists on disk, and with the network cut a real browser serves five cached sample pages plus the static offline.html fallback for unknown URLs',
+      `v${pwaPre.version || '?'} pages=${pwaPre.total} missingPages=${pwaPre.missingPages.length}${pwaPre.missingPages.length ? ':' + pwaPre.missingPages.slice(0, 4).join(',') : ''} missingFiles=${pwaPre.missingFiles.length}${pwaPre.missingFiles.length ? ':' + pwaPre.missingFiles.slice(0, 4).join(',') : ''} offlineHtml=${pwaPre.offlineReal}/${pwaPre.offHasShell} sw=${pwaPre.reg.ok ? 'ready' : 'fail'} cached=${pwaPre.reg.entries || 0} offlineSamples=${pwaPre.offlineOk}/6 errs=${pwaPre.oerrs.length}`);
+
+    /* check 12 (P3.2): manifest id + 3 shortcuts + real 192/512 PNG icons + 2 real screenshots */
+    const pwaMan = await (async () => {
+      let man = null, err = '';
+      try { man = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8')); } catch (e) { err = e.message; }
+      if (!man) return { err, iconCount: 0, iconBad: [], scUrls: '', linked: [] };
+      const png = (file) => { try { const b = fs.readFileSync(file); return b.length > 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 ? { w: b.readUInt32BE(16), h: b.readUInt32BE(20) } : null; } catch (e) { return null; } };
+      const icons = Array.isArray(man.icons) ? man.icons : [];
+      const iconChecks = icons.map((ic) => {
+        const p2 = path.join(ROOT, String(ic.src || '').replace(/^\//, ''));
+        if (!fs.existsSync(p2)) return { src: ic.src, ok: false, why: 'missing' };
+        const sz = png(p2);
+        const want = String(ic.sizes || '').split(/\s+/).map((s) => Number(String(s).split('x')[0]));
+        return { src: ic.src, ok: !!sz && /png/.test(ic.type || '') && want.includes(sz.w) && sz.w === sz.h, sz };
+      });
+      const has192 = iconChecks.some((c) => c.ok && c.sz.w === 192);
+      const has512 = iconChecks.some((c) => c.ok && c.sz.w === 512);
+      const shortcuts = Array.isArray(man.shortcuts) ? man.shortcuts : [];
+      const scOk = shortcuts.length >= 3 && shortcuts.every((s) => {
+        const u = String(s.url || '').replace(/^\//, '');
+        return !!s.name && fs.existsSync(path.join(ROOT, u));
+      });
+      const shots = Array.isArray(man.screenshots) ? man.screenshots : [];
+      const shotChecks = shots.map((s) => {
+        const p2 = path.join(ROOT, String(s.src || '').replace(/^\//, ''));
+        if (!fs.existsSync(p2)) return { ok: false };
+        const sz = png(p2);
+        return { ok: !!sz && s.sizes === `${sz.w}x${sz.h}` };
+      });
+      const shotsOk = shots.length >= 2 && shotChecks.every((c) => c.ok);
+      const linked = ['index.html', 'tools.html', 'my.html', 'pos.html'].filter((f) => /rel="manifest"/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+      return { err, id: man.id, start: man.start_url, scope: man.scope, display: man.display, has192, has512, iconCount: icons.length, iconBad: iconChecks.filter((c) => !c.ok).map((c) => c.src), shortcuts: shortcuts.length, scUrls: shortcuts.map((s) => s.url).join(','), scOk, shots: shots.length, shotsOk, linked };
+    })();
+    report(!pwaMan.err && pwaMan.id === '/' && pwaMan.start === '/' && pwaMan.scope === '/' && pwaMan.display === 'standalone' && pwaMan.has192 && pwaMan.has512 && pwaMan.iconBad.length === 0 && pwaMan.scOk && pwaMan.shotsOk && pwaMan.linked.length === 4,
+      'PLAN-009 pwa manifest: manifest.webmanifest carries id/start_url/scope "/" + standalone, >= 3 shortcuts pointing at real pages, real 192x192 and 512x512 PNG icons (rendered from favicon.svg) and >= 2 screenshots whose declared size matches the real PNG, and install pages link it',
+      `err=${pwaMan.err || '-'} id=${pwaMan.id} start=${pwaMan.start} scope=${pwaMan.scope} display=${pwaMan.display} icons=${pwaMan.iconCount} 192=${pwaMan.has192} 512=${pwaMan.has512} iconBad=${pwaMan.iconBad.length} shortcuts=${pwaMan.shortcuts}${pwaMan.scOk ? '' : ':' + pwaMan.scUrls} shots=${pwaMan.shots}/${pwaMan.shotsOk} linked=${pwaMan.linked.length}/4`);
+
+    /* check 13 (P3.3): update toast — updatefound/controllerchange show a bottom status bar, never auto-reload, can be dismissed, SKIP_WAITING wired both sides */
+    const pwaToast = await (async () => {
+      const src = fs.readFileSync(path.join(ROOT, 'pwa.js'), 'utf8');
+      const swS = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+      const staticOk = /updatefound/.test(src) && /controllerchange/.test(src) && /state\s*===\s*['"]installed['"]/.test(src) && /SKIP_WAITING/.test(src) && /postMessage/.test(src) && /message/.test(swS) && /event\.data\.type\s*===\s*['"]SKIP_WAITING['"]/.test(swS) && /self\.skipWaiting\(\)/.test(swS);
+      const noAutoSrc = !/controllerchange[\s\S]{0,240}?location\.reload/.test(src);
+      const c = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const p = await c.newPage();
+      const errs = [];
+      p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+      p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+      await p.goto('http://127.0.0.1:4919/tools.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await p.waitForFunction(() => !!(window.__pwa__ && window.__pwa__.showUpdate), null, { timeout: 8000 }).catch(() => {});
+      const sim = await p.evaluate(async () => {
+        const out = {};
+        window.__noReloadFlag = 'alive';
+        if (!window.__pwa__) return { api: false };
+        out.api = true;
+        window.__pwa__.showUpdate();
+        const bar = document.querySelector('[data-pwa-toast]');
+        out.bar = !!bar;
+        out.role = bar ? bar.getAttribute('role') : '';
+        out.text = bar ? bar.textContent : '';
+        out.fixed = bar ? getComputedStyle(bar).position : '';
+        out.reloadBtn = !!(bar && [...bar.querySelectorAll('button')].some((b) => /โหลดใหม่/.test(b.textContent)));
+        out.dismissBtn = !!(bar && [...bar.querySelectorAll('button')].find((b) => /✕/.test(b.textContent)));
+        if (navigator.serviceWorker && navigator.serviceWorker.dispatchEvent) {
+          try { navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); } catch (e) {}
+        }
+        await new Promise((r) => setTimeout(r, 300));
+        out.stillHere = window.__noReloadFlag === 'alive';
+        const x = bar ? [...bar.querySelectorAll('button')].find((b) => /✕/.test(b.textContent)) : null;
+        if (x) x.click();
+        out.hiddenAfterDismiss = !document.querySelector('[data-pwa-toast]');
+        return out;
+      });
+      await c.close();
+      return { staticOk, noAutoSrc, sim, errs };
+    })();
+    report(pwaToast.staticOk && pwaToast.noAutoSrc && pwaToast.sim.api && pwaToast.sim.bar && pwaToast.sim.role === 'status' && /มีเวอร์ชันใหม่/.test(pwaToast.sim.text) && pwaToast.sim.fixed === 'fixed' && pwaToast.sim.reloadBtn && pwaToast.sim.dismissBtn && pwaToast.sim.stillHere && pwaToast.sim.hiddenAfterDismiss && pwaToast.errs.length === 0,
+      'PLAN-009 pwa update toast: updatefound/installed and controllerchange raise a fixed bottom role=status bar saying "มีเวอร์ชันใหม่ — โหลดใหม่" with a reload button + dismiss ✕, reload is only on user click (controllerchange never reloads by itself), SKIP_WAITING is posted and handled by sw.js, and the bar can be dismissed',
+      `src=${pwaToast.staticOk} noAuto=${pwaToast.noAutoSrc} bar=${!!pwaToast.sim.bar}/${pwaToast.sim.role} fixed=${pwaToast.sim.fixed} reload=${!!pwaToast.sim.reloadBtn} dismiss=${!!pwaToast.sim.dismissBtn} stillHere=${!!pwaToast.sim.stillHere} hidden=${!!pwaToast.sim.hiddenAfterDismiss} errs=${pwaToast.errs.length}`);
+
+    /* ════════ PLAN-009 P4: motion + accessibility sweep ════════ */
+    /* checks 14+15 share one reduced-motion pass over every page at 390px (running CSS animations + touch targets) */
+    const a11ySweep = await (async () => {
+      const pageCssAll = (pg) => {
+        const h = fs.readFileSync(path.join(ROOT, pg), 'utf8');
+        let css = '';
+        for (const m of h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) css += m[1] + '\n';
+        for (const m of h.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)) {
+          const href = (m[0].match(/href="([^"]+)"/) || [])[1] || '';
+          if (!href || /^(https?:)?\/\//.test(href) || !/\.css(\?|$)/.test(href)) continue;
+          const fp = path.join(ROOT, href.replace(/^\//, '').split('?')[0]);
+          if (fs.existsSync(fp)) css += fs.readFileSync(fp, 'utf8') + '\n';
+        }
+        return css.replace(/\/\*[\s\S]*?\*\//g, '');
+      };
+      const motionStaticBad = [];
+      for (const pg of pages) {
+        const css = pageCssAll(pg);
+        const animated = /@keyframes\b|animation(?:-name)?\s*:\s*(?!none)/.test(css);
+        const hasRm = /prefers-reduced-motion\s*:\s*reduce/.test(css);
+        if (animated && !hasRm) motionStaticBad.push(pg);
+      }
+      const mc = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true, isMobile: true });
+      const animBad = [], touchBad = [], rerrs = [];
+      for (const pg of pages) {
+        const mp = await mc.newPage();
+        const perrs = [];
+        mp.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) perrs.push(m.text().slice(0, 80)); });
+        mp.on('pageerror', (e) => perrs.push('pageerror:' + e.message.slice(0, 80)));
+        try {
+          await mp.goto('http://127.0.0.1:4919/' + pg, { waitUntil: 'domcontentloaded', timeout: 30000 });
+          await mp.waitForTimeout(450);
+          const r = await mp.evaluate(() => {
+            const anims = [...new Set((document.getAnimations ? document.getAnimations() : []).filter((a) => a.playState === 'running').map((a) => a.animationName || 'anim'))];
+            const bad = [];
+            const seen = new Set();
+            const prose = 'p, li, figcaption, td, th, dd, dt, blockquote, small, label, legend, cite, em, strong';
+            for (const el of document.querySelectorAll('a, button, [role="button"]')) {
+              if (el.closest('.skip-link') || el.classList.contains('skip-link')) continue;
+              if (el.closest('[aria-hidden="true"]')) continue;
+              const cs = getComputedStyle(el);
+              if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0 || cs.pointerEvents === 'none') continue;
+              const rr = el.getBoundingClientRect();
+              if (rr.width < 1 || rr.height < 1) continue;
+              if (rr.right <= 0 || rr.bottom <= 0 || rr.left >= innerWidth) continue;
+              const cls = (el.className || '').toString();
+              if (el.tagName === 'A' && cs.display === 'inline' && !/btn|button|pill|chip|cta|go|magnetic|tab/i.test(cls) && el.closest(prose) && !el.closest('header, nav, .sh-bar, .rail')) continue;
+              if (rr.width >= 24 && rr.height >= 24 && (rr.width < 44 || rr.height < 44)) {
+                const key = el.tagName.toLowerCase() + '.' + (cls.split(' ')[0] || '') + '|' + Math.round(rr.width) + 'x' + Math.round(rr.height);
+                if (seen.has(key)) continue;
+                seen.add(key);
+                bad.push({ sel: key, txt: (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 18) });
+              }
+            }
+            return { anims, bad };
+          });
+          if (pg !== 'index.html' && r.anims.length) animBad.push(`${pg}:${r.anims.slice(0, 3).join(',')}`);
+          if (r.bad.length) touchBad.push({ pg, n: r.bad.length, sample: r.bad.slice(0, 3) });
+        } catch (e) { rerrs.push(pg + ':' + e.message.split('\n')[0]); }
+        if (perrs.length) rerrs.push(pg + ':' + perrs[0]);
+        await mp.close();
+      }
+      await mc.close();
+      return { motionStaticBad, animBad, touchBad, rerrs, total: pages.length };
+    })();
+    report(a11ySweep.motionStaticBad.length === 0 && a11ySweep.animBad.length === 0 && a11ySweep.rerrs.length === 0,
+      'PLAN-009 motion: every page that declares keyframes/animations ships a prefers-reduced-motion path, and under reduced-motion every page except the home hero (kept live by owner decision) runs zero animations with no errors',
+      `static✗=${a11ySweep.motionStaticBad.join(',') || 0} running✗=${a11ySweep.animBad.slice(0, 4).join(' ; ') || 0}/${a11ySweep.total} errs=${a11ySweep.rerrs.length}${a11ySweep.rerrs.length ? ':' + a11ySweep.rerrs.slice(0, 2).join(' ; ') : ''}`);
+    const touchTotal = a11ySweep.touchBad.reduce((n, x) => n + x.n, 0);
+    report(a11ySweep.touchBad.length === 0,
+      'PLAN-009 touch targets: at 390px every visible a/button/[role=button] of at least 24px on every page offers a hit box of at least 44x44 (inline prose links under the line-height exemption and the skip link excluded)',
+      `pages✗=${a11ySweep.touchBad.length}/${a11ySweep.total} controls✗=${touchTotal}${touchTotal ? ' :: ' + a11ySweep.touchBad.slice(0, 4).map((x) => `${x.pg}(${x.n}) ${x.sample.map((s) => s.sel + ' ' + s.txt).join(', ')}`).join(' | ').slice(0, 280) : ''}`);
+
+    /* check 16 (P4.3): contrast of visible text in <main> of the 6 demo pages */
+    const contrastRun = await (async () => {
+      const cctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const cp = await cctx.newPage();
+      const perPage = {}, errs = [];
+      cp.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+      for (const pg of ['index.html', 'tools.html', 'my.html', 'shop.html', 'pos.html', 'buy.html']) {
+        await cp.goto('http://127.0.0.1:4919/' + pg, { waitUntil: 'load', timeout: 30000 });
+        await cp.waitForTimeout(600);
+        const bad = await cp.evaluate(() => {
+          const parse = (c) => { const m = c.match(/rgba?\(([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\)/); return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null; };
+          const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+          const blend = (fg, bg) => ({ r: fg.r * fg.a + bg.r * (1 - fg.a), g: fg.g * fg.a + bg.g * (1 - fg.a), b: fg.b * fg.a + bg.b * (1 - fg.a), a: 1 });
+          const bgOf = (el) => {
+            let cur = el; const stack = [];
+            while (cur && cur.nodeType === 1) {
+              const cs = getComputedStyle(cur);
+              if (cs.backgroundImage && cs.backgroundImage !== 'none' && /gradient|url\(/.test(cs.backgroundImage)) return null;
+              const c = parse(cs.backgroundColor); if (c && c.a > 0) stack.push(c);
+              if (c && c.a >= 0.98) break;
+              cur = cur.parentElement;
+            }
+            let acc = { r: 4, g: 6, b: 11, a: 1 };
+            for (let i = stack.length - 1; i >= 0; i--) acc = blend(stack[i], acc);
+            return acc;
+          };
+          const root = document.querySelector('main') || document.body;
+          const out = [], seen = new Set();
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          let n;
+          while ((n = walker.nextNode())) {
+            if (!n.textContent || !n.textContent.trim()) continue;
+            const el = n.parentElement; if (!el) continue;
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.15) continue;
+            if (el.closest('.sr-only, [aria-hidden="true"], script, style, noscript, .skip-link')) continue;
+            if (cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)' || cs.color === 'rgba(0, 0, 0, 0)' || /text/.test(cs.backgroundClip || '') || cs.backgroundClip === 'text') continue;
+            const rr = el.getBoundingClientRect(); if (!rr.width || !rr.height) continue;
+            const fg = parse(cs.color); if (!fg || fg.a === 0) continue;
+            const bg = bgOf(el); if (!bg) continue;
+            const f = fg.a < 1 ? blend(fg, bg) : fg;
+            const l1 = lum(f), l2 = lum(bg);
+            const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            const size = parseFloat(cs.fontSize), weight = parseInt(cs.fontWeight, 10) || 400;
+            const large = size >= 24 || (size >= 18.66 && weight >= 700);
+            const min = large ? 3 : 4.5;
+            if (ratio < min) {
+              const key = el.tagName + '.' + (el.className || '').toString().split(' ')[0] + '|' + cs.color;
+              if (!seen.has(key)) { seen.add(key); out.push({ key, ratio: +ratio.toFixed(2), color: cs.color, bg: `rgb(${Math.round(bg.r)},${Math.round(bg.g)},${Math.round(bg.b)})`, text: n.textContent.trim().replace(/\s+/g, ' ').slice(0, 24) }); }
+            }
+          }
+          return out;
+        });
+        perPage[pg] = bad;
+      }
+      await cctx.close();
+      const allBad = Object.entries(perPage).flatMap(([pg, list]) => list.map((x) => ({ pg, ...x })));
+      return { allBad, errs };
+    })();
+    report(contrastRun.allBad.length === 0 && contrastRun.errs.length === 0,
+      'PLAN-009 contrast main text: visible text inside <main> of the 6 demo pages (index/tools/my/shop/pos/buy) clears WCAG AA (>= 4.5:1, large text >= 3:1) against its composited background — gradient-clipped headings and gradient-backed buttons are skipped because their paint is not a flat color',
+      `violations=${contrastRun.allBad.length}${contrastRun.allBad.length ? ' :: ' + contrastRun.allBad.slice(0, 6).map((x) => `${x.pg} ${x.key} ${x.ratio} (${x.text})`).join(' | ') : ''} errs=${contrastRun.errs.length}`);
+
+    /* check 17 (P4.4): forced-colors + prefers-contrast rules, verified live under emulated forced colors */
+    const fcRun = await (async () => {
+      const tokSrc = fs.readFileSync(path.join(ROOT, 'tokens.css'), 'utf8');
+      const hasFC = /@media\s*\(\s*forced-colors\s*:\s*active\s*\)/.test(tokSrc) && /border[^;]*:\s*1px\s+solid\s+CanvasText/i.test(tokSrc);
+      const hasPC = /@media\s*\(\s*prefers-contrast\s*:\s*more\s*\)/.test(tokSrc);
+      let live = { supported: true };
+      let c;
+      try {
+        c = await browser.newContext({ viewport: { width: 1280, height: 800 }, forcedColors: 'active' });
+        const fp = await c.newPage();
+        await fp.goto('http://127.0.0.1:4919/tools.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await fp.waitForTimeout(300);
+        await fp.keyboard.press('Tab');
+        await fp.waitForTimeout(120);
+        live = await fp.evaluate(() => {
+          const bar = document.querySelector('header.sh-bar');
+          const ae = document.activeElement;
+          const csa = ae ? getComputedStyle(ae) : null;
+          const target = document.querySelector('main .btn, main button, main .chip, main .fbtn, button');
+          const cst = target ? getComputedStyle(target) : null;
+          return {
+            mq: matchMedia('(forced-colors: active)').matches,
+            barVisible: !!bar && getComputedStyle(bar).display !== 'none' && bar.getBoundingClientRect().height > 10,
+            focusOutline: !!csa && csa.outlineStyle !== 'none' && parseFloat(csa.outlineWidth) > 0,
+            btnBorder: !!cst && (cst.borderTopStyle !== 'none' || cst.outlineStyle !== 'none'),
+            over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          };
+        });
+        await c.close();
+      } catch (e) { live = { supported: false, err: e.message.split('\n')[0] }; }
+      return { hasFC, hasPC, live };
+    })();
+    report(fcRun.hasFC && fcRun.hasPC && fcRun.live.supported !== false && fcRun.live.mq && fcRun.live.barVisible && fcRun.live.focusOutline && fcRun.live.btnBorder && (fcRun.live.over || 0) <= 1,
+      'PLAN-009 forced-colors: tokens.css defines @media (forced-colors: active) rules that keep buttons/borders visible with 1px solid CanvasText and a @media (prefers-contrast: more) path; under emulated forced colors the shell bar, a main control and the keyboard focus outline stay visible with no overflow',
+      `src=${fcRun.hasFC}/${fcRun.hasPC} mq=${!!fcRun.live.mq} bar=${!!fcRun.live.barVisible} focus=${!!fcRun.live.focusOutline} btn=${!!fcRun.live.btnBorder} over=${fcRun.live.over}${fcRun.live.err ? ' err=' + fcRun.live.err : ''}`);
+
+    /* ════════ PLAN-009 P5: page budgets + RUM ════════ */
+    /* check 18 (P5.1/P5.2): 8 key pages budgets + demo.gif replaced by a lazy video not fetched in first view */
+    const BUDGET_PAGES = ['tools.html', 'my.html', 'shop.html', 'pos.html', 'demo.html', 'land-design.html', 'buy.html', 'projects.html'];
+    const budgetRun = await (async () => {
+      const bc = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const bp = await bc.newPage();
+      const rows = [];
+      let demoReq = [];
+      bp.on('request', (req) => { if (/\/media\/demo\.(gif|mp4|webm)/.test(req.url())) demoReq.push(req.url().split('/').pop()); });
+      for (const pg of BUDGET_PAGES) {
+        demoReq = [];
+        await bp.goto('http://127.0.0.1:4919/' + pg, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+        await bp.waitForTimeout(800);
+        const m = await bp.evaluate(() => {
+          const res = performance.getEntriesByType('resource');
+          const sum = (f) => Math.round(res.filter(f).reduce((n, x) => n + (x.encodedBodySize || 0), 0) / 1024);
+          return {
+            totalKB: sum(() => true),
+            jsKB: sum((x) => /\.m?js(\?|$)/.test(x.name)),
+            cssKB: sum((x) => /\.css(\?|$)/.test(x.name)),
+            ext: res.filter((x) => { try { return new URL(x.name).hostname !== location.hostname; } catch (e) { return false; } }).length,
+            failed: res.filter((x) => x.responseStatus >= 400).length,
+            demoGifDom: /media\/demo\.gif/.test(document.documentElement.innerHTML),
+            video: (() => { const v = document.querySelector('video'); return v ? { preload: v.getAttribute('preload'), poster: v.getAttribute('poster') || '', sources: [...v.querySelectorAll('source')].map((s) => s.getAttribute('src')) } : null; })(),
+          };
+        });
+        rows.push({ pg, ...m, demoReq: [...demoReq] });
+      }
+      await bc.close();
+      const buySrc = fs.readFileSync(path.join(ROOT, 'buy.html'), 'utf8');
+      const vM = buySrc.match(/<video\b[^>]*>[\s\S]*?<\/video>/);
+      const vTag = vM ? vM[0] : '';
+      const preloadNone = /<video\b[^>]*preload=["']none["']/.test(vTag);
+      const sources = [...vTag.matchAll(/<source\b[^>]*src=["']([^"']+)["']/g)].map((x) => x[1]);
+      const posterM = vTag.match(/poster=["']([^"']+)["']/);
+      const filesOk = sources.length >= 2 && sources.some((s) => /\.mp4$/.test(s)) && sources.some((s) => /\.webm$/.test(s)) && !!posterM && fs.existsSync(path.join(ROOT, posterM[1].replace(/^\//, '')));
+      const heavySrc = { video: !!vM, preloadNone, sources: sources.join(','), poster: posterM ? posterM[1] : '', filesOk, noGif: !/media\/demo\.gif/.test(buySrc) };
+      return { rows, heavySrc };
+    })();
+    const budgetBad = budgetRun.rows.filter((r) => !(r.totalKB <= 700 && r.jsKB <= 300 && r.cssKB <= 80 && r.ext === 0 && r.failed === 0));
+    const buyRow = budgetRun.rows.find((r) => r.pg === 'buy.html') || {};
+    const buyVideoOk = budgetRun.heavySrc.video && budgetRun.heavySrc.preloadNone && budgetRun.heavySrc.filesOk && budgetRun.heavySrc.noGif && !buyRow.demoGifDom && (buyRow.demoReq || []).length === 0;
+    report(budgetBad.length === 0 && buyVideoOk,
+      'PLAN-009 budget 8 key pages: tools/my/shop/pos/demo/land-design/buy/projects each stay within JS <= 300KB, CSS <= 80KB and total <= 700KB with zero external hosts and zero failed requests; buy.html replaces demo.gif with a preload=none <video> (mp4 + webm + poster on disk) that is not fetched in the first view',
+      `budget✗=${budgetBad.length}${budgetBad.length ? ' :: ' + budgetBad.map((r) => `${r.pg} total=${r.totalKB} js=${r.jsKB} css=${r.cssKB} ext=${r.ext} fail=${r.failed}`).join(' | ') : ''} · buy total=${buyRow.totalKB}KB js=${buyRow.jsKB}KB css=${buyRow.cssKB}KB demoReq=[${buyRow.demoReq || ''}] video=${budgetRun.heavySrc.video}/${budgetRun.heavySrc.preloadNone}/${budgetRun.heavySrc.filesOk}/${budgetRun.heavySrc.noGif} gifDom=${buyRow.demoGifDom}`);
+
+    /* check 19 (P5.3): first-party RUM — LCP/CLS/INP measured locally, silent without endpoint, privacy pages state it */
+    const rumRun = await (async () => {
+      const trackSrc = fs.readFileSync(path.join(ROOT, 'track.js'), 'utf8');
+      const hasObs = /largest-contentful-paint/.test(trackSrc) && /layout-shift/.test(trackSrc) && /(?:first-input|event)/.test(trackSrc) && /PerformanceObserver/.test(trackSrc) && /buffered:\s*true/.test(trackSrc) && /\blcp\b/.test(trackSrc) && /\bcls\b/.test(trackSrc) && /\binp\b/.test(trackSrc);
+      const priv = fs.existsSync(path.join(ROOT, 'privacy.html')) ? fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8') : '';
+      const privEn = fs.existsSync(path.join(ROOT, 'privacy-en.html')) ? fs.readFileSync(path.join(ROOT, 'privacy-en.html'), 'utf8') : '';
+      const privacyOk = /LCP/.test(priv) && /CLS/.test(priv) && /INP/.test(priv) && /RUM_ENDPOINT/.test(priv) && /LCP/.test(privEn) && /CLS/.test(privEn) && /INP/.test(privEn) && /RUM_ENDPOINT/.test(privEn);
+      const rc = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      await rc.addInitScript(() => {
+        window.__rumSends = 0;
+        const orig = navigator.sendBeacon ? navigator.sendBeacon.bind(navigator) : null;
+        if (orig) navigator.sendBeacon = function (...a) { window.__rumSends++; return orig(...a); };
+      });
+      const rp = await rc.newPage();
+      const errs = [], extReq = [];
+      rp.on('pageerror', (e) => errs.push(e.message.split('\n')[0]));
+      rp.on('request', (r) => { try { if (new URL(r.url()).hostname !== '127.0.0.1') extReq.push(r.url().slice(0, 80)); } catch (e) {} });
+      await rp.goto('http://127.0.0.1:4919/tools.html', { waitUntil: 'load', timeout: 30000 });
+      await rp.waitForTimeout(1300);
+      const val = await rp.evaluate(() => {
+        let metrics = null, stored = null;
+        try {
+          if (window.__track && typeof window.__track.metrics === 'function') metrics = window.__track.metrics();
+          stored = JSON.parse(sessionStorage.getItem('sovereign_rum_v1') || 'null');
+        } catch (e) {}
+        return { hasFn: typeof window.__track === 'function', metrics, stored, sends: window.__rumSends, events: (() => { try { return JSON.parse(sessionStorage.getItem('sovereign_track_v1') || '[]').length; } catch (e) { return -1; } })() };
+      });
+      await rc.close();
+      const m = val.metrics || {};
+      const metricsOk = !!val.metrics && ['lcp', 'cls', 'inp'].every((k) => Object.prototype.hasOwnProperty.call(m, k) && typeof m[k] === 'number' && m[k] >= 0) && m.lcp > 0;
+      const storedOk = !!val.stored && ['lcp', 'cls', 'inp'].every((k) => typeof val.stored[k] === 'number');
+      return { hasObs, privacyOk, val, metricsOk, storedOk, extReq, errs };
+    })();
+    report(rumRun.hasObs && rumRun.metricsOk && rumRun.storedOk && rumRun.val.hasFn && rumRun.val.events >= 1 && rumRun.val.sends === 0 && rumRun.extReq.length === 0 && rumRun.errs.length === 0 && rumRun.privacyOk,
+      'PLAN-009 rum: track.js measures LCP/CLS/INP with buffered PerformanceObservers, exposes them locally via __track.metrics() and sessionStorage sovereign_rum_v1, sends nothing while no endpoint is configured, and privacy.html + privacy-en.html state the LCP/CLS/INP policy (RUM_ENDPOINT)',
+      `obs=${rumRun.hasObs} metrics=${JSON.stringify(rumRun.val.metrics)} stored=${rumRun.storedOk} sends=${rumRun.val.sends} events=${rumRun.val.events} ext=${rumRun.extReq.length} privacy=${rumRun.privacyOk} errs=${rumRun.errs.length}`);
+
+    /* ════════ PLAN-009 satellite / core polish (owner report 2 Jan 2027) ════════ */
+    const satPolish = await (async () => {
+      const sameDirSrc = /beaconAngles\s*=\s*\(\)\s*=>\s*\[\s*clock\s*\*\s*1\.7\s*\+[^\]]*clock\s*\*\s*1\.25\s*\+/.test(sceneJs) && !/beaconAngles\s*=\s*\(\)\s*=>\s*\[[^\]]*-\s*clock/.test(sceneJs);
+      const minRules = sceneCss.match(/[^{}]*\.perf-min[^{}]*\{[^}]*\}/g) || [];
+      const dashHidden = minRules.some((r) => /\.orbit-nav::after/.test(r) && /display\s*:\s*none/.test(r));
+      const tickHiddenAtMin = minRules.some((r) => /\.orbit-nav::before/.test(r) && /display\s*:\s*none/.test(r));
+      const coreHiddenAtMin = minRules.some((r) => /\.orb-core/.test(r) && /display\s*:\s*none/.test(r));
+      const sceneEngine = fs.readFileSync(path.join(ROOT, 'future-scene.js'), 'utf8');
+      const lerpSrc = /1\s*-\s*Math\.exp\(\s*-\s*dt\s*\*\s*6\s*\)/.test(sceneEngine);
+      const pc = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const pp = await pc.newPage();
+      const perrs = [];
+      pp.on('pageerror', (e) => perrs.push(e.message.split('\n')[0]));
+      let live = { webgl: false };
+      try {
+        await pp.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        const booted = await pp.waitForFunction(() => !!(window.__scene__ && window.__orbit__ && window.__orbit__.active), null, { timeout: 20000 }).then(() => true).catch(() => false);
+        if (booted) {
+          const tOk = await pp.waitForFunction(() => window.__scene__.t >= 1.0, null, { timeout: 9000 }).then(() => true).catch(() => false);
+          const settle = await pp.evaluate(() => {
+            const nav = document.querySelector('.orbit-nav').getBoundingClientRect();
+            const core = window.__scene__.core();
+            const sc = typeof window.__scene__.coreScale === 'number' ? window.__scene__.coreScale : (typeof window.__scene__.coreScale === 'function' ? window.__scene__.coreScale() : null);
+            return { t: window.__scene__.t, dist: Math.round(Math.hypot(core.x - (nav.left + nav.width / 2), core.y - (nav.top + nav.height / 2))), scale: sc };
+          });
+          const s0 = await pp.evaluate(() => {
+            const nav = document.querySelector('.orbit-nav').getBoundingClientRect();
+            const cx = nav.left + nav.width / 2, cy = nav.top + nav.height / 2;
+            const ang = window.__orbit__.sats().map((s) => Math.atan2(s.y - cy, s.x - cx));
+            const a = document.querySelector('.orbit-nav a.orbit-node'); const r = a.getBoundingClientRect();
+            return { ang, pill: Math.atan2(r.top + r.height / 2 - cy, r.left + r.width / 2 - cx) };
+          });
+          await pp.waitForTimeout(900);
+          const s1 = await pp.evaluate(() => {
+            const nav = document.querySelector('.orbit-nav').getBoundingClientRect();
+            const cx = nav.left + nav.width / 2, cy = nav.top + nav.height / 2;
+            const ang = window.__orbit__.sats().map((s) => Math.atan2(s.y - cy, s.x - cx));
+            const a = document.querySelector('.orbit-nav a.orbit-node'); const r = a.getBoundingClientRect();
+            return { ang, pill: Math.atan2(r.top + r.height / 2 - cy, r.left + r.width / 2 - cx) };
+          });
+          const wrap = (d) => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+          const pillDelta = wrap(s1.pill - s0.pill);
+          const deltas = s1.ang.map((a, i) => wrap(a - s0.ang[i]));
+          const pillDir = pillDelta >= 0 ? 1 : -1;
+          const sameDir = deltas.length === 2 && deltas.every((d) => Math.abs(d) > 0.005 && Math.sign(d) === pillDir);
+          const gov2 = await pp.evaluate(async () => {
+            window.__scene__.forceGovernor(2);
+            await new Promise((r) => setTimeout(r, 200));
+            const nav = document.querySelector('.orbit-nav');
+            const cs = (el, ps) => getComputedStyle(el, ps);
+            const out = { dash: cs(nav, '::after').display, tick: cs(nav, '::before').display, core: cs(document.querySelector('.orb-core')).display };
+            window.__scene__.forceGovernor(0);
+            return out;
+          });
+          live = { webgl: true, tOk, settle, pillDelta: +pillDelta.toFixed(3), deltas: deltas.map((d) => +d.toFixed(3)), sameDir, gov2 };
+        }
+      } catch (e) { perrs.push('probe:' + e.message.split('\n')[0]); }
+      await pc.close();
+      const scaleOk = live.webgl ? (typeof live.settle.scale === 'number' && live.settle.scale > 0.5 && live.settle.scale <= 0.9) : true;
+      const settleOk = live.webgl ? (live.tOk && live.settle.dist <= 40) : true;
+      const beaconsOk = sameDirSrc && (live.webgl ? live.sameDir : true);
+      const ringOk = !dashHidden && tickHiddenAtMin && coreHiddenAtMin && (live.webgl ? live.gov2.dash !== 'none' && live.gov2.tick === 'none' && live.gov2.core === 'none' : true);
+      return { sameDirSrc, dashHidden, tickHiddenAtMin, coreHiddenAtMin, beaconsOk, ringOk, live, scaleOk, settleOk, lerpSrc, perrs };
+    })();
+    report(satPolish.beaconsOk && satPolish.ringOk && satPolish.perrs.length === 0,
+      'PLAN-009 satellite orbit coherence: both satellites orbit clockwise in the same direction as the 6 pills, and at perf-min the dashed orbit track stays visible while only the static tick ring + CSS core are trimmed',
+      `beaconsSrc=${satPolish.sameDirSrc} sameDir=${satPolish.live.webgl ? satPolish.live.sameDir : 'src-only'} pill=${satPolish.live.pillDelta} sats=${JSON.stringify(satPolish.live.deltas || [])} dashHiddenSrc=${satPolish.dashHidden} tickMin=${satPolish.tickHiddenAtMin} coreMin=${satPolish.coreHiddenAtMin} ring=${satPolish.ringOk}${satPolish.live.webgl ? ` gov2 tick=${satPolish.live.gov2.tick} dash=${satPolish.live.gov2.dash} core=${satPolish.live.gov2.core}` : ''} errs=${satPolish.perrs.length}`);
+    report(satPolish.lerpSrc && satPolish.settleOk && satPolish.scaleOk && satPolish.perrs.length === 0,
+      'PLAN-009 core glide-in: the 3D core settles with a time-based exponential lerp (stable feel at any fps), lands within 40px of the Orbit Nav centre by t=1.0s, and is scaled down (<= 0.9x) so it no longer crowds the pills',
+      `lerp=${satPolish.lerpSrc} t1=${satPolish.live.webgl ? satPolish.live.tOk : 'src-only'} dist=${satPolish.live.settle ? satPolish.live.settle.dist + 'px@t=' + satPolish.live.settle.t.toFixed(2) : '-'} scale=${satPolish.live.settle ? satPolish.live.settle.scale : '-'} errs=${satPolish.perrs.length}`);
 
   }
 

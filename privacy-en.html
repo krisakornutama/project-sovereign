@@ -72,6 +72,7 @@
     <li>It records page paths, click events, and timestamps in your browser's <span class="mono">sessionStorage</span> (key <span class="mono">sovereign_track_v1</span>), keeping at most the last 100 entries.</li>
     <li>No cookies, no fingerprinting, no IP address stored by us, and no personally identifying information.</li>
     <li>If no endpoint is configured, nothing leaves your device. If an endpoint is configured later (for example a self-hosted Umami instance), only the event name, page path, and non-identifying context are sent via <span class="mono">navigator.sendBeacon</span>.</li>
+    <li>First-party performance metrics (RUM) record <span class="mono">LCP</span> (main content paint), <span class="mono">CLS</span> (layout shift) and <span class="mono">INP</span> (interaction response) in <span class="mono">sessionStorage</span> under the key <span class="mono">sovereign_rum_v1</span>. They leave the device only when the owner sets <span class="mono">RUM_ENDPOINT</span>; it is not set today, so nothing is sent.</li>
   </ul>
   <p>Our host (GitHub Pages) receives standard technical request data such as IP address, browser type, and time of access under GitHub's own policy — we do not access or keep those logs.</p>
 

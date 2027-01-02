@@ -98,7 +98,7 @@ a{color:#9be7f3}
 .desk-nav a[aria-current="page"]{color:var(--paper);border-bottom:1px solid var(--stamp)}
 
 main{max-width:760px;margin:0 auto;padding:20px 20px 80px}
-.eyebrow{font-family:var(--mono);font-size:.66rem;letter-spacing:.26em;color:rgba(216,211,202,.45);
+.eyebrow{font-family:var(--mono);font-size:.66rem;letter-spacing:.26em;color:rgba(216,211,202,.62);
   text-transform:uppercase;margin:0 0 10px}
 h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.35;margin:0 0 12px;color:#f1ece2;font-weight:600}
 h2{font-size:1.02rem;margin:36px 0 10px;color:#f1ece2;font-weight:600}
@@ -109,7 +109,7 @@ p{margin:0 0 12px}
 .card{background:rgba(243,234,219,.05);border:1px solid rgba(243,234,219,.14);
   border-radius:6px;padding:18px 18px 14px;margin:0 0 22px}
 .label{font-family:var(--mono);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;
-  color:rgba(216,211,202,.45);margin:0 0 6px}
+  color:rgba(216,211,202,.62);margin:0 0 6px}
 .price{font-family:var(--mono);font-size:1.3rem;font-weight:700;color:#f1ece2;margin:0 0 2px}
 .price small{font-size:.7rem;font-weight:400;color:rgba(216,211,202,.55);letter-spacing:.04em}
 .tier-note{font-size:.82rem;color:rgba(216,211,202,.62);margin:0}
@@ -177,8 +177,16 @@ footer a{color:rgba(216,211,202,.6)}
   <h2>หน้าจอจริงจากรุ่นที่ส่งมอบ</h2>
   <section class="gallery" aria-label="ภาพหน้าจอโปรแกรม">
     <figure class="shot">
-      <img src="media/demo.gif" alt="ภาพเคลื่อนไหวสั้น: เปิดแดชบอร์ด ดูค่าจากเซนเซอร์ และรับการแจ้งเตือน"
-        width="1100" height="653" loading="lazy">
+      <div class="demo-shot" style="position:relative;background:#0b1020;border:1px solid rgba(243,234,219,.18);border-radius:6px;overflow:hidden">
+        <video muted loop playsinline preload="none" poster="media/demo-poster.jpg" width="1100" height="653"
+          aria-label="วิดีโอตัวอย่าง: เปิดแดชบอร์ด ดูค่าจากเซนเซอร์ และรับการแจ้งเตือน"
+          style="display:block;width:100%;height:auto;background:#0b1020">
+          <source src="media/demo.webm" type="video/webm">
+          <source src="media/demo.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="demo-play" aria-label="เล่นวิดีโอตัวอย่าง"
+          style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:48px;min-width:48px;padding:0 20px;border-radius:999px;border:1px solid rgba(52,211,153,.55);background:#0a0e17;color:#c9f7e7;font:700 14px/1 inherit;cursor:pointer">▶ เล่นวิดีโอ</button>
+      </div>
       <figcaption>ภาพรวม 15 วินาที — แดชบอร์ด เซนเซอร์ และการแจ้งเตือน (อัดจากโปรแกรมจริง รุ่น v1.3.10)</figcaption>
     </figure>
     <figure class="shot">
@@ -291,6 +299,17 @@ footer a{color:rgba(216,211,202,.6)}
 <script src="price-format.js" defer></script>
 <script src="promo.js" defer></script>
 <script>
+document.querySelectorAll('.demo-play').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var box = btn.closest('.demo-shot');
+    var v = box && box.querySelector('video');
+    if (!v) return;
+    v.controls = true;
+    btn.hidden = true;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { v.controls = true; });
+  });
+});
 document.querySelectorAll('[data-copy]').forEach(function (btn) {
   btn.addEventListener('click', function () {
     var value = btn.getAttribute('data-copy') || '';

@@ -10,7 +10,7 @@ const BASE = 'https://sovereignoriginshop.dpdns.org/';
 
 const pages = fs
   .readdirSync(ROOT)
-  .filter((f) => f.endsWith('.html') && f !== '404.html')
+  .filter((f) => f.endsWith('.html') && f !== '404.html' && f !== 'offline.html')
   .sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
 
 const today = new Date().toISOString().slice(0, 10);

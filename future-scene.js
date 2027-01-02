@@ -375,7 +375,7 @@ let active = true;
 window.LUMEN = { S, setActive: (v) => { active = v; } };
 
 /* PLAN-009: observable scene — every motion claim is testable (scripts/audit.js reads this) */
-let framesTotal = 0, fpsEMA = 16, governor = 0;
+let framesTotal = 0, fpsEMA = 16, governor = 0, coreScaleNow = 1;
 const _v = new THREE.Vector3();
 const projectPx = (obj) => {
   obj.getWorldPosition(_v); _v.project(camera);
@@ -389,6 +389,8 @@ window.__scene__ = {
   get bloom() { return useBloom; },
   get active() { return active; },
   get governor() { return governor; },
+  /* PLAN-009 (owner report 2 Jan 2027): the visible core is scaled down and its current scale is observable */
+  get coreScale() { return coreScaleNow; },
   core: () => projectPx(coreGroup),
   /* camera + core rotation — proves the scene answers the mouse (owner decision 1 Jan 2027) */
   pose: () => ({ cx: camera.position.x, cy: camera.position.y, ry: coreGroup.rotation.y, rx: coreGroup.rotation.x }),
@@ -490,7 +492,9 @@ function frame() {
   }
   ts *= lerp(0.6, 1, intro);
 
-  const k = 0.06;
+  /* PLAN-009 (owner report 2 Jan 2027): time-based settle — the same feel at any frame rate
+     (the old fixed k=0.06 per frame made the core lag for seconds on slow GPUs) */
+  const k = 1 - Math.exp(-dt * 6);
   cur.x = lerp(cur.x, tx, k); cur.y = lerp(cur.y, ty, k); cur.s = lerp(cur.s, ts, k);
   cur.morph = lerp(cur.morph, S.morph * (1 - c), 0.08);
 
@@ -499,7 +503,9 @@ function frame() {
 
   // the core hides inside the globe, then gives way to the fabric
   const m = cur.morph;
-  const coreScale = m < 1 ? lerp(1, 0.62, ease(clamp01(m))) : lerp(0.62, 0.0001, ease(clamp01(m - 1)));
+  /* PLAN-009 (owner report 2 Jan 2027): shrink the core to 0.86x so it no longer crowds the six pills */
+  const coreScale = (m < 1 ? lerp(1, 0.62, ease(clamp01(m))) : lerp(0.62, 0.0001, ease(clamp01(m - 1)))) * 0.86;
+  coreScaleNow = coreScale;
   coreGroup.scale.setScalar(Math.max(coreScale, 0.0001));
   coreGroup.visible = coreScale > 0.01;
 

@@ -715,7 +715,7 @@
 
   /* PLAN-009 (owner 2 Jan 2027): both satellites ride the SAME circle as the 6 pills (centre cx,cy · radius),
      one cyan-white and one white; they move at their own pace and stay behind the pills (canvas z-index 1) */
-  const beaconAngles = () => [clock * 1.7 + Math.PI * 0.35, -clock * 1.25 + Math.PI * 1.15];
+  const beaconAngles = () => [clock * 1.7 + Math.PI * 0.35, clock * 1.25 + Math.PI * 1.15];
   const drawBeacons = () => {
     if (!bctx) return;
     const w = nav.clientWidth, h = nav.clientHeight;

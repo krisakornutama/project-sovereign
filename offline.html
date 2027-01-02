@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ออฟไลน์ — Project Sovereign</title>
+<meta name="description" content="ตอนนี้คุณกำลังออฟไลน์ — หน้าที่เคยเปิดไว้ยังใช้ได้จากแคชในเครื่อง กลับมาออนไลน์แล้วหน้านี้จะพาไปหน้าแรกให้เอง">
+<meta name="robots" content="noindex">
+<meta name="author" content="กฤษกรณ์ อุตมะ (Krisakorn Utama)">
+<meta name="theme-color" content="#030712">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
+</head>
+<body>
+<a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — หน้าแรก"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="เมนูหลัก">
+    <a href="/tools.html">เครื่องมือ</a>
+    <a href="/my.html">งานของฉัน</a>
+    <a href="/search.html">ค้นหา</a>
+    <a href="/buy.html">ราคา</a>
+  </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="เปิดช่องค้นหาและคำสั่ง"><span>ค้นหา</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-install" href="tools.html#installH">ติดตั้งแอป</a>
+  </div>
+</header>
+
+<main id="main">
+  <p class="eyebrow">ออฟไลน์</p>
+  <h1>ตอนนี้ไม่มีเน็ต — หน้าที่เคยเปิดไว้ยังใช้ได้</h1>
+  <p class="lede">เบราว์เซอร์เก็บหน้าที่คุณเคยเปิดไว้ในเครื่องแล้ว กลับไปหน้านั้นได้เลย
+    ส่วนหน้านี้จะพาคุณกลับหน้าแรกเองเมื่ออินเทอร์เน็ตกลับมา</p>
+  <p>
+    <a class="cta" href="/index.html">กลับหน้าแรก</a>
+    <a class="cta ghost" href="/tools.html">ดูเครื่องมือที่ใช้ได้ในเครื่อง</a>
+    <a class="cta ghost" href="/my.html">งานของฉัน</a>
+  </p>
+
+  <h2>ทำอะไรได้บ้างตอนออฟไลน์</h2>
+  <ul>
+    <li>หน้าเว็บที่เคยเปิดไว้จะเปิดได้จากแคชในเครื่อง</li>
+    <li>เครื่องมือที่ทำงานในเบราว์เซอร์ เช่น Harvest Ledger, หน้าขาย (POS) และ Sovereign Seal ใช้ต่อได้ตามปกติ ข้อมูลอยู่ในเครื่องคุณ</li>
+    <li>หน้าที่ไม่เคยเปิดและยังไม่ได้เก็บไว้จะแสดงหน้านี้แทน</li>
+  </ul>
+
+  <div class="card accent">
+    <p>ถ้าอินเทอร์เน็ตกลับมาแล้วหน้านี้ยังค้างอยู่ กด <a href="/index.html">กลับหน้าแรก</a> อีกครั้งได้เลย</p>
+  </div>
+</main>
+
+<footer>
+  <p>กฤษกรณ์ อุตมะ (Krisakorn Utama) · สกลนคร ประเทศไทย</p>
+  <p><a href="/index.html">หน้าแรก</a> · <a href="/buy.html">ซื้อระบบหลังบ้าน</a> · <a href="/terms.html">ข้อกำหนด</a> · <a href="/refund.html">คืนเงิน</a> · <a href="/privacy.html">ความเป็นส่วนตัว</a></p>
+</footer>
+
+<script src="/track.js" defer></script>
+<script src="/pwa.js" defer></script>
+<script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
+<script>
+  addEventListener('online', function () { location.reload(); });
+</script>
+</body>
+</html>
