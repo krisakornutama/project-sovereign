@@ -69,12 +69,13 @@
 
 
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/tokens.css">
 <style>
 :root{
-  --night:#030712; --paper:#F3EADB; --ink:#2A2118;
-  --stamp:#B3352C; --focus:#22D3EE; --ok:#34D399;
-  --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
-  --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
+  --night:var(--bg); --paper:#F3EADB; --ink:#2A2118;
+  --stamp:#B3352C; --focus:var(--cyan); --ok:var(--green); /* palette from /tokens.css (PLAN-009 P2) */
+  --thai:var(--font);
+  
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--night);color:#d7d3ca;font-family:var(--thai);line-height:1.65;

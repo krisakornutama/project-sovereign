@@ -10,13 +10,13 @@
 
 
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/tokens.css">
 <style>
 :root{
-  --bg:#030712; --panel:rgba(17,24,39,.55); --line:rgba(52,211,153,.16);
-  --green:#34d399; --cyan:#22d3ee; --txt:#e5e7eb; --dim:#9ca3af; --faint:#6b7280;
+  --txt:var(--fg); --dim:var(--fg-60); --faint:var(--fg-50); /* palette + mono from /tokens.css (PLAN-009 P2) */
   --paper:#F2D8D8; --paper-edge:#D9B2B0; --ink:#2B2320; --stamp:#B3352C;
-  --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
-  --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
+  --thai:var(--font);
+  
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--thai);line-height:1.65;-webkit-font-smoothing:antialiased}

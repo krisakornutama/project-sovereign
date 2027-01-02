@@ -21,16 +21,16 @@
 
 
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/tokens.css">
 <link rel="preload" href="/fonts/IBMPlexSansThaiLooped-400-thai.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/IBMPlexSansThaiLooped-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="nav.css">
 <style>
 :root{
-  --bg:#030712; --panel:rgba(17,24,39,.55); --line:rgba(52,211,153,.16);
-  --green:#34d399; --cyan:#22d3ee; --txt:#e5e7eb; --dim:#9ca3af; --faint:#6b7280;
+  --txt:var(--fg); --dim:var(--fg-60); --faint:var(--fg-50); /* palette + mono from /tokens.css (PLAN-009 P2) */
   --danger:#f87171;
-  --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
-  --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
+  --thai:var(--font);
+  
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--thai);line-height:1.65;-webkit-font-smoothing:antialiased}
@@ -130,7 +130,7 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
 .hrow .hrowbtns .btn{padding:6px 10px;font-size:.76rem}
 .hrownotes{font-size:.8rem;color:var(--cyan);margin:0 0 6px;overflow-wrap:anywhere}
 .htagrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
-.tagchip{font-family:var(--mono);font-size:.68rem;color:var(--green);border:1px solid rgba(52,211,153,.35);border-radius:999px;padding:2px 9px;background:rgba(52,211,153,.08)}
+.tagchip{font-family:var(--mono);font-size:.68rem;color:var(--green);border:1px solid rgba(52,211,153,.35);border-radius:var(--r-pill);padding:2px 9px;background:rgba(52,211,153,.08)}
 .editgrid{flex:1 1 320px;display:grid;gap:8px;min-width:0}
 .editgrid label{display:grid;gap:4px;font-size:.78rem;color:var(--dim)}
 .editgrid input{font-family:inherit;font-size:.9rem;color:var(--txt);background:rgba(3,7,18,.65);border:1px solid rgba(52,211,153,.28);border-radius:8px;padding:8px 10px;line-height:1.45}

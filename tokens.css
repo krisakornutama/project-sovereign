@@ -1,0 +1,39 @@
+/* tokens.css — PLAN-009 P2.1 single design-token source for sovereignoriginshop.dpdns.org
+   Palette, spacing, radius, type and focus come from here. Pages must not re-declare the shared palette.
+   Values follow the home page (future-home.css) so index.html stays pixel-identical. */
+:root{
+  /* palette */
+  --bg:#04060b;
+  --panel:rgb(17 20 27 /.82);
+  --line:rgb(160 172 196 /.14);
+  --fg:#f4f5f7;
+  --fg-60:rgb(244 245 247 /.6);
+  --fg-50:rgb(244 245 247 /.5);
+  --cyan:#22d3ee;
+  --amber:#fbbf24;
+  --violet:#a78bfa;
+  --green:#45d483;
+  /* radius */
+  --r-card:20px;
+  --r-pill:999px;
+  /* spacing: 4 / 8 / 12 / 16 / 24 / 32 / 48 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+  /* type */
+  --font:"IBM Plex Sans Thai Looped","Noto Sans Thai Looped","Segoe UI",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono","Noto Sans Thai Looped","Cascadia Code","Courier New",monospace;
+  --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-lg:20px; --fs-xl:clamp(28px,4vw,48px);
+}
+/* shared focus ring */
+:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+/* base components */
+.sh-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;padding:0 var(--sp-5);border:1px solid var(--line);border-radius:var(--r-pill);background:rgb(244 245 247 /.06);color:var(--fg);font-family:var(--font);font-size:var(--fs-md);font-weight:600;line-height:1;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.sh-btn:hover{background:rgb(244 245 247 /.12);border-color:rgb(160 172 196 /.3)}
+.sh-btn:active{transform:translateY(1px)}
+.sh-btn--primary{background:var(--cyan);border-color:transparent;color:#04141a}
+.sh-btn--primary:hover{background:#67e8f9}
+.sh-btn--ghost{background:transparent;border-color:var(--line);color:var(--fg)}
+.sh-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 var(--sp-3);border:1px solid var(--line);border-radius:var(--r-pill);background:rgb(160 172 196 /.08);color:var(--fg-60);font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.02em;white-space:nowrap}
+.sh-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:var(--sp-5)}
+.sh-kicker{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
+.sh-head{font-family:var(--font);font-weight:700;font-size:var(--fs-xl);line-height:1.15;letter-spacing:-.01em;color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.sh-btn{transition:none}.sh-btn:active{transform:none}}

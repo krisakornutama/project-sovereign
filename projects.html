@@ -10,13 +10,13 @@
 
 
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/tokens.css">
 <style>
 :root{
-  --bg:#030712; --panel:rgba(17,24,39,.55); --line:rgba(52,211,153,.16);
-  --green:#34d399; --cyan:#22d3ee; --txt:#e5e7eb; --dim:#9ca3af; --faint:#6b7280;
+  --txt:var(--fg); --dim:var(--fg-60); --faint:var(--fg-50); /* palette + mono from /tokens.css (PLAN-009 P2) */
   --paper:#F2D8D8; --paper-edge:#D9B2B0; --ink:#2B2320; --stamp:#B3352C;
-  --thai:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Segoe UI',sans-serif;
-  --mono:'JetBrains Mono','Noto Sans Thai Looped','Cascadia Code','Courier New',monospace;
+  --thai:var(--font);
+  
   --body:'Noto Sans Thai Looped','IBM Plex Sans Thai Looped','Segoe UI',sans-serif;
 }
 *{box-sizing:border-box}
@@ -73,7 +73,7 @@ h2{font-size:1.6rem;font-weight:600;margin:0 0 8px}
 .proj .ic{font-size:1.5rem}
 .proj h3{font-size:1.15rem;font-weight:600;color:#ecfdf5;margin:0}
 .proj .no{margin-left:auto;font-family:var(--mono);font-size:.66rem;color:var(--faint)}
-.visa{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:.62rem;border-radius:999px;padding:4px 12px;margin:2px 0 14px}
+.visa{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:.62rem;border-radius:var(--r-pill);padding:4px 12px;margin:2px 0 14px}
 .visa.r3{color:var(--green);border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.07)}
 .visa.r2{color:var(--cyan);border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.06)}
 .visa.r1{color:#fbbf24;border:1px dashed rgba(245,158,11,.45);background:rgba(245,158,11,.05)}

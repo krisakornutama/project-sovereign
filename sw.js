@@ -6,7 +6,7 @@
    - ตัดสิน "สำเร็จ" ที่ตอบ 2xx เท่านั้น — คำตอบอื่น (404/502 จาก proxy กลางฯ) ต้องตกลงแคช ไม่งั้นออฟไลน์พัง
    - install ตั้งล่วงหน้าเฉพาะไฟล์ชื่อคงที่ — เจอ 404 ที่รายการไหนก็ข้าม (ไม่ทำ install พังทั้ง sw)
    - bump VERSION เมื่อเปลี่ยนรายการเริ่มต้นใหญ่ ๆ (เก่าจะถูกลบเมื่อ activate) */
-const VERSION = 'sovereign-offline-v28';
+const VERSION = 'sovereign-offline-v29';
 const PAGES_CACHE = VERSION + '-pages';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -20,7 +20,7 @@ const PRECACHE = [
   '/for-restaurant.html', '/for-farm.html', '/for-retail.html', '/compare.html', '/compare-en.html',
   '/privacy-en.html', '/refund-en.html', '/terms-en.html', '/changelog-en.html',
   '/for-restaurant-en.html', '/for-farm-en.html', '/for-retail-en.html',
-  '/nav.css', '/legal.css', '/living.css', '/living.js', '/shell.css', '/shell.js', '/shell-palette.js', '/search-index.json', '/nav.js', '/pwa.js', '/track.js', '/favicon.svg', '/grid.svg',
+  '/nav.css', '/legal.css', '/living.css', '/living.js', '/tokens.css', '/land-design.css', '/shell.css', '/shell.js', '/shell-palette.js', '/search-index.json', '/nav.js', '/pwa.js', '/track.js', '/favicon.svg', '/grid.svg',
   '/media/orbit-ticks.svg', '/media/orbit-sweep.svg',
   '/fonts/fonts.css', '/fonts/IBMPlexSansThaiLooped-400-thai.woff2', '/fonts/IBMPlexSansThaiLooped-400-latin.woff2',
   '/vendor/gsap-3.13.0.min.js', '/vendor/gsap-ScrollTrigger-3.13.0.min.js', '/vendor/gsap-SplitText-3.13.0.min.js', '/vendor/lenis-1.3.4.min.js',

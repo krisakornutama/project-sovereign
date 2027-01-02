@@ -3377,6 +3377,76 @@ async function main() {
       'PLAN-009 command palette: Ctrl+K opens an aria-modal dialog from the shell bar, the list shows the first 8 matches from /search-index.json (typing "ที่ดิน" finds land-design.html), ArrowUp/Down move the selection, Enter opens the page, "/" opens too, Esc closes and returns focus, the motion action toggles html.reduce-motion + localStorage sovereign_motion, the copy-email action exists, Speculation Rules are injected, with zero errors',
       `index=${pal.idx.ok}/${pal.idx.n} pages=${pages.length} open=${pal.open.open} modal=${pal.open.modal} focus=${pal.open.focusIn} land=${pal.hasLand} sel=${pal.sel0}->${pal.sel1}->${pal.sel2} closed=${!pal.closed.open} focusBack=${pal.closed.focusBack} slash=${pal.slashOpen} nav=${pal.landed} motion=${pal.motionOn.cls}/${pal.motionOn.ls}->${pal.motionOff.cls}/${pal.motionOff.ls} spec=${pal.spec} errs=${pal.errs}`);
 
+    /* check 10 (PLAN-009 P2.1/P2.3): one design-token sheet for every page + the six main pages styled from it */
+    const tok = await (async () => {
+      const tokSrc = fs.existsSync(path.join(ROOT, 'tokens.css')) ? fs.readFileSync(path.join(ROOT, 'tokens.css'), 'utf8') : '';
+      const needVars = ['--bg', '--panel', '--line', '--fg', '--fg-60', '--fg-50', '--cyan', '--amber', '--violet', '--green', '--r-card', '--r-pill'];
+      const missVars = needVars.filter((v) => !new RegExp('(^|[;{\\s])' + v + '\\s*:').test(tokSrc));
+      const needComps = ['.sh-btn', '.sh-pill', '.sh-card', '.sh-kicker', '.sh-head', ':focus-visible'];
+      const missComp = needComps.filter((c) => !tokSrc.includes(c));
+      const spOk = ['--sp-1', '--sp-2', '--sp-3', '--sp-4', '--sp-5', '--sp-6', '--sp-7'].every((v) => new RegExp(v + '\s*:').test(tokSrc));
+      const fsOk = ['--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl'].every((v) => new RegExp(v + '\s*:').test(tokSrc));
+      const fontOk = /--font\s*:[^;]*IBM Plex Sans Thai Looped/.test(tokSrc) && /--mono\s*:[^;]*JetBrains Mono[^;]*Noto Sans Thai Looped/.test(tokSrc);
+      const noTok = [], headBad = [];
+      for (const pg of pages) {
+        const h = fs.readFileSync(path.join(ROOT, pg), 'utf8');
+        const end = h.search(/<\/head>/i);
+        if (end < 0) headBad.push(pg);
+        const head = end >= 0 ? h.slice(0, end) : h;
+        if (!/<link\b[^>]*rel="stylesheet"[^>]*href="\/tokens\.css"[^>]*>/.test(head)) noTok.push(pg);
+      }
+      const main6 = ['shop.html', 'pos.html', 'demo.html', 'land-design.html', 'buy.html', 'projects.html'];
+      const sharedRe = /(^|[;{\s])--(bg|panel|line|fg|fg-60|fg-50|cyan|amber|violet|green|r-card|r-pill)\s*:/;
+      const noVar = [], dup = [];
+      for (const pg of main6) {
+        const h = fs.readFileSync(path.join(ROOT, pg), 'utf8');
+        let css = '';
+        for (const m of h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) css += m[1] + '\n';
+        for (const m of h.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)) {
+          const href = (m[0].match(/href="([^"]+)"/) || [])[1] || '';
+          if (!href || /^(https?:)?\/\//.test(href) || /(^|\/)(tokens|shell|fonts|living)\.css$/.test(href) || !/\.css$/.test(href)) continue;
+          const p = path.join(ROOT, href.replace(/^\//, ''));
+          if (fs.existsSync(p)) css += fs.readFileSync(p, 'utf8') + '\n';
+        }
+        if (!/var\(--(bg|panel|line|fg|fg-60|fg-50|cyan|amber|violet|green|r-card|r-pill|sp-|fs-)/.test(css)) noVar.push(pg);
+        const roots = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].map((x) => x[1]).join(';');
+        if (sharedRe.test(roots)) dup.push(pg);
+      }
+      const landCssPath = path.join(ROOT, 'land-design.css');
+      const landHtml = fs.readFileSync(path.join(ROOT, 'land-design.html'), 'utf8');
+      const landInline = [...landHtml.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].reduce((n, x) => n + x[1].length, 0);
+      const landOk = fs.existsSync(landCssPath) && fs.statSync(landCssPath).size > 15000 && /href="\/?land-design\.css"/.test(landHtml) && /<link\b[^>]*land-design\.css[^>]*>/.test(landHtml.slice(0, landHtml.search(/<\/head>/i))) && landInline < 20000;
+      const sample = ['index.html', ...main6];
+      const liveBad = [], liveErr = [];
+      for (const vp of [{ w: 1280, h: 800 }, { w: 390, h: 844 }]) {
+        const tc = await browser.newContext({ viewport: { width: vp.w, height: vp.h } });
+        const tp = await tc.newPage();
+        tp.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) liveErr.push(m.text()); });
+        tp.on('pageerror', (e) => liveErr.push('pageerror: ' + e.message));
+        for (const pg of sample) {
+          const resp = await tp.goto('http://127.0.0.1:4919/' + pg, { waitUntil: 'domcontentloaded', timeout: 30000 });
+          await tp.waitForTimeout(200);
+          const st = await tp.evaluate(() => {
+            const hasTok = [...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => /(^|\/)tokens\.css$/.test(l.getAttribute('href') || ''));
+            const sheet = [...document.styleSheets].some((s) => (s.href || '').endsWith('/tokens.css'));
+            const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+            const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+            return { hasTok, sheet, bg, over };
+          });
+          const tokResp = await tp.request.get('http://127.0.0.1:4919/tokens.css');
+          if (!resp || resp.status() !== 200 || !st.hasTok || !st.sheet || st.bg !== '#04060b' || st.over > 1 || tokResp.status() !== 200) {
+            liveBad.push(`${pg}@${vp.w}:tok=${st.hasTok}/${st.sheet} bg=${st.bg} over=${st.over} http=${resp ? resp.status() : 'x'}/${tokResp.status()}`);
+          }
+        }
+        await tc.close();
+      }
+      return { missVars, missComp, spOk, fsOk, fontOk, noTok, headBad, noVar, dup, landOk, landInline, liveBad, liveErr, total: pages.length };
+    })();
+    report(tok.missVars.length === 0 && tok.missComp.length === 0 && tok.spOk && tok.fsOk && tok.fontOk && tok.noTok.length === 0 && tok.headBad.length === 0 && tok.noVar.length === 0 && tok.dup.length === 0 && tok.landOk && tok.liveBad.length === 0 && tok.liveErr.length === 0,
+      'PLAN-009 tokens: every page loads /tokens.css before </head>, tokens.css carries the shared palette/spacing/radius/font variables + base components (.sh-btn/.sh-pill/.sh-card/.sh-kicker/.sh-head/:focus-visible), the six main pages (shop/pos/demo/land-design/buy/projects) style themselves from var(--…) tokens without re-declaring the shared palette, land-design ships its inline CSS as a cached land-design.css, and sampled pages at 1280px and 390px render from the tokens with no overflow and no errors',
+      `vars✗=${tok.missVars.join('|') || 0} comp✗=${tok.missComp.join('|') || 0} sp=${tok.spOk} fs=${tok.fsOk} font=${tok.fontOk} tok✗=${tok.noTok.length}/${tok.total} head✗=${tok.headBad.length} var✗=${tok.noVar.join('|') || 0} dup✗=${tok.dup.join('|') || 0} landCss=${tok.landOk} landInline=${tok.landInline}B live✗=${tok.liveBad.length}${tok.liveBad.length ? ' [' + tok.liveBad.slice(0, 3).join(' ; ') + ']' : ''} errs=${tok.liveErr.length}${tok.liveErr.length ? ' [' + tok.liveErr.slice(0, 2).join(' ; ') + ']' : ''}`);
+
+
   }
 
   /* PLAN-007 deck gate: the "N ข้อ" number printed on the home page must equal the real audit total (this check included) ── */
