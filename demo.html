@@ -192,9 +192,24 @@ h2{font-size:1.4rem;font-weight:600;line-height:1.3;margin:0 0 14px}
 <meta name="twitter:description" content="ทดลองใช้ Harvest Ledger แบบใช้ฟรีไม่จำกัดในเบราว์เซอร์ — โหลดตัวอย่างใช้ฟรี วางลิงก์หรือโค้ด HTML ของบทความ แล้วดึงหัวข้อ คำอธิบาย จำนวนคำ รายการ H1 ลิงก์ รูปภาพ เก็บเป็นบัญชีที่แก้ไข เรียง เลือกหลายรายการ เลิกทำได้ ค้นหาและส่งออก JSON/CSV/Markdown หรือคัดลอกลิงก์แชร์ได้ทันที ไม่ต้องสมัคร ไม่ต้องใช้เครดิต ข้อมูลเก็บในเครื่องคุณเท่านั้น">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/media/og/demo.jpg">
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body class="shell">
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — home"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="Main menu">
+    <a href="/tools.html">Tools</a>
+    <a href="/my.html">My work</a>
+    <a href="/search.html">Search</a>
+    <a href="/buy.html">Pricing</a>
+  </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="Open search and commands"><span>Search</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-install" href="tools.html#installH">Install app</a>
+  </div>
+</header>
 
 <button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">&#9788;</button>
 <aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
@@ -1267,5 +1282,6 @@ window.__HARVEST_FETCH = 'https://harvest-fetch.oweenhoper.workers.dev';
 <script src="nav.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

@@ -125,19 +125,24 @@ footer a{color:var(--dim)}
 <meta name="twitter:description" content="เซ็นและตรวจไฟล์แบบออฟไลน์: ลากไฟล์ใดก็ได้ ได้ลายนิ้วมือ SHA-256 และตราที่เซ็นด้วย Ed25519 แล้วใครก็ตรวจได้ว่าไฟล์ถูกแก้หรือไม่ โดยไม่ต้องมีบัญชี ไม่ต้องต่อเน็ต ไม่มีเซิร์ฟเวอร์">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
 
-<header class="bar">
-  <a class="brand" href="index.html">SOVEREIGN<span>·</span>SEAL</a>
-  <nav>
-    <a href="index.html">หน้าแรก</a>
-    <a href="buy.html">ระบบหลังบ้าน</a>
-    <a href="support.html">สนับสนุน</a>
-    <a href="seal-en.html" hreflang="en" lang="en">EN</a>
-    <a class="dl" href="seal.html" download="sovereign-seal.html">ดาวน์โหลดหน้านี้</a>
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — หน้าแรก"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="เมนูหลัก">
+    <a href="/tools.html">เครื่องมือ</a>
+    <a href="/my.html">งานของฉัน</a>
+    <a href="/search.html">ค้นหา</a>
+    <a href="/buy.html">ราคา</a>
   </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="เปิดช่องค้นหาและคำสั่ง"><span>ค้นหา</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-lang" href="seal-en.html" hreflang="en" lang="en">EN</a>
+    <a class="sh-install" href="tools.html#installH">ติดตั้งแอป</a>
+  </div>
 </header>
 
 <main id="main">
@@ -629,5 +634,6 @@ footer a{color:var(--dim)}
 <script src="track.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

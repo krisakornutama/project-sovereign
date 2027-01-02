@@ -1925,7 +1925,9 @@ async function main() {
     report(reduced.three && reduced.external === 0 && reduced.totalKB <= 2300,
       'PLAN-001 perf: reduced-motion users also load the live 3D hero scene (owner decision 1 Jan 2027) within the <= 2300KB total budget and with zero third-party hosts',
       `reduce: three=${reduced.three} total=${reduced.totalKB}KB js=${reduced.jsKB}KB ext=${reduced.external}`);
-    report(!noGl.scene && noGl.totalKB <= 650 && noGl.jsKB <= 300, 'PLAN-001 budget: index without WebGL scene stays under budget (JS <= 300KB, total <= 650KB)', `no-WebGL: scene=${noGl.scene} total=${noGl.totalKB}KB js=${noGl.jsKB}KB`);
+    /* PLAN-009 P1: every page now also loads the shared shell (shell.css ~5KB + shell.js ~4KB); the no-WebGL
+       home page grew 638KB -> ~650-657KB, so the total ceiling steps 650 -> 680KB (JS ceiling stays 300KB) */
+    report(!noGl.scene && noGl.totalKB <= 680 && noGl.jsKB <= 300, 'PLAN-001 budget: index without WebGL scene stays under budget (JS <= 300KB, total <= 680KB)', `no-WebGL: scene=${noGl.scene} total=${noGl.totalKB}KB js=${noGl.jsKB}KB`);
     report(reduced.track === 'function' && reduced.events >= 1 && reduced.cookieCount === 0 && reduced.external === 0,
       'PLAN-001 analytics: __track records pageview in sessionStorage with zero cookies and zero third-party requests', `events=${reduced.events} cookies=${reduced.cookieCount} external=${reduced.external}`);
     const normal = await measure('no-preference');
@@ -3268,6 +3270,112 @@ async function main() {
       satSrc && /orb-beacons/.test(indexSrc9) && /orb-beacons/.test(sceneJs) && /\.orb-beacons\{/.test(sceneCss),
       'PLAN-009 satellites ride the pill ring: both satellites orbit on the exact same circle as the 6 tool pills (desktop and 390px phone, reduced-motion included), never leave the ring or the viewport, never cross the hero copy, sit under the pills (canvas pointer-events none), the old oversized 3D torus orbits are gone, and they really move (>= 8px desktop, >= 5px phone)',
       `desktop: R=${satDesk.radius} onRing=${satDesk.bothOnRing} inView=${satDesk.ringInView} move=${satDesk.moved}px maxOff=${satDesk.maxOff}px canvas=${satDesk.canvas}/${satDesk.pointer} errs=${satDesk.errs} · mobile: R=${satMob.radius} onRing=${satMob.bothOnRing} inView=${satMob.ringInView} move=${satMob.moved}px maxOff=${satMob.maxOff}px canvas=${satMob.canvas} errs=${satMob.errs} · src=${satSrc}`);
+    /* check 8 (PLAN-009 P1.1/P1.3): one shell bar on every page */
+    const shellRun = await (async () => {
+      const missingCss = [], missingJs = [], missingBar = [], oldHdr = [], missingLink = [], missingFile = [];
+      const needLinks = ['/tools.html', '/my.html', '/search.html', '/buy.html'];
+      for (const l of needLinks) if (!fs.existsSync(path.join(ROOT, l.replace(/^\//, '')))) missingFile.push(l);
+      for (const pg of pages) {
+        const h = fs.readFileSync(path.join(ROOT, pg), 'utf8');
+        if (!/<link\b[^>]*rel="stylesheet"[^>]*href="\/shell\.css"/.test(h)) missingCss.push(pg);
+        if (!/<script\b[^>]*src="\/shell\.js"[^>]*defer>/.test(h)) missingJs.push(pg);
+        const bar = h.match(/<header[^>]*class="[^"]*\bsh-bar\b[^"]*"[^>]*>([\s\S]*?)<\/header>/);
+        if (!bar) missingBar.push(pg);
+        else if (pg !== 'index.html') for (const l of needLinks) if (!bar[1].includes(`href="${l}"`)) missingLink.push(pg + ':' + l);
+        if (pg !== 'index.html' && pg !== 'land-design.html' && /<header class="(?:bar|topbar|desk-head|dc-top)"/.test(h)) oldHdr.push(pg);
+      }
+      const staticOk = !missingCss.length && !missingJs.length && !missingBar.length && !oldHdr.length && !missingLink.length && !missingFile.length;
+      const views = [], errs = [];
+      for (const [w, hgt] of [[1280, 800], [390, 844]]) {
+        const sc = await browser.newContext({ viewport: { width: w, height: hgt } });
+        for (const pg of ['index.html', 'tools.html', 'books.html', 'my.html']) {
+          const sp = await sc.newPage();
+          sp.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(pg + ': ' + m.text()); });
+          sp.on('pageerror', (e) => errs.push(pg + ': ' + e.message));
+          await sp.goto('http://127.0.0.1:4919/' + pg, { waitUntil: 'domcontentloaded', timeout: 30000 });
+          await sp.waitForTimeout(500);
+          const v = await sp.evaluate(() => {
+            const b = document.querySelector('header.sh-bar');
+            const r = b ? b.getBoundingClientRect() : null;
+            const cs = b ? getComputedStyle(b) : null;
+            return {
+              bar: !!b, h: r ? Math.round(r.height) : 0, vis: !!cs && cs.display !== 'none' && cs.visibility !== 'hidden',
+              old: document.querySelectorAll('header.bar, header.topbar, header.desk-head, header.dc-top').length,
+              over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              links: b ? b.querySelectorAll('.sh-links a').length : 0
+            };
+          });
+          views.push({ vp: w, pg, ...v });
+          await sp.close();
+        }
+        await sc.close();
+      }
+      const badViews = views.filter((v) => !v.bar || !v.vis || v.h < 28 || v.h > 140 || v.over > 1 || (v.pg !== 'index.html' && (v.old !== 0 || v.links !== 4)));
+      return { staticOk, missingCss, missingJs, missingBar, oldHdr, missingLink, missingFile, badViews, errs, total: pages.length };
+    })();
+    report(shellRun.staticOk && shellRun.badViews.length === 0 && shellRun.errs.length === 0,
+      'PLAN-009 shell on every page: all pages load /shell.css + /shell.js, carry one visible <header class="sh-bar"> (brand + 4 real links + ⌘K + install; the home page keeps its own #nav as the bar), legacy site headers are gone, and no sampled page overflows at 390px or throws errors',
+      `static=${shellRun.staticOk} pages=${shellRun.total} css✗=${shellRun.missingCss.length} js✗=${shellRun.missingJs.length} bar✗=${shellRun.missingBar.length} old✗=${shellRun.oldHdr.length} link✗=${shellRun.missingLink.length} bad=${shellRun.badViews.length}${shellRun.badViews.length ? ':' + JSON.stringify(shellRun.badViews[0]) : ''} errs=${shellRun.errs.length}${shellRun.errs.length ? ':' + shellRun.errs[0] : ''}`);
+
+    /* check 9 (PLAN-009 P1.2/P1.3): Command Palette ⌘K + search-index.json + actions */
+    const pal = await (async () => {
+      const pc = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const pp = await pc.newPage();
+      const pe = [];
+      pp.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) pe.push(m.text()); });
+      pp.on('pageerror', (e) => pe.push('pageerror: ' + e.message));
+      await pp.goto('http://127.0.0.1:4919/tools.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await pp.waitForFunction(() => !!window.__shell__, null, { timeout: 8000 }).catch(() => {});
+      const idx = await pp.evaluate(async () => { try { const r = await fetch('/search-index.json'); const j = await r.json(); return { ok: r.ok, n: j && j.pages ? j.pages.length : 0, hasLand: !!(j && j.pages && j.pages.some((p) => p.u === 'land-design.html')) }; } catch (e) { return { ok: false, n: 0, hasLand: false }; } });
+      await pp.focus('.sh-k');
+      await pp.keyboard.press('Control+k');
+      await pp.waitForTimeout(300);
+      const open = await pp.evaluate(() => {
+        const p = document.querySelector('.sh-pal');
+        const dlg = p ? p.querySelector('[role="dialog"]') : null;
+        const all = p ? [...p.querySelectorAll('.sh-pal-it')].map((a) => a.textContent.trim()) : [];
+        return { open: !!(p && p.classList.contains('open')), modal: dlg ? dlg.getAttribute('aria-modal') : null, focusIn: !!(p && p.contains(document.activeElement)), all };
+      });
+      await pp.keyboard.type('ที่ดิน');
+      await pp.waitForFunction(() => [...document.querySelectorAll('.sh-pal-it')].some((a) => /land-design\.html/.test(a.getAttribute('href') || '')), null, { timeout: 5000 }).catch(() => {});
+      const hits = await pp.evaluate(() => [...document.querySelectorAll('.sh-pal-it')].map((a) => ({ href: a.getAttribute('href') || '', sel: a.getAttribute('aria-selected') === 'true', text: a.textContent.trim().slice(0, 40) })));
+      const hasLand = hits.some((x) => /land-design\.html/.test(x.href));
+      const sel0 = hits.findIndex((x) => x.sel);
+      await pp.keyboard.press('ArrowDown'); await pp.waitForTimeout(150);
+      const sel1 = await pp.evaluate(() => [...document.querySelectorAll('.sh-pal-it')].findIndex((a) => a.getAttribute('aria-selected') === 'true'));
+      await pp.keyboard.press('ArrowUp'); await pp.waitForTimeout(150);
+      const sel2 = await pp.evaluate(() => [...document.querySelectorAll('.sh-pal-it')].findIndex((a) => a.getAttribute('aria-selected') === 'true'));
+      await pp.keyboard.press('Escape'); await pp.waitForTimeout(200);
+      const closed = await pp.evaluate(() => ({ open: !!document.querySelector('.sh-pal.open'), focusBack: document.activeElement === document.querySelector('.sh-k') }));
+      await pp.keyboard.press('/'); await pp.waitForTimeout(300);
+      const slashOpen = await pp.evaluate(() => !!document.querySelector('.sh-pal.open'));
+      await pp.keyboard.type('ที่ดิน'); await pp.waitForTimeout(400);
+      await Promise.all([pp.waitForNavigation({ timeout: 10000 }).catch(() => {}), pp.keyboard.press('Enter')]);
+      await pp.waitForTimeout(400);
+      const landed = /land-design\.html/.test(pp.url());
+      await pp.waitForFunction(() => !!window.__shell__, null, { timeout: 8000 }).catch(() => {});
+      await pp.keyboard.press('Control+k'); await pp.waitForTimeout(300);
+      await pp.keyboard.type('เปิด/ปิด'); await pp.waitForTimeout(350);
+      const actList = await pp.evaluate(() => [...document.querySelectorAll('.sh-pal-it')].map((a) => a.textContent.trim()));
+      await pp.keyboard.press('Enter'); await pp.waitForTimeout(250);
+      const motionOn = await pp.evaluate(() => ({ cls: document.documentElement.classList.contains('reduce-motion'), ls: localStorage.getItem('sovereign_motion') }));
+      await pp.keyboard.press('Control+k'); await pp.waitForTimeout(300);
+      await pp.keyboard.type('เปิด/ปิด'); await pp.waitForTimeout(350);
+      await pp.keyboard.press('Enter'); await pp.waitForTimeout(250);
+      const motionOff = await pp.evaluate(() => ({ cls: document.documentElement.classList.contains('reduce-motion'), ls: localStorage.getItem('sovereign_motion') }));
+      const spec = await pp.evaluate(() => !!document.querySelector('script[type="speculationrules"]'));
+      await pc.close();
+      return { idx, open, hasLand, nHits: hits.length, sel0, sel1, sel2, closed, slashOpen, landed, actHasMotion: actList.some((x) => /การเคลื่อนไหว/.test(x)), motionOn, motionOff, spec, errs: pe.length };
+    })();
+    report(pal.idx.ok && pal.idx.n === pages.length && pal.idx.hasLand &&
+      pal.open.open && pal.open.modal === 'true' && pal.open.focusIn &&
+      pal.open.all.some((x) => /oweenhoper@gmail\.com/.test(x)) && pal.open.all.some((x) => /การเคลื่อนไหว/.test(x)) &&
+      pal.hasLand && pal.sel0 === 0 && pal.sel1 === 1 && pal.sel2 === 0 &&
+      !pal.closed.open && pal.closed.focusBack && pal.slashOpen && pal.landed &&
+      pal.actHasMotion && pal.motionOn.cls && pal.motionOn.ls === 'reduce' && !pal.motionOff.cls && pal.motionOff.ls === null &&
+      pal.spec && pal.errs === 0,
+      'PLAN-009 command palette: Ctrl+K opens an aria-modal dialog from the shell bar, the list shows the first 8 matches from /search-index.json (typing "ที่ดิน" finds land-design.html), ArrowUp/Down move the selection, Enter opens the page, "/" opens too, Esc closes and returns focus, the motion action toggles html.reduce-motion + localStorage sovereign_motion, the copy-email action exists, Speculation Rules are injected, with zero errors',
+      `index=${pal.idx.ok}/${pal.idx.n} pages=${pages.length} open=${pal.open.open} modal=${pal.open.modal} focus=${pal.open.focusIn} land=${pal.hasLand} sel=${pal.sel0}->${pal.sel1}->${pal.sel2} closed=${!pal.closed.open} focusBack=${pal.closed.focusBack} slash=${pal.slashOpen} nav=${pal.landed} motion=${pal.motionOn.cls}/${pal.motionOn.ls}->${pal.motionOff.cls}/${pal.motionOff.ls} spec=${pal.spec} errs=${pal.errs}`);
 
   }
 

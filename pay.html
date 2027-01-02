@@ -99,21 +99,27 @@ footer{border-top:1px solid rgba(52,211,153,.16);padding:18px 20px;text-align:ce
 <meta name="twitter:description" content="ซื้อ Sovereign OS Home $59 แบบโอนตรงเข้าบัญชีกรุงไทย 4440626505 ชื่อบัญชี กฤษกรณ์ อุตมะ — ส่งสลิปแล้วได้ไฟล์กับไลเซนส์ภายใน 24 ชั่วโมง ไม่ต้องรอ payout ของ Gumroad">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — หน้าแรก"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="เมนูหลัก">
+    <a href="/tools.html">เครื่องมือ</a>
+    <a href="/my.html">งานของฉัน</a>
+    <a href="/search.html">ค้นหา</a>
+    <a href="/buy.html">ราคา</a>
+  </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="เปิดช่องค้นหาและคำสั่ง"><span>ค้นหา</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-lang" href="pay-en.html" hreflang="en" lang="en">EN</a>
+    <a class="sh-install" href="tools.html#installH">ติดตั้งแอป</a>
+  </div>
+</header>
 <!-- ฟอนต์ไทยของ IBM Plex โหลดเฉพาะเมื่อมีข้อความไทยใช้จริง — ข้อความนี้อยู่นอกจอเพื่อบังคับให้ subset ไทยโหลด -->
 <span aria-hidden="true" style="position:absolute;left:-9999px;top:0;white-space:nowrap;font-family:'IBM Plex Sans Thai Looped'">ฎ ฏ ฐ ฒ ณ ต จ่ายตรง</span>
-
-<header class="bar">
-  <a class="brand" href="index.html">SOVEREIGN<span>·</span>SHOP</a>
-  <nav>
-    <a href="index.html">หน้าแรก</a>
-    <a href="buy.html">ราคาและแพ็กเกจ</a>
-    <a href="pay-en.html" hreflang="en" lang="en">EN</a>
-    <a href="seal.html">ตราประทับไฟล์</a>
-  </nav>
-</header>
 
 <main id="main">
   <p class="eyebrow">จ่ายตรง · โอนเข้าบัญชี · ไม่ผ่าน Gumroad</p>
@@ -217,5 +223,6 @@ footer{border-top:1px solid rgba(52,211,153,.16);padding:18px 20px;text-align:ce
 <script src="track.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

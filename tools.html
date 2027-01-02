@@ -199,9 +199,24 @@ footer a{color:var(--dim)}
 }
 </style>
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body class="shell">
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — หน้าแรก"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="เมนูหลัก">
+    <a href="/tools.html" aria-current="page">เครื่องมือ</a>
+    <a href="/my.html">งานของฉัน</a>
+    <a href="/search.html">ค้นหา</a>
+    <a href="/buy.html">ราคา</a>
+  </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="เปิดช่องค้นหาและคำสั่ง"><span>ค้นหา</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-install" href="tools.html#installH">ติดตั้งแอป</a>
+  </div>
+</header>
 <button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">&#9788;</button>
 <aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
   <a class="spine" href="index.html" aria-label="กลับหน้าภาพรวม (PROJECT SOVEREIGN)"><span class="spine-t">PROJECT SOVEREIGN</span></a>
@@ -234,21 +249,6 @@ footer a{color:var(--dim)}
   <a href="en.html">EN</a>
 </aside>
 
-<header class="topbar">
-  <nav class="topnav" aria-label="เมนูหลัก">
-    <a href="index.html">ภาพรวม</a>
-    <a href="tools.html" aria-current="page">เครื่องมือทั้งหมด</a>
-    <a href="my.html">งานของฉัน</a>
-    <a href="land-design.html">ออกแบบที่ดิน</a>
-    <a href="pos.html">ขายออฟไลน์</a>
-    <a href="demo.html">Harvest Ledger</a>
-    <a href="buy.html">ราคา</a>
-  </nav>
-  <div class="topbar-actions">
-    <a href="buy.html" class="btn btn-primary btn-sm">ดูราคา</a>
-  </div>
-</header>
-
 <main id="main">
 <section class="hero">
  <div class="hero-inner">
@@ -266,7 +266,7 @@ footer a{color:var(--dim)}
  </div>
   <div class="searchrow">
     <div class="searchbox">
-      <input id="toolSearch" type="search" placeholder="ค้นหาเครื่องมือ เช่น ที่ดิน, ใบเสร็จ, สำรอง… (กด /)" aria-label="ค้นหาเครื่องมือ (กดปุ่ม / เพื่อโฟกัส)" autocomplete="off">
+      <input id="toolSearch" type="search" placeholder="ค้นหาเครื่องมือ เช่น ที่ดิน, ใบเสร็จ, สำรอง…" aria-label="ค้นหาเครื่องมือ" autocomplete="off">
       <button id="clearSearch" type="button" hidden aria-label="ล้างคำค้นหา">✕</button>
     </div>
   </div>
@@ -546,9 +546,10 @@ footer a{color:var(--dim)}
   if (clearBtn && input) {
     clearBtn.addEventListener('click', function () { input.value = ''; apply(); input.focus(); });
   }
-  /* คีย์ลัด: "/" หรือ Ctrl/⌘+K โฟกัสช่องค้นหา (ไม่แย่งตอนพิมพ์อยู่ในช่อง/ปุ่มอื่น) */
+  /* PLAN-009 P1.2: when the shared shell is present, the Command Palette owns Ctrl/⌘+K and "/" site-wide
+     (loaded by /shell.js); this local shortcut stays only as a fallback when /shell.js did not load */
   document.addEventListener('keydown', function (e) {
-    if (!input) return;
+    if (!input || window.__shell__) return;
     var t = e.target || {};
     var tag = (t.tagName || '').toUpperCase();
     var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable;
@@ -605,5 +606,6 @@ footer a{color:var(--dim)}
 })();
 </script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

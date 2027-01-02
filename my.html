@@ -282,16 +282,22 @@ footer{max-width:1360px;margin:10px auto 0;padding:18px 22px 34px;border-top:1px
 }
 </style>
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
 
-<header class="dc-top">
-  <a class="dc-brand" href="index.html"><span class="logo" aria-hidden="true"></span><span>Sovereign <b>Origin</b></span></a>
-  <a class="dc-search" href="search.html" aria-label="ค้นหาทั้งเว็บ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg><span>ค้นหาเครื่องมือ ราคา หรือพิมพ์คำสั่ง...</span><kbd>⌘K</kbd></a>
-  <div class="dc-top-right">
-    <span class="pill-ok"><i></i>โหมดในเครื่อง</span>
-    <a class="btn-grad btn-sm" href="tools.html">ติดตั้งแอป</a>
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — หน้าแรก"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="เมนูหลัก">
+    <a href="/tools.html">เครื่องมือ</a>
+    <a href="/my.html" aria-current="page">งานของฉัน</a>
+    <a href="/search.html">ค้นหา</a>
+    <a href="/buy.html">ราคา</a>
+  </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="เปิดช่องค้นหาและคำสั่ง"><span>ค้นหา</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-install" href="tools.html#installH">ติดตั้งแอป</a>
   </div>
 </header>
 
@@ -734,5 +740,6 @@ footer{max-width:1360px;margin:10px auto 0;padding:18px 22px 34px;border-top:1px
 })();
 </script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

@@ -231,9 +231,24 @@ body.modal-open{overflow:hidden}
 <meta name="twitter:description" content="ลองระบบร้านเต็มรูปแบบในเบราว์เซอร์: ขายหน้าร้าน ตัดสต็อก ออกใบเสร็จ แยก VAT 7% และรายงาน ภ.พ.30 — ข้อมูลตัวอย่าง รีเซ็ตได้ ไม่ส่งข้อมูลออก">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/media/og/demo-os.jpg">
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body class="shell">
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — หน้าแรก"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="เมนูหลัก">
+    <a href="/tools.html">เครื่องมือ</a>
+    <a href="/my.html">งานของฉัน</a>
+    <a href="/search.html">ค้นหา</a>
+    <a href="/buy.html">ราคา</a>
+  </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="เปิดช่องค้นหาและคำสั่ง"><span>ค้นหา</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-install" href="tools.html#installH">ติดตั้งแอป</a>
+  </div>
+</header>
 
 <button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">&#9788;</button>
 <aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
@@ -265,20 +280,6 @@ body.modal-open{overflow:hidden}
   <a href="me.html">ผู้เขียน</a>
   <a href="en.html">EN</a>
 </aside>
-
-<header class="topbar">
-  <nav class="topnav" aria-label="เมนูหลัก">
-    <a href="index.html">ภาพรวม</a>
-    <a href="#dashboard">ภาพรวมร้าน</a>
-    <a href="#sell">ขายหน้าร้าน</a>
-    <a href="#products">สินค้าและสต็อก</a>
-    <a href="#accounting">บัญชีและภาษี</a>
-    <a href="#reset">จัดการข้อมูล</a>
-  </nav>
-  <div class="topbar-actions">
-    <a href="buy.html" class="btn btn-primary btn-sm">ดูราคา</a>
-  </div>
-</header>
 
 <main id="main">
 <section class="hero">
@@ -1301,5 +1302,6 @@ PROJECT SOVEREIGN · ทดลองใช้ Sovereign OS (demo mode) · ธ.�
 <script src="track.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

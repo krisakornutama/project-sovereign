@@ -755,7 +755,8 @@
     drawBeacons();
   };
 
-  const shouldPause = () => userPaused || document.hidden;
+  /* PLAN-009 P1.2: the Command Palette motion switch (html.reduce-motion) pauses the orbit too */
+  const shouldPause = () => userPaused || document.hidden || document.documentElement.classList.contains("reduce-motion");
   const frame = (t) => {
     raf = 0;
     if (!api.active) return;

@@ -28,19 +28,24 @@
 <meta name="twitter:description" content="ข้อกำหนดการใช้งาน Sovereign OS: สิทธิการใช้งานตามแพ็กเกจ การส่งมอบ การอัปเดต ข้อจำกัด การรับประกัน การจำกัดความรับผิด และกฎหมายที่ใช้บังคับ">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
 
-<header class="bar">
-  <a class="brand" href="index.html">SOVEREIGN<span>·</span>SHOP</a>
-  <nav>
-    <a href="index.html">หน้าแรก</a>
-    <a href="buy.html">ซื้อระบบหลังบ้าน</a>
-    <a href="terms.html" aria-current="page">ข้อกำหนด</a>
-    <a href="support.html">สนับสนุน</a>
-    <a href="terms-en.html" hreflang="en" lang="en">EN</a>
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — หน้าแรก"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="เมนูหลัก">
+    <a href="/tools.html">เครื่องมือ</a>
+    <a href="/my.html">งานของฉัน</a>
+    <a href="/search.html">ค้นหา</a>
+    <a href="/buy.html">ราคา</a>
   </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="เปิดช่องค้นหาและคำสั่ง"><span>ค้นหา</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-lang" href="terms-en.html" hreflang="en" lang="en">EN</a>
+    <a class="sh-install" href="tools.html#installH">ติดตั้งแอป</a>
+  </div>
 </header>
 
 <main id="main">
@@ -110,5 +115,6 @@
 <script src="track.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

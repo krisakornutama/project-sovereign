@@ -76,20 +76,23 @@ footer{max-width:760px;margin:0 auto;padding:0 20px 60px;font-size:.78rem;
 <meta name="twitter:description" content="Sovereign OS ระบบหลังบ้านร้านค้าที่ติดตั้งในเครื่องผู้ซื้อ เปิดขายแล้ว: ไลเซนส์ Ed25519 ตรวจในเครื่อง ไม่มีเซิร์ฟเวอร์เปิดสิทธิ์ ไม่มีรายเดือน ราคา $59 / $199 / $599 คืนเงินเต็ม 7 วัน">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
 
-<header class="desk-head">
-  <a class="wordmark" href="index.html">PROJECT<span> SOVEREIGN</span></a>
-  <nav class="desk-nav" aria-label="เมนูหลัก">
-    <a href="index.html">ภาพรวม</a>
-    <a href="buy.html">ซื้อ</a>
-    <a href="launch.html" aria-current="page">ประกาศ</a>
-    <a href="projects.html">ผลงาน</a>
-    <a href="me.html">ผู้เขียน</a>
-    <a href="en.html">EN</a>
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — หน้าแรก"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="เมนูหลัก">
+    <a href="/tools.html">เครื่องมือ</a>
+    <a href="/my.html">งานของฉัน</a>
+    <a href="/search.html">ค้นหา</a>
+    <a href="/buy.html">ราคา</a>
   </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="เปิดช่องค้นหาและคำสั่ง"><span>ค้นหา</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-install" href="tools.html#installH">ติดตั้งแอป</a>
+  </div>
 </header>
 
 <main id="main">
@@ -176,5 +179,6 @@ footer{max-width:760px;margin:0 auto;padding:0 20px 60px;font-size:.78rem;
 <script src="track.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

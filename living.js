@@ -13,6 +13,8 @@
   var root = doc.documentElement;
   var reduce = false, fine = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  /* PLAN-009 P1.2: the Command Palette motion switch (localStorage sovereign_motion = 'reduce') */
+  try { if (window.localStorage && localStorage.getItem("sovereign_motion") === "reduce") reduce = true; } catch (e) {}
   try { fine = window.matchMedia("(pointer: fine)").matches; } catch (e) {}
   root.classList.add("living");
   var body = doc.body || root;

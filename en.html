@@ -114,9 +114,25 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px
 <meta name="twitter:description" content="English tour of Project Sovereign: a self-hosted commerce-and-farm business platform built by one person with an AI pair — sales, money, Thai taxes, livestock, aquaculture, agriculture, water-terrain planning, smart-home IoT, and AI education for kids.">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/media/og/en.jpg">
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body class="shell">
 <a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — home"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="Main menu">
+    <a href="/tools.html">Tools</a>
+    <a href="/my.html">My work</a>
+    <a href="/search.html">Search</a>
+    <a href="/buy.html">Pricing</a>
+  </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="Open search and commands"><span>Search</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-lang" href="index.html" hreflang="th" lang="th">ไทย</a>
+    <a class="sh-install" href="tools.html#installH">Install app</a>
+  </div>
+</header>
 
 <button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">☰</button>
 <aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
@@ -148,19 +164,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px
   <a href="me.html">ผู้เขียน</a>
   <a href="en.html" aria-current="page">EN</a>
 </aside>
-
-
-
-<header class="topbar">
-  <nav class="topnav" aria-label="Main menu">
-    <a href="index.html">ภาพรวม (TH)</a>
-    <a href="projects.html">ผลงาน</a>
-    <a href="water.html">ชัยภูมิน้ำ</a>
-    <a href="books.html">คลังหนังสือ</a>
-    <a href="search.html">ค้นหา</a>
-    <a href="me.html">About the author</a>
-  </nav>
-</header>
 
 <main id="main">
   <!-- ═══ HERO ═══ -->
@@ -245,5 +248,6 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px
 <script src="nav.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

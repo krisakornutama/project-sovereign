@@ -118,8 +118,23 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px
 <meta name="twitter:description" content="หน้าตรวจใบเสร็จลายเซ็น Ed25519 + ML-DSA-44 (FIPS 204) + SLH-DSA (FIPS 205) และแฟ้มเอกสารบัญชี (สาย hash) — ตรวจทั้งหมดในเบราว์เซอร์คุณ ไม่มีข้อมูลออกจากเครื่อง ไม่ต้องติดตั้งโปรแกรม">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
-<body class="shell"> <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a> <button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">&#9788;</button> <aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
+<body class="shell"> <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — หน้าแรก"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="เมนูหลัก">
+    <a href="/tools.html">เครื่องมือ</a>
+    <a href="/my.html">งานของฉัน</a>
+    <a href="/search.html">ค้นหา</a>
+    <a href="/buy.html">ราคา</a>
+  </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="เปิดช่องค้นหาและคำสั่ง"><span>ค้นหา</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-install" href="tools.html#installH">ติดตั้งแอป</a>
+  </div>
+</header> <button class="rail-toggle" type="button" aria-label="เปิดเมนูหมวดหน้าเว็บ">&#9788;</button> <aside class="rail" id="siteRail" role="navigation" aria-label="เมนูหน้าเว็บ">
   <a class="spine" href="index.html" aria-label="กลับหน้าภาพรวม (PROJECT SOVEREIGN)"><span class="spine-t">PROJECT SOVEREIGN</span></a>
   <p class="seclab">ของฉัน</p>
   <a href="tools.html">เครื่องมือทั้งหมด</a>
@@ -147,7 +162,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 24px 40px
   <a href="search.html">ค้นหา</a>
   <a href="me.html">ผู้เขียน</a>
   <a href="en.html">EN</a>
-</aside> <header class="topbar"> <nav class="topnav" aria-label="เมนูหลัก"> <a href="index.html">ภาพรวม</a> <a href="index.html#sell">๑ ขาย</a> <a href="index.html#fulfil">๒ ส่ง</a> <a href="index.html#money">๓ เงิน</a> <a href="index.html#tax">๔ ภาษี</a> <a href="index.html#remind">๕ เตือน</a> <a href="index.html#ai">๖ AI</a> <a href="index.html#ops">๗ เฝ้าระบบ</a> <a href="verify.html" aria-current="page">ตรวจใบเสร็จ</a> </nav> </header>
+</aside>
 <main id="main">
 <!-- ═══ HERO ═══ -->
 <section class="hero">
@@ -199,5 +214,6 @@ PROJECT SOVEREIGN · สร้างบนเครื่องส่วนต�
 <script src="nav.js" defer></script> <script type="module" src="verify.js"></script>
 <script src="pwa.js" defer></script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

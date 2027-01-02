@@ -124,21 +124,23 @@ h1 .en{display:block;font-size:.42em;font-style:italic;font-weight:400;
 <meta name="twitter:description" content="นายกฤษกรณ์ อุตมะ (Krisakorn Utama) — นักเขียนอิสระและนักพัฒนา: หนังสือบน MEB Market, โค้ดและระบบบ้านอัจฉริยะบน GitHub (krisakornutama), เว็บโชว์ผลงาน Project Sovereign — รวมทุกช่องทางไว้ที่เดียว">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body>
 <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
-<header class="desk-head">
-  <a class="wordmark" href="index.html">PROJECT<span> SOVEREIGN</span></a>
-  <nav class="desk-nav" aria-label="เมนูหลัก">
-    <a href="index.html">ภาพรวม</a>
-    <a href="projects.html">ผลงาน</a>
-    <a href="books.html">คลังหนังสือ</a>
-    <a href="demo-os.html">ทดลองใช้</a>
-    <a href="search.html">ค้นหา</a>
-    <a href="me.html" aria-current="page">ผู้เขียน</a>
-    <a href="release-verify.html">ตรวจ release</a>
-    <a href="en.html">EN</a>
+
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — หน้าแรก"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="เมนูหลัก">
+    <a href="/tools.html">เครื่องมือ</a>
+    <a href="/my.html">งานของฉัน</a>
+    <a href="/search.html">ค้นหา</a>
+    <a href="/buy.html">ราคา</a>
   </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="เปิดช่องค้นหาและคำสั่ง"><span>ค้นหา</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-install" href="tools.html#installH">ติดตั้งแอป</a>
+  </div>
 </header>
 
 <main class="desk" id="main">
@@ -264,5 +266,6 @@ h1 .en{display:block;font-size:.42em;font-style:italic;font-weight:400;
 <script src="track.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>

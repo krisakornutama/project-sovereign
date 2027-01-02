@@ -52,19 +52,24 @@
 <meta name="twitter:description" content="Sovereign OS for farms: monitor temperature, humidity, water, and energy sensors, get alerts on your phone, track costs and income per cycle — on your own machine">
 <meta name="twitter:image" content="https://sovereignoriginshop.dpdns.org/og.png">
 <link rel="stylesheet" href="living.css">
+<link rel="stylesheet" href="/shell.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 
-<header class="bar">
-  <a class="brand" href="en.html">SOVEREIGN<span>·</span>SHOP</a>
-  <nav>
-    <a href="en.html">Home</a>
-    <a href="for-restaurant-en.html">Restaurant</a>
-    <a href="for-retail-en.html">Retail</a>
-    <a href="buy-intl.html">Buy</a>
-    <a href="for-farm.html" hreflang="th" lang="th">ไทย</a>
+<header class="sh-bar">
+  <a class="sh-brand" href="/index.html" aria-label="Sovereign Origin — home"><span class="sh-mark" aria-hidden="true"></span>Sovereign <b>Origin</b></a>
+  <nav class="sh-links" aria-label="Main menu">
+    <a href="/tools.html">Tools</a>
+    <a href="/my.html">My work</a>
+    <a href="/search.html">Search</a>
+    <a href="/buy.html">Pricing</a>
   </nav>
+  <div class="sh-act">
+    <button type="button" class="sh-k" data-sh-open aria-label="Open search and commands"><span>Search</span><kbd>Ctrl K</kbd></button>
+    <a class="sh-lang" href="for-farm.html" hreflang="th" lang="th">ไทย</a>
+    <a class="sh-install" href="tools.html#installH">Install app</a>
+  </div>
 </header>
 
 <main id="main">
@@ -144,5 +149,6 @@
 <script src="track.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="living.js" defer></script>
+<script src="/shell.js" defer></script>
 </body>
 </html>
