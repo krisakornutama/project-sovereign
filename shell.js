@@ -29,18 +29,23 @@
   } catch (e) {}
 
   var loading = false, wantOpen = false;
-  function open() {
-    if (window.__palette__) { window.__palette__.open(); return; }
-    wantOpen = true;
-    if (loading) return;
+  function warm() {
+    if (window.__palette__ || loading) return;
     loading = true;
     var s = doc.createElement('script');
     s.src = '/shell-palette.js';
     s.defer = true;
-    s.onload = function () { if (window.__palette__ && wantOpen) { wantOpen = false; window.__palette__.open(); } };
+    s.onload = function () { loading = false; if (window.__palette__ && wantOpen) { wantOpen = false; window.__palette__.open(); } };
     s.onerror = function () { loading = false; };
     doc.head.appendChild(s);
   }
+  function open() {
+    if (window.__palette__) { window.__palette__.open(); return; }
+    wantOpen = true;
+    warm();
+  }
+  /* warm the 3.5KB palette script while the browser is idle so the first Ctrl/⌘+K opens at once and never drops typed keys */
+  if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1800);
   function close() { if (window.__palette__) window.__palette__.close(); }
 
   doc.addEventListener('keydown', function (e) {
