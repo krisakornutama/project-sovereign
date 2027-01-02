@@ -53,9 +53,22 @@
   <p class="eyebrow">Updates · verifiable</p>
   <h1>Changelog</h1>
   <p class="lede">Everything that changed on the website and in Sovereign OS — newest first. Every website version has a public commit and CI result.</p>
-  <p class="updated">Last updated 1 January 2027</p>
+  <p class="updated">Last updated 2 January 2027</p>
 
   <div class="card accent">
+    <h3>2 January 2027 — Full offline use · easier to reach · lighter pages (PLAN-009 P3–P6)</h3>
+    <ul>
+      <li><strong>Offline across all 54 pages</strong> — the Service Worker keeps every page on your device, so pages you opened still work with no network, and a page you never cached lands on a real "Offline" page that points back home.</li>
+      <li><strong>A real installable app</strong> — the manifest carries 192px and 512px icons, real screenshots and shortcuts to Tools, My work and the shop till.</li>
+      <li><strong>New versions tell you first</strong> — a bottom bar says "A new version is available — reload" and only reloads when you click it.</li>
+      <li><strong>Phone controls are easier to tap</strong> — every control offers at least 44×44 px, main copy on the six demo pages meets WCAG AA, and forced-colors plus prefers-contrast are honoured.</li>
+      <li><strong>Lighter pages</strong> — the eight key pages stay within budget (JS ≤ 300KB · CSS ≤ 80KB · total ≤ 700KB · no external requests), and the Thai pricing page swapped its 1MB GIF for a video that loads only when you press play.</li>
+      <li><strong>Anonymous speed metrics</strong> — LCP/CLS/INP stay in your browser's sessionStorage and are sent only if the owner configures an endpoint.</li>
+      <li><strong>Calmer satellites and core</strong> — both satellites share the pills' direction around the ring, the dashed orbit stays visible on slow machines, and the 3D core settles faster and smaller — 312 automated checks in total.</li>
+    </ul>
+  </div>
+
+  <div class="card">
     <h3>1 January 2027 — The satellite scene glides again (PLAN-009 P0)</h3>
     <ul>
       <li><strong>The core you see is the real 3D core</strong> — the background scene now sits with its core exactly at the centre of the orbit ring, and the CSS dots that doubled the satellites were removed.</li>
