@@ -206,22 +206,10 @@ const glassRing = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.2, 32, 160), gl
 glassRing.rotation.set(1.15, 0.25, 0);
 coreGroup.add(glassRing);
 
-// Thin chrome orbits: concentric orbital guide paths for kinetic satellites
-const chrome = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.18, envMapIntensity: 1.4 });
-/**
- * Concentric orbital ring guides:
- * High-resolution torus geometries with polished PBR chrome materials,
- * carrying emissive satellite beads whose scalar luminance exceeds the bloom threshold.
- */
-const orbitA = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.008, 6, 240), chrome);
-const orbitB = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.006, 6, 240), chrome);
-orbitA.rotation.set(1.35, -0.4, 0.3); orbitB.rotation.set(1.7, 0.55, -0.2);
-coreGroup.add(orbitA, orbitB);
-// Beads riding the orbits (emissive scalar intensity exceeds bloom luminance threshold)
-const beadMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#a5f3fc').multiplyScalar(4) });
-const beadA = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 16), beadMat);
-const beadB = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(3) }));
-orbitA.add(beadA); orbitB.add(beadB);
+/* 2 Jan 2027 (owner report: the white satellites flew off-screen, crossed the hero copy and orbited a ring
+   twice the size of the pill ring): the oversized 3D torus orbits + beads were removed from the scene.
+   The 2 satellites now draw on the .orb-beacons canvas inside .orbit-nav, on the exact same circle as the
+   6 tool pills (see future-home.js) — never wider than the ring, never over the copy or buttons. */
 
 // ---------- Particle field: halo -> globe -> GPU fabric ----------
 const COUNT = isMobile() ? 6000 : 11000;
@@ -401,7 +389,6 @@ window.__scene__ = {
   get bloom() { return useBloom; },
   get active() { return active; },
   get governor() { return governor; },
-  beads: () => ({ a: projectPx(beadA), b: projectPx(beadB) }),
   core: () => projectPx(coreGroup),
   /* camera + core rotation — proves the scene answers the mouse (owner decision 1 Jan 2027) */
   pose: () => ({ cx: camera.position.x, cy: camera.position.y, ry: coreGroup.rotation.y, rx: coreGroup.rotation.x }),
@@ -522,8 +509,6 @@ function frame() {
   coreGroup.rotation.x = mouse.sy * 0.25 + Math.sin(t * 0.3) * 0.08;
   glassRing.rotation.z = t * 0.12;
   glassMat.uniforms.uTime.value = t;
-  orbitA.rotation.z = t * 0.5; orbitB.rotation.z = -t * 0.36;
-  beadA.position.set(2.55, 0, 0); beadB.position.set(2.9, 0, 0);
   points.rotation.y = mouse.sx * 0.12;
   points.rotation.x = mouse.sy * 0.06 + (m > 1 ? 0.1 : 0);
 

@@ -693,8 +693,10 @@
   if (!nav) return;
   const nodes = [...nav.querySelectorAll("a.orbit-node")];
   if (nodes.length !== 6) return;
-  const sats = [...nav.querySelectorAll(".orb-sat")];
   const btn = nav.querySelector(".orb-pause");
+  /* 2 Jan 2027: the 2 satellites draw on a canvas inside .orbit-nav, on the exact same circle as the pills */
+  const beacons = nav.querySelector(".orb-beacons");
+  const bctx = beacons ? beacons.getContext("2d") : null;
   /* PLAN-009 P1.4: full tool name shown in the middle of the mobile ring when a satellite is hovered/focused */
   const cap = nav.querySelector(".orb-caption");
   const capHint = cap ? (cap.getAttribute("data-hint") || cap.textContent) : "";
@@ -711,18 +713,46 @@
   let radius = 0, cx = 0, cy = 0, raf = 0, last = 0, clock = 0;
   let userPaused = false;
 
+  /* PLAN-009 (owner 2 Jan 2027): both satellites ride the SAME circle as the 6 pills (centre cx,cy · radius),
+     one cyan-white and one white; they move at their own pace and stay behind the pills (canvas z-index 1) */
+  const beaconAngles = () => [clock * 1.7 + Math.PI * 0.35, -clock * 1.25 + Math.PI * 1.15];
+  const drawBeacons = () => {
+    if (!bctx) return;
+    const w = nav.clientWidth, h = nav.clientHeight;
+    if (!w || !h || !radius) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (beacons.width !== Math.round(w * dpr) || beacons.height !== Math.round(h * dpr)) { beacons.width = Math.round(w * dpr); beacons.height = Math.round(h * dpr); }
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bctx.clearRect(0, 0, w, h);
+    const ang = beaconAngles();
+    const cols = ["165,243,252", "255,255,255"];
+    const glow = Math.max(14, radius * 0.11), core = Math.max(2.2, radius * 0.016);
+    for (let i = 0; i < 2; i++) {
+      const x = cx + Math.cos(ang[i]) * radius, y = cy + Math.sin(ang[i]) * radius;
+      const g = bctx.createRadialGradient(x, y, 0, x, y, glow);
+      g.addColorStop(0, "rgba(" + cols[i] + ",.95)");
+      g.addColorStop(0.18, "rgba(" + cols[i] + ",.5)");
+      g.addColorStop(1, "rgba(" + cols[i] + ",0)");
+      bctx.fillStyle = g;
+      bctx.beginPath(); bctx.arc(x, y, glow, 0, TAU); bctx.fill();
+      bctx.fillStyle = "rgba(255,255,255,.96)";
+      bctx.beginPath(); bctx.arc(x, y, core, 0, TAU); bctx.fill();
+    }
+  };
+  /* viewport-pixel positions of the 2 satellites — read by scripts/audit.js */
+  api.sats = () => {
+    if (!radius) return [];
+    const r = nav.getBoundingClientRect();
+    return beaconAngles().map((a) => ({ x: r.left + cx + Math.cos(a) * radius, y: r.top + cy + Math.sin(a) * radius }));
+  };
+
   const place = () => {
     for (let i = 0; i < nodes.length; i++) {
       const a = angles[i] + clock;
       const x = Math.cos(a) * radius, y = Math.sin(a) * radius;
       nodes[i].style.transform = "translate(-50%,-50%) translate(" + x.toFixed(2) + "px," + y.toFixed(2) + "px)";
     }
-    for (let i = 0; i < sats.length; i++) {
-      const k = i === 0 ? -1.35 : 0.72;
-      const a = clock * k + (i === 0 ? Math.PI * 0.35 : Math.PI * 1.15);
-      const rr = radius * (i === 0 ? 0.82 : 0.6);
-      sats[i].style.transform = "translate(-50%,-50%) translate(" + (Math.cos(a) * rr).toFixed(2) + "px," + (Math.sin(a) * rr).toFixed(2) + "px)";
-    }
+    drawBeacons();
   };
 
   const shouldPause = () => userPaused || document.hidden;
@@ -745,7 +775,6 @@
     if (!desktop) {
       /* PLAN-009 P1.4: small revolving orbit on phones/tablets — six 44px satellites ride the ring edge */
       for (const a of nodes) { a.style.left = "50%"; a.style.top = "50%"; a.style.translate = "none"; }
-      for (const s of sats) s.style.transform = "";
       const nbM = nav.getBoundingClientRect();
       if (!nbM.width) { api.active = false; api.paused = false; api.radius = 0; stop(); return; }
       cx = nbM.width / 2; cy = nbM.height / 2;

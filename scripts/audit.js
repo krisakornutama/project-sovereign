@@ -2899,13 +2899,17 @@ async function main() {
       report(fb, 'PLAN-009 scene motion (no-WebGL device): the orb poster fallback takes over fast and reports itself via __orbFallback__', `webgl=none fallback=${fb} errs=${serrs.length}`);
     } else {
       const booted = await sp.waitForFunction(() => !!window.__scene__, null, { timeout: 25000 }).then(() => true).catch(() => false);
-      const b0 = booted ? await sp.evaluate(() => ({ f: window.__scene__.frames, b: window.__scene__.beads(), q: window.__scene__.quality, bl: window.__scene__.bloom })) : null;
-      await sp.waitForTimeout(1200);
-      const b1 = booted ? await sp.evaluate(() => ({ f: window.__scene__.frames, b: window.__scene__.beads(), fps: window.__scene__.fps })) : null;
-      const beadMove = b0 && b1 ? Math.max(Math.hypot(b1.b.a.x - b0.b.a.x, b1.b.a.y - b0.b.a.y), Math.hypot(b1.b.b.x - b0.b.b.x, b1.b.b.y - b0.b.b.y)) : -1;
-      report(booted && b0 && b1 && beadMove >= 18 && b1.f > b0.f && b1.fps >= fpsFloor && serrs.length === 0,
-        'PLAN-009 scene motion: the WebGL satellites really orbit on screen (>= 18px in 1.2s), frames keep rendering and fps clears the floor for the detected GPU, with zero page errors',
-        `booted=${booted} gpu=${gpu} move=${Math.round(beadMove)}px frames=${b0 ? b0.f : '-'}->${b1 ? b1.f : '-'} fps=${b1 ? Math.round(b1.fps) : '-'} floor=${fpsFloor} quality=${b0 ? b0.q : '-'} bloom=${b0 ? b0.bl : '-'} errs=${serrs.length}`);
+      /* 2 Jan 2027: the 3D torus beads were replaced by the .orb-beacons satellites on the pill ring,
+         so scene motion is proven by the live core's own rotation (__scene__.pose().ry) */
+      const b0 = booted ? await sp.evaluate(() => ({ f: window.__scene__.frames, ry: window.__scene__.pose().ry, q: window.__scene__.quality, bl: window.__scene__.bloom })) : null;
+      /* wait for >= 12 rendered frames (software-GL boot can run slow): the scene dt is capped at 50ms,
+         so 12 frames guarantee >= 0.6s of simulated spin (0.18 rad/s => >= 0.108 rad) regardless of fps */
+      if (booted && b0) await sp.waitForFunction((f0) => window.__scene__ && window.__scene__.frames >= f0 + 12, b0.f, { timeout: 10000 }).catch(() => {});
+      const b1 = booted ? await sp.evaluate(() => ({ f: window.__scene__.frames, ry: window.__scene__.pose().ry, fps: window.__scene__.fps })) : null;
+      const spinRad = b0 && b1 ? Math.abs(b1.ry - b0.ry) : -1;
+      report(booted && b0 && b1 && spinRad >= 0.1 && b1.f > b0.f && b1.fps >= fpsFloor && serrs.length === 0,
+        'PLAN-009 scene motion: the WebGL core really spins on screen (>= 0.1 rad in 1.2s), frames keep rendering and fps clears the floor for the detected GPU, with zero page errors',
+        `booted=${booted} gpu=${gpu} spin=${spinRad.toFixed(2)}rad frames=${b0 ? b0.f : '-'}->${b1 ? b1.f : '-'} fps=${b1 ? Math.round(b1.fps) : '-'} floor=${fpsFloor} quality=${b0 ? b0.q : '-'} bloom=${b0 ? b0.bl : '-'} errs=${serrs.length}`);
     }
 
     /* check 2 — overlay GPU budget: hiding .orbit-nav may speed the page up by at most ~22% (was 44%+28%) */
@@ -3213,6 +3217,57 @@ async function main() {
       Math.abs(camTurns) >= 0.15 && Math.abs(coreTurns) >= 0.12 && Math.abs(camTilts) >= 0.04 && ms.errs === 0,
       'PLAN-009 hero answers the mouse: even when the OS asks for reduced motion, the white 3D core, the orbiting satellites and the 6 tool pills stay live (no still poster), the ring decorations spin, and moving the mouse turns the camera and the core with it (owner decision 1 Jan 2027)',
       `reduced=${ms.state.reduced} scene=${ms.state.scene} poster=${ms.state.glFallback} tick=${ms.state.tickAnim} sweep=${ms.state.sweepAnim} orbit=${ms.state.orbit ? ms.state.orbit.active + '/' + ms.state.orbit.radius : 'none'} pills=${ms.pillMove}px camX=${camTurns.toFixed(2)} coreY=${coreTurns.toFixed(2)}rad camY=${camTilts.toFixed(2)} errs=${ms.errs}`);
+
+    /* check 8 (PLAN-009, owner decision 2 Jan 2027: "จุดขาวของดาวเทียมวิ่งเลยขอบจอและทับข้อความ/ปุ่ม
+       กับวงโคจร 3D ใหญ่กว่าวงปุ่มเกือบสองเท่า — แก้ให้อยู่บนวงเดียวกับปุ่ม ไม่ทับเนื้อหา") */
+    const satRing = async (viewport) => {
+      const sc = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+      const sp2 = await sc.newPage();
+      const e = [];
+      sp2.on('console', (m) => { if (m.type() === 'error') e.push(m.text()); });
+      sp2.on('pageerror', (err) => e.push('pageerror: ' + err.message));
+      await sp2.goto('http://127.0.0.1:4919/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await sp2.waitForFunction(() => window.__orbit__ && window.__orbit__.active && typeof window.__orbit__.sats === 'function' && window.__orbit__.radius > 0, null, { timeout: 15000 }).catch(() => {});
+      await sp2.waitForTimeout(500);
+      const samples = [];
+      for (let i = 0; i < 4; i++) {
+        if (i) await sp2.waitForTimeout(700);
+        samples.push(await sp2.evaluate(() => {
+          const o = window.__orbit__;
+          const nav = document.querySelector('.orbit-nav').getBoundingClientRect();
+          const cx = nav.left + nav.width / 2, cy = nav.top + nav.height / 2;
+          const copy = document.querySelector('.hero-copy') ? document.querySelector('.hero-copy').getBoundingClientRect() : null;
+          const canvas = document.querySelector('.orb-beacons');
+          const cs = canvas ? getComputedStyle(canvas) : null;
+          const sats = o && typeof o.sats === 'function' ? o.sats() : [];
+          return {
+            radius: o ? o.radius : 0, active: !!(o && o.active),
+            cx, cy, vw: innerWidth, vh: innerHeight, canvas: !!canvas, pointer: cs ? cs.pointerEvents : '', z: cs ? cs.zIndex : '',
+            sats: sats.map((s) => {
+              const d = Math.hypot(s.x - cx, s.y - cy);
+              return { x: s.x, y: s.y, d, off: Math.abs(d - (o ? o.radius : 0)),
+                inView: s.x >= 4 && s.x <= innerWidth - 4 && s.y >= 0,
+                overCopy: !!(copy && s.x >= copy.left - 6 && s.x <= copy.right + 6 && s.y >= copy.top - 6 && s.y <= copy.bottom + 6) };
+            }),
+          };
+        }));
+      }
+      await sc.close();
+      const s0 = samples[0], s3 = samples[samples.length - 1];
+      const bothOnRing = samples.every((q) => q.sats.length === 2 && q.sats.every((s) => s.off <= 2.5 && s.inView && !s.overCopy));
+      const ringInView = samples.every((q) => q.cx - q.radius >= 0 && q.cx + q.radius <= q.vw && q.cy - q.radius >= 0);
+      const moved = s0 && s3 && s0.sats.length === 2 && s3.sats.length === 2 ? Math.max(...s0.sats.map((p, i) => Math.hypot(s3.sats[i].x - p.x, s3.sats[i].y - p.y))) : -1;
+      const maxOff = Math.max(0, ...samples.flatMap((q) => q.sats.map((s) => s.off)));
+      return { radius: s0 ? s0.radius : 0, bothOnRing, ringInView, moved: Math.round(moved), maxOff: +maxOff.toFixed(1), canvas: s0 ? s0.canvas : false, pointer: s0 ? s0.pointer : '', errs: e.length };
+    };
+    const satDesk = await satRing({ width: 1440, height: 900 });
+    const satMob = await satRing({ width: 390, height: 844 });
+    const satSrc = !/TorusGeometry\(2\.55/.test(sceneJs) && !/TorusGeometry\(2\.9/.test(sceneJs);
+    report(satDesk.bothOnRing && satDesk.ringInView && satDesk.moved >= 8 && satDesk.canvas && satDesk.pointer === 'none' && satDesk.errs === 0 &&
+      satMob.bothOnRing && satMob.ringInView && satMob.moved >= 5 && satMob.canvas && satMob.errs === 0 &&
+      satSrc && /orb-beacons/.test(indexSrc9) && /orb-beacons/.test(sceneJs) && /\.orb-beacons\{/.test(sceneCss),
+      'PLAN-009 satellites ride the pill ring: both satellites orbit on the exact same circle as the 6 tool pills (desktop and 390px phone, reduced-motion included), never leave the ring or the viewport, never cross the hero copy, sit under the pills (canvas pointer-events none), the old oversized 3D torus orbits are gone, and they really move (>= 8px desktop, >= 5px phone)',
+      `desktop: R=${satDesk.radius} onRing=${satDesk.bothOnRing} inView=${satDesk.ringInView} move=${satDesk.moved}px maxOff=${satDesk.maxOff}px canvas=${satDesk.canvas}/${satDesk.pointer} errs=${satDesk.errs} · mobile: R=${satMob.radius} onRing=${satMob.bothOnRing} inView=${satMob.ringInView} move=${satMob.moved}px maxOff=${satMob.maxOff}px canvas=${satMob.canvas} errs=${satMob.errs} · src=${satSrc}`);
 
   }
 
